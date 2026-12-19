@@ -37,11 +37,6 @@ export async function POST(
       return NextResponse.json({ error: 'Deal not found' }, { status: 404 })
     }
 
-    // Check if deal has a contact
-    if (!deal.contact?.email) {
-      return NextResponse.json({ error: 'No contact email found for this deal' }, { status: 400 })
-    }
-
     // Parse request body
     const body = await request.json()
     const { to, cc, comments, attachmentIds } = body
@@ -80,7 +75,7 @@ export async function POST(
       to: to.join(','),
       cc,
       customerName: deal.company?.name ?? 'Customer',
-      contactName: deal.contact.name ?? 'Customer Contact',
+      contactName: deal.contact?.name ?? 'Customer Contact',
       opportunityName: deal.name,
       productName: products.join(', ') || 'Products to be discussed',
       salespersonName: salespersonName ?? 'Sales Team',
@@ -106,11 +101,47 @@ export async function POST(
       },
     })
 
+    // Move deal to INTRODUCTION stage if it's in NEW stage
+    if (deal.stage === 'NEW') {
+      await prisma.deal.update({
+        where: { id: deal.id },
+        data: {
+          stage: 'INTRODUCTION',
+          probability: 10, // INTRODUCTION stage probability
+          lastActivityAt: new Date(),
+        },
+      })
+
+      // Create stage history record
+      await prisma.dealStageHistory.create({
+        data: {
+          dealId: deal.id,
+          stage: 'INTRODUCTION',
+          previousStage: 'NEW',
+          probability: 10,
+          movedById: session.user.id,
+          movedByName: session.user.name ?? 'Unknown',
+          organizationId: session.user.organizationId,
+        },
+      })
+
+      // Log activity
+      await prisma.activity.create({
+        data: {
+          type: 'DEAL_UPDATED',
+          description: `${session.user.name} moved "${deal.name}" to Introduction via introduction mail`,
+          organizationId: session.user.organizationId,
+          actorId: session.user.id,
+          dealId: deal.id,
+        },
+      })
+    }
+
     // Log audit
     await logAudit({
       organizationId: session.user.organizationId,
       actorId: session.user.id,
-      action: 'SEND',
+      action: 'CREATE',
       resource: 'DealEmail',
       resourceId: deal.id,
       metadata: {

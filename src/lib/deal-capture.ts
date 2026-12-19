@@ -48,6 +48,15 @@ export const dealCaptureSchema = z.object({
   purposeOfVisit: z.string().trim().optional(),
   score: z.coerce.number().int().min(0).max(100).optional(),
   value: z.coerce.number().min(0).optional(),
+  // Core form fields
+  qtyYr: z.coerce.number().min(0).optional(),
+  uom: z.string().trim().optional(),
+  pricePerQty: z.coerce.number().min(0).optional(),
+  projectType: z.string().trim().optional(),
+  customProjectType: z.string().trim().optional(),
+  purposeOfProject: z.string().trim().optional(),
+  customPurpose: z.string().trim().optional(),
+  customApplication: z.string().trim().optional(),
 }).refine(
   (data) => {
     if (data.application === APPLICATION_OTHER && (!data.applicationOther || data.applicationOther.trim() === '')) {
@@ -84,12 +93,30 @@ export const OPTIONAL_CAPTURE_STRING_FIELDS = [
   'pinCode',
   'purposeOfVisit',
   'source',
+  // Core form fields
+  'qtyYr',
+  'uom',
+  'pricePerQty',
+  'projectType',
+  'customProjectType',
+  'purposeOfProject',
+  'customPurpose',
+  'customApplication',
 ] as const
 
 const DEAL_FIELD_NAME_MAP: Record<string, string> = {
   keyDiscussion: 'keyDiscussionPoints',
   requirement: 'customerRequirement',
   rdFeedback: 'rndFeedback',
+  // Core form fields - map form field names to DB column names
+  qtyYr: 'qtyYr',
+  uom: 'uom',
+  pricePerQty: 'pricePerQty',
+  projectType: 'projectType',
+  customProjectType: 'customProjectType',
+  purposeOfProject: 'purposeOfProject',
+  customPurpose: 'customPurpose',
+  customApplication: 'customApplication',
 }
 
 export function toDateOrNull(value: string | undefined): Date | null {
@@ -107,6 +134,7 @@ export function toDateOrNull(value: string | undefined): Date | null {
 export function parseCaptureFormData(formData: FormData): Record<string, unknown> {
   const result: Record<string, unknown> = {}
   const coreEntries: Record<string, Record<string, unknown>> = {}
+  const contacts: Record<string, Record<string, unknown>> = {}
   
   console.log('[parseCaptureFormData] formData entries:')
   for (const [key, value] of formData.entries()) {
@@ -119,7 +147,24 @@ export function parseCaptureFormData(formData: FormData): Record<string, unknown
         const entryId = parts[1]
         const fieldName = parts[2]
         if (!coreEntries[entryId]) coreEntries[entryId] = {}
-        coreEntries[entryId][fieldName] = value
+        // Convert productsDiscussed to array if it's a string
+        if (fieldName === 'productsDiscussed' && typeof value === 'string') {
+          coreEntries[entryId][fieldName] = [value]
+        } else {
+          coreEntries[entryId][fieldName] = value
+        }
+      }
+      continue
+    }
+    
+    // Handle contacts nested fields (e.g., contacts.${id}.contactName)
+    if (key.startsWith('contacts.')) {
+      const parts = key.split('.')
+      if (parts.length === 3) {
+        const contactId = parts[1]
+        const fieldName = parts[2]
+        if (!contacts[contactId]) contacts[contactId] = {}
+        contacts[contactId][fieldName] = value
       }
       continue
     }
@@ -156,15 +201,38 @@ export function parseCaptureFormData(formData: FormData): Record<string, unknown
           uom: 'uom',
           pricePerQty: 'pricePerQty',
           projectType: 'projectType',
+          customProjectType: 'customProjectType',
           purposeOfProject: 'purposeOfProject',
+          customPurpose: 'customPurpose',
           application: 'application',
+          customApplication: 'customApplication',
           comments: 'notes',
           amount: 'value',
         }
         const mappedKey = fieldMap[key] || key
-        if (!(mappedKey in result)) {
+        // Ensure productsDiscussed is an array
+        if (mappedKey === 'productsDiscussed' && typeof value === 'string') {
+          result[mappedKey] = [value]
+        } else if (!(mappedKey in result)) {
           result[mappedKey] = value
         }
+      }
+    }
+  }
+
+  // Use the first contact's data for main deal contact fields
+  const firstContact = Object.values(contacts)[0]
+  if (firstContact) {
+    const contactFieldMap: Record<string, string> = {
+      contactName: 'contactName',
+      email: 'email',
+      designation: 'designation',
+      phone: 'phone',
+    }
+    for (const [key, value] of Object.entries(firstContact)) {
+      const mappedKey = contactFieldMap[key] || key
+      if (!(mappedKey in result)) {
+        result[mappedKey] = value
       }
     }
   }

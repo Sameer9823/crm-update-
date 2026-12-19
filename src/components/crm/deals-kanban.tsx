@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition, useCallback, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Building2, Calendar, Search, AlertCircle } from 'lucide-react'
+import { Building2, Calendar, Search, AlertCircle, Mail } from 'lucide-react'
 import { cn, formatCurrency } from '@/lib/utils'
 import type { Deal, DealStage, DealPriority } from '@/types/crm'
 import { updateDealStageAction, deleteDealAction } from '@/app/deals/actions'
@@ -64,7 +64,6 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
 
   const byStage = useMemo(() => {
@@ -145,67 +144,28 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
       </div>
 
       <div className="space-y-3">
-        {/* <div className="space-y-2">
-          <h3 className="text-sm font-medium text-white/60">Sales Pipeline</h3>
-          <div className="relative flex items-center justify-between mb-4">
-            {FUNNEL_STAGES.map((stage, idx) => (
-              <div key={stage.id} className="flex-1 text-center">
-                <div
-                  className="mx-auto mb-1 rounded-full"
-                  style={{
-                    width: 14 + (idx * 2),
-                    height: 14 + (idx * 2),
-                    backgroundColor: stage.color,
-                  }}
-                />
-                <span className="text-xs font-medium text-white">{stage.label}</span>
-                <p className="text-[10px] text-white/40 mt-0.5">{stage.description.substring(0, 40)}...</p>
-              </div>
-            ))}
-            {FUNNEL_STAGES.map((_, idx) => {
-              if (idx === FUNNEL_STAGES.length - 1) return null
-              return (
-                <div
-                  key={`connector-${idx}`}
-                  className="absolute"
-                  style={{
-                    left: `calc(${(idx * 100) / FUNNEL_STAGES.length}% + ${(idx + 1) * 14 / 2}px)`,
-                    right: `calc(${(idx + 2) * 100 / FUNNEL_STAGES.length}% - ${(idx + 1) * 14 / 2}px)`,
-                    top: 28,
-                    height: 2,
-                  }}
-                >
-                  <div className="absolute inset-0 bg-white/10 rounded-full overflow-hidden">
-                    <div className="h-full w-1/2 bg-gradient-to-r from-transparent via-purple-400/30 to-transparent" />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          <div className="relative mb-4">
-            <div
-              className="absolute inset-0 rounded-lg pointer-events-none"
-              style={{
-                background: 'linear-gradient(90deg, #ef444420 0%, #f9731620 14%, #eab30820 28%, #22c55e20 42%, #3b82f620 57%, #1e40af20 71%, #8b5cf620 85%)',
-              }}
-            />
-            <div className="relative h-2 rounded-full bg-white/[0.06] overflow-hidden">
-              <div className="absolute inset-0 flex">
-                {FUNNEL_STAGES.map((stage) => {
-                  const pct = 100 / FUNNEL_STAGES.length
-                  return (
-                    <div
-                      key={stage.id}
-                      className="h-full border-r border-white/5"
-                      style={{ width: `${pct}%` }}
-                    />
-                  )
-                })}
-              </div>
+        <div className="relative mb-4">
+          <div
+            className="absolute inset-0 rounded-lg pointer-events-none"
+            style={{
+              background: 'linear-gradient(90deg, #ef444420 0%, #f9731620 14%, #eab30820 28%, #22c55e20 42%, #3b82f620 57%, #1e40af20 71%, #8b5cf620 85%)',
+            }}
+          />
+          <div className="relative h-2 rounded-full bg-[var(--color-border)] overflow-hidden">
+            <div className="absolute inset-0 flex">
+              {FUNNEL_STAGES.map((stage) => {
+                const pct = 100 / FUNNEL_STAGES.length
+                return (
+                  <div
+                    key={stage.id}
+                    className="h-full border-r border-[var(--color-border)]"
+                    style={{ width: `${pct}%` }}
+                  />
+                )
+              })}
             </div>
           </div>
-        </div> */}
+        </div>
 
         <div className="flex gap-3 overflow-x-auto pb-1 scroll-smooth snap-x snap-mandatory [-webkit-overflow-scrolling:touch]">
           {DEAL_PIPELINE_STAGES.map((stage) => {
@@ -230,7 +190,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                     : isLostStage
                       ? 'border-[var(--color-danger)]/20 bg-[var(--color-danger)]/[0.02]'
                       : 'border-[var(--color-border)]',
-                  isLostStage && 'border-[var(--color-danger)]/30'
+                    isLostStage && 'border-[var(--color-danger)]/30'
                 )}
               >
                 <div
@@ -248,6 +208,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                     <span className="text-sm font-semibold text-[var(--color-text-main)]">{stage.label}</span>
                     <span className="text-xs text-[var(--color-text-muted)]">({stageDeals.length})</span>
                   </div>
+                  
                   {stageTotal > 0 && (
                     <span className="text-xs font-medium text-[var(--color-text-muted)]">{formatCurrency(stageTotal)}</span>
                   )}
@@ -279,6 +240,15 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                         >
                           {deal.name}
                         </Link>
+                        {deal.stage === 'NEW' && (
+                          <Link
+                            href={`/deals/${deal.id}/introduction`}
+                            className="h-7 w-7 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)/10] rounded-lg flex items-center justify-center transition-colors shrink-0"
+                            title="Send introduction mail"
+                          >
+                            <Mail className="h-4 w-4" />
+                          </Link>
+                        )}
                         <DeleteRowButton
                           action={async () => {
                             await deleteDealAction(deal.id)
@@ -319,40 +289,39 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                         </div>
                       </div>
 
-                       <div className="mt-2 h-1 rounded-full bg-[var(--color-border)] overflow-hidden">
-                         <div
-                           className="h-full rounded-full transition-all"
-                           style={{
-                             width: `${deal.probability}%`,
-                             backgroundColor: stage.color,
-                           }}
-                         />
-                       </div>
+                      <div className="mt-2 h-1 rounded-full bg-[var(--color-border)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${deal.probability}%`,
+                            backgroundColor: stage.color,
+                          }}
+                        />
+                      </div>
 
-                       {deal.stage === 'WON' && deal.paymentStatus && (
-                         <div className="mt-1.5 flex items-center gap-1.5">
-                           <span
-                             className={cn(
-                               'text-[10px] rounded-full border px-1.5 py-0.5',
-                               deal.paymentStatus === 'PAID'
-                                 ? 'text-[var(--color-success)] border-[var(--color-success)]/30'
-                                 : deal.paymentStatus === 'PARTIALLY_PAID'
-                                   ? 'text-[var(--color-warning)] border-[var(--color-warning)]/30'
-                                   : 'text-[var(--color-danger)] border-[var(--color-danger)]/30'
-                             )}
-                           >
-                             {deal.paymentStatus.replace('_', ' ')}
-                           </span>
-                         </div>
-                       )}
-                     </div>
-                   ))}
-
-                   {stageDeals.length === 0 && (
-                     <div className="text-xs text-[var(--color-text-muted)] text-center py-6 border border-dashed border-[var(--color-border)] rounded-lg">
-                       No deals in this stage
-                     </div>
-                   )}
+                      {deal.stage === 'WON' && deal.paymentStatus && (
+                        <div className="mt-1.5 flex items-center gap-1.5">
+                          <span
+                            className={cn(
+                              'text-[10px] rounded-full border px-1.5 py-0.5',
+                              deal.paymentStatus === 'PAID'
+                                ? 'text-[var(--color-success)] border-[var(--color-success)]/30'
+                                : deal.paymentStatus === 'PARTIALLY_PAID'
+                                  ? 'text-[var(--color-warning)] border-[var(--color-warning)]/30'
+                                  : 'text-[var(--color-danger)] border-[var(--color-danger)]/30'
+                            )}
+                          >
+                            {deal.paymentStatus.replace('_', ' ')}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {stageDeals.length === 0 && (
+                    <div className="text-xs text-[var(--color-text-muted)] text-center py-6 border border-dashed border-[var(--color-border)] rounded-lg">
+                      No deals in this stage
+                    </div>
+                  )}
                 </div>
               </div>
             )
@@ -413,15 +382,15 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
       </Dialog>
 
       {deals.length === 0 && (
-        <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-10 text-center">
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-hover)] px-4 py-10 text-center">
           {hasActiveFilters ? (
-            <span className="text-sm text-white/40">No deals match your search.</span>
+            <span className="text-sm text-[var(--color-text-muted)]">No deals match your search.</span>
           ) : (
             <span className="flex flex-col items-center gap-3">
-              <span className="text-sm text-white/40">No deals yet.</span>
+              <span className="text-sm text-[var(--color-text-muted)]">No deals yet.</span>
               <Link
                 href="/deals/new"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-purple-500 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
               >
                 Create your first deal
               </Link>

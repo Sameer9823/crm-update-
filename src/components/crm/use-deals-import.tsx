@@ -8,7 +8,7 @@ import { importDealsAction, type DealImportResult } from '@/app/deals/actions'
  * Sheet template columns. The same file that used to import leads now imports
  * deals, so these headers are unchanged on purpose — existing spreadsheets keep
  * working. Two columns are new and optional: `value` (deal value) and `stage`
- * (the pipeline stage; blank or unrecognised enters at SUSPECT).
+ * (the pipeline stage; blank or unrecognised enters at NEW).
  */
 export const DEALS_TEMPLATE_COLUMNS = [
   'name',
@@ -52,7 +52,7 @@ export const DEALS_TEMPLATE_ROW = {
   source: 'Referral',
   grade: 'Pharmaceutical',
   status: 'NEW',
-  stage: 'SUSPECT',
+  stage: 'NEW',
   segment: 'NUTRACEUTICAL',
   value: 250000,
   score: 50,

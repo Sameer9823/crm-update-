@@ -438,7 +438,16 @@ exports.Prisma.DealScalarFieldEnum = {
   email2: 'email2',
   subStatus: 'subStatus',
   competitorDetails: 'competitorDetails',
-  specsUrl: 'specsUrl'
+  specsUrl: 'specsUrl',
+  qtyYr: 'qtyYr',
+  uom: 'uom',
+  pricePerQty: 'pricePerQty',
+  projectType: 'projectType',
+  customProjectType: 'customProjectType',
+  purposeOfProject: 'purposeOfProject',
+  customPurpose: 'customPurpose',
+  customApplication: 'customApplication',
+  location: 'location'
 };
 
 exports.Prisma.DealStageHistoryScalarFieldEnum = {
@@ -861,16 +870,6 @@ exports.RoleType = exports.$Enums.RoleType = {
   HR: 'HR',
   FINANCE: 'FINANCE',
   VIEWER: 'VIEWER'
-};
-
-exports.LeadStatus = exports.$Enums.LeadStatus = {
-  NEW: 'NEW',
-  CONTACTED: 'CONTACTED',
-  QUALIFIED: 'QUALIFIED',
-  PROPOSAL: 'PROPOSAL',
-  NEGOTIATION: 'NEGOTIATION',
-  WON: 'WON',
-  LOST: 'LOST'
 };
 
 exports.DealStage = exports.$Enums.DealStage = {

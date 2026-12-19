@@ -13,7 +13,7 @@ export default function DealsImportPage() {
       <div className="space-y-6 max-w-2xl">
         <PageHeader
           title="Import Deals"
-          subtitle="Upload a .xlsx or .csv file. Every row becomes a deal entering the pipeline at SUSPECT unless its Status column maps it to a later stage. Columns like Customer Name, Contact Person, Products Discussed, CDA Status and more are matched automatically."
+          subtitle="Upload a .xlsx or .csv file. Every row becomes a deal entering the pipeline at NEW unless its Status column maps it to a later stage. Columns like Customer Name, Contact Person, Products Discussed, CDA Status and more are matched automatically."
           action={
             <Button asChild variant="ghost" size="sm" className="gap-1.5">
               <Link href="/deals">

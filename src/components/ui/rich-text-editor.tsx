@@ -50,8 +50,8 @@ export function RichTextEditor({ value, onChange, placeholder = 'Start typing...
     { icon: Italic, command: 'italic', title: 'Italic (Ctrl+I)' },
     { icon: Underline, command: 'underline', title: 'Underline (Ctrl+U)' },
     { icon: Strikethrough, command: 'strikeThrough', title: 'Strikethrough' },
-    { icon: Code, command: 'formatBlock', value: 'pre', title: 'Code Block' },
-    { icon: Type, command: 'formatBlock', value: 'p', title: 'Paragraph' },
+    { icon: Code, command: 'formatBlock', value: 'pre', key: 'formatBlock-pre', title: 'Code Block' },
+    { icon: Type, command: 'formatBlock', value: 'p', key: 'formatBlock-p', title: 'Paragraph' },
     { icon: List, command: 'insertUnorderedList', title: 'Bullet List' },
     { icon: ListOrdered, command: 'insertOrderedList', title: 'Numbered List' },
     { icon: AlignLeft, command: 'justifyLeft', title: 'Align Left' },
@@ -66,9 +66,9 @@ export function RichTextEditor({ value, onChange, placeholder = 'Start typing...
     <div className={`border border-[var(--color-border)] rounded-lg bg-[var(--color-bg-input)] ${disabled ? 'opacity-50' : ''} ${className}`}>
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-1 p-2 border-b border-[var(--color-border)] bg-[var(--color-bg-hover)]">
-        {toolbarButtons.map(({ icon: Icon, command, value, title }) => (
+        {toolbarButtons.map(({ icon: Icon, command, value, key: buttonKey, title }) => (
           <Button
-            key={command}
+            key={buttonKey || command}
             type="button"
             variant="ghost"
             size="icon"

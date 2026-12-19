@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { ChevronDown, Plus, User, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 
 /**
  * Dropdown of existing contacts with an "Other" option to type a new email.
@@ -17,7 +18,7 @@ export function ContactSelect({
   onChange,
   onContactSelect,
 }: {
-  contacts: { id: string; name: string; email: string }[]
+  contacts: { id: string; name: string; email: string; companyId?: string | null }[]
   companyId?: string
   defaultValue?: string
   placeholder?: string
@@ -25,7 +26,8 @@ export function ContactSelect({
   onContactSelect?: (contact: { id: string; name: string; email: string }) => void
 }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [otherInputValue, setOtherInputValue] = useState(defaultValue ?? '')
+  const [showOtherInput, setShowOtherInput] = useState(false)
+  const [otherInputValue, setOtherInputValue] = useState('')
   const [selectedValue, setSelectedValue] = useState<string>(() => {
     if (defaultValue) {
       const found = contacts.find((c) => c.email.toLowerCase() === defaultValue.toLowerCase())
@@ -37,7 +39,7 @@ export function ContactSelect({
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number; width: number } | null>(null)
 
   useEffect(() => {
-    if (isOpen && buttonRef.current) {
+    if ((isOpen || showOtherInput) && buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect()
       setDropdownPosition({
         top: rect.bottom + 4,
@@ -47,20 +49,66 @@ export function ContactSelect({
     } else {
       setDropdownPosition(null)
     }
-  }, [isOpen])
+  }, [isOpen, showOtherInput])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      const target = event.target as Node | null
-      if (target && buttonRef.current && buttonRef.current.contains(target)) return
-      setIsOpen(false)
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false)
+        setShowOtherInput(false)
+      }
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
+  // Update selectedValue when defaultValue prop changes
+  useEffect(() => {
+    if (defaultValue) {
+      const found = contacts.find((c) => c.email.toLowerCase() === defaultValue.toLowerCase())
+      setSelectedValue(found ? found.email : defaultValue)
+    } else {
+      setSelectedValue('')
+    }
+  }, [defaultValue, contacts])
+
+  // Clear selection if selected contact is no longer in filtered list (e.g., companyId changed)
+  useEffect(() => {
+    if (selectedValue && companyId) {
+      const found = contacts.find((c) => c.email.toLowerCase() === selectedValue.toLowerCase() && c.companyId === companyId)
+      if (!found) {
+        setSelectedValue('')
+      }
+    }
+  }, [companyId, contacts, selectedValue])
+
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!isOpen && !showOtherInput) return
+    function handleScroll(event: Event) {
+      const target = event.target as Node | null
+      if (target && dropdownRef.current && dropdownRef.current.contains(target)) return
+      if (target && buttonRef.current && buttonRef.current.contains(target)) return
+      setIsOpen(false)
+      setShowOtherInput(false)
+    }
+    document.addEventListener('scroll', handleScroll, { passive: true, capture: true })
+    window.addEventListener('resize', handleScroll)
+    return () => {
+      document.removeEventListener('scroll', handleScroll, { passive: true, capture: true })
+      window.removeEventListener('resize', handleScroll)
+    }
+  }, [isOpen, showOtherInput])
+
   const handleToggle = () => {
     setIsOpen((prev) => !prev)
+    setShowOtherInput(false)
   }
 
   const handleSelectStandard = (contact: { id: string; name: string; email: string }) => {
@@ -72,7 +120,7 @@ export function ContactSelect({
 
   const handleOpenOther = () => {
     setIsOpen(false)
-    setOtherInputValue('')
+    setShowOtherInput(true)
   }
 
   const handleAddCustom = () => {
@@ -80,7 +128,8 @@ export function ContactSelect({
     if (!trimmed) return
     setSelectedValue(trimmed)
     setOtherInputValue('')
-    setIsOpen(false)
+    setShowOtherInput(false)
+    onChange?.(trimmed)
   }
 
   const handleOtherKeyDown = (e: React.KeyboardEvent) => {
@@ -88,6 +137,11 @@ export function ContactSelect({
       e.preventDefault()
       handleAddCustom()
     }
+  }
+
+  const handleCloseOther = () => {
+    setShowOtherInput(false)
+    setOtherInputValue('')
   }
 
   // Filter contacts by company if companyId is provided
@@ -115,12 +169,13 @@ export function ContactSelect({
           ) : (
             <span className="text-[var(--color-text-muted)]">{placeholder}</span>
           )}
-          <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-transform`} />
+          <ChevronDown className={`h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
         </button>
 
-        {isOpen && typeof window !== 'undefined' && dropdownPosition &&
+        {isOpen && !showOtherInput && typeof window !== 'undefined' && dropdownPosition &&
           createPortal(
             <div
+              ref={dropdownRef}
               className="fixed z-[60] rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-dropdown)] backdrop-blur-sm p-2 shadow-xl overflow-y-auto overscroll-contain"
               style={{
                 top: dropdownPosition.top,
@@ -151,7 +206,7 @@ export function ContactSelect({
                 <hr className="border-[var(--color-border)] my-1" />
                 <button
                   type="button"
-                  onClick={() => handleOpenOther()}
+                  onClick={handleOpenOther}
                   className="w-full px-3 py-2 text-sm text-left rounded transition-colors text-[var(--color-warning)] hover:bg-[var(--color-warning-bg)] flex items-center gap-2"
                 >
                   <Plus className="h-4 w-4" />
@@ -162,9 +217,10 @@ export function ContactSelect({
             document.body
           )}
 
-        {isOpen && dropdownPosition &&
+        {showOtherInput && typeof window !== 'undefined' && dropdownPosition &&
           createPortal(
             <div
+              ref={dropdownRef}
               className="fixed z-[70] rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-dropdown)] backdrop-blur-sm p-2 shadow-xl"
               style={{
                 top: dropdownPosition.top,
@@ -173,21 +229,11 @@ export function ContactSelect({
               }}
             >
               <div className="flex gap-2">
-                <input
+                <Input
                   type="email"
                   value={otherInputValue}
                   onChange={(e) => setOtherInputValue(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      const trimmed = otherInputValue.trim()
-                      if (trimmed) {
-                        setSelectedValue(trimmed)
-                        setOtherInputValue('')
-                        setIsOpen(false)
-                      }
-                    }
-                  }}
+                  onKeyDown={handleOtherKeyDown}
                   placeholder="Enter email address..."
                   maxLength={120}
                   autoFocus
@@ -195,24 +241,14 @@ export function ContactSelect({
                 />
                 <button
                   type="button"
-                  onClick={() => {
-                    const trimmed = otherInputValue.trim()
-                    if (trimmed) {
-                      setSelectedValue(trimmed)
-                      setOtherInputValue('')
-                      setIsOpen(false)
-                    }
-                  }}
+                  onClick={handleAddCustom}
                   className="h-9 px-3 text-sm text-[var(--color-text-on-primary)] bg-[var(--color-primary)] rounded hover:bg-[var(--color-primary-hover)] transition-colors"
                 >
                   Add
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setOtherInputValue('')
-                    setIsOpen(false)
-                  }}
+                  onClick={handleCloseOther}
                   className="h-9 px-3 text-sm text-[var(--color-text-muted)] bg-[var(--color-bg-hover)] border border-[var(--color-border)] rounded hover:bg-[var(--color-bg-active)] transition-colors"
                 >
                   Cancel

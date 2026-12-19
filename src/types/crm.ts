@@ -2,7 +2,11 @@
 // eventual Prisma query results can be mapped into these shapes with
 // minimal translation. See src/services/{lead,company,contact,deal}.service.ts.
 
-export type LeadStatus = 'NEW' | 'CONTACTED' | 'QUALIFIED' | 'PROPOSAL' | 'NEGOTIATION' | 'WON' | 'LOST'
+export type DealStage = 'NEW' | 'INTRODUCTION' | 'PROJECT_OPPORTUNITY' | 'REQUESTED' | 'IN_PROCESS' | 'APPROVED' | 'WON' | 'LOST'
+export type DealPriority = 'LOW' | 'MEDIUM' | 'HIGH'
+
+// Lead uses the same stages as Deal since a deal IS the lead
+export type LeadStatus = DealStage
 
 export type Segment = 'NUTRACEUTICAL' | 'PHARMACEUTICAL' | 'COSMETICS' | 'FUNCTIONAL' | 'OTHER'
 
@@ -85,12 +89,9 @@ export interface Contact {
    owner: string
    ownerInitials: string
    status: 'ACTIVE' | 'INACTIVE'
-   segment: string | null
-   lastActivityAt: string
+    segment: string | null
+    lastActivityAt: string
 }
-
-export type DealStage = 'NEW' | 'INTRODUCTION' | 'PROJECT_OPPORTUNITY' | 'REQUESTED' | 'IN_PROCESS' | 'APPROVED' | 'WON' | 'LOST'
-export type DealPriority = 'LOW' | 'MEDIUM' | 'HIGH'
 
 export interface Deal {
   id: string
@@ -135,4 +136,22 @@ export interface Deal {
   customProductNames: string[]
   createdAt: string
   lastActivityAt: string
+  segment: string | null
+  location: string | null
+  competitorDetails: string | null
+  specsUrl: string | null
+  branch: string | null
+  inProcessSubStatus: string | null
+  subStatus: string | null
+  score: number
+  notes: string | null
+  // Core form fields
+  qtyYr: number | null
+  uom: string | null
+  pricePerQty: number | null
+  projectType: string | null
+  customProjectType: string | null
+  purposeOfProject: string | null
+  customPurpose: string | null
+  customApplication: string | null
 }

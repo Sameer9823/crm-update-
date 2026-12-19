@@ -16,10 +16,9 @@ import {
 } from './sheet-import'
 import { isStandardProduct } from '@/lib/products'
 import { APPLICATION_OPTIONS, APPLICATION_OTHER } from './lead-dropdown-options'
-import { mapOldStageToNew } from '@/lib/deal-pipeline'
 import type { DealStage } from '@/types/crm'
 
-const DEAL_STAGE_IDS = ['SUSPECT', 'PROSPECT', 'APPROACH_ANALYSE', 'NEGOTIATE', 'CLOSE', 'ORDER', 'PAYMENT', 'LOST']
+const DEAL_STAGE_IDS = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST']
 
 // ---------------------------------------------------------------------------
 // Types
@@ -48,9 +47,9 @@ export interface LeadImportRow {
   source?: string
   segment?: string
   status?: string
-  /** Pipeline stage the row lands in. Deals absorb leads, so the sheet's
-   *  Status/Stage column maps straight onto the deal funnel; anything blank or
-   *  unrecognised enters at SUSPECT, the top of the pipeline. */
+   /** Pipeline stage the row lands in. Deals absorb leads, so the sheet's
+    *  Status/Stage column maps straight onto the deal funnel; anything blank or
+    *  unrecognised enters at NEW, the top of the pipeline. */
   stage?: DealStage
   notes?: string
   /** Optional deal value. Absent or blank means zero — never guessed. */
@@ -150,9 +149,9 @@ function clean(value: string | undefined | null): string | undefined {
 }
 
 const STATUS_MAP: Record<string, string> = {
-  open: 'CONTACTED',
-  hold: 'CONTACTED',
-  active: 'CONTACTED',
+  open: 'INTRODUCTION',
+  hold: 'INTRODUCTION',
+  active: 'INTRODUCTION',
   close: 'LOST',
   closed: 'LOST',
 }
@@ -160,23 +159,20 @@ const STATUS_MAP: Record<string, string> = {
 function mapStatus(raw: string | undefined): string | undefined {
   if (!raw) return undefined
   const upper = raw.trim().toUpperCase()
-  if (['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION', 'WON', 'LOST'].includes(upper)) return upper
+  if (['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST'].includes(upper)) return upper
   const mapped = STATUS_MAP[raw.trim().toLowerCase()]
   return mapped || upper
 }
 
 /**
- * Sheet status -> pipeline stage. The old lead statuses and the deal stages
- * line up one-to-one (see mapOldStageToNew), and a sheet that already speaks
- * in deal stages is passed through. Anything missing or unrecognised becomes
- * SUSPECT rather than being dropped, so a new enquiry always enters the
- * pipeline at the top instead of failing to import.
+ * Sheet status -> pipeline stage. Since leads now use the same stages as deals,
+ * we just validate against the new deal stages.
  */
 function mapStage(status: string | undefined): DealStage {
-  if (!status) return 'SUSPECT'
+  if (!status) return 'NEW'
   const upper = status.trim().toUpperCase()
   if (DEAL_STAGE_IDS.includes(upper)) return upper as DealStage
-  return mapOldStageToNew(upper)
+  return 'NEW'
 }
 
 function mapSegmentFromGrade(grade: string | undefined): string | undefined {

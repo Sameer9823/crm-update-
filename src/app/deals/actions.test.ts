@@ -112,7 +112,7 @@ beforeEach(() => {
     id: 'deal-1',
     name: 'Test Deal',
     value: 1000,
-    stage: 'SUSPECT',
+    stage: 'NEW',
   } as never)
   mockDealUpdate.mockResolvedValue({} as never)
   mockProductCount.mockResolvedValue(0)
@@ -206,13 +206,13 @@ describe('createDealAction', () => {
 
 describe('updateDealAction', () => {
   beforeEach(() => {
-    mockDealFindFirst.mockResolvedValue({
-      id: 'deal-1',
-      organizationId: 'org-A',
-      ownerId: 'user-1',
-      stage: 'SUSPECT',
-      contactId: null,
-    } as never)
+  mockDealFindFirst.mockResolvedValue({
+    id: 'deal-1',
+    organizationId: 'org-A',
+    ownerId: 'user-1',
+    stage: 'NEW',
+    contactId: null,
+  } as never)
   })
 
   it('creates/links contact when contactName is provided', async () => {
@@ -254,7 +254,7 @@ describe('updateDealAction', () => {
       id: 'deal-1',
       organizationId: 'org-A',
       ownerId: 'user-1',
-      stage: 'SUSPECT',
+      stage: 'NEW',
       contactId: 'contact-preserve',
     } as never)
 
@@ -399,7 +399,7 @@ describe('importDealsAction', () => {
       name: `Deal ${i}`,
       email: `deal${i}@acme.com`,
       company: 'Acme Corp',
-      stage: 'SUSPECT' as const,
+      stage: 'NEW' as const,
     }))
   }
 

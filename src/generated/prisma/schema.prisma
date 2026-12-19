@@ -335,7 +335,7 @@ model Lead {
   email               String?
   phone               String?
   source              String?
-  status              LeadStatus   @default(NEW)
+  status              DealStage    @default(NEW)
   notes               String?
   organizationId      String
   ownerId             String
@@ -519,6 +519,16 @@ model Deal {
   subStatus           DealSubStatus?
   competitorDetails   String?
   specsUrl            String?
+  // Core form fields
+  qtyYr               Decimal?            @db.Decimal(15, 2)
+  uom                 String?
+  pricePerQty         Decimal?            @db.Decimal(15, 2)
+  projectType         String?
+  customProjectType   String?
+  purposeOfProject    String?
+  customPurpose       String?
+  customApplication   String?
+  location            String?
   activities          Activity[]
   company             Company?            @relation(fields: [companyId], references: [id])
   contact             Contact?            @relation(fields: [contactId], references: [id])
@@ -1175,16 +1185,6 @@ enum RoleType {
   HR
   FINANCE
   VIEWER
-}
-
-enum LeadStatus {
-  NEW
-  CONTACTED
-  QUALIFIED
-  PROPOSAL
-  NEGOTIATION
-  WON
-  LOST
 }
 
 enum DealStage {

@@ -199,9 +199,11 @@ export default function DealForm({
     if (state.error) toast.error(state.error)
   }, [state])
 
-  if (state.success && state.createdId) {
-    router.push(`/deals`)
-  }
+  useEffect(() => {
+    if (state.success && state.createdId) {
+      router.push(`/deals`)
+    }
+  }, [state.success, state.createdId, router])
 
   return (
     <form action={formAction} className="space-y-6">

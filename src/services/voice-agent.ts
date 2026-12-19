@@ -157,7 +157,7 @@ export async function getCrmSummaryData(
       where: {
         organizationId: orgId,
         ...filters.ownerFilter,
-        stage: { notIn: ['PAYMENT', 'LOST'] },
+        stage: { notIn: ['WON', 'LOST'] },
       },
       _count: { _all: true },
       _sum: { value: true },

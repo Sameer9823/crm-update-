@@ -98,6 +98,24 @@ function mapDeal(row: DealRow): Deal {
     customProductNames: row.customProductNames ?? [],
     createdAt: row.createdAt.toISOString(),
     lastActivityAt: row.lastActivityAt ? row.lastActivityAt.toISOString().slice(0, 10) : '',
+    segment: row.segment ?? null,
+    location: row.location ?? null,
+    competitorDetails: row.competitorDetails ?? null,
+    specsUrl: row.specsUrl ?? null,
+    branch: row.branch ?? null,
+    inProcessSubStatus: row.inProcessSubStatus ?? null,
+    subStatus: row.subStatus ?? null,
+    score: row.score ?? 0,
+    notes: row.notes ?? null,
+    // Core form fields
+    qtyYr: row.qtyYr ? Number(row.qtyYr) : null,
+    uom: row.uom ?? null,
+    pricePerQty: row.pricePerQty ? Number(row.pricePerQty) : null,
+    projectType: row.projectType ?? null,
+    customProjectType: row.customProjectType ?? null,
+    purposeOfProject: row.purposeOfProject ?? null,
+    customPurpose: row.customPurpose ?? null,
+    customApplication: row.customApplication ?? null,
   }
 }
 
@@ -278,6 +296,22 @@ export interface DealDetail extends Deal {
   remark: string | null
   loaStatus: string | null
   score: number
+  segment: string | null
+  location: string | null
+  competitorDetails: string | null
+  specsUrl: string | null
+  branch: string | null
+  inProcessSubStatus: string | null
+  subStatus: string | null
+  // Core form fields
+  qtyYr: number | null
+  uom: string | null
+  pricePerQty: number | null
+  projectType: string | null
+  customProjectType: string | null
+  purposeOfProject: string | null
+  customPurpose: string | null
+  customApplication: string | null
 }
 
 /** Full record for the deal detail page, org- and scope-restricted. Returns null if not found, not in this org, or outside the caller's visibility scope. */
@@ -344,5 +378,21 @@ export async function getDealById(id: string): Promise<DealDetail | null> {
     nextFollowUp: row.nextFollowUp ? row.nextFollowUp.toISOString().slice(0, 10) : null,
     loaStatus: row.loaStatus ?? null,
     score: row.score ?? 0,
+    segment: row.segment ?? null,
+    location: row.location ?? null,
+    competitorDetails: row.competitorDetails ?? null,
+    specsUrl: row.specsUrl ?? null,
+    branch: row.branch ?? null,
+    inProcessSubStatus: row.inProcessSubStatus ?? null,
+    subStatus: row.subStatus ?? null,
+    // Core form fields
+    qtyYr: row.qtyYr ? Number(row.qtyYr) : null,
+    uom: row.uom ?? null,
+    pricePerQty: row.pricePerQty ? Number(row.pricePerQty) : null,
+    projectType: row.projectType ?? null,
+    customProjectType: row.customProjectType ?? null,
+    purposeOfProject: row.purposeOfProject ?? null,
+    customPurpose: row.customPurpose ?? null,
+    customApplication: row.customApplication ?? null,
   }
 }

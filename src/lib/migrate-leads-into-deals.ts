@@ -8,7 +8,7 @@ import type { DealStage } from '@/types/crm'
  *
  * Deals and leads are the same record now — the Deal row carries every field
  * the lead form collected — so each old lead becomes a deal carrying its own
- * data across, entering the pipeline at SUSPECT (or the stage its old status
+ * data across, entering the pipeline at NEW (or the stage its old status
  * maps to). `Deal.leadId` points back at the source lead, which is how
  * `/leads/{id}` links still resolve.
  *

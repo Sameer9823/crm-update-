@@ -18,13 +18,13 @@ import { MailLink } from '@/components/ui/mail-link'
 import { DEAL_PIPELINE_STAGES, getStageLabel } from '@/lib/deal-pipeline'
 
 const STAGE_VARIANT: Record<DealStage, BadgeVariant> = {
-  SUSPECT: 'info',
-  PROSPECT: 'neutral',
-  APPROACH_ANALYSE: 'warning',
-  NEGOTIATE: 'warning',
-  CLOSE: 'success',
-  ORDER: 'info',
-  PAYMENT: 'success',
+  NEW: 'info',
+  INTRODUCTION: 'neutral',
+  PROJECT_OPPORTUNITY: 'warning',
+  REQUESTED: 'warning',
+  IN_PROCESS: 'success',
+  APPROVED: 'info',
+  WON: 'success',
   LOST: 'danger',
 }
 

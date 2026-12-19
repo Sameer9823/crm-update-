@@ -277,19 +277,6 @@ export const RoleType: {
 export type RoleType = (typeof RoleType)[keyof typeof RoleType]
 
 
-export const LeadStatus: {
-  NEW: 'NEW',
-  CONTACTED: 'CONTACTED',
-  QUALIFIED: 'QUALIFIED',
-  PROPOSAL: 'PROPOSAL',
-  NEGOTIATION: 'NEGOTIATION',
-  WON: 'WON',
-  LOST: 'LOST'
-};
-
-export type LeadStatus = (typeof LeadStatus)[keyof typeof LeadStatus]
-
-
 export const DealStage: {
   NEW: 'NEW',
   INTRODUCTION: 'INTRODUCTION',
@@ -433,10 +420,6 @@ export const UserStatus: typeof $Enums.UserStatus
 export type RoleType = $Enums.RoleType
 
 export const RoleType: typeof $Enums.RoleType
-
-export type LeadStatus = $Enums.LeadStatus
-
-export const LeadStatus: typeof $Enums.LeadStatus
 
 export type DealStage = $Enums.DealStage
 
@@ -24789,7 +24772,7 @@ export namespace Prisma {
     email: string | null
     phone: string | null
     source: string | null
-    status: $Enums.LeadStatus | null
+    status: $Enums.DealStage | null
     notes: string | null
     organizationId: string | null
     ownerId: string | null
@@ -24828,7 +24811,7 @@ export namespace Prisma {
     email: string | null
     phone: string | null
     source: string | null
-    status: $Enums.LeadStatus | null
+    status: $Enums.DealStage | null
     notes: string | null
     organizationId: string | null
     ownerId: string | null
@@ -25102,7 +25085,7 @@ export namespace Prisma {
     email: string | null
     phone: string | null
     source: string | null
-    status: $Enums.LeadStatus
+    status: $Enums.DealStage
     notes: string | null
     organizationId: string
     ownerId: string
@@ -25375,7 +25358,7 @@ export namespace Prisma {
       email: string | null
       phone: string | null
       source: string | null
-      status: $Enums.LeadStatus
+      status: $Enums.DealStage
       notes: string | null
       organizationId: string
       ownerId: string
@@ -25843,7 +25826,7 @@ export namespace Prisma {
     readonly email: FieldRef<"Lead", 'String'>
     readonly phone: FieldRef<"Lead", 'String'>
     readonly source: FieldRef<"Lead", 'String'>
-    readonly status: FieldRef<"Lead", 'LeadStatus'>
+    readonly status: FieldRef<"Lead", 'DealStage'>
     readonly notes: FieldRef<"Lead", 'String'>
     readonly organizationId: FieldRef<"Lead", 'String'>
     readonly ownerId: FieldRef<"Lead", 'String'>
@@ -29372,12 +29355,16 @@ export namespace Prisma {
     value: Decimal | null
     probability: number | null
     score: number | null
+    qtyYr: Decimal | null
+    pricePerQty: Decimal | null
   }
 
   export type DealSumAggregateOutputType = {
     value: Decimal | null
     probability: number | null
     score: number | null
+    qtyYr: Decimal | null
+    pricePerQty: Decimal | null
   }
 
   export type DealMinAggregateOutputType = {
@@ -29434,6 +29421,15 @@ export namespace Prisma {
     subStatus: $Enums.DealSubStatus | null
     competitorDetails: string | null
     specsUrl: string | null
+    qtyYr: Decimal | null
+    uom: string | null
+    pricePerQty: Decimal | null
+    projectType: string | null
+    customProjectType: string | null
+    purposeOfProject: string | null
+    customPurpose: string | null
+    customApplication: string | null
+    location: string | null
   }
 
   export type DealMaxAggregateOutputType = {
@@ -29490,6 +29486,15 @@ export namespace Prisma {
     subStatus: $Enums.DealSubStatus | null
     competitorDetails: string | null
     specsUrl: string | null
+    qtyYr: Decimal | null
+    uom: string | null
+    pricePerQty: Decimal | null
+    projectType: string | null
+    customProjectType: string | null
+    purposeOfProject: string | null
+    customPurpose: string | null
+    customApplication: string | null
+    location: string | null
   }
 
   export type DealCountAggregateOutputType = {
@@ -29548,6 +29553,15 @@ export namespace Prisma {
     subStatus: number
     competitorDetails: number
     specsUrl: number
+    qtyYr: number
+    uom: number
+    pricePerQty: number
+    projectType: number
+    customProjectType: number
+    purposeOfProject: number
+    customPurpose: number
+    customApplication: number
+    location: number
     _all: number
   }
 
@@ -29556,12 +29570,16 @@ export namespace Prisma {
     value?: true
     probability?: true
     score?: true
+    qtyYr?: true
+    pricePerQty?: true
   }
 
   export type DealSumAggregateInputType = {
     value?: true
     probability?: true
     score?: true
+    qtyYr?: true
+    pricePerQty?: true
   }
 
   export type DealMinAggregateInputType = {
@@ -29618,6 +29636,15 @@ export namespace Prisma {
     subStatus?: true
     competitorDetails?: true
     specsUrl?: true
+    qtyYr?: true
+    uom?: true
+    pricePerQty?: true
+    projectType?: true
+    customProjectType?: true
+    purposeOfProject?: true
+    customPurpose?: true
+    customApplication?: true
+    location?: true
   }
 
   export type DealMaxAggregateInputType = {
@@ -29674,6 +29701,15 @@ export namespace Prisma {
     subStatus?: true
     competitorDetails?: true
     specsUrl?: true
+    qtyYr?: true
+    uom?: true
+    pricePerQty?: true
+    projectType?: true
+    customProjectType?: true
+    purposeOfProject?: true
+    customPurpose?: true
+    customApplication?: true
+    location?: true
   }
 
   export type DealCountAggregateInputType = {
@@ -29732,6 +29768,15 @@ export namespace Prisma {
     subStatus?: true
     competitorDetails?: true
     specsUrl?: true
+    qtyYr?: true
+    uom?: true
+    pricePerQty?: true
+    projectType?: true
+    customProjectType?: true
+    purposeOfProject?: true
+    customPurpose?: true
+    customApplication?: true
+    location?: true
     _all?: true
   }
 
@@ -29877,6 +29922,15 @@ export namespace Prisma {
     subStatus: $Enums.DealSubStatus | null
     competitorDetails: string | null
     specsUrl: string | null
+    qtyYr: Decimal | null
+    uom: string | null
+    pricePerQty: Decimal | null
+    projectType: string | null
+    customProjectType: string | null
+    purposeOfProject: string | null
+    customPurpose: string | null
+    customApplication: string | null
+    location: string | null
     _count: DealCountAggregateOutputType | null
     _avg: DealAvgAggregateOutputType | null
     _sum: DealSumAggregateOutputType | null
@@ -29954,6 +30008,15 @@ export namespace Prisma {
     subStatus?: boolean
     competitorDetails?: boolean
     specsUrl?: boolean
+    qtyYr?: boolean
+    uom?: boolean
+    pricePerQty?: boolean
+    projectType?: boolean
+    customProjectType?: boolean
+    purposeOfProject?: boolean
+    customPurpose?: boolean
+    customApplication?: boolean
+    location?: boolean
     activities?: boolean | Deal$activitiesArgs<ExtArgs>
     company?: boolean | Deal$companyArgs<ExtArgs>
     contact?: boolean | Deal$contactArgs<ExtArgs>
@@ -30025,6 +30088,15 @@ export namespace Prisma {
     subStatus?: boolean
     competitorDetails?: boolean
     specsUrl?: boolean
+    qtyYr?: boolean
+    uom?: boolean
+    pricePerQty?: boolean
+    projectType?: boolean
+    customProjectType?: boolean
+    purposeOfProject?: boolean
+    customPurpose?: boolean
+    customApplication?: boolean
+    location?: boolean
     company?: boolean | Deal$companyArgs<ExtArgs>
     contact?: boolean | Deal$contactArgs<ExtArgs>
     lead?: boolean | Deal$leadArgs<ExtArgs>
@@ -30088,6 +30160,15 @@ export namespace Prisma {
     subStatus?: boolean
     competitorDetails?: boolean
     specsUrl?: boolean
+    qtyYr?: boolean
+    uom?: boolean
+    pricePerQty?: boolean
+    projectType?: boolean
+    customProjectType?: boolean
+    purposeOfProject?: boolean
+    customPurpose?: boolean
+    customApplication?: boolean
+    location?: boolean
     company?: boolean | Deal$companyArgs<ExtArgs>
     contact?: boolean | Deal$contactArgs<ExtArgs>
     lead?: boolean | Deal$leadArgs<ExtArgs>
@@ -30151,9 +30232,18 @@ export namespace Prisma {
     subStatus?: boolean
     competitorDetails?: boolean
     specsUrl?: boolean
+    qtyYr?: boolean
+    uom?: boolean
+    pricePerQty?: boolean
+    projectType?: boolean
+    customProjectType?: boolean
+    purposeOfProject?: boolean
+    customPurpose?: boolean
+    customApplication?: boolean
+    location?: boolean
   }
 
-  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "email" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "branch" | "competitorPdfUrl" | "inProcessSubStatus" | "phone2" | "email2" | "subStatus" | "competitorDetails" | "specsUrl", ExtArgs["result"]["deal"]>
+  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "email" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "branch" | "competitorPdfUrl" | "inProcessSubStatus" | "phone2" | "email2" | "subStatus" | "competitorDetails" | "specsUrl" | "qtyYr" | "uom" | "pricePerQty" | "projectType" | "customProjectType" | "purposeOfProject" | "customPurpose" | "customApplication" | "location", ExtArgs["result"]["deal"]>
   export type DealInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     activities?: boolean | Deal$activitiesArgs<ExtArgs>
     company?: boolean | Deal$companyArgs<ExtArgs>
@@ -30256,6 +30346,15 @@ export namespace Prisma {
       subStatus: $Enums.DealSubStatus | null
       competitorDetails: string | null
       specsUrl: string | null
+      qtyYr: Prisma.Decimal | null
+      uom: string | null
+      pricePerQty: Prisma.Decimal | null
+      projectType: string | null
+      customProjectType: string | null
+      purposeOfProject: string | null
+      customPurpose: string | null
+      customApplication: string | null
+      location: string | null
     }, ExtArgs["result"]["deal"]>
     composites: {}
   }
@@ -30746,6 +30845,15 @@ export namespace Prisma {
     readonly subStatus: FieldRef<"Deal", 'DealSubStatus'>
     readonly competitorDetails: FieldRef<"Deal", 'String'>
     readonly specsUrl: FieldRef<"Deal", 'String'>
+    readonly qtyYr: FieldRef<"Deal", 'Decimal'>
+    readonly uom: FieldRef<"Deal", 'String'>
+    readonly pricePerQty: FieldRef<"Deal", 'Decimal'>
+    readonly projectType: FieldRef<"Deal", 'String'>
+    readonly customProjectType: FieldRef<"Deal", 'String'>
+    readonly purposeOfProject: FieldRef<"Deal", 'String'>
+    readonly customPurpose: FieldRef<"Deal", 'String'>
+    readonly customApplication: FieldRef<"Deal", 'String'>
+    readonly location: FieldRef<"Deal", 'String'>
   }
     
 
@@ -61066,7 +61174,16 @@ export namespace Prisma {
     email2: 'email2',
     subStatus: 'subStatus',
     competitorDetails: 'competitorDetails',
-    specsUrl: 'specsUrl'
+    specsUrl: 'specsUrl',
+    qtyYr: 'qtyYr',
+    uom: 'uom',
+    pricePerQty: 'pricePerQty',
+    projectType: 'projectType',
+    customProjectType: 'customProjectType',
+    purposeOfProject: 'purposeOfProject',
+    customPurpose: 'customPurpose',
+    customApplication: 'customApplication',
+    location: 'location'
   };
 
   export type DealScalarFieldEnum = (typeof DealScalarFieldEnum)[keyof typeof DealScalarFieldEnum]
@@ -61663,16 +61780,16 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'LeadStatus'
+   * Reference to a field of type 'DealStage'
    */
-  export type EnumLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeadStatus'>
+  export type EnumDealStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DealStage'>
     
 
 
   /**
-   * Reference to a field of type 'LeadStatus[]'
+   * Reference to a field of type 'DealStage[]'
    */
-  export type ListEnumLeadStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeadStatus[]'>
+  export type ListEnumDealStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DealStage[]'>
     
 
 
@@ -61687,20 +61804,6 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-    
-
-
-  /**
-   * Reference to a field of type 'DealStage'
-   */
-  export type EnumDealStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DealStage'>
-    
-
-
-  /**
-   * Reference to a field of type 'DealStage[]'
-   */
-  export type ListEnumDealStageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DealStage[]'>
     
 
 
@@ -63221,7 +63324,7 @@ export namespace Prisma {
     email?: StringNullableFilter<"Lead"> | string | null
     phone?: StringNullableFilter<"Lead"> | string | null
     source?: StringNullableFilter<"Lead"> | string | null
-    status?: EnumLeadStatusFilter<"Lead"> | $Enums.LeadStatus
+    status?: EnumDealStageFilter<"Lead"> | $Enums.DealStage
     notes?: StringNullableFilter<"Lead"> | string | null
     organizationId?: StringFilter<"Lead"> | string
     ownerId?: StringFilter<"Lead"> | string
@@ -63320,7 +63423,7 @@ export namespace Prisma {
     email?: StringNullableFilter<"Lead"> | string | null
     phone?: StringNullableFilter<"Lead"> | string | null
     source?: StringNullableFilter<"Lead"> | string | null
-    status?: EnumLeadStatusFilter<"Lead"> | $Enums.LeadStatus
+    status?: EnumDealStageFilter<"Lead"> | $Enums.DealStage
     notes?: StringNullableFilter<"Lead"> | string | null
     organizationId?: StringFilter<"Lead"> | string
     ownerId?: StringFilter<"Lead"> | string
@@ -63415,7 +63518,7 @@ export namespace Prisma {
     email?: StringNullableWithAggregatesFilter<"Lead"> | string | null
     phone?: StringNullableWithAggregatesFilter<"Lead"> | string | null
     source?: StringNullableWithAggregatesFilter<"Lead"> | string | null
-    status?: EnumLeadStatusWithAggregatesFilter<"Lead"> | $Enums.LeadStatus
+    status?: EnumDealStageWithAggregatesFilter<"Lead"> | $Enums.DealStage
     notes?: StringNullableWithAggregatesFilter<"Lead"> | string | null
     organizationId?: StringWithAggregatesFilter<"Lead"> | string
     ownerId?: StringWithAggregatesFilter<"Lead"> | string
@@ -63814,6 +63917,15 @@ export namespace Prisma {
     subStatus?: EnumDealSubStatusNullableFilter<"Deal"> | $Enums.DealSubStatus | null
     competitorDetails?: StringNullableFilter<"Deal"> | string | null
     specsUrl?: StringNullableFilter<"Deal"> | string | null
+    qtyYr?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
+    uom?: StringNullableFilter<"Deal"> | string | null
+    pricePerQty?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
+    projectType?: StringNullableFilter<"Deal"> | string | null
+    customProjectType?: StringNullableFilter<"Deal"> | string | null
+    purposeOfProject?: StringNullableFilter<"Deal"> | string | null
+    customPurpose?: StringNullableFilter<"Deal"> | string | null
+    customApplication?: StringNullableFilter<"Deal"> | string | null
+    location?: StringNullableFilter<"Deal"> | string | null
     activities?: ActivityListRelationFilter
     company?: XOR<CompanyNullableScalarRelationFilter, CompanyWhereInput> | null
     contact?: XOR<ContactNullableScalarRelationFilter, ContactWhereInput> | null
@@ -63884,6 +63996,15 @@ export namespace Prisma {
     subStatus?: SortOrderInput | SortOrder
     competitorDetails?: SortOrderInput | SortOrder
     specsUrl?: SortOrderInput | SortOrder
+    qtyYr?: SortOrderInput | SortOrder
+    uom?: SortOrderInput | SortOrder
+    pricePerQty?: SortOrderInput | SortOrder
+    projectType?: SortOrderInput | SortOrder
+    customProjectType?: SortOrderInput | SortOrder
+    purposeOfProject?: SortOrderInput | SortOrder
+    customPurpose?: SortOrderInput | SortOrder
+    customApplication?: SortOrderInput | SortOrder
+    location?: SortOrderInput | SortOrder
     activities?: ActivityOrderByRelationAggregateInput
     company?: CompanyOrderByWithRelationInput
     contact?: ContactOrderByWithRelationInput
@@ -63957,6 +64078,15 @@ export namespace Prisma {
     subStatus?: EnumDealSubStatusNullableFilter<"Deal"> | $Enums.DealSubStatus | null
     competitorDetails?: StringNullableFilter<"Deal"> | string | null
     specsUrl?: StringNullableFilter<"Deal"> | string | null
+    qtyYr?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
+    uom?: StringNullableFilter<"Deal"> | string | null
+    pricePerQty?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
+    projectType?: StringNullableFilter<"Deal"> | string | null
+    customProjectType?: StringNullableFilter<"Deal"> | string | null
+    purposeOfProject?: StringNullableFilter<"Deal"> | string | null
+    customPurpose?: StringNullableFilter<"Deal"> | string | null
+    customApplication?: StringNullableFilter<"Deal"> | string | null
+    location?: StringNullableFilter<"Deal"> | string | null
     activities?: ActivityListRelationFilter
     company?: XOR<CompanyNullableScalarRelationFilter, CompanyWhereInput> | null
     contact?: XOR<ContactNullableScalarRelationFilter, ContactWhereInput> | null
@@ -64027,6 +64157,15 @@ export namespace Prisma {
     subStatus?: SortOrderInput | SortOrder
     competitorDetails?: SortOrderInput | SortOrder
     specsUrl?: SortOrderInput | SortOrder
+    qtyYr?: SortOrderInput | SortOrder
+    uom?: SortOrderInput | SortOrder
+    pricePerQty?: SortOrderInput | SortOrder
+    projectType?: SortOrderInput | SortOrder
+    customProjectType?: SortOrderInput | SortOrder
+    purposeOfProject?: SortOrderInput | SortOrder
+    customPurpose?: SortOrderInput | SortOrder
+    customApplication?: SortOrderInput | SortOrder
+    location?: SortOrderInput | SortOrder
     _count?: DealCountOrderByAggregateInput
     _avg?: DealAvgOrderByAggregateInput
     _max?: DealMaxOrderByAggregateInput
@@ -64093,6 +64232,15 @@ export namespace Prisma {
     subStatus?: EnumDealSubStatusNullableWithAggregatesFilter<"Deal"> | $Enums.DealSubStatus | null
     competitorDetails?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     specsUrl?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    qtyYr?: DecimalNullableWithAggregatesFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
+    uom?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    pricePerQty?: DecimalNullableWithAggregatesFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
+    projectType?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    customProjectType?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    purposeOfProject?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    customPurpose?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    customApplication?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    location?: StringNullableWithAggregatesFilter<"Deal"> | string | null
   }
 
   export type DealStageHistoryWhereInput = {
@@ -67960,7 +68108,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -68004,7 +68152,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     ownerId: string
@@ -68048,7 +68196,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -68092,7 +68240,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
@@ -68136,7 +68284,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     ownerId: string
@@ -68177,7 +68325,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -68214,7 +68362,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
@@ -68661,6 +68809,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -68731,6 +68888,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -68791,6 +68957,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -68861,6 +69036,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -68926,6 +69110,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
   }
 
   export type DealUpdateManyMutationInput = {
@@ -68979,6 +69172,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type DealUncheckedUpdateManyInput = {
@@ -69037,6 +69239,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type DealStageHistoryCreateInput = {
@@ -72913,11 +73124,11 @@ export namespace Prisma {
     _max?: NestedJsonFilter<$PrismaModel>
   }
 
-  export type EnumLeadStatusFilter<$PrismaModel = never> = {
-    equals?: $Enums.LeadStatus | EnumLeadStatusFieldRefInput<$PrismaModel>
-    in?: $Enums.LeadStatus[] | ListEnumLeadStatusFieldRefInput<$PrismaModel>
-    notIn?: $Enums.LeadStatus[] | ListEnumLeadStatusFieldRefInput<$PrismaModel>
-    not?: NestedEnumLeadStatusFilter<$PrismaModel> | $Enums.LeadStatus
+  export type EnumDealStageFilter<$PrismaModel = never> = {
+    equals?: $Enums.DealStage | EnumDealStageFieldRefInput<$PrismaModel>
+    in?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
+    not?: NestedEnumDealStageFilter<$PrismaModel> | $Enums.DealStage
   }
 
   export type StringNullableListFilter<$PrismaModel = never> = {
@@ -73057,14 +73268,14 @@ export namespace Prisma {
     remark?: SortOrder
   }
 
-  export type EnumLeadStatusWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.LeadStatus | EnumLeadStatusFieldRefInput<$PrismaModel>
-    in?: $Enums.LeadStatus[] | ListEnumLeadStatusFieldRefInput<$PrismaModel>
-    notIn?: $Enums.LeadStatus[] | ListEnumLeadStatusFieldRefInput<$PrismaModel>
-    not?: NestedEnumLeadStatusWithAggregatesFilter<$PrismaModel> | $Enums.LeadStatus
+  export type EnumDealStageWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.DealStage | EnumDealStageFieldRefInput<$PrismaModel>
+    in?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
+    not?: NestedEnumDealStageWithAggregatesFilter<$PrismaModel> | $Enums.DealStage
     _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumLeadStatusFilter<$PrismaModel>
-    _max?: NestedEnumLeadStatusFilter<$PrismaModel>
+    _min?: NestedEnumDealStageFilter<$PrismaModel>
+    _max?: NestedEnumDealStageFilter<$PrismaModel>
   }
 
   export type IntNullableFilter<$PrismaModel = never> = {
@@ -73255,13 +73466,6 @@ export namespace Prisma {
     not?: NestedIntFilter<$PrismaModel> | number
   }
 
-  export type EnumDealStageFilter<$PrismaModel = never> = {
-    equals?: $Enums.DealStage | EnumDealStageFieldRefInput<$PrismaModel>
-    in?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
-    notIn?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
-    not?: NestedEnumDealStageFilter<$PrismaModel> | $Enums.DealStage
-  }
-
   export type EnumPaymentStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.PaymentStatus | EnumPaymentStatusFieldRefInput<$PrismaModel>
     in?: $Enums.PaymentStatus[] | ListEnumPaymentStatusFieldRefInput<$PrismaModel>
@@ -73354,12 +73558,23 @@ export namespace Prisma {
     subStatus?: SortOrder
     competitorDetails?: SortOrder
     specsUrl?: SortOrder
+    qtyYr?: SortOrder
+    uom?: SortOrder
+    pricePerQty?: SortOrder
+    projectType?: SortOrder
+    customProjectType?: SortOrder
+    purposeOfProject?: SortOrder
+    customPurpose?: SortOrder
+    customApplication?: SortOrder
+    location?: SortOrder
   }
 
   export type DealAvgOrderByAggregateInput = {
     value?: SortOrder
     probability?: SortOrder
     score?: SortOrder
+    qtyYr?: SortOrder
+    pricePerQty?: SortOrder
   }
 
   export type DealMaxOrderByAggregateInput = {
@@ -73416,6 +73631,15 @@ export namespace Prisma {
     subStatus?: SortOrder
     competitorDetails?: SortOrder
     specsUrl?: SortOrder
+    qtyYr?: SortOrder
+    uom?: SortOrder
+    pricePerQty?: SortOrder
+    projectType?: SortOrder
+    customProjectType?: SortOrder
+    purposeOfProject?: SortOrder
+    customPurpose?: SortOrder
+    customApplication?: SortOrder
+    location?: SortOrder
   }
 
   export type DealMinOrderByAggregateInput = {
@@ -73472,12 +73696,23 @@ export namespace Prisma {
     subStatus?: SortOrder
     competitorDetails?: SortOrder
     specsUrl?: SortOrder
+    qtyYr?: SortOrder
+    uom?: SortOrder
+    pricePerQty?: SortOrder
+    projectType?: SortOrder
+    customProjectType?: SortOrder
+    purposeOfProject?: SortOrder
+    customPurpose?: SortOrder
+    customApplication?: SortOrder
+    location?: SortOrder
   }
 
   export type DealSumOrderByAggregateInput = {
     value?: SortOrder
     probability?: SortOrder
     score?: SortOrder
+    qtyYr?: SortOrder
+    pricePerQty?: SortOrder
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -73494,16 +73729,6 @@ export namespace Prisma {
     _sum?: NestedIntFilter<$PrismaModel>
     _min?: NestedIntFilter<$PrismaModel>
     _max?: NestedIntFilter<$PrismaModel>
-  }
-
-  export type EnumDealStageWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.DealStage | EnumDealStageFieldRefInput<$PrismaModel>
-    in?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
-    notIn?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
-    not?: NestedEnumDealStageWithAggregatesFilter<$PrismaModel> | $Enums.DealStage
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumDealStageFilter<$PrismaModel>
-    _max?: NestedEnumDealStageFilter<$PrismaModel>
   }
 
   export type EnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -78226,8 +78451,8 @@ export namespace Prisma {
     connect?: FollowUpWhereUniqueInput | FollowUpWhereUniqueInput[]
   }
 
-  export type EnumLeadStatusFieldUpdateOperationsInput = {
-    set?: $Enums.LeadStatus
+  export type EnumDealStageFieldUpdateOperationsInput = {
+    set?: $Enums.DealStage
   }
 
   export type LeadUpdateproductsDiscussedInput = {
@@ -79128,10 +79353,6 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
-  }
-
-  export type EnumDealStageFieldUpdateOperationsInput = {
-    set?: $Enums.DealStage
   }
 
   export type EnumPaymentStatusFieldUpdateOperationsInput = {
@@ -80946,21 +81167,21 @@ export namespace Prisma {
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
-  export type NestedEnumLeadStatusFilter<$PrismaModel = never> = {
-    equals?: $Enums.LeadStatus | EnumLeadStatusFieldRefInput<$PrismaModel>
-    in?: $Enums.LeadStatus[] | ListEnumLeadStatusFieldRefInput<$PrismaModel>
-    notIn?: $Enums.LeadStatus[] | ListEnumLeadStatusFieldRefInput<$PrismaModel>
-    not?: NestedEnumLeadStatusFilter<$PrismaModel> | $Enums.LeadStatus
+  export type NestedEnumDealStageFilter<$PrismaModel = never> = {
+    equals?: $Enums.DealStage | EnumDealStageFieldRefInput<$PrismaModel>
+    in?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
+    not?: NestedEnumDealStageFilter<$PrismaModel> | $Enums.DealStage
   }
 
-  export type NestedEnumLeadStatusWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.LeadStatus | EnumLeadStatusFieldRefInput<$PrismaModel>
-    in?: $Enums.LeadStatus[] | ListEnumLeadStatusFieldRefInput<$PrismaModel>
-    notIn?: $Enums.LeadStatus[] | ListEnumLeadStatusFieldRefInput<$PrismaModel>
-    not?: NestedEnumLeadStatusWithAggregatesFilter<$PrismaModel> | $Enums.LeadStatus
+  export type NestedEnumDealStageWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.DealStage | EnumDealStageFieldRefInput<$PrismaModel>
+    in?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
+    not?: NestedEnumDealStageWithAggregatesFilter<$PrismaModel> | $Enums.DealStage
     _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumLeadStatusFilter<$PrismaModel>
-    _max?: NestedEnumLeadStatusFilter<$PrismaModel>
+    _min?: NestedEnumDealStageFilter<$PrismaModel>
+    _max?: NestedEnumDealStageFilter<$PrismaModel>
   }
 
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -80988,13 +81209,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type NestedEnumDealStageFilter<$PrismaModel = never> = {
-    equals?: $Enums.DealStage | EnumDealStageFieldRefInput<$PrismaModel>
-    in?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
-    notIn?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
-    not?: NestedEnumDealStageFilter<$PrismaModel> | $Enums.DealStage
   }
 
   export type NestedEnumPaymentStatusFilter<$PrismaModel = never> = {
@@ -81043,16 +81257,6 @@ export namespace Prisma {
     gt?: number | FloatFieldRefInput<$PrismaModel>
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
-  }
-
-  export type NestedEnumDealStageWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.DealStage | EnumDealStageFieldRefInput<$PrismaModel>
-    in?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
-    notIn?: $Enums.DealStage[] | ListEnumDealStageFieldRefInput<$PrismaModel>
-    not?: NestedEnumDealStageWithAggregatesFilter<$PrismaModel> | $Enums.DealStage
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumDealStageFilter<$PrismaModel>
-    _max?: NestedEnumDealStageFilter<$PrismaModel>
   }
 
   export type NestedEnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -81681,6 +81885,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -81749,6 +81962,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -82109,7 +82331,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -82152,7 +82374,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     ownerId: string
     companyId?: string | null
@@ -82983,6 +83205,15 @@ export namespace Prisma {
     subStatus?: EnumDealSubStatusNullableFilter<"Deal"> | $Enums.DealSubStatus | null
     competitorDetails?: StringNullableFilter<"Deal"> | string | null
     specsUrl?: StringNullableFilter<"Deal"> | string | null
+    qtyYr?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
+    uom?: StringNullableFilter<"Deal"> | string | null
+    pricePerQty?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
+    projectType?: StringNullableFilter<"Deal"> | string | null
+    customProjectType?: StringNullableFilter<"Deal"> | string | null
+    purposeOfProject?: StringNullableFilter<"Deal"> | string | null
+    customPurpose?: StringNullableFilter<"Deal"> | string | null
+    customApplication?: StringNullableFilter<"Deal"> | string | null
+    location?: StringNullableFilter<"Deal"> | string | null
   }
 
   export type DealItemUpsertWithWhereUniqueWithoutOrganizationInput = {
@@ -83308,7 +83539,7 @@ export namespace Prisma {
     email?: StringNullableFilter<"Lead"> | string | null
     phone?: StringNullableFilter<"Lead"> | string | null
     source?: StringNullableFilter<"Lead"> | string | null
-    status?: EnumLeadStatusFilter<"Lead"> | $Enums.LeadStatus
+    status?: EnumDealStageFilter<"Lead"> | $Enums.DealStage
     notes?: StringNullableFilter<"Lead"> | string | null
     organizationId?: StringFilter<"Lead"> | string
     ownerId?: StringFilter<"Lead"> | string
@@ -84103,6 +84334,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -84171,6 +84411,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -84461,7 +84710,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -84504,7 +84753,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     companyId?: string | null
@@ -89988,6 +90237,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -90056,6 +90314,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -91174,6 +91441,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     contact?: ContactCreateNestedOneWithoutDealsInput
     lead?: LeadCreateNestedOneWithoutDealsInput
@@ -91242,6 +91518,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -91398,7 +91683,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -91441,7 +91726,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     ownerId: string
@@ -92247,6 +92532,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     lead?: LeadCreateNestedOneWithoutDealsInput
@@ -92315,6 +92609,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -92437,7 +92740,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -92480,7 +92783,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     ownerId: string
@@ -93048,7 +93351,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -93091,7 +93394,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     ownerId: string
@@ -93774,7 +94077,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -93817,7 +94120,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
@@ -94238,6 +94541,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -94307,6 +94619,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -94578,6 +94899,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -94647,6 +94977,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -94914,6 +95253,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -94983,6 +95331,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
@@ -95202,6 +95559,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -95271,6 +95637,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
@@ -96769,6 +97144,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
     lead?: LeadCreateNestedOneWithoutDealsInput
@@ -96838,6 +97222,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
@@ -96858,7 +97251,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -96901,7 +97294,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     ownerId: string
@@ -97340,6 +97733,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
     lead?: LeadUpdateOneWithoutDealsNestedInput
@@ -97409,6 +97811,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
@@ -97435,7 +97846,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -97478,7 +97889,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
@@ -98252,6 +98663,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -98321,6 +98741,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -98341,7 +98770,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -98384,7 +98813,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     ownerId: string
@@ -98817,6 +99246,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -98886,6 +99324,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -98912,7 +99359,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -98955,7 +99402,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
@@ -99509,6 +99956,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -99578,6 +100034,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -100043,6 +100508,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -100112,6 +100586,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -104375,6 +104858,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -104444,6 +104936,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
@@ -104620,6 +105121,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -104689,6 +105199,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
@@ -104855,6 +105374,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityCreateNestedManyWithoutDealInput
     company?: CompanyCreateNestedOneWithoutDealsInput
     contact?: ContactCreateNestedOneWithoutDealsInput
@@ -104924,6 +105452,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
     activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
@@ -105037,6 +105574,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -105106,6 +105652,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -105541,6 +106096,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
   }
 
   export type DealItemCreateManyOrganizationInput = {
@@ -105667,7 +106231,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     ownerId: string
     companyId?: string | null
@@ -106293,6 +106857,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -106361,6 +106934,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -106425,6 +107007,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type DealItemUpdateWithoutOrganizationInput = {
@@ -106795,7 +107386,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -106838,7 +107429,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -106881,7 +107472,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -107565,6 +108156,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
   }
 
   export type DealEmailCreateManyUserInput = {
@@ -107667,7 +108267,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     companyId?: string | null
@@ -108347,6 +108947,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -108415,6 +109024,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -108479,6 +109097,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type DealEmailUpdateWithoutUserInput = {
@@ -108775,7 +109402,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108818,7 +109445,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -108861,7 +109488,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -109836,6 +110463,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
   }
 
   export type FollowUpCreateManyLeadInput = {
@@ -109945,6 +110581,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
@@ -110013,6 +110658,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -110077,6 +110731,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type FollowUpUpdateWithoutLeadInput = {
@@ -110220,6 +110883,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
   }
 
   export type FieldVisitCreateManyCompanyInput = {
@@ -110277,7 +110949,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     ownerId: string
@@ -110510,6 +111182,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     contact?: ContactUpdateOneWithoutDealsNestedInput
     lead?: LeadUpdateOneWithoutDealsNestedInput
@@ -110578,6 +111259,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -110642,6 +111332,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type FieldVisitUpdateWithoutCompanyInput = {
@@ -110799,7 +111498,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110842,7 +111541,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
@@ -110885,7 +111584,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
@@ -111088,6 +111787,15 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    uom?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    customProjectType?: string | null
+    purposeOfProject?: string | null
+    customPurpose?: string | null
+    customApplication?: string | null
+    location?: string | null
   }
 
   export type FieldVisitCreateManyContactInput = {
@@ -111133,7 +111841,7 @@ export namespace Prisma {
     email?: string | null
     phone?: string | null
     source?: string | null
-    status?: $Enums.LeadStatus
+    status?: $Enums.DealStage
     notes?: string | null
     organizationId: string
     ownerId: string
@@ -111256,6 +111964,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUpdateManyWithoutDealNestedInput
     company?: CompanyUpdateOneWithoutDealsNestedInput
     lead?: LeadUpdateOneWithoutDealsNestedInput
@@ -111324,6 +112041,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
@@ -111388,6 +112114,15 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type FieldVisitUpdateWithoutContactInput = {
@@ -111509,7 +112244,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111552,7 +112287,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
@@ -111595,7 +112330,7 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     source?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumLeadStatusFieldUpdateOperationsInput | $Enums.LeadStatus
+    status?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string

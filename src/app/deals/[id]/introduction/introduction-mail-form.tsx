@@ -20,19 +20,36 @@ import type { DealDetail } from '@/services/deal.service'
 
 interface IntroductionMailFormProps {
   deal: any
+  contacts: { id: string; name: string; email: string; companyId: string | null }[]
+  companies: { id: string; name: string }[]
+  dealCompanyId: string | null
+  dealCompanyName: string
 }
 
-export function IntroductionMailForm({ deal }: IntroductionMailFormProps) {
+export function IntroductionMailForm({ deal, contacts, companies, dealCompanyId, dealCompanyName }: IntroductionMailFormProps) {
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSavingDraft, setIsSavingDraft] = useState(false)
 
-  // Form state
-  const [customerId, setCustomerId] = useState(deal.companyId ?? '')
-  const [customerName] = useState(deal.company ?? '')
+  // Use deal's direct contact fields (from deal creation form)
+  // These are stored on the deal row: contactPerson, email, phone, designation
+  const dealContactName = deal.contactPerson ?? ''
+  const dealContactEmail = deal.contactEmail ?? deal.email ?? ''
+  const dealContactPhone = deal.phone ?? ''
+  const dealContactDesignation = deal.designation ?? ''
+
+  // Also try to find matching contact in contacts table for dropdown selection
+  const matchedContact = contacts.find(c => c.email.toLowerCase() === dealContactEmail.toLowerCase())
+
+  // Form state - pre-populate from deal data
+  // customerName is used for CompanySelect (expects company name)
+  // customerCompanyId is used for ContactSelect filtering (expects company ID)
+  const [customerName, setCustomerName] = useState(dealCompanyName ?? deal.company ?? '')
+  const [customerCompanyId, setCustomerCompanyId] = useState(dealCompanyId ?? '')
   const [opportunityName] = useState(deal.name)
-  const [contactId, setContactId] = useState(deal.contactId ?? '')
-  const [toContacts, setToContacts] = useState<string[]>(deal.contactEmail ? [deal.contactEmail] : [])
+  // Use deal's contact email as default, fallback to matched contact email
+  const [contactId, setContactId] = useState(dealContactEmail || (matchedContact?.email ?? ''))
+  const [toContacts, setToContacts] = useState<string[]>(dealContactEmail ? [dealContactEmail] : (matchedContact?.email ? [matchedContact.email] : []))
   const [ccContacts, setCcContacts] = useState<string[]>([])
   const [comments, setComments] = useState('')
   const [emailContent, setEmailContent] = useState('')
@@ -44,6 +61,18 @@ export function IntroductionMailForm({ deal }: IntroductionMailFormProps) {
     type: 'application/pdf',
     url: item.product?.specsUrl ?? '',
   })) ?? [])
+
+  // Update customerCompanyId when customerName changes (find matching company)
+  useEffect(() => {
+    if (customerName) {
+      const company = companies.find(c => c.name.toLowerCase() === customerName.toLowerCase())
+      if (company) {
+        setCustomerCompanyId(company.id)
+      }
+    } else {
+      setCustomerCompanyId('')
+    }
+  }, [customerName, companies])
 
   // Load email template on mount
   useEffect(() => {
@@ -67,7 +96,7 @@ Best regards,
   const renderEmailContent = (content: string) => {
     return content
       .replace(/{{CustomerName}}/g, deal.company ?? '')
-      .replace(/{{ContactName}}/g, deal.contact ?? '')
+      .replace(/{{ContactName}}/g, dealContactName || (deal.contact ?? ''))
       .replace(/{{OpportunityName}}/g, deal.name)
       .replace(/{{ProductName}}/g, deal.items?.map((i: any) => i.productName).join(', ') ?? '')
       .replace(/{{SalespersonName}}/g, deal.owner?.name ?? '')
@@ -103,12 +132,13 @@ Best regards,
   }
 
   const validateForm = () => {
-    if (!customerId) {
+    if (!customerName) {
       toast.error('Please select a customer')
       return false
     }
-    if (!contactId) {
-      toast.error('Please select a contact')
+    // Accept either selected contact from dropdown OR deal's direct contact email
+    if (!contactId && !dealContactEmail) {
+      toast.error('Please select a contact or ensure deal has a contact email')
       return false
     }
     if (toContacts.length === 0) {
@@ -177,10 +207,10 @@ Best regards,
             <div className="space-y-1.5">
               <Label className="text-sm text-[var(--color-text-muted)]">Customer Name <span className="text-[var(--color-danger)]">*</span></Label>
               <CompanySelect
-                companies={[]}
-                defaultValue={customerId}
+                companies={companies}
+                defaultValue={customerName}
                 placeholder="Select customer"
-                onChange={setCustomerId}
+                onChange={setCustomerName}
               />
             </div>
 
@@ -191,10 +221,26 @@ Best regards,
 
             <div className="space-y-1.5">
               <Label className="text-sm text-[var(--color-text-muted)]">Contact Name <span className="text-[var(--color-danger)]">*</span></Label>
+              {/* Display deal's direct contact info (from deal creation form) */}
+              {dealContactName && (
+                <div className="mb-2 p-3 bg-[var(--color-bg-hover)] rounded-lg border border-[var(--color-border)]">
+                  <p className="text-sm font-medium text-[var(--color-text-main)]">{dealContactName}</p>
+                  {dealContactDesignation && (
+                    <p className="text-xs text-[var(--color-text-muted)]">{dealContactDesignation}</p>
+                  )}
+                  {dealContactEmail && (
+                    <p className="text-xs text-[var(--color-primary)]">{dealContactEmail}</p>
+                  )}
+                  {dealContactPhone && (
+                    <p className="text-xs text-[var(--color-text-muted)]">{dealContactPhone}</p>
+                  )}
+                </div>
+              )}
               <ContactSelect
-                companyId={customerId}
+                contacts={contacts}
+                companyId={customerCompanyId}
                 defaultValue={contactId}
-                placeholder="Select contact"
+                placeholder="Select contact from directory (optional)"
                 onChange={setContactId}
                 onContactSelect={(contact) => handleToContactSelect(contact.email)}
               />
@@ -222,7 +268,8 @@ Best regards,
           <div className="space-y-1.5">
             <Label className="text-sm text-[var(--color-text-muted)]">Mail To <span className="text-[var(--color-danger)]">*</span></Label>
             <ContactSelect
-              companyId={customerId}
+              contacts={contacts}
+              companyId={customerCompanyId}
               defaultValue={toContacts[0]}
               placeholder="Select primary contact"
               onChange={handleToContactSelect}
@@ -246,7 +293,8 @@ Best regards,
           <div className="space-y-1.5">
             <Label className="text-sm text-[var(--color-text-muted)]">Mail CC (Optional)</Label>
             <ContactSelect
-              companyId={customerId}
+              contacts={contacts}
+              companyId={customerCompanyId}
               placeholder="Add CC recipients"
               onChange={handleCcContactSelect}
             />

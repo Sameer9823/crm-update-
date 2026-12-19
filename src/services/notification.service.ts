@@ -318,13 +318,13 @@ export async function notifyDealStageChanged(args: {
   const { organizationId, userId, dealId, dealName, dealValue, currency, fromStage, toStage, changedByName, dealUrl } = args
 
   const stageLabels: Record<string, string> = {
-    SUSPECT: 'SUSPECT',
-    PROSPECT: 'PROSPECT',
-    APPROACH_ANALYSE: 'APPROACH & ANALYSE',
-    NEGOTIATE: 'NEGOTIATE',
-    CLOSE: 'CLOSE',
-    ORDER: 'ORDER',
-    PAYMENT: 'PAYMENT',
+    NEW: 'NEW',
+    INTRODUCTION: 'INTRODUCTION',
+    PROJECT_OPPORTUNITY: 'PROJECT OPPORTUNITY',
+    REQUESTED: 'REQUESTED',
+    IN_PROCESS: 'IN PROCESS',
+    APPROVED: 'APPROVED',
+    WON: 'WON',
     LOST: 'LOST',
   }
 

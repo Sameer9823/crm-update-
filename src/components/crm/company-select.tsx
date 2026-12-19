@@ -13,10 +13,12 @@ export function CompanySelect({
   companies,
   defaultValue = '',
   placeholder = 'Select a company or type a new one',
+  onChange,
 }: {
   companies: { id: string; name: string }[]
   defaultValue?: string
   placeholder?: string
+  onChange?: (value: string) => void
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const [otherInputValue, setOtherInputValue] = useState(defaultValue ?? '')
@@ -60,6 +62,7 @@ export function CompanySelect({
   const handleSelectStandard = (name: string) => {
     setSelectedValue(name)
     setIsOpen(false)
+    onChange?.(name)
   }
 
   const handleAddCustom = () => {
@@ -68,6 +71,7 @@ export function CompanySelect({
     setSelectedValue(trimmed)
     setOtherInputValue('')
     setIsOpen(false)
+    onChange?.(trimmed)
   }
 
   const handleOtherKeyDown = (e: React.KeyboardEvent) => {
@@ -167,6 +171,7 @@ export function CompanySelect({
                         setSelectedValue(trimmed)
                         setOtherInputValue('')
                         setIsOpen(false)
+                        onChange?.(trimmed)
                       }
                     }
                   }}
@@ -183,6 +188,7 @@ export function CompanySelect({
                       setSelectedValue(trimmed)
                       setOtherInputValue('')
                       setIsOpen(false)
+                      onChange?.(trimmed)
                     }
                   }}
                   className="h-9 px-3 text-sm text-[var(--color-text-on-primary)] bg-[var(--color-primary)] rounded hover:bg-[var(--color-primary-hover)] transition-colors"
