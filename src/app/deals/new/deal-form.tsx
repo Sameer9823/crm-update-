@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useActionState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -16,7 +16,6 @@ import { Badge } from '@/components/ui/badge'
 import { ProductDropdown } from '@/components/crm/product-dropdown'
 import { SelectWithOther } from '@/components/crm/select-with-other'
 import { NativeSelect } from '@/components/ui/select'
-import { CompanySelect } from '@/components/crm/company-select'
 import { ContactSelect } from '@/components/crm/contact-select'
 import { RichTextEditor } from '@/components/ui/rich-text-editor'
 import { FileUpload } from '@/components/ui/file-upload'
@@ -201,11 +200,11 @@ export default function DealForm({
   }, [state])
 
   if (state.success && state.createdId) {
-    router.push(`/deals/${state.createdId}`)
+    router.push(`/deals`)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form action={formAction} className="space-y-6">
       <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-5 space-y-4">
         <h2 className="text-sm font-medium text-[var(--color-text-main)]">Pipeline</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -218,12 +217,23 @@ export default function DealForm({
               ))}
             </select>
           </Field>
-          <Field label="Expected close date" error={state.fieldErrors?.expectedClose}>
-            <Input name="expectedClose" type="date" />
-          </Field>
-          <Field label="Company" error={state.fieldErrors?.company}>
-            <CompanySelect companies={companies} />
-          </Field>
+           <Field label="Expected close date" error={state.fieldErrors?.expectedClose}>
+             <Input name="expectedClose" type="date" min={new Date().toISOString().split('T')[0]} />
+           </Field>
+              <Field label="Company" error={state.fieldErrors?.company}>
+              <SelectWithOther
+                name="company"
+                options={[...companies.map(c => c.name), 'Other']}
+                placeholder="Select company"
+                onChange={(value) => {
+                  if (coreEntries.length > 0) {
+                    setCoreEntries(prev => prev.map((entry, i) => 
+                      i === 0 ? { ...entry, name: value } : entry
+                    ))
+                  }
+                }}
+              />
+            </Field>
           <Field label="Source" error={state.fieldErrors?.source}>
             <NativeSelect name="source" defaultValue="Website" placeholder="Select source" error={state.fieldErrors?.source}>
               {SOURCE_OPTIONS.map((s) => (
@@ -235,12 +245,9 @@ export default function DealForm({
           </Field>
           <Field label="Location of Company" error={state.fieldErrors?.companyLocation}>
             <SelectWithOther name="companyLocation" options={LOCATION_OPTIONS} placeholder="Select or type location" />
-          </Field>
-          <Field label="Expected close date" error={state.fieldErrors?.expectedClose}>
-            <Input name="expectedClose" type="date" />
-          </Field>
-          <input type="hidden" name="ownerId" value={currentUser.id} />
-        </div>
+           </Field>
+           <input type="hidden" name="ownerId" value={currentUser.id} />
+         </div>
       </Card>
 
       <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-5 space-y-4">
@@ -272,7 +279,7 @@ export default function DealForm({
                     name={`coreEntries.${entry.id}.productsDiscussed`}
                     defaultValue={entry.productsDiscussed}
                     defaultCustomProductNames={entry.customProductNames}
-                    label="Lead / Deal *"
+                    label="Products Discussed *"
                     required
                     error={state.fieldErrors?.coreEntries?.[entry.id]?.productsDiscussed}
                     placeholder="Select products..."

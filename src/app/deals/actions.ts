@@ -164,13 +164,30 @@ async function replaceDealItems(dealId: string, organizationId: string, lineItem
 export async function createDealAction(_prev: DealFormState, formData: FormData): Promise<DealFormState> {
   await validateCsrf()
   const session = await assertPermission(PERMISSIONS['deals.create'].name)
-  const parsed = dealSchema.safeParse(parseCaptureFormData(formData))
+  
+  // First, parse the form data to get the first core entry ID for error mapping
+  const parsedFormData = parseCaptureFormData(formData)
+  console.log('[createDealAction] parsedFormData:', JSON.stringify(parsedFormData, null, 2))
+  const firstCoreEntryId = Object.keys(parsedFormData).find(key => key.startsWith('coreEntries.'))?.split('.')[1]
+  console.log('[createDealAction] firstCoreEntryId:', firstCoreEntryId)
+  
+  const parsed = dealSchema.safeParse(parsedFormData)
   if (!parsed.success) {
+    console.log('[createDealAction] validation errors:', parsed.error.issues)
     const fieldErrors: Record<string, string> = {}
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] = issue.message
+    for (const issue of parsed.error.issues) {
+      const flatPath = String(issue.path[0])
+      // Map flat schema paths to form's nested paths
+      let formPath = flatPath
+      if (firstCoreEntryId && ['name', 'productsDiscussed', 'segment', 'qtyYr', 'uom', 'pricePerQty', 'projectType', 'purposeOfProject', 'application', 'comments', 'amount'].includes(flatPath)) {
+        formPath = `coreEntries.${firstCoreEntryId}.${flatPath}`
+      }
+      fieldErrors[formPath] = issue.message
+    }
     return { fieldErrors }
   }
   const data = parsed.data
+  console.log('[createDealAction] parsed data:', JSON.stringify(data, null, 2))
   if (!canManageAssignments(session.user)) data.ownerId = session.user.id
 
   const company = data.company?.trim()
@@ -300,10 +317,22 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
 export async function updateDealAction(id: string, _prev: DealFormState, formData: FormData): Promise<DealFormState> {
   await validateCsrf()
   const session = await assertPermission(PERMISSIONS['deals.update'].name)
-  const parsed = dealSchema.safeParse(parseCaptureFormData(formData))
+  
+  // Parse form data first to get first core entry ID for error mapping
+  const parsedFormData = parseCaptureFormData(formData)
+  const firstCoreEntryId = Object.keys(parsedFormData).find(key => key.startsWith('coreEntries.'))?.split('.')[1]
+  
+  const parsed = dealSchema.safeParse(parsedFormData)
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {}
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] = issue.message
+    for (const issue of parsed.error.issues) {
+      const flatPath = String(issue.path[0])
+      let formPath = flatPath
+      if (firstCoreEntryId && ['name', 'productsDiscussed', 'segment', 'qtyYr', 'uom', 'pricePerQty', 'projectType', 'purposeOfProject', 'application', 'comments', 'amount'].includes(flatPath)) {
+        formPath = `coreEntries.${firstCoreEntryId}.${flatPath}`
+      }
+      fieldErrors[formPath] = issue.message
+    }
     return { fieldErrors }
   }
   const data = parsed.data

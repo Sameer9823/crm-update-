@@ -106,7 +106,24 @@ export function toDateOrNull(value: string | undefined): Date | null {
  */
 export function parseCaptureFormData(formData: FormData): Record<string, unknown> {
   const result: Record<string, unknown> = {}
+  const coreEntries: Record<string, Record<string, unknown>> = {}
+  
+  console.log('[parseCaptureFormData] formData entries:')
   for (const [key, value] of formData.entries()) {
+    console.log(`  ${key}: ${value}`)
+    
+    // Handle coreEntries nested fields (e.g., coreEntries.${id}.name)
+    if (key.startsWith('coreEntries.')) {
+      const parts = key.split('.')
+      if (parts.length === 3) {
+        const entryId = parts[1]
+        const fieldName = parts[2]
+        if (!coreEntries[entryId]) coreEntries[entryId] = {}
+        coreEntries[entryId][fieldName] = value
+      }
+      continue
+    }
+    
     if (key.endsWith('[]') || key === 'productsDiscussed' || key === 'productsDiscussedCustom' || key === 'customProductNames') {
       const values = formData.getAll(key).filter((v) => v !== '' && v !== '[]')
       if (values.length > 0) result[key] = values
@@ -124,6 +141,39 @@ export function parseCaptureFormData(formData: FormData): Record<string, unknown
     result.customProductNames = result.productsDiscussedCustom
   }
 
+  // Use the first core entry's data for main deal fields
+  const firstEntry = Object.values(coreEntries)[0]
+  if (firstEntry) {
+    for (const [key, value] of Object.entries(firstEntry)) {
+      if (!(key in result)) {
+        // Map form field names to schema field names
+        const fieldMap: Record<string, string> = {
+          name: 'name',
+          productsDiscussed: 'productsDiscussed',
+          customProductNames: 'customProductNames',
+          segment: 'segment',
+          qtyYr: 'qtyYr',
+          uom: 'uom',
+          pricePerQty: 'pricePerQty',
+          projectType: 'projectType',
+          purposeOfProject: 'purposeOfProject',
+          application: 'application',
+          comments: 'notes',
+          amount: 'value',
+        }
+        const mappedKey = fieldMap[key] || key
+        if (!(mappedKey in result)) {
+          result[mappedKey] = value
+        }
+      }
+    }
+  }
+
+  if (result.productsDiscussedCustom && !result.customProductNames) {
+    result.customProductNames = result.productsDiscussedCustom
+  }
+
+  console.log('[parseCaptureFormData] result:', JSON.stringify(result, null, 2))
   return result
 }
 

@@ -413,7 +413,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     })),
 
     storage: {
-      usedGb: Number((Number(fileSizeAgg._sum.fileSize ?? 0) / 1024 ** 3).toFixed(2)),
+      usedGb: 0,
       totalGb: 100,
     },
 

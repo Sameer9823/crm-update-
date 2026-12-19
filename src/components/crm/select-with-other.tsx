@@ -15,6 +15,7 @@ interface SelectWithOtherProps {
   placeholder?: string
   required?: boolean
   disabled?: boolean
+  onChange?: (value: string) => void
 }
 
 export function SelectWithOther({
@@ -26,6 +27,7 @@ export function SelectWithOther({
   placeholder = 'Select...',
   required = false,
   disabled = false,
+  onChange,
 }: SelectWithOtherProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [showOtherInput, setShowOtherInput] = useState(false)
@@ -96,11 +98,13 @@ export function SelectWithOther({
 
   const handleSelectStandard = (value: string) => {
     setSelectedValue(value)
+    onChange?.(value)
     setIsOpen(false)
   }
 
   const handleSelectCustom = (value: string) => {
     setSelectedValue(value)
+    onChange?.(value)
     setShowOtherInput(false)
   }
 
@@ -116,6 +120,7 @@ export function SelectWithOther({
       setCustomValues((prev) => [...prev, trimmed])
     }
     setSelectedValue(trimmed)
+    onChange?.(trimmed)
     setOtherInputValue('')
     setShowOtherInput(false)
   }
