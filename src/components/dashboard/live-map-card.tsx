@@ -1,0 +1,189 @@
+'use client'
+
+import Link from 'next/link'
+import * as React from 'react'
+import * as maplibregl from 'maplibre-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import { cn } from '@/lib/utils'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import type { LiveVisitMarker } from '@/types/dashboard'
+
+const STATUS_COLOR: Record<LiveVisitMarker['status'], string> = {
+  'In Meeting': 'bg-[var(--color-primary)]',
+  'Checked-in': 'bg-[var(--color-success)]',
+  'On the way': 'bg-[var(--color-info)]',
+  'Checked-out': 'bg-[var(--color-text-muted)]',
+}
+
+// MapLibre raster style — OpenStreetMap tiles, no token needed.
+// Using raster tiles as the primary style to avoid vector tile loading issues
+// that can result in a black/blank map in restricted network environments.
+export const MAP_STYLE = {
+  version: 8 as const,
+  sources: {
+    osm: {
+      type: 'raster' as const,
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      attribution: '© OpenStreetMap contributors',
+    },
+  },
+  layers: [{ id: 'osm', type: 'raster' as const, source: 'osm' }],
+} as unknown as maplibregl.StyleSpecification
+
+function markerColor(status: LiveVisitMarker['status']): string {
+  const map: Record<LiveVisitMarker['status'], string> = {
+    'In Meeting': 'var(--color-primary)',
+    'Checked-in': 'var(--color-success)',
+    'On the way': 'var(--color-info)',
+    'Checked-out': 'var(--color-text-muted)',
+  }
+  return map[status] ?? 'var(--color-info)'
+}
+
+export function LiveMapCard({ markers }: { markers: LiveVisitMarker[] }) {
+  const mapContainerRef = React.useRef<HTMLDivElement>(null)
+  const mapInstanceRef = React.useRef<maplibregl.Map | null>(null)
+  const markersRef = React.useRef<maplibregl.Marker[]>([])
+  const resizeObserverRef = React.useRef<ResizeObserver | null>(null)
+
+  React.useEffect(() => {
+    if (!mapContainerRef.current) return
+    if (mapInstanceRef.current) return
+
+    const firstValid = markers.find(
+      (m) =>
+        typeof m.longitude === 'number' &&
+        typeof m.latitude === 'number' &&
+        !Number.isNaN(m.longitude) &&
+        !Number.isNaN(m.latitude)
+    )
+    const center: [number, number] = firstValid
+      ? [firstValid.longitude, firstValid.latitude]
+      : [72.8777, 19.076]
+
+    const map = new maplibregl.Map({
+      container: mapContainerRef.current,
+      style: MAP_STYLE,
+      center,
+      zoom: markers.length > 1 ? 2 : 4,
+      attributionControl: false,
+      fadeDuration: 0,
+    })
+
+    // Set up ResizeObserver to handle container size changes
+    resizeObserverRef.current = new ResizeObserver(() => {
+      try { mapInstanceRef.current?.resize() } catch {}
+    })
+    resizeObserverRef.current.observe(mapContainerRef.current)
+
+    // Force resize after load and after short delays
+    map.once('load', () => {
+      try { map.resize() } catch {}
+      setTimeout(() => { try { map.resize() } catch {} }, 100)
+      setTimeout(() => { try { map.resize() } catch {} }, 500)
+    })
+
+    mapInstanceRef.current = map
+
+    return () => {
+      if (resizeObserverRef.current) {
+        resizeObserverRef.current.disconnect()
+        resizeObserverRef.current = null
+      }
+      for (const m of markersRef.current) m.remove()
+      markersRef.current = []
+      map.remove()
+      mapInstanceRef.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  React.useEffect(() => {
+    const map = mapInstanceRef.current
+    if (!map) return
+
+    for (const m of markersRef.current) m.remove()
+    markersRef.current = []
+
+    const validMarkers = markers.filter(
+      (m) =>
+        typeof m.longitude === 'number' &&
+        typeof m.latitude === 'number' &&
+        !Number.isNaN(m.longitude) &&
+        !Number.isNaN(m.latitude)
+    )
+    if (validMarkers.length === 0) return
+
+    const bounds = new maplibregl.LngLatBounds()
+    for (const m of validMarkers) {
+      bounds.extend([m.longitude, m.latitude])
+    }
+    if (validMarkers.length > 1) {
+      const center = bounds.getCenter()
+      if (!Number.isNaN(center.lng) && !Number.isNaN(center.lat)) {
+        map.flyTo({ center, zoom: 2 })
+      }
+    }
+
+    for (const m of validMarkers) {
+      const el = document.createElement('div')
+      el.className = 'rounded-full border-2 border-white shadow-lg'
+      el.style.width = '10px'
+      el.style.height = '10px'
+      el.style.backgroundColor = markerColor(m.status)
+
+      const popup = new maplibregl.Popup({ offset: 8, closeButton: false }).setHTML(
+        `<div style="font-family:inherit;font-size:11px;color:#111;line-height:1.4"><strong>${m.name}</strong><br/><span style="color:${markerColor(m.status)};">${m.status}</span></div>`
+      )
+
+      const marker = new maplibregl.Marker({ element: el })
+        .setLngLat([m.longitude, m.latitude])
+        .setPopup(popup)
+        .addTo(map)
+
+      markersRef.current.push(marker)
+    }
+  }, [markers])
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <CardTitle className="text-base font-semibold">Live Visit Map</CardTitle>
+        <Link
+          href="/field-sales/live-map"
+          className="text-sm text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] transition-colors"
+        >
+          View full map
+        </Link>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div className="relative w-full">
+          <div
+            ref={mapContainerRef}
+            className="w-full h-[280px] sm:h-[320px] rounded-none border-0 overflow-hidden"
+            style={{ backgroundColor: 'var(--color-bg-sidebar)' }}
+          />
+          {markers.length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="bg-[var(--color-bg-dropdown)]/90 backdrop-blur-sm border border-[var(--color-border)] rounded-lg px-4 py-2 text-sm text-[var(--color-text-muted)]">
+                No active visits today.
+              </div>
+            </div>
+          )}
+          <div className="absolute top-3 left-3 z-10 space-y-2 max-h-[200px] overflow-y-auto">
+            {markers.map((marker) => (
+              <div key={marker.id} className="flex items-center gap-2 bg-[var(--color-bg-dropdown)]/90 backdrop-blur-sm border border-[var(--color-border)] rounded-lg px-3 py-1.5 text-sm text-[var(--color-text-main)]">
+                <span className={cn('h-2 w-2 rounded-full shrink-0', STATUS_COLOR[marker.status])} />
+                <div className="min-w-0">
+                  <p className="text-[var(--color-text-main)] truncate">{marker.name}</p>
+                  <p className="text-xs text-[var(--color-text-muted)]">{marker.status}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

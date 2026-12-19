@@ -1,0 +1,334 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
+import { Plus, X, Paperclip, Send, Save, X as XIcon } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Label } from '@/components/ui/label'
+import { Separator } from '@/components/ui/separator'
+import { Badge } from '@/components/ui/badge'
+import { CompanySelect } from '@/components/crm/company-select'
+import { ContactSelect } from '@/components/crm/contact-select'
+import { RichTextEditor } from '@/components/ui/rich-text-editor'
+import { FileUpload } from '@/components/ui/file-upload'
+import type { DealDetail } from '@/services/deal.service'
+
+interface IntroductionMailFormProps {
+  deal: any
+}
+
+export function IntroductionMailForm({ deal }: IntroductionMailFormProps) {
+  const router = useRouter()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSavingDraft, setIsSavingDraft] = useState(false)
+
+  // Form state
+  const [customerId, setCustomerId] = useState(deal.companyId ?? '')
+  const [customerName] = useState(deal.company ?? '')
+  const [opportunityName] = useState(deal.name)
+  const [contactId, setContactId] = useState(deal.contactId ?? '')
+  const [toContacts, setToContacts] = useState<string[]>(deal.contactEmail ? [deal.contactEmail] : [])
+  const [ccContacts, setCcContacts] = useState<string[]>([])
+  const [comments, setComments] = useState('')
+  const [emailContent, setEmailContent] = useState('')
+  const [attachments, setAttachments] = useState<File[]>([])
+  const [existingAttachments, setExistingAttachments] = useState<any[]>(deal.items?.map((item: any) => ({
+    id: item.id,
+    name: `${item.productName}.pdf`,
+    size: 0,
+    type: 'application/pdf',
+    url: item.product?.specsUrl ?? '',
+  })) ?? [])
+
+  // Load email template on mount
+  useEffect(() => {
+    const template = `Dear {{ContactName}},
+
+Thank you for your interest in our products. {{SalespersonName}} from {{OrganizationName}} is introducing our product range to {{CustomerName}}.
+
+Opportunity: {{OpportunityName}}
+Product of Interest: {{ProductName}}
+
+We would welcome the opportunity to discuss how our products can meet your requirements. Please feel free to reach out with any questions.
+
+Best regards,
+{{SalespersonName}}
+{{OrganizationName}}`
+
+    setEmailContent(template)
+  }, [])
+
+  // Replace placeholders in email content
+  const renderEmailContent = (content: string) => {
+    return content
+      .replace(/{{CustomerName}}/g, deal.company ?? '')
+      .replace(/{{ContactName}}/g, deal.contact ?? '')
+      .replace(/{{OpportunityName}}/g, deal.name)
+      .replace(/{{ProductName}}/g, deal.items?.map((i: any) => i.productName).join(', ') ?? '')
+      .replace(/{{SalespersonName}}/g, deal.owner?.name ?? '')
+      .replace(/{{OrganizationName}}/g, 'Kawman ExAct')
+  }
+
+  const handleToContactSelect = (email: string) => {
+    setToContacts(prev => [...new Set([...prev, email])])
+  }
+
+  const handleRemoveToContact = (email: string) => {
+    setToContacts(prev => prev.filter(e => e !== email))
+  }
+
+  const handleCcContactSelect = (email: string) => {
+    setCcContacts(prev => [...new Set([...prev, email])])
+  }
+
+  const handleRemoveCcContact = (email: string) => {
+    setCcContacts(prev => prev.filter(e => e !== email))
+  }
+
+  const handleFileUpload = (files: File[]) => {
+    setAttachments(prev => [...prev, ...files])
+  }
+
+  const handleRemoveAttachment = (index: number) => {
+    setAttachments(prev => prev.filter((_, i) => i !== index))
+  }
+
+  const handleRemoveExistingAttachment = (id: string) => {
+    setExistingAttachments(prev => prev.filter(a => a.id !== id))
+  }
+
+  const validateForm = () => {
+    if (!customerId) {
+      toast.error('Please select a customer')
+      return false
+    }
+    if (!contactId) {
+      toast.error('Please select a contact')
+      return false
+    }
+    if (toContacts.length === 0) {
+      toast.error('At least one recipient is required')
+      return false
+    }
+    if (!emailContent.trim()) {
+      toast.error('Email content is required')
+      return false
+    }
+    return true
+  }
+
+  const handleSubmit = async (isDraft = false) => {
+    if (!validateForm()) return
+
+    setIsSubmitting(true)
+    try {
+      const response = await fetch(`/api/deals/${deal.id}/introduction-mail`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: toContacts,
+          cc: ccContacts,
+          comments: comments,
+          customMessage: '',
+          attachmentIds: existingAttachments.map(a => a.id),
+        }),
+      })
+
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Failed to send email')
+
+      toast.success(isDraft ? 'Draft saved successfully' : 'Introduction mail sent successfully')
+      router.push(`/deals/${deal.id}`)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to send email')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleSaveDraft = async () => {
+    if (!validateForm()) return
+
+    setIsSavingDraft(true)
+    try {
+      // For now, just show success - in production, save to a drafts table
+      toast.success('Draft saved successfully')
+    } catch (error) {
+      toast.error('Failed to save draft')
+    } finally {
+      setIsSavingDraft(false)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Customer and Opportunity Details */}
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)]">
+        <div className="p-5 border-b border-[var(--color-border)]">
+          <h3 className="text-sm font-medium text-[var(--color-text-main)]">Customer and Opportunity Details</h3>
+        </div>
+        <div className="p-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-sm text-[var(--color-text-muted)]">Customer Name <span className="text-[var(--color-danger)]">*</span></Label>
+              <CompanySelect
+                companies={[]}
+                defaultValue={customerId}
+                placeholder="Select customer"
+                onChange={setCustomerId}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-sm text-[var(--color-text-muted)]">Opportunity Name <span className="text-[var(--color-danger)]">*</span></Label>
+              <Input value={opportunityName} readOnly className="bg-[var(--color-bg-hover)]" />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-sm text-[var(--color-text-muted)]">Contact Name <span className="text-[var(--color-danger)]">*</span></Label>
+              <ContactSelect
+                companyId={customerId}
+                defaultValue={contactId}
+                placeholder="Select contact"
+                onChange={setContactId}
+                onContactSelect={(contact) => handleToContactSelect(contact.email)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-sm text-[var(--color-text-muted)]">Comments (Optional)</Label>
+              <Textarea
+                value={comments}
+                onChange={e => setComments(e.target.value)}
+                rows={3}
+                placeholder="Additional notes for the introduction..."
+              />
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Email Configuration */}
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)]">
+        <div className="p-5 border-b border-[var(--color-border)]">
+          <h3 className="text-sm font-medium text-[var(--color-text-main)]">Email Configuration</h3>
+        </div>
+        <div className="p-5 space-y-4">
+          <div className="space-y-1.5">
+            <Label className="text-sm text-[var(--color-text-muted)]">Mail To <span className="text-[var(--color-danger)]">*</span></Label>
+            <ContactSelect
+              companyId={customerId}
+              defaultValue={toContacts[0]}
+              placeholder="Select primary contact"
+              onChange={handleToContactSelect}
+            />
+            <div className="flex flex-wrap gap-2 mt-2">
+              {toContacts.map((email, index) => (
+                <Badge key={email} variant="secondary" className="gap-1">
+                  {email}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveToContact(email)}
+                    className="ml-1 hover:text-[var(--color-danger)]"
+                  >
+                    <XIcon className="h-3 w-3" />
+                  </button>
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-sm text-[var(--color-text-muted)]">Mail CC (Optional)</Label>
+            <ContactSelect
+              companyId={customerId}
+              placeholder="Add CC recipients"
+              onChange={handleCcContactSelect}
+            />
+            <div className="flex flex-wrap gap-2 mt-2">
+              {ccContacts.map((email, index) => (
+                <Badge key={email} variant="outline" className="gap-1">
+                  {email}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveCcContact(email)}
+                    className="ml-1 hover:text-[var(--color-danger)]"
+                  >
+                    <XIcon className="h-3 w-3" />
+                  </button>
+                </Badge>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-sm text-[var(--color-text-muted)]">Mail Content <span className="text-[var(--color-danger)]">*</span></Label>
+            <RichTextEditor
+              value={emailContent}
+              onChange={setEmailContent}
+              placeholder="Compose your introduction email..."
+            />
+          </div>
+        </div>
+      </Card>
+
+      {/* Product Documents and Attachments */}
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)]">
+        <div className="p-5 border-b border-[var(--color-border)]">
+          <h3 className="text-sm font-medium text-[var(--color-text-main)]">Product Documents and Attachments</h3>
+        </div>
+        <div className="p-5 space-y-4">
+          <FileUpload
+            onFilesChange={handleFileUpload}
+            acceptedTypes={['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation']}
+            maxFiles={10}
+            maxSizeMB={25}
+            onRemove={handleRemoveAttachment}
+            files={attachments}
+          />
+
+          {existingAttachments.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-[var(--color-text-muted)]">Product Documents</p>
+              <div className="space-y-1">
+                {existingAttachments.map((attachment: any) => (
+                  <div key={attachment.id} className="flex items-center justify-between p-2 bg-[var(--color-bg-hover)] rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <Paperclip className="h-4 w-4 text-[var(--color-text-muted)]" />
+                      <span className="text-sm text-[var(--color-text-main)]">{attachment.name}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveExistingAttachment(attachment.id)}
+                      className="text-[var(--color-text-muted)] hover:text-[var(--color-danger)]"
+                    >
+                      <XIcon className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* Bottom Action Buttons */}
+      <div className="flex justify-end gap-3">
+        <Button variant="ghost" onClick={() => router.push(`/deals/${deal.id}`)}>
+          <XIcon className="h-4 w-4 mr-2" /> Cancel
+        </Button>
+        <Button variant="outline" onClick={handleSaveDraft} disabled={isSavingDraft}>
+          <Save className="h-4 w-4 mr-2" /> Save as Draft
+        </Button>
+        <Button onClick={() => handleSubmit(false)} disabled={isSubmitting}>
+          <Send className="h-4 w-4 mr-2" /> Send Introduction Mail
+        </Button>
+      </div>
+    </div>
+  )
+}

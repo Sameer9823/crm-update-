@@ -1,0 +1,50 @@
+import type { Metadata, Viewport } from 'next'
+import { Manrope } from 'next/font/google'
+import { GeistMono } from 'geist/font/mono'
+import './globals.css'
+import '@/lib/worker-startup'
+import { Providers } from '@/components/providers'
+import { ServiceWorkerRegistration } from '@/components/service-worker-registration'
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-manrope',
+  display: 'swap',
+})
+
+export const metadata: Metadata = {
+  title: 'Kawman ExAct - Enterprise Workspace Platform',
+  description:
+    'Enterprise workspace platform for Kawman ExAct Ingredients Pvt. Ltd. — CRM, field sales, document management, and AI intelligence.',
+  keywords: ['CRM', 'Field Sales', 'Lead Management', 'Deal Tracking', 'Document Management', 'Enterprise Workspace'],
+  authors: [{ name: 'Kawman ExAct Ingredients Pvt. Ltd.' }],
+  manifest: '/manifest.json',
+  icons: { icon: '/icon.svg', apple: '/icon.svg' },
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'Kawman ExAct' },
+  openGraph: {
+    title: 'Kawman ExAct - Enterprise Workspace Platform',
+    description: 'Enterprise workspace platform for Kawman ExAct Ingredients Pvt. Ltd.',
+    type: 'website',
+  },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#08111F',
+  width: 'device-width',
+  initialScale: 1,
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${GeistMono.variable}`}>
+      <body className="font-sans antialiased bg-[var(--color-bg-page)] text-[var(--color-text-main)]">
+        <Providers>{children}</Providers>
+        <ServiceWorkerRegistration />
+      </body>
+    </html>
+  )
+}

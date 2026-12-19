@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* ===== COLOUR TOKENS — Light Theme (default) ===== */
+    --color-bg-page: #FAF7F2;
+    --color-bg-card: #FFFFFF;
+    --color-bg-sidebar: #3D2215;
+    --color-bg-sidebar-hover: #2D1810;
+    --color-bg-sidebar-active: #1F120A;
+    --color-bg-hover: #E8DFD4;
+    --color-bg-active: #D4C8B8;
+    --color-bg-input: #FFFFFF;
+    --color-bg-dropdown: #FFFFFF;
+
+    --color-text-main: #2D1810;
+    --color-text-muted: #6B4E3A;
+    --color-text-sidebar: #F5F1EA;
+    --color-text-on-primary: #FFFFFF;
+    --color-text-link: #6B3F26;
+
+    --color-primary: #5A3420;
+    --color-primary-hover: #452718;
+    --color-primary-active: #3D2215;
+
+    --color-border: #D4C8B8;
+    --color-border-strong: #C4B8A8;
+    --color-border-focus: #6B3F26;
+
+    --color-ring: #6B3F26;
+
+    --color-success: #166534;
+    --color-success-bg: #DCFCE7;
+    --color-success-border: #86EFAC;
+
+    --color-warning: #854D0E;
+    --color-warning-bg: #FEF3C7;
+    --color-warning-border: #FDE68A;
+
+    --color-danger: #991B1B;
+    --color-danger-bg: #FEE2E2;
+    --color-danger-border: #FCA5A5;
+
+    --color-info: #1E40AF;
+    --color-info-bg: #DBEAFE;
+    --color-info-border: #93C5FD;
+
+    --radius-sm: 0.375rem;   /* 6px */
+    --radius-md: 0.5rem;     /* 8px */
+    --radius-lg: 0.75rem;    /* 12px */
+    --radius-xl: 1rem;       /* 16px */
+    --radius-full: 9999px;
+
+    --spacing-1: 0.25rem;    /* 4px */
+    --spacing-2: 0.5rem;     /* 8px */
+    --spacing-3: 0.75rem;    /* 12px */
+    --spacing-4: 1rem;       /* 16px */
+    --spacing-5: 1.25rem;    /* 20px */
+    --spacing-6: 1.5rem;     /* 24px */
+    --spacing-8: 2rem;       /* 32px */
+    --spacing-10: 2.5rem;    /* 40px */
+    --spacing-12: 3rem;      /* 48px */
+
+    /* Table specific */
+    --color-table-header-bg: #5A3420;
+    --color-table-header-text: #F5F1EA;
+    --color-table-row-hover: #E8DFD4;
+    --color-table-row-selected: #D4C8B8;
+}
+
+/* ===== DARK THEME OVERRIDES ===== */
+html.dark {
+  --color-bg-page: #08111F;
+  --color-bg-card: #101D33;
+  --color-bg-sidebar: #0B1F3A;
+  --color-bg-sidebar-hover: #182742;
+  --color-bg-sidebar-active: #24344F;
+  --color-bg-hover: #182742;
+  --color-bg-active: #24344F;
+  --color-bg-input: #0F1A2E;
+  --color-bg-dropdown: #101D33;
+
+  --color-text-main: #F5F1EA;
+  --color-text-muted: #A9B4C6;
+  --color-text-sidebar: #F5F1EA;
+  --color-text-on-primary: #FFFFFF;
+  --color-text-link: #E0B48F;
+
+  --color-primary: #8B5A3C;
+  --color-primary-hover: #7A4E33;
+  --color-primary-active: #9C6A44;
+
+  --color-border: #24344F;
+  --color-border-strong: #2D4261;
+  --color-border-focus: #E0B48F;
+
+  --color-ring: #E0B48F;
+
+  --color-success: #22C55E;
+  --color-success-bg: #064E2A;
+  --color-success-border: #166534;
+
+  --color-warning: #F59E0B;
+  --color-warning-bg: #713F00;
+  --color-warning-border: #854D0E;
+
+  --color-danger: #EF4444;
+  --color-danger-bg: #7F1D1D;
+  --color-danger-border: #991B1B;
+
+  --color-info: #3B82F6;
+  --color-info-bg: #1E3A5F;
+  --color-info-border: #1E40AF;
+
+  --color-table-header-bg: #17294A;
+  --color-table-header-text: #F5F1EA;
+  --color-table-row-hover: #182742;
+  --color-table-row-selected: #24344F;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  body {
+    background-color: var(--color-bg-page);
+    color: var(--color-text-main);
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  /* Native <select> dropdown list — browsers that respect it */
+  select option {
+    background-color: var(--color-bg-dropdown);
+    color: var(--color-text-main);
+  }
+  /* Prevent iOS zoom on focus: ensure 16px minimum */
+  input, select, textarea {
+    font-size: 16px;
+  }
+  @media (min-width: 640px) {
+    input, select, textarea {
+      font-size: 14px;
+    }
+  }
+  /* Focus ring consistent */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: animate-in 0.3s ease-out;
+  }
+
+  @keyframes animate-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-slide-in {
+    animation: slide-in 0.3s ease-out;
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Touch targets: minimum 44px on coarse pointers */
+  @media (pointer: coarse) {
+    button, [role="button"], a {
+      min-height: 44px;
+    }
+    .rdp-day, .rdp-head_cell {
+      min-height: auto;
+    }
+  }
+}
+
+@layer components {
+  /* Card surface */
+  .surface {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .surface-hover:hover {
+    background-color: var(--color-bg-hover);
+  }
+
+  /* Subtle divider */
+  .divider {
+    border-color: var(--color-border);
+  }
+
+  /* react-day-picker — theme-aware */
+  .rdp {
+    --rdp-accent-color: var(--color-primary);
+    --rdp-background-color: var(--color-bg-hover);
+    --rdp-accent-color-dark: var(--color-primary);
+    --rdp-background-color-dark: var(--color-bg-hover);
+    color: var(--color-text-main);
+  }
+  .rdp-caption_label, .rdp-head_cell, .rdp-day {
+    color: var(--color-text-muted);
+  }
+  .rdp-day_selected, .rdp-day_range_start, .rdp-day_range_end {
+    background-color: var(--color-primary) !important;
+    color: var(--color-text-on-primary) !important;
+  }
+  .rdp-day:hover:not(.rdp-day_selected) {
+    background-color: var(--color-bg-hover) !important;
+  }
+  .rdp-button:hover:not([disabled]):not(.rdp-day_selected) {
+    background-color: var(--color-bg-hover);
+  }
+  .rdp-dropdown {
+    background-color: var(--color-bg-dropdown);
+    border: 1px solid var(--color-border);
+  }
+
+  /* Ensure dropdowns never overflow viewport on mobile */
+  [data-radix-popper-content-wrapper] {
+    max-width: calc(100vw - 16px);
+  }
+}

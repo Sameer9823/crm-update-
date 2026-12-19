@@ -1,0 +1,167 @@
+import type { DealStage } from '@/types/crm'
+
+export interface DealPipelineStage {
+  id: DealStage
+  label: string
+  description: string
+  color: string
+  probability: number
+  isFunnel: boolean
+}
+
+export const DEAL_PIPELINE_STAGES: DealPipelineStage[] = [
+  {
+    id: 'NEW',
+    label: 'New',
+    description: 'New lead identified, initial contact not yet made.',
+    color: '#ef4444',
+    probability: 10,
+    isFunnel: true,
+  },
+  {
+    id: 'INTRODUCTION',
+    label: 'Introduction',
+    description: 'First contact made, introducing company and capabilities.',
+    color: '#f97316',
+    probability: 20,
+    isFunnel: true,
+  },
+  {
+    id: 'PROJECT_OPPORTUNITY',
+    label: 'Project Opportunity',
+    description: 'Identified a potential project, gathering requirements.',
+    color: '#eab308',
+    probability: 35,
+    isFunnel: true,
+  },
+  {
+    id: 'REQUESTED',
+    label: 'Requested',
+    description: 'Customer has requested a proposal or quotation.',
+    color: '#84cc16',
+    probability: 50,
+    isFunnel: true,
+  },
+  {
+    id: 'IN_PROCESS',
+    label: 'In Process',
+    description: 'Proposal sent, under evaluation by customer.',
+    color: '#22c55e',
+    probability: 65,
+    isFunnel: true,
+  },
+  {
+    id: 'APPROVED',
+    label: 'Approved',
+    description: 'Proposal approved, finalizing terms and conditions.',
+    color: '#3b82f6',
+    probability: 80,
+    isFunnel: true,
+  },
+  {
+    id: 'WON',
+    label: 'Won',
+    description: 'Deal closed successfully, order received.',
+    color: '#8b5cf6',
+    probability: 100,
+    isFunnel: true,
+  },
+  {
+    id: 'LOST',
+    label: 'Lost',
+    description: 'Opportunity was lost or discontinued.',
+    color: '#6b7280',
+    probability: 0,
+    isFunnel: false,
+  },
+]
+
+export const DEAL_STAGES = DEAL_PIPELINE_STAGES as readonly DealPipelineStage[]
+
+export const STAGE_LABELS: Record<string, string> = {
+  NEW: 'New',
+  INTRODUCTION: 'Introduction',
+  PROJECT_OPPORTUNITY: 'Project Opportunity',
+  REQUESTED: 'Requested',
+  IN_PROCESS: 'In Process',
+  APPROVED: 'Approved',
+  WON: 'Won',
+  LOST: 'Lost',
+}
+
+export const STAGE_COLORS: Record<string, string> = {
+  NEW: '#ef4444',
+  INTRODUCTION: '#f97316',
+  PROJECT_OPPORTUNITY: '#eab308',
+  REQUESTED: '#84cc16',
+  IN_PROCESS: '#22c55e',
+  APPROVED: '#3b82f6',
+  WON: '#8b5cf6',
+  LOST: '#6b7280',
+}
+
+export const STAGE_PROBABILITIES: Record<string, number> = {
+  NEW: 10,
+  INTRODUCTION: 20,
+  PROJECT_OPPORTUNITY: 35,
+  REQUESTED: 50,
+  IN_PROCESS: 65,
+  APPROVED: 80,
+  WON: 100,
+  LOST: 0,
+}
+
+export const LOST_REASONS = [
+  'Price too high',
+  'Customer not interested',
+  'Competitor selected',
+  'Product requirement changed',
+  'No response',
+  'Budget unavailable',
+  'Other',
+] as const
+
+export function getStageLabel(stage: string): string {
+  return STAGE_LABELS[stage] ?? stage
+}
+
+export function getStageColor(stage: string): string {
+  return STAGE_COLORS[stage] ?? '#94a3b8'
+}
+
+export function getStageProbability(stage: string): number {
+  return STAGE_PROBABILITIES[stage] ?? 0
+}
+
+export function getFunnelStages(): DealPipelineStage[] {
+  return DEAL_PIPELINE_STAGES.filter((s) => s.isFunnel)
+}
+
+export function getStageIndex(stage: string): number {
+  return DEAL_PIPELINE_STAGES.findIndex((s) => s.id === stage)
+}
+
+export function canMoveToStage(from: string, to: string): boolean {
+  if (to === 'LOST') return true
+  const fromIdx = getStageIndex(from)
+  const toIdx = getStageIndex(to)
+  if (fromIdx === -1 || toIdx === -1) return true
+  return true
+}
+
+export function stageToUrl(stage: string): string {
+  return stage.toLowerCase().replace(/_/g, '-')
+}
+
+export function mapOldStageToNew(oldStage: string): DealStage {
+  const mapping: Record<string, DealStage> = {
+    NEW_LEAD: 'NEW',
+    CONTACTED: 'INTRODUCTION',
+    QUALIFIED: 'PROJECT_OPPORTUNITY',
+    PROPOSAL: 'REQUESTED',
+    NEGOTIATION: 'IN_PROCESS',
+    WON: 'WON',
+    LOST: 'LOST',
+  }
+  return mapping[oldStage] ?? 'NEW'
+}
