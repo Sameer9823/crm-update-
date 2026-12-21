@@ -8,9 +8,9 @@
   /* ===== COLOUR TOKENS — Light Theme (default) ===== */
     --color-bg-page: #FAF7F2;
     --color-bg-card: #FFFFFF;
-    --color-bg-sidebar: #3D2215;
-    --color-bg-sidebar-hover: #2D1810;
-    --color-bg-sidebar-active: #1F120A;
+    --color-bg-sidebar: #2D1810;
+    --color-bg-sidebar-hover: #24110A;
+    --color-bg-sidebar-active: #1A0C06;
     --color-bg-hover: #E8DFD4;
     --color-bg-active: #D4C8B8;
     --color-bg-input: #FFFFFF;
@@ -18,7 +18,7 @@
 
     --color-text-main: #2D1810;
     --color-text-muted: #6B4E3A;
-    --color-text-sidebar: #F5F1EA;
+    --color-text-sidebar: #FFFFFF;
     --color-text-on-primary: #FFFFFF;
     --color-text-link: #6B3F26;
 
@@ -75,9 +75,9 @@
 html.dark {
   --color-bg-page: #08111F;
   --color-bg-card: #101D33;
-  --color-bg-sidebar: #0B1F3A;
-  --color-bg-sidebar-hover: #182742;
-  --color-bg-sidebar-active: #24344F;
+  --color-bg-sidebar: #1F120A;
+  --color-bg-sidebar-hover: #160B05;
+  --color-bg-sidebar-active: #0D0602;
   --color-bg-hover: #182742;
   --color-bg-active: #24344F;
   --color-bg-input: #0F1A2E;
@@ -85,7 +85,7 @@ html.dark {
 
   --color-text-main: #F5F1EA;
   --color-text-muted: #A9B4C6;
-  --color-text-sidebar: #F5F1EA;
+  --color-text-sidebar: #FFFFFF;
   --color-text-on-primary: #FFFFFF;
   --color-text-link: #E0B48F;
 

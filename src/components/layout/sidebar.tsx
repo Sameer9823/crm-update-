@@ -225,24 +225,21 @@ export function Sidebar() {
     <aside
       className={cn(
         'flex h-full w-full flex-col bg-[var(--color-bg-sidebar)] border-r border-[var(--color-border)] lg:transition-all lg:duration-300',
-        sidebarCollapsed ? 'lg:w-16' : 'lg:w-[220px]'
+        sidebarCollapsed ? 'lg:w-20' : 'lg:w-[220px]'
       )}
       aria-label="Main navigation"
     >
       <div className="flex h-16 items-center justify-between px-4 border-b border-[var(--color-border)] shrink-0">
         {!sidebarCollapsed ? (
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0" onClick={closeDrawer}>
-            <div className="h-8 w-8 shrink-0 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary-hover)] flex items-center justify-center text-[var(--color-text-on-primary)] font-bold text-sm shadow-[0_0_16px_rgba(90,52,32,0.5)]">
-              K
-            </div>
-            <span className="font-bold text-[15px] text-[var(--color-text-sidebar)] leading-tight truncate">
-              KAWMAN
-              <br />
-              <span className="font-medium text-[var(--color-text-sidebar)]/60 text-xs">ExAct</span>
-            </span>
+            <img
+              src="/KAWMANLOGO.png"
+              alt="Kawman ExAct Logo"
+              className="h-24 w-36 shrink-0 object-contain"
+            />
           </Link>
         ) : (
-          <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary-hover)] flex items-center justify-center text-[var(--color-text-on-primary)] font-bold text-sm mx-auto hidden lg:flex">
+          <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-primary-hover)] flex items-center justify-center text-[var(--color-text-on-primary)] font-bold text-sm shadow-[0_0_16px_rgba(90,52,32,0.5)]">
             K
           </div>
         )}
