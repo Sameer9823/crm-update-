@@ -1,9 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
 import { sendIntroductionMail } from '@/lib/email'
 import { logAudit } from '@/lib/audit-log'
+import { canAccessFile } from '@/services/file.service'
+
+const MAX_RECIPIENTS = 10
+const MAX_ATTACHMENTS = 20
+
+const schema = z.object({
+  to: z.array(z.email()).min(1, 'At least one recipient is required').max(MAX_RECIPIENTS),
+  cc: z.array(z.email()).max(MAX_RECIPIENTS).optional().default([]),
+  comments: z.string().optional(),
+  // Only file IDs are accepted — client-supplied paths/URLs are never
+  // passed to nodemailer (no local-file or internal-URL reads).
+  attachmentIds: z.array(z.string().min(1)).max(MAX_ATTACHMENTS).optional().default([]),
+}).strict()
 
 export async function POST(
   request: NextRequest,
@@ -37,13 +51,24 @@ export async function POST(
       return NextResponse.json({ error: 'Deal not found' }, { status: 404 })
     }
 
-    // Parse request body
+    // Parse request body — `attachments` (path/url) is rejected by .strict()
     const body = await request.json()
-    const { to, cc, comments, attachmentIds, attachments } = body
+    const parsed = schema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid request', issues: parsed.error.flatten().fieldErrors }, { status: 400 })
+    }
 
-    // Validate required fields
-    if (!to || !Array.isArray(to) || to.length === 0) {
-      return NextResponse.json({ error: 'At least one recipient is required' }, { status: 400 })
+    const { to, cc, comments, attachmentIds } = parsed.data
+
+    // Resolve each attachment through access control and attach the stored
+    // secureUrl only — never a client-supplied path or URL.
+    const attachments = []
+    for (const fileId of attachmentIds) {
+      const file = await canAccessFile(fileId, session.user.id, session.user.organizationId)
+      if (!file) {
+        return NextResponse.json({ error: `Attachment not found or not accessible: ${fileId}` }, { status: 400 })
+      }
+      attachments.push({ filename: file.fileName, path: file.secureUrl })
     }
 
     // Build product list from deal items
@@ -62,7 +87,6 @@ export async function POST(
     const salesperson = deal.owner
     const salespersonName = salesperson?.name ?? 'Sales Team'
     const salespersonEmail = salesperson?.email ?? 'sales@kawmanexact.com'
-    const fromEmail = session.user.email ?? salespersonEmail
 
     const companyName = deal.company?.name ?? 'Our Company'
 
@@ -71,24 +95,22 @@ export async function POST(
 
     const dealUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/deals/${deal.id}`
 
-    // Send the introduction email
+    // Sender stays EMAIL_FROM (sendEmail defaults to it when `from` is
+    // omitted); replies go to the logged-in user, never from a user address.
     const result = await sendIntroductionMail({
       to: to.join(','),
       cc,
-      from: fromEmail,
-      attachments: attachments?.map((a: { filename: string; url?: string; path?: string }) => ({
-        filename: a.filename ?? a.name ?? 'attachment',
-        path: a.path ?? a.url ?? undefined,
-      })),
+      attachments,
       customerName: deal.company?.name ?? 'Customer',
       contactName: deal.contact?.name ?? 'Customer Contact',
       opportunityName: deal.name,
       productName: products.join(', ') || 'Products to be discussed',
-      salespersonName: salespersonName ?? 'Sales Team',
-      salespersonEmail: salespersonEmail ?? 'sales@kawmanexact.com',
+      salespersonName,
+      salespersonEmail,
       organizationName,
       customMessage,
       dealUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/deals/${deal.id}`,
+      replyTo: session.user.email,
     })
 
     // Save the email record to DealEmail
@@ -101,7 +123,7 @@ export async function POST(
         cc: cc?.join(',') ?? '',
         subject: `Introduction: ${deal.name} - ${products.join(', ') || 'Products'}`,
         content: comments ?? '',
-        attachmentIds: attachmentIds ?? [],
+        attachmentIds: attachmentIds,
         sentById: session.user.id,
         sentByName: session.user.name ?? 'Unknown',
       },
@@ -113,12 +135,11 @@ export async function POST(
         where: { id: deal.id },
         data: {
           stage: 'INTRODUCTION',
-          probability: 10, // INTRODUCTION stage probability
+          probability: 10,
           lastActivityAt: new Date(),
         },
       })
 
-      // Create stage history record
       await prisma.dealStageHistory.create({
         data: {
           dealId: deal.id,
@@ -131,7 +152,6 @@ export async function POST(
         },
       })
 
-      // Log activity
       await prisma.activity.create({
         data: {
           type: 'DEAL_UPDATED',

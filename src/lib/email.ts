@@ -22,6 +22,7 @@ export interface SendEmailInput {
   to: string
   cc?: string
   from?: string
+  replyTo?: string
   attachments?: Array<{ filename: string; path?: string; content?: string | Buffer; contentType?: string }>
   subject: string
   html: string
@@ -84,6 +85,7 @@ export async function sendEmail(input: SendEmailInput): Promise<{ delivered: boo
       from,
       to: input.to,
       cc: input.cc,
+      replyTo: input.replyTo,
       attachments: input.attachments,
       subject: input.subject,
       html: input.html,
@@ -166,6 +168,7 @@ export interface SendIntroductionMailInput {
   to: string
   cc?: string[]
   from?: string
+  replyTo?: string
   attachments?: Array<{ filename: string; path?: string; content?: string | Buffer; contentType?: string }>
   customerName: string
   contactName: string
@@ -179,7 +182,7 @@ export interface SendIntroductionMailInput {
 }
 
 export async function sendIntroductionMail(input: SendIntroductionMailInput): Promise<{ delivered: boolean }> {
-  const { to, cc, from, attachments, customerName, contactName, opportunityName, productName, salespersonName, salespersonEmail, organizationName, customMessage, dealUrl } = input
+  const { to, cc, from, replyTo, attachments, customerName, contactName, opportunityName, productName, salespersonName, salespersonEmail, organizationName, customMessage, dealUrl } = input
 
   const { html, text } = IntroductionMailTemplate({
     customerName,
@@ -197,6 +200,7 @@ export async function sendIntroductionMail(input: SendIntroductionMailInput): Pr
     to,
     cc: cc?.join(','),
     from,
+    replyTo,
     attachments,
     subject: `Introduction: ${input.opportunityName} - ${input.productName}`,
     html,
