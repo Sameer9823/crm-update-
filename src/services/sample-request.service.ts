@@ -1,0 +1,856 @@
+import 'server-only'
+
+import { prisma } from '@/lib/db'
+import { logAudit } from '@/lib/audit-log'
+import type { SampleStatus, SampleRequest, SampleItem, SampleRequestEvent, RoleType } from '@/generated/prisma'
+import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { sendEmail } from '@/lib/email'
+import { getSampleRequestDisplayId } from '@/lib/sample-request'
+import { canTransition } from '@/lib/sample-request'
+import { advanceDealStage } from '@/services/deal-stage.service'
+import type { ChangeDealStageActor } from '@/services/deal-stage.service'
+import { createNotification } from '@/services/notification.service'
+
+export interface SampleRequestWithRelations extends SampleRequest {
+  items: SampleItem[]
+  events: SampleRequestEvent[]
+}
+
+export interface CreateSampleRequestInput {
+  dealId: string
+  companyId?: string
+  contactId?: string
+  customerName: string
+  customerLocation?: string
+  contactName?: string
+  requestedDate: Date
+  validityDate: Date
+  expectedDeliveryDate?: Date
+  instructions?: string
+  deliveryAddress?: string
+  selfDelivery?: boolean
+  projectQuantity?: number
+  projectPrice?: number
+  items: Array<{
+    productId?: string
+    productName: string
+    supplierGroup?: string
+    quantity: number
+    uom: string
+    batchCount?: number
+    price?: number
+  }>
+}
+
+export interface UpdateSampleRequestInput {
+  customerName?: string
+  customerLocation?: string
+  contactName?: string
+  requestedDate?: Date
+  validityDate?: Date
+  expectedDeliveryDate?: Date
+  instructions?: string
+  deliveryAddress?: string
+  selfDelivery?: boolean
+  projectQuantity?: number
+  projectPrice?: number
+  items?: Array<{
+    id?: string
+    productId?: string
+    productName: string
+    supplierGroup?: string
+    quantity: number
+    uom: string
+    batchCount?: number
+    price?: number
+  }>
+}
+
+export interface SampleRequestFilters {
+  status?: SampleStatus
+  requestedById?: string
+  period?: 'all' | 'monthly' | 'yearly'
+  year?: number
+  month?: number
+  product?: string
+  search?: string
+}
+
+export interface SampleRequestPageResult {
+  requests: SampleRequestWithRelations[]
+  total: number
+  page: number
+  pageSize: number
+  pageCount: number
+}
+
+export interface SampleStatusCounts {
+  REQUESTED: number
+  TEAM_IN_PROCESS: number
+  DISPATCHED: number
+  REACHED: number
+  REJECTED: number
+  CANCELLED: number
+  total: number
+}
+
+async function getSampleTeamEmails(organizationId: string): Promise<string[]> {
+  const users = await prisma.user.findMany({
+    where: {
+      organizationId,
+      roles: { some: { role: { name: 'SAMPLE_TEAM' } } },
+      status: 'ACTIVE',
+    },
+    select: { email: true },
+  })
+  return users.map((u) => u.email).filter(Boolean) as string[]
+}
+
+async function sendSampleRequestNotification(
+  organizationId: string,
+  request: SampleRequestWithRelations,
+  actor: ChangeDealStageActor,
+  dealUrl: string
+): Promise<void> {
+  const teamEmails = await getSampleTeamEmails(organizationId)
+  const fallbackEmail = process.env.SAMPLE_TEAM_EMAIL
+
+  const recipients = teamEmails.length > 0 ? teamEmails : (fallbackEmail ? [fallbackEmail] : [])
+
+  if (recipients.length === 0) {
+    console.warn('[SAMPLE_REQUEST] No sample team emails found, skipping notification')
+    return
+  }
+
+  const html = `
+    <h2>New Sample Request: ${getSampleRequestDisplayId(request.number)}</h2>
+    <p><strong>Customer:</strong> ${escapeHtml(request.customerName)}</p>
+    <p><strong>Deal:</strong> <a href="${escapeHtml(dealUrl)}">${escapeHtml(request.dealId)}</a></p>
+    <p><strong>Requested by:</strong> ${escapeHtml(actor.name ?? 'Unknown')}</p>
+    <p><strong>Validity:</strong> ${request.validityDate.toLocaleDateString()}</p>
+    <p><strong>Items:</strong></p>
+    <ul>
+      ${request.items.map((item) => `<li>${escapeHtml(item.productName)} - ${item.quantity} ${item.uom}</li>`).join('')}
+    </ul>
+  `
+
+  for (const to of recipients) {
+    await sendEmail({
+      to,
+      subject: `New Sample Request: ${getSampleRequestDisplayId(request.number)}`,
+      html,
+      replyTo: actor.name ? `${actor.name} <${actor.id}>` : undefined,
+    })
+  }
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+}
+
+function calculateAmount(quantity: number, price?: number): number | null {
+  if (price === undefined || price === null) return null
+  return Math.round(quantity * price * 100) / 100
+}
+
+export async function createSampleRequest(
+  input: CreateSampleRequestInput,
+  actor: ChangeDealStageActor
+): Promise<SampleRequestWithRelations> {
+  const { items, ...data } = input
+
+  // Validate deal, company, contact belong to organization and are visible under record scope
+  const deal = await prisma.deal.findFirst({
+    where: {
+      id: data.dealId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+  })
+  if (!deal) throw new Error('Deal not found or not accessible')
+
+  if (data.companyId) {
+    const company = await prisma.company.findFirst({
+      where: { id: data.companyId, organizationId: actor.organizationId },
+    })
+    if (!company) throw new Error('Company not found')
+  }
+
+  if (data.contactId) {
+    const contact = await prisma.contact.findFirst({
+      where: { id: data.contactId, organizationId: actor.organizationId },
+    })
+    if (!contact) throw new Error('Contact not found')
+  }
+
+  // Validate products
+  for (const item of items) {
+    if (item.productId) {
+      const product = await prisma.product.findFirst({
+        where: { id: item.productId, organizationId: actor.organizationId },
+      })
+      if (!product) throw new Error(`Product ${item.productId} not found`)
+    }
+  }
+
+  // Validate dates
+  if (data.validityDate < data.requestedDate) {
+    throw new Error('Validity date must not be before requested date')
+  }
+
+  // Validate quantities
+  for (const item of items) {
+    if (item.quantity <= 0) {
+      throw new Error('Item quantity must be greater than 0')
+    }
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const request = await tx.sampleRequest.create({
+      data: {
+        ...data,
+        organizationId: actor.organizationId,
+        requestedById: actor.id,
+        items: {
+          create: items.map((item) => ({
+            productId: item.productId,
+            productName: item.productName,
+            supplierGroup: item.supplierGroup,
+            quantity: item.quantity,
+            uom: item.uom,
+            batchCount: item.batchCount ?? 1,
+            price: item.price,
+            amount: calculateAmount(item.quantity, item.price),
+          })),
+        },
+      },
+      include: { items: true },
+    })
+
+    await tx.sampleRequestEvent.create({
+      data: {
+        sampleRequestId: request.id,
+        organizationId: actor.organizationId,
+        fromStatus: null,
+        toStatus: 'REQUESTED',
+        actorId: actor.id,
+        actorName: actor.name ?? 'Unknown',
+        note: 'Sample request created',
+      },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'SAMPLE_REQUEST_CREATED',
+        description: `${actor.name} created sample request ${getSampleRequestDisplayId(request.number)}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: data.dealId,
+      },
+    })
+
+    return request
+  })
+
+  // Send email notification (non-blocking)
+  const dealUrl = `/deals/${data.dealId}`
+  try {
+    await sendSampleRequestNotification(actor.organizationId, { ...result, items: result.items, events: [] }, actor, dealUrl)
+    await prisma.sampleRequest.update({
+      where: { id: result.id },
+      data: { teamNotifiedAt: new Date() },
+    })
+  } catch (err) {
+    console.error('[SAMPLE_REQUEST] Failed to send team notification:', err)
+    // Mail failure does not roll back the request
+  }
+
+  // Advance deal stage to REQUESTED
+  await advanceDealStage({
+    dealId: data.dealId,
+    toStage: 'REQUESTED',
+    actor,
+    note: `Sample request ${getSampleRequestDisplayId(result.number)} created`,
+  })
+
+  // Fetch with items for return
+  const full = await prisma.sampleRequest.findUnique({
+    where: { id: result.id },
+    include: { items: true, events: true },
+  })
+
+  return full!
+}
+
+export async function updateSampleRequest(
+  requestId: string,
+  input: UpdateSampleRequestInput,
+  actor: ChangeDealStageActor
+): Promise<SampleRequestWithRelations> {
+  const existing = await prisma.sampleRequest.findFirst({
+    where: {
+      id: requestId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { items: true },
+  })
+  if (!existing) throw new Error('Sample request not found or not accessible')
+
+  // Only allow editing in REQUESTED status
+  if (existing.status !== 'REQUESTED') {
+    throw new Error('Sample request can only be edited in REQUESTED status')
+  }
+
+  const { items, ...data } = input
+
+  // Validate dates
+  const requestedDate = data.requestedDate ?? existing.requestedDate
+  const validityDate = data.validityDate ?? existing.validityDate
+  if (validityDate < requestedDate) {
+    throw new Error('Validity date must not be before requested date')
+  }
+
+  // Validate quantities
+  if (items) {
+    for (const item of items) {
+      if (item.quantity <= 0) {
+        throw new Error('Item quantity must be greater than 0')
+      }
+    }
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    // Update request
+    const request = await tx.sampleRequest.update({
+      where: { id: requestId },
+      data,
+      include: { items: true },
+    })
+
+    // Replace items if provided
+    if (items) {
+      await tx.sampleItem.deleteMany({ where: { sampleRequestId: requestId } })
+      await tx.sampleItem.createMany({
+        data: items.map((item) => ({
+          sampleRequestId: requestId,
+          productId: item.productId,
+          productName: item.productName,
+          supplierGroup: item.supplierGroup,
+          quantity: item.quantity,
+          uom: item.uom,
+          batchCount: item.batchCount ?? 1,
+          price: item.price,
+          amount: calculateAmount(item.quantity, item.price),
+        })),
+      })
+    }
+
+    await tx.sampleRequestEvent.create({
+      data: {
+        sampleRequestId: requestId,
+        organizationId: actor.organizationId,
+        fromStatus: existing.status,
+        toStatus: existing.status,
+        actorId: actor.id,
+        actorName: actor.name ?? 'Unknown',
+        note: 'Sample request updated',
+      },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'SAMPLE_REQUEST_UPDATED',
+        description: `${actor.name} updated sample request ${getSampleRequestDisplayId(existing.number)}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    return request
+  })
+
+  const full = await prisma.sampleRequest.findUnique({
+    where: { id: requestId },
+    include: { items: true, events: true },
+  })
+
+  return full!
+}
+
+export async function takeUpSampleAction(
+  requestId: string,
+  actor: ChangeDealStageActor
+): Promise<SampleRequestWithRelations> {
+  const existing = await prisma.sampleRequest.findFirst({
+    where: {
+      id: requestId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+  })
+  if (!existing) throw new Error('Sample request not found or not accessible')
+
+  const validation = canTransition(existing.status, 'TEAM_IN_PROCESS', actor.roles as RoleType[])
+  if (!validation.ok) throw new Error(validation.error)
+
+  const result = await prisma.$transaction(async (tx) => {
+    const request = await tx.sampleRequest.update({
+      where: { id: requestId },
+      data: { status: 'TEAM_IN_PROCESS' },
+      include: { items: true },
+    })
+
+    await tx.sampleRequestEvent.create({
+      data: {
+        sampleRequestId: requestId,
+        organizationId: actor.organizationId,
+        fromStatus: existing.status,
+        toStatus: 'TEAM_IN_PROCESS',
+        actorId: actor.id,
+        actorName: actor.name ?? 'Unknown',
+        note: 'Sample request taken up by sample team',
+      },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'SAMPLE_REQUEST_TAKEN_UP',
+        description: `${actor.name} took up sample request ${getSampleRequestDisplayId(existing.number)}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    return request
+  })
+
+  const full = await prisma.sampleRequest.findUnique({
+    where: { id: requestId },
+    include: { items: true, events: true },
+  })
+
+  return full!
+}
+
+export async function dispatchSampleAction(
+  requestId: string,
+  dispatchData: { docketNo: string; courierName: string; transportMode: string; dispatchedAt: Date },
+  actor: ChangeDealStageActor
+): Promise<SampleRequestWithRelations> {
+  const existing = await prisma.sampleRequest.findFirst({
+    where: {
+      id: requestId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { items: true },
+  })
+  if (!existing) throw new Error('Sample request not found or not accessible')
+
+  const validation = canTransition(existing.status, 'DISPATCHED', actor.roles as RoleType[], {
+    hasDispatchFields: true,
+    selfDelivery: existing.selfDelivery,
+  })
+  if (!validation.ok) throw new Error(validation.error)
+
+  const result = await prisma.$transaction(async (tx) => {
+    const request = await tx.sampleRequest.update({
+      where: { id: requestId },
+      data: {
+        status: 'DISPATCHED',
+        docketNo: dispatchData.docketNo,
+        courierName: dispatchData.courierName,
+        transportMode: dispatchData.transportMode,
+        dispatchedAt: dispatchData.dispatchedAt,
+        dispatchedById: actor.id,
+      },
+      include: { items: true },
+    })
+
+    await tx.sampleRequestEvent.create({
+      data: {
+        sampleRequestId: requestId,
+        organizationId: actor.organizationId,
+        fromStatus: existing.status,
+        toStatus: 'DISPATCHED',
+        actorId: actor.id,
+        actorName: actor.name ?? 'Unknown',
+        note: `Dispatched via ${dispatchData.courierName} (${dispatchData.transportMode}) - Docket: ${dispatchData.docketNo}`,
+      },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'SAMPLE_REQUEST_DISPATCHED',
+        description: `${actor.name} dispatched sample request ${getSampleRequestDisplayId(existing.number)}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    return request
+  })
+
+  // Notify requester
+  const requester = await prisma.user.findUnique({ where: { id: existing.requestedById } })
+  if (requester?.email) {
+    const html = `
+      <h2>Sample Request Dispatched: ${getSampleRequestDisplayId(existing.number)}</h2>
+      <p><strong>Customer:</strong> ${escapeHtml(existing.customerName)}</p>
+      <p><strong>Docket No:</strong> ${escapeHtml(dispatchData.docketNo)}</p>
+      <p><strong>Courier:</strong> ${escapeHtml(dispatchData.courierName)}</p>
+      <p><strong>Transport Mode:</strong> ${escapeHtml(dispatchData.transportMode)}</p>
+      <p><strong>Dispatched At:</strong> ${dispatchData.dispatchedAt.toLocaleString()}</p>
+    `
+    await sendEmail({
+      to: requester.email,
+      subject: `Sample Request Dispatched: ${getSampleRequestDisplayId(existing.number)}`,
+      html,
+    })
+
+    // In-app notification
+    await createNotification({
+      organizationId: actor.organizationId,
+      userId: existing.requestedById,
+      type: 'DEAL_UPDATED',
+      title: 'Sample Request Dispatched',
+      message: `Your sample request ${getSampleRequestDisplayId(existing.number)} has been dispatched`,
+      data: { sampleRequestId: existing.id, docketNo: dispatchData.docketNo },
+      sendEmail: false,
+    })
+  }
+
+  const full = await prisma.sampleRequest.findUnique({
+    where: { id: requestId },
+    include: { items: true, events: true },
+  })
+
+  return full!
+}
+
+export async function markSampleReachedAction(
+  requestId: string,
+  actor: ChangeDealStageActor
+): Promise<SampleRequestWithRelations> {
+  const existing = await prisma.sampleRequest.findFirst({
+    where: {
+      id: requestId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+  })
+  if (!existing) throw new Error('Sample request not found or not accessible')
+
+  const validation = canTransition(existing.status, 'REACHED', actor.roles as RoleType[])
+  if (!validation.ok) throw new Error(validation.error)
+
+  const result = await prisma.$transaction(async (tx) => {
+    const request = await tx.sampleRequest.update({
+      where: { id: requestId },
+      data: {
+        status: 'REACHED',
+        reachedAt: new Date(),
+      },
+      include: { items: true },
+    })
+
+    await tx.sampleRequestEvent.create({
+      data: {
+        sampleRequestId: requestId,
+        organizationId: actor.organizationId,
+        fromStatus: existing.status,
+        toStatus: 'REACHED',
+        actorId: actor.id,
+        actorName: actor.name ?? 'Unknown',
+        note: 'Sample marked as reached',
+      },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'SAMPLE_REQUEST_REACHED',
+        description: `${actor.name} marked sample request ${getSampleRequestDisplayId(existing.number)} as reached`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    return request
+  })
+
+  // Advance deal stage to IN_PROCESS with REACHED sub-status
+  await advanceDealStage({
+    dealId: existing.dealId,
+    toStage: 'IN_PROCESS',
+    subStatus: 'REACHED',
+    actor,
+    note: `Sample request ${getSampleRequestDisplayId(result.number)} marked reached`,
+  })
+
+  const full = await prisma.sampleRequest.findUnique({
+    where: { id: requestId },
+    include: { items: true, events: true },
+  })
+
+  return full!
+}
+
+export async function rejectSampleAction(
+  requestId: string,
+  reason: string,
+  actor: ChangeDealStageActor
+): Promise<SampleRequestWithRelations> {
+  const existing = await prisma.sampleRequest.findFirst({
+    where: {
+      id: requestId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { items: true },
+  })
+  if (!existing) throw new Error('Sample request not found or not accessible')
+
+  const validation = canTransition(existing.status, 'REJECTED', actor.roles as RoleType[], { hasReason: true })
+  if (!validation.ok) throw new Error(validation.error)
+
+  const result = await prisma.$transaction(async (tx) => {
+    const request = await tx.sampleRequest.update({
+      where: { id: requestId },
+      data: {
+        status: 'REJECTED',
+        rejectedReason: reason,
+      },
+      include: { items: true },
+    })
+
+    await tx.sampleRequestEvent.create({
+      data: {
+        sampleRequestId: requestId,
+        organizationId: actor.organizationId,
+        fromStatus: existing.status,
+        toStatus: 'REJECTED',
+        actorId: actor.id,
+        actorName: actor.name ?? 'Unknown',
+        note: `Rejected: ${reason}`,
+      },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'SAMPLE_REQUEST_REJECTED',
+        description: `${actor.name} rejected sample request ${getSampleRequestDisplayId(existing.number)}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    return request
+  })
+
+  const full = await prisma.sampleRequest.findUnique({
+    where: { id: requestId },
+    include: { items: true, events: true },
+  })
+
+  return full!
+}
+
+export async function cancelSampleAction(
+  requestId: string,
+  reason: string,
+  actor: ChangeDealStageActor
+): Promise<SampleRequestWithRelations> {
+  const existing = await prisma.sampleRequest.findFirst({
+    where: {
+      id: requestId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { items: true },
+  })
+  if (!existing) throw new Error('Sample request not found or not accessible')
+
+  const validation = canTransition(existing.status, 'CANCELLED', actor.roles as RoleType[], { hasReason: true })
+  if (!validation.ok) throw new Error(validation.error)
+
+  const result = await prisma.$transaction(async (tx) => {
+    const request = await tx.sampleRequest.update({
+      where: { id: requestId },
+      data: {
+        status: 'CANCELLED',
+        cancelledReason: reason,
+      },
+      include: { items: true },
+    })
+
+    await tx.sampleRequestEvent.create({
+      data: {
+        sampleRequestId: requestId,
+        organizationId: actor.organizationId,
+        fromStatus: existing.status,
+        toStatus: 'CANCELLED',
+        actorId: actor.id,
+        actorName: actor.name ?? 'Unknown',
+        note: `Cancelled: ${reason}`,
+      },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'SAMPLE_REQUEST_CANCELLED',
+        description: `${actor.name} cancelled sample request ${getSampleRequestDisplayId(existing.number)}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    return request
+  })
+
+  const full = await prisma.sampleRequest.findUnique({
+    where: { id: requestId },
+    include: { items: true, events: true },
+  })
+
+  return full!
+}
+
+export async function getSampleRequestsPage(
+  filters: SampleRequestFilters = {},
+  page = 1,
+  pageSize = 25,
+  actor: ChangeDealStageActor
+): Promise<SampleRequestPageResult> {
+  const pageNum = Math.max(1, page)
+  const size = Math.min(100, Math.max(1, pageSize))
+
+  const where: Record<string, unknown> = {
+    organizationId: actor.organizationId,
+    ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+  }
+
+  if (filters.status) where.status = filters.status
+  if (filters.requestedById) where.requestedById = filters.requestedById
+
+  if (filters.period && filters.period !== 'all') {
+    const now = new Date()
+    let startDate: Date
+    if (filters.period === 'monthly') {
+      const year = filters.year ?? now.getFullYear()
+      const month = filters.month ?? now.getMonth()
+      startDate = new Date(year, month, 1)
+    } else {
+      const year = filters.year ?? now.getFullYear()
+      startDate = new Date(year, 0, 1)
+    }
+    where.createdAt = { gte: startDate }
+  }
+
+  if (filters.product) {
+    where.items = { some: { productName: { contains: filters.product, mode: 'insensitive' } } }
+  }
+
+  if (filters.search) {
+    const search = filters.search.trim()
+    where.OR = [
+      { customerName: { contains: search, mode: 'insensitive' } },
+      { contactName: { contains: search, mode: 'insensitive' } },
+      { instructions: { contains: search, mode: 'insensitive' } },
+    ]
+  }
+
+  const [requests, total] = await Promise.all([
+    prisma.sampleRequest.findMany({
+      where,
+      include: { items: true, events: true },
+      orderBy: { createdAt: 'desc' },
+      skip: (pageNum - 1) * size,
+      take: size,
+    }),
+    prisma.sampleRequest.count({ where }),
+  ])
+
+  return {
+    requests: requests as SampleRequestWithRelations[],
+    total,
+    page: pageNum,
+    pageSize: size,
+    pageCount: Math.ceil(total / size),
+  }
+}
+
+export async function getSampleStatusCounts(
+  filters: SampleRequestFilters = {},
+  actor: ChangeDealStageActor
+): Promise<SampleStatusCounts> {
+  const where: Record<string, unknown> = {
+    organizationId: actor.organizationId,
+    ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+  }
+
+  if (filters.period && filters.period !== 'all') {
+    const now = new Date()
+    let startDate: Date
+    if (filters.period === 'monthly') {
+      const year = filters.year ?? now.getFullYear()
+      const month = filters.month ?? now.getMonth()
+      startDate = new Date(year, month, 1)
+    } else {
+      const year = filters.year ?? now.getFullYear()
+      startDate = new Date(year, 0, 1)
+    }
+    where.createdAt = { gte: startDate }
+  }
+
+  if (filters.product) {
+    where.items = { some: { productName: { contains: filters.product, mode: 'insensitive' } } }
+  }
+
+  const grouped = await prisma.sampleRequest.groupBy({
+    by: ['status'],
+    where,
+    _count: { _all: true },
+  })
+
+  const counts: SampleStatusCounts = {
+    REQUESTED: 0,
+    TEAM_IN_PROCESS: 0,
+    DISPATCHED: 0,
+    REACHED: 0,
+    REJECTED: 0,
+    CANCELLED: 0,
+    total: 0,
+  }
+
+  for (const g of grouped) {
+    counts[g.status as keyof SampleStatusCounts] = g._count._all
+    counts.total += g._count._all
+  }
+
+  return counts
+}
+
+export async function getSampleRequestsForDeal(dealId: string, actor: ChangeDealStageActor): Promise<SampleRequestWithRelations[]> {
+  return prisma.sampleRequest.findMany({
+    where: {
+      dealId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+      status: { notIn: ['CANCELLED', 'REJECTED'] },
+    },
+    include: { items: true, events: true },
+    orderBy: { createdAt: 'desc' },
+  }) as Promise<SampleRequestWithRelations[]>
+}
