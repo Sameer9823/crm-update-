@@ -32,6 +32,8 @@ import {
   UserCog,
   X,
   Package,
+  FileText,
+  FileCheck,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useUIStore } from '@/stores/ui'
@@ -134,6 +136,8 @@ const NAV_GROUPS: NavGroup[] = [
       { name: 'Integrations', href: '/admin/integrations', icon: Plug, permission: 'organizations.view' },
       { name: 'Departments', href: '/admin/departments', icon: Building2, permission: 'organizations.view' },
       { name: 'Teams', href: '/admin/teams', icon: Users, permission: 'organizations.view' },
+      { name: 'Billing Branches', href: '/admin/billing-branches', icon: FileText, permission: 'organizations.update' },
+      { name: 'Terms Templates', href: '/admin/terms-templates', icon: FileCheck, permission: 'organizations.update' },
       { name: 'Activity Logs', href: '/admin/activity', icon: History, permission: 'audit_logs.view' },
       { name: 'System Settings', href: '/admin/settings', icon: Settings, permission: 'settings.manage' },
     ],
