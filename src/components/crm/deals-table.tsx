@@ -16,6 +16,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { SavedViewsMenu } from '@/components/crm/saved-views-menu'
 import { MailLink } from '@/components/ui/mail-link'
 import { DEAL_PIPELINE_STAGES, getStageLabel } from '@/lib/deal-pipeline'
+import { DealRowActions } from '@/components/crm/deal-row-actions'
 
 const STAGE_VARIANT: Record<DealStage, BadgeVariant> = {
   NEW: 'info',
@@ -280,13 +281,17 @@ export function DealsTable({
                 </td>
                 <td className="px-4 py-3 text-[var(--color-text-muted)]">{deal.lastActivityAt || '—'}</td>
                 <td className="px-4 py-3">
-                  {canCreate && (
-                    <Button asChild variant="outline" size="sm" className="h-7 gap-1 border-[var(--color-border)] text-xs">
-                      <Link href={`/field-sales/new?deal=${deal.id}`}>
-                        <MapPin className="h-3 w-3" /> Field visit
-                      </Link>
-                    </Button>
-                  )}
+                  <DealRowActions
+                    deal={{
+                      id: deal.id,
+                      name: deal.name,
+                      stage: deal.stage,
+                      email: deal.email,
+                    }}
+                    canEdit={canCreate}
+                    canDelete={canCreate}
+                    canReassign={canAssign}
+                  />
                 </td>
               </tr>
             ))}
@@ -369,6 +374,17 @@ export function DealsTable({
                   <MapPin className="h-3 w-3" /> Field visit
                 </Link>
               )}
+              <DealRowActions
+                deal={{
+                  id: deal.id,
+                  name: deal.name,
+                  stage: deal.stage,
+                  email: deal.email,
+                }}
+                canEdit={canCreate}
+                canDelete={canCreate}
+                canReassign={canAssign}
+              />
             </div>
           </div>
         ))}
