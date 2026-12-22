@@ -31,6 +31,7 @@ import {
   ChevronRight,
   UserCog,
   X,
+  Package,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useUIStore } from '@/stores/ui'
@@ -86,6 +87,13 @@ const NAV_GROUPS: NavGroup[] = [
       { name: 'Field Visits', href: '/field-sales', icon: MapPin },
       { name: 'Sales Reports', href: '/reports/sales', icon: BarChart3 },
       { name: 'Product Sales', href: '/reports/sales/by-employee', icon: BarChart3, badge: 'New' },
+    ],
+  },
+  {
+    label: 'Samples',
+    requiresAnyPermission: ['samples.view'],
+    items: [
+      { name: 'Sample Requests', href: '/samples', icon: Package, permission: 'samples.view' },
     ],
   },
   {
