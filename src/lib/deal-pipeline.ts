@@ -152,11 +152,81 @@ export function getStageIndex(stage: string): number {
   return DEAL_PIPELINE_STAGES.findIndex((s) => s.id === stage)
 }
 
-export function canMoveToStage(from: string, to: string): boolean {
-  if (to === 'LOST') return true
-  const fromIdx = getStageIndex(from)
-  const toIdx = getStageIndex(to)
-  if (fromIdx === -1 || toIdx === -1) return true
+export interface StageTransitionRule {
+  from: DealStage
+  to: DealStage
+  requiresReason: boolean
+  requiresSubStatus: boolean
+  allowedRoles?: string[]
+}
+
+const OPEN_STAGES: DealStage[] = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED']
+const TERMINAL_STAGES: DealStage[] = ['WON', 'LOST', 'REJECTED']
+
+// Transition rules are plain data so they are easy to edit.
+// Open stages can move to any other open stage, or to WON/LOST/REJECTED.
+// LOST and REJECTED require a reason. Entering IN_PROCESS requires a sub-status.
+// Terminal stages can only reopen to PROJECT_OPPORTUNITY, and only ADMIN/SUPER_ADMIN may do so.
+export const STAGE_TRANSITIONS: ReadonlyArray<StageTransitionRule> = [
+  ...OPEN_STAGES.flatMap((from) =>
+    OPEN_STAGES.filter((to) => to !== from).map((to) => ({
+      from,
+      to,
+      requiresReason: false,
+      requiresSubStatus: to === 'IN_PROCESS',
+    }))
+  ),
+  ...OPEN_STAGES.map((from) => ({
+    from,
+    to: 'WON' as DealStage,
+    requiresReason: false,
+    requiresSubStatus: false,
+  })),
+  ...OPEN_STAGES.map((from) => ({
+    from,
+    to: 'LOST' as DealStage,
+    requiresReason: true,
+    requiresSubStatus: false,
+  })),
+  ...OPEN_STAGES.map((from) => ({
+    from,
+    to: 'REJECTED' as DealStage,
+    requiresReason: true,
+    requiresSubStatus: false,
+  })),
+  ...TERMINAL_STAGES.map((from) => ({
+    from,
+    to: 'PROJECT_OPPORTUNITY' as DealStage,
+    requiresReason: false,
+    requiresSubStatus: false,
+    allowedRoles: ['ADMIN', 'SUPER_ADMIN'],
+  })),
+]
+
+export function getAllowedNextStages(from: DealStage): DealStage[] {
+  return STAGE_TRANSITIONS.filter((t) => t.from === from).map((t) => t.to)
+}
+
+export function requiresReason(to: DealStage): boolean {
+  return to === 'LOST' || to === 'REJECTED'
+}
+
+export function requiresSubStatus(to: DealStage): boolean {
+  return to === 'IN_PROCESS'
+}
+
+export function getDefaultSubStatus(): 'REACHED' {
+  return 'REACHED'
+}
+
+export function canMoveToStage(
+  from: DealStage,
+  to: DealStage,
+  actorRoles: string[] = []
+): boolean {
+  const rule = STAGE_TRANSITIONS.find((t) => t.from === from && t.to === to)
+  if (!rule) return false
+  if (rule.allowedRoles && !rule.allowedRoles.some((r) => actorRoles.includes(r))) return false
   return true
 }
 
