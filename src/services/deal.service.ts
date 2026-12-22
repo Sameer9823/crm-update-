@@ -8,6 +8,7 @@ import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { productOptionLabel } from '@/types/sales'
 import { toMoney } from '@/lib/sales-money'
 import { toInitials } from '@/lib/utils'
+import { DEAL_PIPELINE_STAGES } from '@/lib/deal-pipeline'
 
 /** See lib/record-scope.ts — the base "deals.view" permission only
  * gates page access, not which rows come back. This adds that filter. */
@@ -400,4 +401,50 @@ export async function getDealById(id: string): Promise<DealDetail | null> {
     customPurpose: row.customPurpose ?? null,
     customApplication: row.customApplication ?? null,
   }
+}
+
+export interface PipelineStageSummary {
+  stage: DealStage
+  label: string
+  color: string
+  probability: number
+  isFunnel: boolean
+  count: number
+  value: number
+}
+
+/**
+ * Returns pipeline summary with deal counts and total value per stage,
+ * scoped to the current user's organization and permissions.
+ */
+export async function getPipelineSummary(): Promise<PipelineStageSummary[]> {
+  const session = await requireApiSession()
+  const where: Prisma.DealWhereInput = {
+    organizationId: session.user.organizationId,
+    ...scopeWhere(session.user),
+  }
+
+  const grouped = await prisma.deal.groupBy({
+    by: ['stage'],
+    where,
+    _count: { _all: true },
+    _sum: { value: true },
+  })
+
+  const countsByStage = new Map(
+    grouped.map((g) => [g.stage, { count: g._count._all, value: Number(g._sum.value ?? 0) }]),
+  )
+
+  return DEAL_PIPELINE_STAGES.map((s) => {
+    const { count = 0, value = 0 } = countsByStage.get(s.id) ?? {}
+    return {
+      stage: s.id,
+      label: s.label,
+      color: s.color,
+      probability: s.probability,
+      isFunnel: s.isFunnel,
+      count,
+      value,
+    }
+  })
 }
