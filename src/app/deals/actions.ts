@@ -586,6 +586,72 @@ export async function updateDealStageAction(dealId: string, stage: (typeof STAGE
   revalidatePath('/dashboard')
 }
 
+const changeDealStageSchema = z.object({
+  dealId: z.string().min(1, 'Deal is required'),
+  stage: z.enum(STAGES),
+  subStatus: z.string().trim().optional(),
+  reason: z.string().trim().optional(),
+})
+
+export async function changeDealStageAction(
+  input: { dealId: string; stage: (typeof STAGES)[number]; subStatus?: string; reason?: string },
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    if (!(session.user.permissions as string[]).includes(PERMISSIONS['deals.update'].name)) {
+      return { success: false, error: 'You do not have permission to do this.' }
+    }
+
+    const parsed = changeDealStageSchema.safeParse(input)
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input.' }
+    }
+    const { dealId, stage, subStatus, reason } = parsed.data
+
+    const actor: ChangeDealStageActor = {
+      id: session.user.id,
+      name: session.user.name,
+      organizationId: session.user.organizationId,
+      roles: session.user.roles ?? [],
+    }
+
+    const deal = await prisma.deal.findFirst({
+      where: {
+        id: dealId,
+        organizationId: session.user.organizationId,
+        ...ownerScopeWhere<Prisma.DealWhereInput>(session.user),
+      },
+      select: { id: true, stage: true },
+    })
+
+    if (!deal) return { success: false, error: 'Deal not found.' }
+
+    const result = await changeDealStage({
+      dealId,
+      toStage: stage,
+      subStatus,
+      reason: stage === 'LOST' || stage === 'REJECTED' ? reason : null,
+      actor,
+    })
+
+    if (!result.success) {
+      return { success: false, error: result.error ?? 'Could not change stage.' }
+    }
+
+    if (stage === 'INTRODUCTION') {
+      await sendIntroductionEmail(dealId, session.user.organizationId)
+    }
+
+    revalidatePath('/deals')
+    revalidatePath(`/deals/${dealId}`)
+    revalidatePath('/dashboard')
+    return { success: true }
+  } catch {
+    return { success: false, error: 'Something went wrong. Please try again.' }
+  }
+}
+
 export async function deleteDealAction(id: string): Promise<{ success?: boolean; error?: string }> {
   await validateCsrf()
   const session = await assertPermission(PERMISSIONS['deals.delete'].name)

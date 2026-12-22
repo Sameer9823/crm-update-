@@ -48,6 +48,11 @@ vi.mock('@/services/contact.service', () => ({
   findOrCreateContactByName: vi.fn(),
 }))
 
+vi.mock('@/services/deal-stage.service', () => ({
+  changeDealStage: vi.fn(),
+  validateInitialStage: vi.fn(() => ({ ok: true })),
+}))
+
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
 }))
@@ -63,7 +68,10 @@ import { canManageAssignments } from '@/lib/record-scope'
 import { importLeadsFromFile } from '@/lib/lead-import'
 import { findOrCreateCompanyByName } from '@/services/company.service'
 import { findOrCreateContactByName } from '@/services/contact.service'
-import { createDealAction, updateDealAction, importDealsAction, getDealLineItemOptions, type DealFormState } from '@/app/deals/actions'
+import { createDealAction, updateDealAction, importDealsAction, getDealLineItemOptions, changeDealStageAction, type DealFormState } from '@/app/deals/actions'
+
+import { changeDealStage } from '@/services/deal-stage.service'
+import { revalidatePath } from 'next/cache'
 
 import type { Mock } from 'vitest'
 
@@ -85,6 +93,8 @@ const mockFindOrCreateCompanyByName = vi.mocked(findOrCreateCompanyByName)
 const mockRequireApiSession = vi.mocked(requireApiSession)
 const mockValidateCsrf = vi.mocked(validateCsrf)
 const mockCanManageAssignments = vi.mocked(canManageAssignments)
+const mockChangeDealStage = vi.mocked(changeDealStage)
+const mockRevalidatePath = vi.mocked(revalidatePath)
 
 function formData(obj: Record<string, string>): FormData {
   const fd = new FormData()
@@ -476,5 +486,62 @@ describe('importDealsAction', () => {
         select: expect.objectContaining({ email: true, name: true }),
       })
     )
+  })
+})
+
+describe('changeDealStageAction', () => {
+  beforeEach(() => {
+    mockDealFindFirst.mockResolvedValue({
+      id: 'deal-1',
+      stage: 'NEW',
+    } as never)
+    mockChangeDealStage.mockResolvedValue({
+      success: true,
+      dealId: 'deal-1',
+      previousStage: 'NEW',
+      toStage: 'PROJECT_OPPORTUNITY',
+    })
+  })
+
+  it('returns success and revalidates when the engine accepts the move', async () => {
+    const result = await changeDealStageAction({ dealId: 'deal-1', stage: 'PROJECT_OPPORTUNITY' })
+
+    expect(result.success).toBe(true)
+    expect(mockChangeDealStage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dealId: 'deal-1',
+        toStage: 'PROJECT_OPPORTUNITY',
+        subStatus: undefined,
+        reason: null,
+        actor: expect.objectContaining({ id: 'user-1', organizationId: 'org-A' }),
+      }),
+    )
+    expect(mockRevalidatePath).toHaveBeenCalledWith('/deals')
+  })
+
+  it('returns the engine error when the transition is invalid', async () => {
+    mockChangeDealStage.mockResolvedValue({ success: false, error: 'Invalid transition' })
+
+    const result = await changeDealStageAction({ dealId: 'deal-1', stage: 'WON' })
+
+    expect(result.success).toBe(false)
+    expect(result.error).toBe('Invalid transition')
+  })
+
+  it('returns not found when the deal is outside the user scope', async () => {
+    mockDealFindFirst.mockResolvedValue(null)
+
+    const result = await changeDealStageAction({ dealId: 'deal-1', stage: 'WON' })
+
+    expect(result.success).toBe(false)
+    expect(result.error).toBe('Deal not found.')
+    expect(mockChangeDealStage).not.toHaveBeenCalled()
+  })
+
+  it('returns an error for invalid input without calling the engine', async () => {
+    const result = await changeDealStageAction({ dealId: 'deal-1', stage: 'NOT_A_STAGE' as never })
+
+    expect(result.success).toBe(false)
+    expect(mockChangeDealStage).not.toHaveBeenCalled()
   })
 })
