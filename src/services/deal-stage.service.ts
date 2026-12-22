@@ -214,3 +214,79 @@ export async function changeDealStage(input: ChangeDealStageInput): Promise<Chan
     toStage,
   }
 }
+
+const FORWARD_STAGES: DealStage[] = [
+  'NEW',
+  'INTRODUCTION',
+  'PROJECT_OPPORTUNITY',
+  'REQUESTED',
+  'IN_PROCESS',
+  'APPROVED',
+]
+
+const TERMINAL_STAGES: DealStage[] = ['WON', 'LOST', 'REJECTED']
+
+function getStageIndex(stage: DealStage): number {
+  return FORWARD_STAGES.indexOf(stage)
+}
+
+export interface AdvanceDealStageInput {
+  dealId: string
+  toStage: DealStage
+  subStatus?: string | null
+  actor: ChangeDealStageActor
+  note?: string
+}
+
+/**
+ * Forward-only stage advancement for sample requests and other automated flows.
+ * Does nothing if the deal is already at or beyond the target stage.
+ * Never moves a deal out of WON, LOST, or REJECTED.
+ * Otherwise delegates to changeDealStage.
+ */
+export async function advanceDealStage(input: AdvanceDealStageInput): Promise<ChangeDealStageResult> {
+  const { dealId, toStage, subStatus, actor, note } = input
+
+  const deal = await prisma.deal.findUnique({
+    where: { id: dealId },
+    select: { id: true, stage: true, organizationId: true, name: true },
+  })
+
+  if (!deal) {
+    return { success: false, error: 'Deal not found', dealId }
+  }
+
+  const currentStage = deal.stage as DealStage
+
+  // Never move out of terminal stages
+  if (TERMINAL_STAGES.includes(currentStage)) {
+    return {
+      success: true,
+      dealId,
+      previousStage: currentStage,
+      toStage: currentStage,
+    }
+  }
+
+  const currentIndex = getStageIndex(currentStage)
+  const targetIndex = getStageIndex(toStage)
+
+  // Already at or beyond target stage
+  if (currentIndex >= targetIndex) {
+    return {
+      success: true,
+      dealId,
+      previousStage: currentStage,
+      toStage: currentStage,
+    }
+  }
+
+  // Delegate to changeDealStage for the actual transition
+  return changeDealStage({
+    dealId,
+    toStage,
+    subStatus,
+    reason: note ?? null,
+    actor,
+  })
+}

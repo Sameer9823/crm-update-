@@ -15,7 +15,7 @@ vi.mock('@/lib/audit-log', () => ({
 
 import { prisma } from '@/lib/db'
 import { logAudit } from '@/lib/audit-log'
-import { changeDealStage, validateInitialStage, type ChangeDealStageActor } from '@/services/deal-stage.service'
+import { changeDealStage, validateInitialStage, advanceDealStage, type ChangeDealStageActor } from '@/services/deal-stage.service'
 
 import type { Mock } from 'vitest'
 
@@ -223,5 +223,102 @@ describe('changeDealStage', () => {
     expect(result.success).toBe(false)
     expect(result.error).toBe('db down')
     expect(mockLogAudit).not.toHaveBeenCalled()
+  })
+})
+
+describe('advanceDealStage', () => {
+  it('does nothing when deal is already at target stage', async () => {
+    mockDeal({ stage: 'REQUESTED' })
+
+    const result = await advanceDealStage({ dealId: 'deal-1', toStage: 'REQUESTED', actor })
+
+    expect(result.success).toBe(true)
+    expect(result.previousStage).toBe('REQUESTED')
+    expect(result.toStage).toBe('REQUESTED')
+    expect(mockTransaction).not.toHaveBeenCalled()
+    expect(mockLogAudit).not.toHaveBeenCalled()
+  })
+
+  it('does nothing when deal is beyond target stage', async () => {
+    mockDeal({ stage: 'IN_PROCESS' })
+
+    const result = await advanceDealStage({ dealId: 'deal-1', toStage: 'REQUESTED', actor })
+
+    expect(result.success).toBe(true)
+    expect(result.previousStage).toBe('IN_PROCESS')
+    expect(result.toStage).toBe('IN_PROCESS')
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
+  it('does not move deal out of WON', async () => {
+    mockDeal({ stage: 'WON' })
+
+    const result = await advanceDealStage({ dealId: 'deal-1', toStage: 'IN_PROCESS', actor })
+
+    expect(result.success).toBe(true)
+    expect(result.previousStage).toBe('WON')
+    expect(result.toStage).toBe('WON')
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
+  it('does not move deal out of LOST', async () => {
+    mockDeal({ stage: 'LOST' })
+
+    const result = await advanceDealStage({ dealId: 'deal-1', toStage: 'IN_PROCESS', actor })
+
+    expect(result.success).toBe(true)
+    expect(result.previousStage).toBe('LOST')
+    expect(result.toStage).toBe('LOST')
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
+  it('does not move deal out of REJECTED', async () => {
+    mockDeal({ stage: 'REJECTED' })
+
+    const result = await advanceDealStage({ dealId: 'deal-1', toStage: 'IN_PROCESS', actor })
+
+    expect(result.success).toBe(true)
+    expect(result.previousStage).toBe('REJECTED')
+    expect(result.toStage).toBe('REJECTED')
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
+  it('advances deal forward and sets sub-status on IN_PROCESS', async () => {
+    mockDeal({ stage: 'REQUESTED' })
+
+    const result = await advanceDealStage({
+      dealId: 'deal-1',
+      toStage: 'IN_PROCESS',
+      subStatus: 'REACHED',
+      actor,
+    })
+
+    expect(result.success).toBe(true)
+    expect(result.previousStage).toBe('REQUESTED')
+    expect(result.toStage).toBe('IN_PROCESS')
+    expect(mockTransaction).toHaveBeenCalledTimes(1)
+
+    const txData = mockDealUpdate.mock.calls[0][0] as { data: Record<string, unknown> }
+    expect(txData.data.inProcessSubStatus).toBe('REACHED')
+  })
+
+  it('advances deal through multiple stages', async () => {
+    mockDeal({ stage: 'NEW' })
+
+    const result = await advanceDealStage({ dealId: 'deal-1', toStage: 'APPROVED', actor })
+
+    expect(result.success).toBe(true)
+    expect(result.previousStage).toBe('NEW')
+    expect(result.toStage).toBe('APPROVED')
+    expect(mockTransaction).toHaveBeenCalledTimes(1)
+  })
+
+  it('returns error when deal not found', async () => {
+    mockDealFindUnique.mockResolvedValue(null)
+
+    const result = await advanceDealStage({ dealId: 'deal-1', toStage: 'REQUESTED', actor })
+
+    expect(result.success).toBe(false)
+    expect(result.error).toBe('Deal not found')
   })
 })
