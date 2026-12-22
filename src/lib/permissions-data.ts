@@ -65,6 +65,12 @@ export const PERMISSIONS = {
   'settings.view': { name: 'settings.view', description: 'View settings', category: 'Settings' },
   'settings.manage': { name: 'settings.manage', description: 'Manage settings', category: 'Settings' },
   'audit_logs.view': { name: 'audit_logs.view', description: 'View audit logs', category: 'Audit Logs' },
+  'samples.view': { name: 'samples.view', description: 'View sample requests', category: 'Samples' },
+  'samples.create': { name: 'samples.create', description: 'Create sample requests', category: 'Samples' },
+  'samples.update': { name: 'samples.update', description: 'Update sample requests', category: 'Samples' },
+  'samples.cancel': { name: 'samples.cancel', description: 'Cancel sample requests', category: 'Samples' },
+  'samples.manage': { name: 'samples.manage', description: 'Manage sample requests (take up, dispatch, reach, reject)', category: 'Samples' },
+  'samples.view_all': { name: 'samples.view_all', description: 'View all sample requests across the organization', category: 'Samples' },
 } as const
 
 export type PermissionKey = keyof typeof PERMISSIONS
@@ -90,6 +96,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'ai.use', 'ai.analytics.view',
     'settings.view', 'settings.manage',
     'audit_logs.view',
+    'samples.view', 'samples.create', 'samples.update', 'samples.cancel', 'samples.manage', 'samples.view_all',
   ],
   MANAGER: [
     'users.view',
@@ -105,6 +112,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'reports.view', 'reports.submit',
     'ai.use',
     'settings.view',
+    'samples.view', 'samples.view_all',
   ],
   SALES_MANAGER: [
     'files.view', 'files.upload', 'files.download', 'files.share',
@@ -118,6 +126,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'team.view',
     'reports.view', 'reports.submit',
     'ai.use',
+    'samples.view', 'samples.create', 'samples.update', 'samples.cancel',
   ],
   SALES_EXECUTIVE: [
     'files.view', 'files.upload', 'files.download',
@@ -131,6 +140,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'team.view',
     'reports.submit',
     'ai.use',
+    'samples.view', 'samples.create', 'samples.update', 'samples.cancel',
   ],
   MARKETING: [
     'files.view', 'files.upload', 'files.download',
@@ -167,5 +177,9 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'products.view',
     'sales.view',
     'field_visits.view',
+  ],
+  SAMPLE_TEAM: [
+    'dashboard.view',
+    'samples.view', 'samples.view_all', 'samples.manage',
   ],
 }

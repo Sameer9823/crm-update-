@@ -51,6 +51,8 @@ model Organization {
   teams             Team[]
   users             User[]
   liveLocations     UserLiveLocation[]
+  sampleRequests    SampleRequest[] @relation("SampleRequestOrganization")
+  sampleRequestEvents SampleRequestEvent[] @relation("SampleRequestEventOrganization")
 
   @@index([slug])
   @@index([createdAt])
@@ -107,6 +109,9 @@ model User {
   liveLocation       UserLiveLocation?
   roles              UserRole[]
   visitReports       VisitReport[]      @relation("VisitReportCreator")
+  requestedSamples   SampleRequest[]    @relation("SampleRequestRequestedBy")
+  dispatchedSamples  SampleRequest[]    @relation("SampleRequestDispatchedBy")
+  sampleEvents       SampleRequestEvent[] @relation("SampleRequestEventActor")
 
   @@index([organizationId])
   @@index([email])
@@ -417,6 +422,7 @@ model Company {
   geoFences         GeoFence[]
   leads             Lead[]
   salesTransactions SalesTransaction[]
+  sampleRequests    SampleRequest[] @relation("SampleRequestCompany")
 
   @@index([organizationId])
   @@index([ownerId])
@@ -454,6 +460,7 @@ model Contact {
   visits         FieldVisit[]
   followUps      FollowUp[]
   leads          Lead[]
+  sampleRequests    SampleRequest[] @relation("SampleRequestContact")
 
   @@unique([organizationId, emailKey])
   @@index([organizationId])
@@ -547,6 +554,7 @@ model Deal {
   visits              FieldVisit[]
   followUps           FollowUp[]
   Quotation           Quotation[]
+  sampleRequests    SampleRequest[] @relation("SampleRequestDeal")
 
   @@index([organizationId])
   @@index([ownerId])
@@ -645,6 +653,7 @@ model Product {
   organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   QuotationItem     QuotationItem[]
   salesTransactions SalesTransaction[]
+  sampleItems       SampleItem[]
 
   @@unique([organizationId, name, variant])
   @@index([organizationId])
@@ -1192,6 +1201,7 @@ enum RoleType {
   HR
   FINANCE
   VIEWER
+  SAMPLE_TEAM
 }
 
 enum DealStage {
@@ -1291,4 +1301,102 @@ enum QuotationStatus {
   ACCEPTED
   REJECTED
   EXPIRED
+}
+
+enum SampleStatus {
+  REQUESTED
+  TEAM_IN_PROCESS
+  DISPATCHED
+  REACHED
+  REJECTED
+  CANCELLED
+}
+
+model SampleRequest {
+  id                   String         @id @default(cuid())
+  number               Int            @default(autoincrement()) @unique
+  organizationId       String
+  dealId               String
+  companyId            String?
+  contactId            String?
+  requestedById        String
+  customerName         String
+  customerLocation     String?
+  contactName          String?
+  requestedDate        DateTime       @db.Date
+  validityDate         DateTime       @db.Date
+  expectedDeliveryDate DateTime?      @db.Date
+  instructions         String?
+  deliveryAddress      String?
+  selfDelivery         Boolean        @default(false)
+  projectQuantity      Decimal?       @db.Decimal(15, 3)
+  projectPrice         Decimal?       @db.Decimal(15, 2)
+  status               SampleStatus   @default(REQUESTED)
+  rejectedReason       String?
+  cancelledReason      String?
+  docketNo             String?
+  courierName          String?
+  transportMode        String?
+  dispatchedAt         DateTime?
+  dispatchedById       String?
+  reachedAt            DateTime?
+  teamNotifiedAt       DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  organization         Organization   @relation("SampleRequestOrganization", fields: [organizationId], references: [id], onDelete: Cascade)
+  deal                 Deal           @relation("SampleRequestDeal", fields: [dealId], references: [id], onDelete: Cascade)
+  company              Company?       @relation("SampleRequestCompany", fields: [companyId], references: [id])
+  contact              Contact?       @relation("SampleRequestContact", fields: [contactId], references: [id])
+  requestedBy          User           @relation("SampleRequestRequestedBy", fields: [requestedById], references: [id], onDelete: Cascade)
+  dispatchedBy         User?          @relation("SampleRequestDispatchedBy", fields: [dispatchedById], references: [id])
+  items                SampleItem[]
+  events               SampleRequestEvent[]
+
+  @@index([organizationId])
+  @@index([dealId])
+  @@index([status])
+  @@index([requestedById])
+  @@index([createdAt])
+}
+
+model SampleItem {
+  id               String        @id @default(cuid())
+  sampleRequestId  String
+  productId        String?
+  productName      String
+  supplierGroup    String?
+  quantity         Decimal       @db.Decimal(15, 3)
+  uom              String
+  batchCount       Int           @default(1)
+  price            Decimal?      @db.Decimal(15, 2)
+  amount           Decimal?      @db.Decimal(15, 2)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  sampleRequest    SampleRequest @relation(fields: [sampleRequestId], references: [id], onDelete: Cascade)
+  product          Product?      @relation(fields: [productId], references: [id])
+
+  @@index([sampleRequestId])
+  @@index([productId])
+}
+
+model SampleRequestEvent {
+  id               String           @id @default(cuid())
+  sampleRequestId  String
+  organizationId   String
+  fromStatus       SampleStatus?
+  toStatus         SampleStatus
+  actorId          String
+  actorName        String
+  note             String?
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+
+  sampleRequest    SampleRequest    @relation(fields: [sampleRequestId], references: [id], onDelete: Cascade)
+  organization     Organization     @relation("SampleRequestEventOrganization", fields: [organizationId], references: [id], onDelete: Cascade)
+  actor            User             @relation("SampleRequestEventActor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([sampleRequestId])
+  @@index([organizationId])
+  @@index([createdAt])
 }
