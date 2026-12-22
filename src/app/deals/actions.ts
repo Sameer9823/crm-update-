@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/db'
+import type { Prisma } from '@/generated/prisma'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
 import { logAudit } from '@/lib/audit-log'
@@ -15,7 +16,12 @@ import { findOrCreateContactByName } from '@/services/contact.service'
 import { recomputeDealNextFollowUp } from '@/app/follow-ups/actions'
 import { toMoney, computeLineTotal, sumMoney, toQuantity } from '@/lib/sales-money'
 import { productOptionLabel } from '@/types/sales'
-import { STAGE_PROBABILITIES, getStageProbability, getStageLabel } from '@/lib/deal-pipeline'
+import {
+  changeDealStage,
+  validateInitialStage,
+  type ChangeDealStageActor,
+} from '@/services/deal-stage.service'
+import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import {
   dealCaptureSchema,
   buildDealCaptureData,
@@ -29,6 +35,9 @@ import {
   type LeadImportWarning,
 } from '@/lib/lead-import'
 import { sendEmail } from '@/lib/email'
+import {
+  getStageProbability, getStageLabel,
+} from '@/lib/deal-pipeline'
 
 const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED'] as const
 
@@ -254,6 +263,15 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
     const dealValue = computeDealValue(lineItems, data.value)
     const stage = data.stage ?? 'NEW'
 
+    const actor: ChangeDealStageActor = {
+      id: session.user.id,
+      name: session.user.name,
+      organizationId: session.user.organizationId,
+      roles: session.user.roles ?? [],
+    }
+    const initialValidation = validateInitialStage(stage, actor.roles)
+    if (!initialValidation.ok) return { error: initialValidation.error }
+
     const deal = await prisma.deal.create({
       data: {
         name: data.name,
@@ -374,7 +392,13 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
   const data = parsed.data
   if (!canManageAssignments(session.user)) data.ownerId = session.user.id
 
-  const existing = await prisma.deal.findFirst({ where: { id, organizationId: session.user.organizationId } })
+  const existing = await prisma.deal.findFirst({
+    where: {
+      id,
+      organizationId: session.user.organizationId,
+      ...ownerScopeWhere<{ id: string; ownerId: string }>(session.user),
+    },
+  })
   if (!existing) return { error: 'Deal not found.' }
 
   const company = data.company?.trim()
@@ -421,8 +445,6 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
     data: {
       name: data.name,
       value: dealValue,
-      probability: data.probability ?? (data.stage ? getStageProbability(data.stage) : existing.probability),
-      stage: data.stage ?? existing.stage,
       expectedClose: data.expectedClose ? new Date(data.expectedClose) : null,
       priority: data.priority ?? existing.priority,
       segment: data.segment || null,
@@ -430,12 +452,6 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
       contactId,
       ownerId: data.ownerId || existing.ownerId,
       notes: typeof notes === 'string' && notes.trim() ? notes.trim() : existing.notes,
-      paymentStatus: data.paymentStatus ?? existing.paymentStatus,
-      lostReason: data.stage === 'LOST' ? (data.lostReason ?? existing.lostReason) : existing.lostReason,
-      rejectedReason: data.stage === 'REJECTED' ? (data.lostReason ?? existing.rejectedReason) : existing.rejectedReason,
-      closedAt: (data.stage === 'LOST' || data.stage === 'WON' || data.stage === 'REJECTED') ? (existing.closedAt ?? new Date()) : null,
-      lostAt: data.stage === 'LOST' ? (existing.lostAt ?? new Date()) : existing.lostAt,
-      rejectedAt: data.stage === 'REJECTED' ? (existing.rejectedAt ?? new Date()) : existing.rejectedAt,
       lastActivityAt: new Date(),
        // Capture half — same fields the lead form used to own.
        ...buildDealCaptureUpdateData(data),
@@ -449,6 +465,25 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
       nextFollowUp: null,
     },
   })
+
+  // Route stage changes through the pipeline engine (validation, history,
+  // activity, audit log). The engine also handles probability, closedAt,
+  // lostAt/rejectedAt, lostReason/rejectedReason and inProcessSubStatus.
+  if (data.stage && data.stage !== existing.stage) {
+    const actor: ChangeDealStageActor = {
+      id: session.user.id,
+      name: session.user.name,
+      organizationId: session.user.organizationId,
+      roles: session.user.roles ?? [],
+    }
+    const reason = data.stage === 'LOST' ? data.lostReason : data.stage === 'REJECTED' ? data.lostReason : null
+    await changeDealStage({
+      dealId: id,
+      toStage: data.stage as import('@/types/crm').DealStage,
+      reason,
+      actor,
+    })
+  }
 
   // Handle nextFollowUp: create, update or cancel FollowUp rows (single source of truth)
   if (data.nextFollowUp) {
@@ -492,29 +527,6 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
   // Sync the Deal.nextFollowUp column from the (now updated) FollowUp table
   await recomputeDealNextFollowUp(id, session.user.organizationId)
 
-  if (data.stage && data.stage !== existing.stage) {
-    await prisma.dealStageHistory.create({
-      data: {
-        dealId: id,
-        stage: data.stage,
-        previousStage: existing.stage,
-        probability: data.probability ?? getStageProbability(data.stage),
-        movedById: session.user.id,
-        movedByName: session.user.name ?? 'Unknown',
-        organizationId: session.user.organizationId,
-      },
-    })
-    await prisma.activity.create({
-      data: {
-        type: 'DEAL_UPDATED',
-        description: `${session.user.name} moved "${existing.name}" to ${getStageLabel(data.stage)}`,
-        organizationId: session.user.organizationId,
-        actorId: session.user.id,
-        dealId: id,
-      },
-    })
-  }
-
   await logAudit({
     organizationId: session.user.organizationId,
     actorId: session.user.id,
@@ -533,56 +545,36 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
 export async function updateDealStageAction(dealId: string, stage: (typeof STAGES)[number], lostReason?: string, rejectedReason?: string): Promise<void> {
   await validateCsrf()
   const session = await assertPermission(PERMISSIONS['deals.update'].name)
-  const deal = await prisma.deal.findFirst({ where: { id: dealId, organizationId: session.user.organizationId } })
+
+  const actor: ChangeDealStageActor = {
+    id: session.user.id,
+    name: session.user.name,
+    organizationId: session.user.organizationId,
+    roles: session.user.roles ?? [],
+  }
+
+  const deal = await prisma.deal.findFirst({
+    where: {
+      id: dealId,
+      organizationId: session.user.organizationId,
+      ...ownerScopeWhere<Prisma.DealWhereInput>(session.user),
+    },
+  })
+
   if (!deal || deal.stage === stage) return
 
-  const previousStage = deal.stage as string
-  const newProbability = STAGE_PROBABILITIES[stage] ?? 0
-  const now = new Date()
+  const reason = stage === 'LOST' ? lostReason : stage === 'REJECTED' ? rejectedReason : null
 
-  await prisma.deal.update({
-    where: { id: dealId },
-    data: {
-      stage,
-      probability: newProbability,
-      paymentStatus: stage === 'WON' ? 'PENDING' : undefined,
-      closedAt: stage === 'LOST' || stage === 'WON' || stage === 'REJECTED' ? now : null,
-      lostAt: stage === 'LOST' ? now : deal.lostAt,
-      rejectedAt: stage === 'REJECTED' ? now : deal.rejectedAt,
-      lostReason: stage === 'LOST' ? (lostReason || null) : deal.lostReason,
-      rejectedReason: stage === 'REJECTED' ? (rejectedReason || null) : deal.rejectedReason,
-    },
+  const result = await changeDealStage({
+    dealId,
+    toStage: stage,
+    reason,
+    actor,
   })
 
-  await prisma.dealStageHistory.create({
-    data: {
-      dealId,
-      stage,
-      previousStage: previousStage as typeof STAGES[number],
-      probability: newProbability,
-      movedById: session.user.id,
-      movedByName: session.user.name ?? 'Unknown',
-      organizationId: session.user.organizationId,
-    },
-  })
-  await prisma.activity.create({
-    data: {
-      type: 'DEAL_UPDATED',
-      description: `${session.user.name} moved "${deal.name}" to ${getStageLabel(stage)}`,
-      organizationId: session.user.organizationId,
-      actorId: session.user.id,
-      dealId,
-    },
-  })
-
-  await logAudit({
-    organizationId: session.user.organizationId,
-    actorId: session.user.id,
-    action: 'UPDATE',
-    resource: 'Deal',
-    resourceId: dealId,
-    metadata: { name: deal.name, stage, previousStage, probability: newProbability },
-  })
+  if (!result.success) {
+    return
+  }
 
   // Send introduction email when deal moves to INTRODUCTION stage
   if (stage === 'INTRODUCTION') {
@@ -590,6 +582,7 @@ export async function updateDealStageAction(dealId: string, stage: (typeof STAGE
   }
 
   revalidatePath('/deals')
+  revalidatePath(`/deals/${dealId}`)
   revalidatePath('/dashboard')
 }
 
@@ -788,11 +781,18 @@ export async function importDealsAction(formData: FormData): Promise<DealImportR
     const chunk = parsed.rows.slice(start, start + IMPORT_CHUNK_SIZE)
 
     // Pre-compute derived IDs per row so they can be reused for FollowUp creation
+    const actor: ChangeDealStageActor = {
+      id: session.user.id,
+      name: session.user.name,
+      organizationId: session.user.organizationId,
+      roles: session.user.roles ?? [],
+    }
     const rowsWithDealInfo = chunk.map((data) => {
       const ownerId = data.email
         ? (ownerIdByEmail.get(data.email.toLowerCase()) ?? session.user.id)
         : session.user.id
       const stage = data.stage ?? 'NEW'
+      const initialValidation = validateInitialStage(stage, actor.roles)
       const companyId = data.company
         ? (companyIdByName.get(data.company) ?? companyIdByName.get(data.company.toLowerCase()) ?? null)
         : null
@@ -802,11 +802,23 @@ export async function importDealsAction(formData: FormData): Promise<DealImportR
       const contactId = contactKey
         ? (contactIdByKey.get(contactKey) ?? contactIdByKey.get(contactKey.toLowerCase()) ?? null)
         : null
-      return { data, ownerId, stage, companyId, contactId }
+      return { data, ownerId, stage, companyId, contactId, initialValidation }
     })
 
+    const validRows = rowsWithDealInfo.filter((r) => r.initialValidation.ok)
+    const invalidRows = rowsWithDealInfo.filter((r) => !r.initialValidation.ok)
+    for (const r of invalidRows) {
+      const err = r.initialValidation as { ok: false; error: string }
+      parsed.rowErrors.push({
+        row: parsed.rows.indexOf(r.data) + 1,
+        message: err.error ?? `Invalid initial stage: ${r.stage}`,
+      })
+    }
+
+    if (validRows.length === 0) continue
+
     const chunkCreated = await prisma.$transaction(
-      rowsWithDealInfo.map(({ data, ownerId, stage, companyId, contactId }) =>
+      validRows.map(({ data, ownerId, stage, companyId, contactId }) =>
         prisma.deal.create({
           data: {
             name: data.name,
@@ -857,8 +869,8 @@ export async function importDealsAction(formData: FormData): Promise<DealImportR
 
     // Create FollowUp rows for deals with nextFollowUp, using the IDs
     // returned from the transaction instead of a separate findFirst query.
-    for (let i = 0; i < rowsWithDealInfo.length; i++) {
-      const { data, ownerId, companyId, contactId } = rowsWithDealInfo[i]
+    for (let i = 0; i < validRows.length; i++) {
+      const { data, ownerId, companyId, contactId } = validRows[i]
       const dealRecord = chunkCreated[i] as { id: string } | null | undefined
       if (data.nextFollowUp && dealRecord?.id) {
         await prisma.followUp.create({
@@ -918,6 +930,7 @@ export async function importDealsAction(formData: FormData): Promise<DealImportR
 export interface BulkActionState {
   error?: string
   updated?: number
+  results?: Array<{ dealId: string; success: boolean; error?: string }>
 }
 
 export async function bulkDeleteDealsAction(ids: string[]): Promise<BulkActionState> {
@@ -957,58 +970,59 @@ export async function bulkUpdateDealStageAction(ids: string[], stage: string): P
 
   try {
     const session = await assertPermission(PERMISSIONS['deals.update'].name)
+    const actor: ChangeDealStageActor = {
+      id: session.user.id,
+      name: session.user.name,
+      organizationId: session.user.organizationId,
+      roles: session.user.roles ?? [],
+    }
+
+    // Fetch deals with record scope
     const deals = await prisma.deal.findMany({
-      where: { id: { in: ids }, organizationId: session.user.organizationId },
+      where: {
+        id: { in: ids },
+        organizationId: session.user.organizationId,
+        ...ownerScopeWhere<Prisma.DealWhereInput>(session.user),
+      },
       select: { id: true, name: true, stage: true },
     })
-    const movable = deals.filter((d) => d.stage !== stage)
-    if (movable.length === 0) return { updated: 0 }
 
-    const now = new Date()
-    const probability = STAGE_PROBABILITIES[stage as keyof typeof STAGE_PROBABILITIES] ?? 0
-    await prisma.$transaction([
-      prisma.deal.updateMany({
-        where: { id: { in: movable.map((d) => d.id) }, organizationId: session.user.organizationId },
-        data: {
-          stage: stage as (typeof STAGES)[number],
-          probability,
-          closedAt: stage === 'LOST' || stage === 'WON' || stage === 'REJECTED' ? now : null,
-          lostAt: stage === 'LOST' ? now : null,
-          rejectedAt: stage === 'REJECTED' ? now : null,
-        },
-      }),
-      prisma.dealStageHistory.createMany({
-        data: movable.map((d) => ({
-          dealId: d.id,
-          stage: stage as (typeof STAGES)[number],
-          previousStage: d.stage as (typeof STAGES)[number],
-          probability,
-          movedById: session.user.id,
-          movedByName: session.user.name ?? 'Unknown',
-          organizationId: session.user.organizationId,
-        })),
-      }),
-      prisma.activity.create({
-        data: {
-          type: 'DEAL_UPDATED',
-          description: `${session.user.name} moved ${movable.length} deal(s) to ${getStageLabel(stage)}`,
-          organizationId: session.user.organizationId,
-          actorId: session.user.id,
-        },
-      }),
-    ])
+    const results: Array<{ dealId: string; success: boolean; error?: string }> = []
+    let updated = 0
 
-    await logAudit({
-      organizationId: session.user.organizationId,
-      actorId: session.user.id,
-      action: 'UPDATE',
-      resource: 'Deal',
-      metadata: { count: movable.length, stage, ids },
-    })
+    for (const deal of deals) {
+      if (deal.stage === stage) {
+        results.push({ dealId: deal.id, success: true })
+        continue
+      }
+
+      const result = await changeDealStage({
+        dealId: deal.id,
+        toStage: stage as import('@/types/crm').DealStage,
+        actor,
+      })
+
+      if (result.success) {
+        updated++
+        results.push({ dealId: deal.id, success: true })
+      } else {
+        results.push({ dealId: deal.id, success: false, error: result.error })
+      }
+    }
+
+    if (updated > 0) {
+      await logAudit({
+        organizationId: session.user.organizationId,
+        actorId: session.user.id,
+        action: 'UPDATE',
+        resource: 'Deal',
+        metadata: { count: updated, stage, ids },
+      })
+    }
 
     revalidatePath('/deals')
     revalidatePath('/dashboard')
-    return { updated: movable.length }
+    return { updated, results }
   } catch (err) {
     return { error: err instanceof Error ? err.message : 'Failed to update deals' }
   }

@@ -29,6 +29,7 @@ vi.mock('@/lib/record-scope', () => ({
   canManageAssignments: vi.fn(),
   contactOwnerScopeWhere: vi.fn(),
   ownerScopeWhere: vi.fn(),
+  getRecordScope: vi.fn(() => 'ALL'),
 }))
 
 vi.mock('@/app/follow-ups/actions', () => ({
