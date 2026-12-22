@@ -115,7 +115,7 @@ describe('importLeadsFromFile', () => {
     expect(lead.email).toBe('rahul@acme.com')
     expect(lead.phone).toBe('9326886243')
     expect(lead.source).toBe('Referral')
-    expect(lead.status).toBe('CONTACTED')
+    expect(lead.status).toBe('INTRODUCTION')
     expect(lead.segment).toBe('PHARMACEUTICAL')
     expect(lead.city).toBe('Mumbai')
     expect(lead.country).toBe('India')

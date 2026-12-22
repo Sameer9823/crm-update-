@@ -70,7 +70,7 @@ const SEED: SeedDeal[] = [
     ownerId: 'rep-1',
     ownerName: 'Priya Sharma',
     ownerDepartmentId: 'dept-1',
-    stage: 'PAYMENT',
+    stage: 'WON',
     closedAt: new Date('2026-03-10T09:00:00.000Z'),
     items: [
       item({ ...PRODUCTS.carni, quantity: 10, unitPrice: 100, unitCost: 60 }),
@@ -84,7 +84,7 @@ const SEED: SeedDeal[] = [
     ownerId: 'rep-1',
     ownerName: 'Priya Sharma',
     ownerDepartmentId: 'dept-1',
-    stage: 'PAYMENT',
+    stage: 'WON',
     closedAt: new Date('2026-03-15T09:00:00.000Z'),
     items: [],
   },
@@ -95,7 +95,7 @@ const SEED: SeedDeal[] = [
     ownerId: 'rep-1',
     ownerName: 'Priya Sharma',
     ownerDepartmentId: 'dept-1',
-    stage: 'PAYMENT',
+    stage: 'WON',
     closedAt: new Date('2026-05-01T09:00:00.000Z'),
     items: [item({ ...PRODUCTS.carni, quantity: 999, unitPrice: 100, unitCost: 60 })],
   },
@@ -106,7 +106,7 @@ const SEED: SeedDeal[] = [
     ownerId: 'rep-1',
     ownerName: 'Priya Sharma',
     ownerDepartmentId: 'dept-1',
-    stage: 'PAYMENT',
+    stage: 'WON',
     closedAt: null,
     items: [item({ ...PRODUCTS.carni, quantity: 999, unitPrice: 100, unitCost: 60 })],
   },
@@ -128,7 +128,7 @@ const SEED: SeedDeal[] = [
     ownerId: 'rep-1',
     ownerName: 'Priya Sharma',
     ownerDepartmentId: 'dept-1',
-    stage: 'NEGOTIATION',
+    stage: 'IN_PROCESS',
     closedAt: null,
     items: [item({ ...PRODUCTS.carni, quantity: 999, unitPrice: 100, unitCost: 60 })],
   },
@@ -139,7 +139,7 @@ const SEED: SeedDeal[] = [
     ownerId: 'rep-2',
     ownerName: 'Ravi Menon',
     ownerDepartmentId: 'dept-2',
-    stage: 'PAYMENT',
+    stage: 'WON',
     closedAt: new Date('2026-03-20T09:00:00.000Z'),
     items: [item({ ...PRODUCTS.carni, quantity: 4, unitPrice: 100, unitCost: 70 })],
   },
@@ -150,7 +150,7 @@ const SEED: SeedDeal[] = [
     ownerId: 'rep-3',
     ownerName: 'Other Tenant Rep',
     ownerDepartmentId: null,
-    stage: 'PAYMENT',
+    stage: 'WON',
     closedAt: new Date('2026-03-11T09:00:00.000Z'),
     items: [item({ ...PRODUCTS.carni, quantity: 5000, unitPrice: 1, unitCost: 1 })],
   },
@@ -260,7 +260,7 @@ describe('crm-reports.service — getProductSalesByEmployee', () => {
     expect(mockDealFindMany).toHaveBeenCalledTimes(1)
     const call = mockDealFindMany.mock.calls[0][0] as unknown as DealArgs
     expect(call.where.organizationId).toBe('org-1')
-    expect(call.where.stage).toBe('PAYMENT')
+    expect(call.where.stage).toBe('WON')
     expect(call.where.closedAt).toEqual({ gte: WINDOW.from, lt: WINDOW.to })
   })
 
@@ -432,7 +432,7 @@ describe('crm-reports.service — getProductSalesByEmployee', () => {
       ownerId: 'rep-2',
       ownerName: 'Ravi Menon',
       ownerDepartmentId: 'dept-2',
-      stage: 'PAYMENT',
+      stage: 'WON',
       closedAt: new Date('2026-03-22T09:00:00.000Z'),
       items: [item({ quantity: 1, unitPrice: 50, unitCost: 20 })],
     })
