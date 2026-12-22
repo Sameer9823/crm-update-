@@ -116,6 +116,11 @@ function mapDeal(row: DealRow): Deal {
     purposeOfProject: row.purposeOfProject ?? null,
     customPurpose: row.customPurpose ?? null,
     customApplication: row.customApplication ?? null,
+    // Competitor fields
+    competitorName: row.competitorName ?? null,
+    competitorProduct: row.competitorProduct ?? null,
+    competitorNotes: row.competitorNotes ?? null,
+    competitorFiles: row.competitorFiles ?? null,
   }
 }
 

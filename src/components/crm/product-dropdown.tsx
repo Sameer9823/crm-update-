@@ -16,6 +16,7 @@ interface ProductDropdownProps {
   placeholder?: string
   required?: boolean
   disabled?: boolean
+  onChange?: (products: string[]) => void
 }
 
 export function ProductDropdown({
@@ -27,6 +28,7 @@ export function ProductDropdown({
   placeholder = 'Select products...',
   required = false,
   disabled = false,
+  onChange,
 }: ProductDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [showOtherInput, setShowOtherInput] = useState(false)
@@ -99,6 +101,15 @@ export function ProductDropdown({
   const standardProducts = STANDARD_PRODUCTS as readonly string[]
   const selectedStandardProducts = selectedProducts.filter((v) => standardProducts.includes(v))
   const hasOther = selectedProducts.includes(PRODUCT_OTHER_OPTION)
+
+  const onChangeRef = useRef(onChange)
+  useEffect(() => {
+    onChangeRef.current = onChange
+  }, [onChange])
+
+  useEffect(() => {
+    if (onChangeRef.current) onChangeRef.current(selectedProducts)
+  }, [selectedProducts])
 
   const handleToggle = () => {
     if (!disabled) {

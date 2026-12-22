@@ -16,6 +16,8 @@ interface SelectWithOtherProps {
   required?: boolean
   disabled?: boolean
   onChange?: (value: string) => void
+  value?: string
+  onValueChange?: (value: string) => void
 }
 
 export function SelectWithOther({
@@ -28,11 +30,21 @@ export function SelectWithOther({
   required = false,
   disabled = false,
   onChange,
+  value,
+  onValueChange,
 }: SelectWithOtherProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [showOtherInput, setShowOtherInput] = useState(false)
   const [otherInputValue, setOtherInputValue] = useState('')
   const [selectedValue, setSelectedValue] = useState<string>(defaultValue)
+  // Controlled mode: when `value` is provided it wins over internal state.
+  const isControlled = value !== undefined
+  const currentValue = isControlled ? value : selectedValue
+  const setSelectedValueAndNotify = (next: string) => {
+    if (!isControlled) setSelectedValue(next)
+    onChange?.(next)
+    onValueChange?.(next)
+  }
   const [customValues, setCustomValues] = useState<string[]>([])
   const dropdownRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -41,8 +53,8 @@ export function SelectWithOther({
   const allOptions = [...options]
   const standardOptions = allOptions.filter((o) => o !== 'Other')
   const hasOther = allOptions.includes('Other')
-  const selectedStandard = standardOptions.includes(selectedValue) ? selectedValue : ''
-  const selectedCustom = customValues.includes(selectedValue) ? selectedValue : ''
+  const selectedStandard = standardOptions.includes(currentValue) ? currentValue : ''
+  const selectedCustom = customValues.includes(currentValue) ? currentValue : ''
 
   useEffect(() => {
     if ((isOpen || showOtherInput) && buttonRef.current) {
@@ -97,20 +109,18 @@ export function SelectWithOther({
   }
 
   const handleSelectStandard = (value: string) => {
-    setSelectedValue(value)
-    onChange?.(value)
+    setSelectedValueAndNotify(value)
     setIsOpen(false)
   }
 
   const handleSelectCustom = (value: string) => {
-    setSelectedValue(value)
-    onChange?.(value)
+    setSelectedValueAndNotify(value)
     setShowOtherInput(false)
   }
 
   const handleRemoveCustom = (index: number) => {
     setCustomValues((prev) => prev.filter((_, i) => i !== index))
-    if (selectedValue === customValues[index]) setSelectedValue('')
+    if (currentValue === customValues[index]) setSelectedValueAndNotify('')
   }
 
   const handleAddCustom = () => {
@@ -119,8 +129,7 @@ export function SelectWithOther({
     if (!customValues.includes(trimmed)) {
       setCustomValues((prev) => [...prev, trimmed])
     }
-    setSelectedValue(trimmed)
-    onChange?.(trimmed)
+    setSelectedValueAndNotify(trimmed)
     setOtherInputValue('')
     setShowOtherInput(false)
   }
@@ -164,7 +173,7 @@ export function SelectWithOther({
                   className="gap-1 h-5 px-2 py-0.5 text-xs"
                   onClick={(e) => {
                     e.stopPropagation()
-                    setSelectedValue('')
+                    setSelectedValueAndNotify('')
                   }}
                 >
                   <span className="truncate max-w-[180px]">{selectedStandard}</span>
@@ -211,13 +220,13 @@ export function SelectWithOther({
                     type="button"
                     onClick={() => handleSelectStandard(opt)}
                     className={`w-full px-3 py-2 text-sm text-left rounded transition-colors ${
-                      selectedValue === opt
+                      currentValue === opt
                         ? 'bg-[var(--color-primary)/15] text-[var(--color-primary)]'
                         : 'text-[var(--color-text-main)] hover:bg-[var(--color-bg-hover)]'
                     }`}
                   >
                     <span className="block truncate">{opt}</span>
-                    {selectedValue === opt && <span className="ml-2 float-right">✓</span>}
+                    {currentValue === opt && <span className="ml-2 float-right">✓</span>}
                   </button>
                 ))}
                 {hasOther && (
@@ -238,13 +247,13 @@ export function SelectWithOther({
                         type="button"
                         onClick={() => handleSelectCustom(customValue)}
                         className={`w-full px-3 py-2 text-sm text-left rounded transition-colors ${
-                          selectedValue === customValue
+                          currentValue === customValue
                             ? 'bg-[var(--color-primary)/15] text-[var(--color-primary)]'
                             : 'text-[var(--color-text-main)] hover:bg-[var(--color-bg-hover)]'
                         }`}
                       >
                         <span className="block truncate">{customValue}</span>
-                        {selectedValue === customValue && <span className="ml-2 float-right">✓</span>}
+                        {currentValue === customValue && <span className="ml-2 float-right">✓</span>}
                       </button>
                     ))}
                   </>

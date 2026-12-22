@@ -10,7 +10,6 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
 import { CompanySelect } from '@/components/crm/company-select'
 import { ContactSelect } from '@/components/crm/contact-select'
@@ -61,6 +60,9 @@ export function IntroductionMailForm({ deal, contacts, companies, dealCompanyId,
     type: 'application/pdf',
     url: item.product?.specsUrl ?? '',
   })) ?? [])
+
+  const coreEntries = deal.items ?? []
+  const competitorFiles = deal.competitorFiles ?? []
 
   // Update customerCompanyId when customerName changes (find matching company)
   useEffect(() => {
@@ -166,6 +168,10 @@ Best regards,
           comments: comments,
           customMessage: '',
           attachmentIds: existingAttachments.map(a => a.id),
+          attachments: [...existingAttachments, ...attachments].map((a: any) => ({
+            filename: a.name ?? 'attachment',
+            url: a.url ?? '',
+          })),
         }),
       })
 
@@ -197,6 +203,138 @@ Best regards,
 
   return (
     <div className="space-y-6">
+      {/* Deal Details — same info as new deal stage */}
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)]">
+        <div className="p-5 border-b border-[var(--color-border)]">
+          <h3 className="text-sm font-medium text-[var(--color-text-main)]">Deal Details</h3>
+        </div>
+        <div className="p-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-sm text-[var(--color-text-muted)]">Company Name</Label>
+              <p className="text-sm text-[var(--color-text-main)]">{deal.company || dealCompanyName || '—'}</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm text-[var(--color-text-muted)]">Location</Label>
+              <p className="text-sm text-[var(--color-text-main)]">{deal.city || '—'}</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm text-[var(--color-text-muted)]">Stage</Label>
+              <p className="text-sm text-[var(--color-text-main)]">{deal.stage || '—'}</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm text-[var(--color-text-muted)]">Expected Close Date</Label>
+              <p className="text-sm text-[var(--color-text-main)]">{deal.expectedClose ? new Date(deal.expectedClose).toLocaleDateString('en-IN') : '—'}</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-sm text-[var(--color-text-muted)]">Source</Label>
+              <p className="text-sm text-[var(--color-text-main)]">{deal.source || '—'}</p>
+            </div>
+          </div>
+
+          {coreEntries.length > 0 && (
+            <>
+              <div className="my-2 h-px bg-[var(--color-border)]"></div>
+              <h4 className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-3">Core Entries</h4>
+              <div className="space-y-3">
+                {coreEntries.map((entry: any, index: number) => (
+                  <div key={entry.id || index} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-hover)] p-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-[var(--color-text-main)]">Entry #{index + 1}</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Deal / Lead Name</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.name || '—'}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Products Discussed</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{Array.isArray(entry.productsDiscussed) ? entry.productsDiscussed.join(', ') : entry.productsDiscussed || '—'}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Generic Name</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.genericName || '—'}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Segment</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.segment || '—'}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Qty/YR</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.qtyYr || '—'}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">UOM</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.uom || '—'}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Price/Qty (₹)</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.pricePerQty || '—'}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Amount (₹)</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.amount || '—'}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Priority</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.priority || '—'}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Project Type</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.projectType || '—'}</p>
+                      </div>
+                      <div className="space-y-1 sm:col-span-2">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Purpose of Project</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.purposeOfProject || '—'}</p>
+                      </div>
+                      <div className="space-y-1 sm:col-span-2">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Application</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.application || '—'}</p>
+                      </div>
+                      <div className="space-y-1 sm:col-span-2">
+                        <Label className="text-[var(--color-text-muted)] text-xs">Comments</Label>
+                        <p className="text-sm text-[var(--color-text-main)]">{entry.comments || '—'}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {deal.competitorName || deal.competitorProduct || deal.competitorNotes && (
+            <>
+              <div className="my-2 h-px bg-[var(--color-border)]"></div>
+              <h4 className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-3">Competitor Details</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <Label className="text-[var(--color-text-muted)] text-xs">Competitor Name</Label>
+                  <p className="text-sm text-[var(--color-text-main)]">{deal.competitorName || '—'}</p>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[var(--color-text-muted)] text-xs">Competitor Product</Label>
+                  <p className="text-sm text-[var(--color-text-main)]">{deal.competitorProduct || '—'}</p>
+                </div>
+                <div className="space-y-1 sm:col-span-2">
+                  <Label className="text-[var(--color-text-muted)] text-xs">Notes</Label>
+                  <p className="text-sm text-[var(--color-text-main)]">{deal.competitorNotes || '—'}</p>
+                </div>
+                {competitorFiles.length > 0 && (
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label className="text-[var(--color-text-muted)] text-xs">Attached Files</Label>
+                    <ul className="text-sm text-[var(--color-text-main)] space-y-1">
+                      {competitorFiles.map((f: any, i: number) => (
+                        <li key={f.id || i}>{f.name || `File ${i + 1}`}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </Card>
+
       {/* Customer and Opportunity Details */}
       <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)]">
         <div className="p-5 border-b border-[var(--color-border)]">

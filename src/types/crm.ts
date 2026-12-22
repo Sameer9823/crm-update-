@@ -154,4 +154,9 @@ export interface Deal {
   purposeOfProject: string | null
   customPurpose: string | null
   customApplication: string | null
+  // Competitor fields
+  competitorName: string | null
+  competitorProduct: string | null
+  competitorNotes: string | null
+  competitorFiles: string[] | null
 }

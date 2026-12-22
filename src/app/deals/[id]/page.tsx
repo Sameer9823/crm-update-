@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { getDealById } from '@/services/deal.service'
 import { getOrgUserOptions } from '@/services/user.service'
+import { getCompanyOptions } from '@/services/company.service'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
@@ -20,12 +21,14 @@ export const metadata = { title: 'Deal Detail | Kawman ExAct' }
 
 export default async function DealDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [deal, ownersResult] = await Promise.all([
+  const [deal, ownersResult, companiesResult] = await Promise.all([
     getDealById(id),
     getOrgUserOptions(),
+    getCompanyOptions(),
   ])
   if (!deal) notFound()
   const owners = isOk(ownersResult) ? ownersResult.data : []
+  const companies = isOk(companiesResult) ? companiesResult.data : []
 
   const session = await requireApiSession()
   const canAssign = canManageAssignments(session.user)
@@ -62,7 +65,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
             )
           }
         />
-        <DealDetailForm deal={deal} owners={owners} canAssign={canAssign} currentUser={currentUser} />
+        <DealDetailForm deal={deal} companies={companies} owners={owners} canAssign={canAssign} currentUser={currentUser} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">

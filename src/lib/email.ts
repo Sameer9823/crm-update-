@@ -20,6 +20,9 @@ import nodemailer, { type Transporter } from 'nodemailer'
 
 export interface SendEmailInput {
   to: string
+  cc?: string
+  from?: string
+  attachments?: Array<{ filename: string; path?: string; content?: string | Buffer; contentType?: string }>
   subject: string
   html: string
   /** Plain-text fallback; auto-derived from html (very roughly) if omitted. */
@@ -58,7 +61,7 @@ function stripHtml(html: string): string {
  */
 export async function sendEmail(input: SendEmailInput): Promise<{ delivered: boolean }> {
   const transporter = getTransporter()
-  const from = process.env.EMAIL_FROM
+  const from = input.from ?? process.env.EMAIL_FROM
 
   if (!transporter || !from) {
     const missing = [
@@ -80,15 +83,17 @@ export async function sendEmail(input: SendEmailInput): Promise<{ delivered: boo
     await transporter.sendMail({
       from,
       to: input.to,
+      cc: input.cc,
+      attachments: input.attachments,
       subject: input.subject,
       html: input.html,
       text: input.text ?? stripHtml(input.html),
     })
-    console.log(`[email] ✓ Sent via SMTP | To: ${input.to} | Subject: "${input.subject}"`)
+    console.log(`[email] ✓ Sent via SMTP | To: ${input.to} | CC: ${input.cc ?? '-'} | Attachments: ${input.attachments?.length ?? 0} | Subject: "${input.subject}"`)
     return { delivered: true }
   } catch (err) {
     console.error(
-      `[email] ✗ SMTP send failed: ${err instanceof Error ? err.message : String(err)} | To: ${input.to} | Subject: "${input.subject}"`
+      `[email] ✗ SMTP send failed: ${err instanceof Error ? err.message : String(err)} | To: ${input.to} | CC: ${input.cc ?? '-'} | Attachments: ${input.attachments?.length ?? 0} | Subject: "${input.subject}"`
     )
     return { delivered: false }
   }
@@ -160,6 +165,8 @@ export async function sendUserInviteEmail(
 export interface SendIntroductionMailInput {
   to: string
   cc?: string[]
+  from?: string
+  attachments?: Array<{ filename: string; path?: string; content?: string | Buffer; contentType?: string }>
   customerName: string
   contactName: string
   opportunityName: string
@@ -172,7 +179,7 @@ export interface SendIntroductionMailInput {
 }
 
 export async function sendIntroductionMail(input: SendIntroductionMailInput): Promise<{ delivered: boolean }> {
-  const { to, cc, customerName, contactName, opportunityName, productName, salespersonName, salespersonEmail, organizationName, customMessage, dealUrl } = input
+  const { to, cc, from, attachments, customerName, contactName, opportunityName, productName, salespersonName, salespersonEmail, organizationName, customMessage, dealUrl } = input
 
   const { html, text } = IntroductionMailTemplate({
     customerName,
@@ -189,6 +196,8 @@ export async function sendIntroductionMail(input: SendIntroductionMailInput): Pr
   return sendEmail({
     to,
     cc: cc?.join(','),
+    from,
+    attachments,
     subject: `Introduction: ${input.opportunityName} - ${input.productName}`,
     html,
     text,

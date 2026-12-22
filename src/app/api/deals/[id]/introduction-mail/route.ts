@@ -39,7 +39,7 @@ export async function POST(
 
     // Parse request body
     const body = await request.json()
-    const { to, cc, comments, attachmentIds } = body
+    const { to, cc, comments, attachmentIds, attachments } = body
 
     // Validate required fields
     if (!to || !Array.isArray(to) || to.length === 0) {
@@ -62,6 +62,7 @@ export async function POST(
     const salesperson = deal.owner
     const salespersonName = salesperson?.name ?? 'Sales Team'
     const salespersonEmail = salesperson?.email ?? 'sales@kawmanexact.com'
+    const fromEmail = session.user.email ?? salespersonEmail
 
     const companyName = deal.company?.name ?? 'Our Company'
 
@@ -74,6 +75,11 @@ export async function POST(
     const result = await sendIntroductionMail({
       to: to.join(','),
       cc,
+      from: fromEmail,
+      attachments: attachments?.map((a: { filename: string; url?: string; path?: string }) => ({
+        filename: a.filename ?? a.name ?? 'attachment',
+        path: a.path ?? a.url ?? undefined,
+      })),
       customerName: deal.company?.name ?? 'Customer',
       contactName: deal.contact?.name ?? 'Customer Contact',
       opportunityName: deal.name,

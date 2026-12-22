@@ -513,6 +513,10 @@ model Deal {
   pinCode             String?
   branch              String?
   competitorPdfUrl    String?
+  competitorName     String?
+  competitorProduct  String?
+  competitorNotes    String?
+  competitorFiles    Json?
   inProcessSubStatus  InProcessSubStatus?
   phone2              String?
   email2              String?

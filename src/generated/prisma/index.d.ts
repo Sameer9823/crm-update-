@@ -29415,6 +29415,9 @@ export namespace Prisma {
     pinCode: string | null
     branch: string | null
     competitorPdfUrl: string | null
+    competitorName: string | null
+    competitorProduct: string | null
+    competitorNotes: string | null
     inProcessSubStatus: $Enums.InProcessSubStatus | null
     phone2: string | null
     email2: string | null
@@ -29480,6 +29483,9 @@ export namespace Prisma {
     pinCode: string | null
     branch: string | null
     competitorPdfUrl: string | null
+    competitorName: string | null
+    competitorProduct: string | null
+    competitorNotes: string | null
     inProcessSubStatus: $Enums.InProcessSubStatus | null
     phone2: string | null
     email2: string | null
@@ -29547,6 +29553,10 @@ export namespace Prisma {
     pinCode: number
     branch: number
     competitorPdfUrl: number
+    competitorName: number
+    competitorProduct: number
+    competitorNotes: number
+    competitorFiles: number
     inProcessSubStatus: number
     phone2: number
     email2: number
@@ -29630,6 +29640,9 @@ export namespace Prisma {
     pinCode?: true
     branch?: true
     competitorPdfUrl?: true
+    competitorName?: true
+    competitorProduct?: true
+    competitorNotes?: true
     inProcessSubStatus?: true
     phone2?: true
     email2?: true
@@ -29695,6 +29708,9 @@ export namespace Prisma {
     pinCode?: true
     branch?: true
     competitorPdfUrl?: true
+    competitorName?: true
+    competitorProduct?: true
+    competitorNotes?: true
     inProcessSubStatus?: true
     phone2?: true
     email2?: true
@@ -29762,6 +29778,10 @@ export namespace Prisma {
     pinCode?: true
     branch?: true
     competitorPdfUrl?: true
+    competitorName?: true
+    competitorProduct?: true
+    competitorNotes?: true
+    competitorFiles?: true
     inProcessSubStatus?: true
     phone2?: true
     email2?: true
@@ -29916,6 +29936,10 @@ export namespace Prisma {
     pinCode: string | null
     branch: string | null
     competitorPdfUrl: string | null
+    competitorName: string | null
+    competitorProduct: string | null
+    competitorNotes: string | null
+    competitorFiles: JsonValue | null
     inProcessSubStatus: $Enums.InProcessSubStatus | null
     phone2: string | null
     email2: string | null
@@ -30002,6 +30026,10 @@ export namespace Prisma {
     pinCode?: boolean
     branch?: boolean
     competitorPdfUrl?: boolean
+    competitorName?: boolean
+    competitorProduct?: boolean
+    competitorNotes?: boolean
+    competitorFiles?: boolean
     inProcessSubStatus?: boolean
     phone2?: boolean
     email2?: boolean
@@ -30082,6 +30110,10 @@ export namespace Prisma {
     pinCode?: boolean
     branch?: boolean
     competitorPdfUrl?: boolean
+    competitorName?: boolean
+    competitorProduct?: boolean
+    competitorNotes?: boolean
+    competitorFiles?: boolean
     inProcessSubStatus?: boolean
     phone2?: boolean
     email2?: boolean
@@ -30154,6 +30186,10 @@ export namespace Prisma {
     pinCode?: boolean
     branch?: boolean
     competitorPdfUrl?: boolean
+    competitorName?: boolean
+    competitorProduct?: boolean
+    competitorNotes?: boolean
+    competitorFiles?: boolean
     inProcessSubStatus?: boolean
     phone2?: boolean
     email2?: boolean
@@ -30226,6 +30262,10 @@ export namespace Prisma {
     pinCode?: boolean
     branch?: boolean
     competitorPdfUrl?: boolean
+    competitorName?: boolean
+    competitorProduct?: boolean
+    competitorNotes?: boolean
+    competitorFiles?: boolean
     inProcessSubStatus?: boolean
     phone2?: boolean
     email2?: boolean
@@ -30243,7 +30283,7 @@ export namespace Prisma {
     location?: boolean
   }
 
-  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "email" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "branch" | "competitorPdfUrl" | "inProcessSubStatus" | "phone2" | "email2" | "subStatus" | "competitorDetails" | "specsUrl" | "qtyYr" | "uom" | "pricePerQty" | "projectType" | "customProjectType" | "purposeOfProject" | "customPurpose" | "customApplication" | "location", ExtArgs["result"]["deal"]>
+  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "email" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "branch" | "competitorPdfUrl" | "competitorName" | "competitorProduct" | "competitorNotes" | "competitorFiles" | "inProcessSubStatus" | "phone2" | "email2" | "subStatus" | "competitorDetails" | "specsUrl" | "qtyYr" | "uom" | "pricePerQty" | "projectType" | "customProjectType" | "purposeOfProject" | "customPurpose" | "customApplication" | "location", ExtArgs["result"]["deal"]>
   export type DealInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     activities?: boolean | Deal$activitiesArgs<ExtArgs>
     company?: boolean | Deal$companyArgs<ExtArgs>
@@ -30340,6 +30380,10 @@ export namespace Prisma {
       pinCode: string | null
       branch: string | null
       competitorPdfUrl: string | null
+      competitorName: string | null
+      competitorProduct: string | null
+      competitorNotes: string | null
+      competitorFiles: Prisma.JsonValue | null
       inProcessSubStatus: $Enums.InProcessSubStatus | null
       phone2: string | null
       email2: string | null
@@ -30839,6 +30883,10 @@ export namespace Prisma {
     readonly pinCode: FieldRef<"Deal", 'String'>
     readonly branch: FieldRef<"Deal", 'String'>
     readonly competitorPdfUrl: FieldRef<"Deal", 'String'>
+    readonly competitorName: FieldRef<"Deal", 'String'>
+    readonly competitorProduct: FieldRef<"Deal", 'String'>
+    readonly competitorNotes: FieldRef<"Deal", 'String'>
+    readonly competitorFiles: FieldRef<"Deal", 'Json'>
     readonly inProcessSubStatus: FieldRef<"Deal", 'InProcessSubStatus'>
     readonly phone2: FieldRef<"Deal", 'String'>
     readonly email2: FieldRef<"Deal", 'String'>
@@ -61169,6 +61217,10 @@ export namespace Prisma {
     pinCode: 'pinCode',
     branch: 'branch',
     competitorPdfUrl: 'competitorPdfUrl',
+    competitorName: 'competitorName',
+    competitorProduct: 'competitorProduct',
+    competitorNotes: 'competitorNotes',
+    competitorFiles: 'competitorFiles',
     inProcessSubStatus: 'inProcessSubStatus',
     phone2: 'phone2',
     email2: 'email2',
@@ -63911,6 +63963,10 @@ export namespace Prisma {
     pinCode?: StringNullableFilter<"Deal"> | string | null
     branch?: StringNullableFilter<"Deal"> | string | null
     competitorPdfUrl?: StringNullableFilter<"Deal"> | string | null
+    competitorName?: StringNullableFilter<"Deal"> | string | null
+    competitorProduct?: StringNullableFilter<"Deal"> | string | null
+    competitorNotes?: StringNullableFilter<"Deal"> | string | null
+    competitorFiles?: JsonNullableFilter<"Deal">
     inProcessSubStatus?: EnumInProcessSubStatusNullableFilter<"Deal"> | $Enums.InProcessSubStatus | null
     phone2?: StringNullableFilter<"Deal"> | string | null
     email2?: StringNullableFilter<"Deal"> | string | null
@@ -63990,6 +64046,10 @@ export namespace Prisma {
     pinCode?: SortOrderInput | SortOrder
     branch?: SortOrderInput | SortOrder
     competitorPdfUrl?: SortOrderInput | SortOrder
+    competitorName?: SortOrderInput | SortOrder
+    competitorProduct?: SortOrderInput | SortOrder
+    competitorNotes?: SortOrderInput | SortOrder
+    competitorFiles?: SortOrderInput | SortOrder
     inProcessSubStatus?: SortOrderInput | SortOrder
     phone2?: SortOrderInput | SortOrder
     email2?: SortOrderInput | SortOrder
@@ -64072,6 +64132,10 @@ export namespace Prisma {
     pinCode?: StringNullableFilter<"Deal"> | string | null
     branch?: StringNullableFilter<"Deal"> | string | null
     competitorPdfUrl?: StringNullableFilter<"Deal"> | string | null
+    competitorName?: StringNullableFilter<"Deal"> | string | null
+    competitorProduct?: StringNullableFilter<"Deal"> | string | null
+    competitorNotes?: StringNullableFilter<"Deal"> | string | null
+    competitorFiles?: JsonNullableFilter<"Deal">
     inProcessSubStatus?: EnumInProcessSubStatusNullableFilter<"Deal"> | $Enums.InProcessSubStatus | null
     phone2?: StringNullableFilter<"Deal"> | string | null
     email2?: StringNullableFilter<"Deal"> | string | null
@@ -64151,6 +64215,10 @@ export namespace Prisma {
     pinCode?: SortOrderInput | SortOrder
     branch?: SortOrderInput | SortOrder
     competitorPdfUrl?: SortOrderInput | SortOrder
+    competitorName?: SortOrderInput | SortOrder
+    competitorProduct?: SortOrderInput | SortOrder
+    competitorNotes?: SortOrderInput | SortOrder
+    competitorFiles?: SortOrderInput | SortOrder
     inProcessSubStatus?: SortOrderInput | SortOrder
     phone2?: SortOrderInput | SortOrder
     email2?: SortOrderInput | SortOrder
@@ -64226,6 +64294,10 @@ export namespace Prisma {
     pinCode?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     branch?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     competitorPdfUrl?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    competitorName?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    competitorProduct?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    competitorNotes?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    competitorFiles?: JsonNullableWithAggregatesFilter<"Deal">
     inProcessSubStatus?: EnumInProcessSubStatusNullableWithAggregatesFilter<"Deal"> | $Enums.InProcessSubStatus | null
     phone2?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     email2?: StringNullableWithAggregatesFilter<"Deal"> | string | null
@@ -68803,6 +68875,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -68882,6 +68958,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -68951,6 +69031,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69030,6 +69114,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69104,6 +69192,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -69166,6 +69258,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -69233,6 +69329,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -73552,6 +73652,10 @@ export namespace Prisma {
     pinCode?: SortOrder
     branch?: SortOrder
     competitorPdfUrl?: SortOrder
+    competitorName?: SortOrder
+    competitorProduct?: SortOrder
+    competitorNotes?: SortOrder
+    competitorFiles?: SortOrder
     inProcessSubStatus?: SortOrder
     phone2?: SortOrder
     email2?: SortOrder
@@ -73625,6 +73729,9 @@ export namespace Prisma {
     pinCode?: SortOrder
     branch?: SortOrder
     competitorPdfUrl?: SortOrder
+    competitorName?: SortOrder
+    competitorProduct?: SortOrder
+    competitorNotes?: SortOrder
     inProcessSubStatus?: SortOrder
     phone2?: SortOrder
     email2?: SortOrder
@@ -73690,6 +73797,9 @@ export namespace Prisma {
     pinCode?: SortOrder
     branch?: SortOrder
     competitorPdfUrl?: SortOrder
+    competitorName?: SortOrder
+    competitorProduct?: SortOrder
+    competitorNotes?: SortOrder
     inProcessSubStatus?: SortOrder
     phone2?: SortOrder
     email2?: SortOrder
@@ -81879,6 +81989,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -81956,6 +82070,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -83199,6 +83317,10 @@ export namespace Prisma {
     pinCode?: StringNullableFilter<"Deal"> | string | null
     branch?: StringNullableFilter<"Deal"> | string | null
     competitorPdfUrl?: StringNullableFilter<"Deal"> | string | null
+    competitorName?: StringNullableFilter<"Deal"> | string | null
+    competitorProduct?: StringNullableFilter<"Deal"> | string | null
+    competitorNotes?: StringNullableFilter<"Deal"> | string | null
+    competitorFiles?: JsonNullableFilter<"Deal">
     inProcessSubStatus?: EnumInProcessSubStatusNullableFilter<"Deal"> | $Enums.InProcessSubStatus | null
     phone2?: StringNullableFilter<"Deal"> | string | null
     email2?: StringNullableFilter<"Deal"> | string | null
@@ -84328,6 +84450,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -84405,6 +84531,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -90231,6 +90361,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -90308,6 +90442,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -91435,6 +91573,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -91512,6 +91654,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -92526,6 +92672,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -92603,6 +92753,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -94535,6 +94689,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -94613,6 +94771,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -94893,6 +95055,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -94971,6 +95137,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -95247,6 +95417,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -95325,6 +95499,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -95553,6 +95731,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -95631,6 +95813,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -97138,6 +97324,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -97216,6 +97406,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -97727,6 +97921,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -97805,6 +98003,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -98657,6 +98859,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -98735,6 +98941,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -99240,6 +99450,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -99318,6 +99532,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -99950,6 +100168,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -100028,6 +100250,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -100502,6 +100728,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -100580,6 +100810,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -104852,6 +105086,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -104930,6 +105168,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -105115,6 +105357,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -105193,6 +105439,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -105368,6 +105618,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -105446,6 +105700,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -105568,6 +105826,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -105646,6 +105908,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -106090,6 +106356,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -106851,6 +107121,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -106928,6 +107202,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -107001,6 +107279,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -108150,6 +108432,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -108941,6 +109227,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -109018,6 +109308,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -109091,6 +109385,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -110457,6 +110755,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -110575,6 +110877,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -110652,6 +110958,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -110725,6 +111035,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -110877,6 +111191,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -111176,6 +111494,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -111253,6 +111575,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -111326,6 +111652,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -111781,6 +112111,10 @@ export namespace Prisma {
     pinCode?: string | null
     branch?: string | null
     competitorPdfUrl?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     phone2?: string | null
     email2?: string | null
@@ -111958,6 +112292,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -112035,6 +112373,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -112108,6 +112450,10 @@ export namespace Prisma {
     pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     branch?: NullableStringFieldUpdateOperationsInput | string | null
     competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
     email2?: NullableStringFieldUpdateOperationsInput | string | null

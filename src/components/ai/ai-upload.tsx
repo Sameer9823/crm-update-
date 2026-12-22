@@ -22,6 +22,7 @@ export type UploadedFileInfo = {
     data: Record<string, unknown>[]
   }>
   imageBase64?: string
+  fileId?: string
 }
 
 export function AiUpload({

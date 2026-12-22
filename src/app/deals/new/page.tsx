@@ -19,11 +19,13 @@ export default async function NewDealPage() {
   const session = await requireApiSession()
   const canAssign = canManageAssignments(session.user)
   const currentUser: UserOption = { id: session.user.id, name: session.user.name ?? 'Me' }
+  // Include IDs so the form can sync location/contacts for existing companies.
+  const companies = companyOptions.map((c) => ({ id: c.id, name: c.name }))
   return (
     <MainLayout>
       <div className="space-y-6 max-w-3xl">
         <PageHeader title="New Deal" subtitle="Add an opportunity to your pipeline" />
-        <DealForm owners={owners} canAssign={canAssign} currentUser={currentUser} companies={companyOptions} />
+        <DealForm owners={owners} canAssign={canAssign} currentUser={currentUser} companies={companies} />
       </div>
     </MainLayout>
   )

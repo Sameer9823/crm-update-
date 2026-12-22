@@ -161,6 +161,40 @@ async function replaceDealItems(dealId: string, organizationId: string, lineItem
   await createDealItems(dealId, organizationId, lineItems)
 }
 
+export async function getCompanyForDealForm(companyId: string): Promise<{
+  city: string
+  address: string
+  contacts: { id: string; name: string; email: string; phone: string; designation: string }[]
+} | null> {
+  try {
+    const session = await requireApiSession()
+    const company = await prisma.company.findFirst({
+      where: { id: companyId, organizationId: session.user.organizationId },
+      select: { id: true, city: true, address: true },
+    })
+    if (!company) return null
+    const contact = await prisma.contact.findFirst({
+      where: { companyId, organizationId: session.user.organizationId },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, name: true, email: true, phone: true, designation: true, department: true },
+    })
+    return {
+      city: company.city ?? '',
+      address: company.address ?? '',
+      contacts: contact ? [{
+        id: contact.id,
+        name: contact.name,
+        email: contact.email ?? '',
+        phone: contact.phone ?? '',
+        designation: contact.designation ?? '',
+        department: contact.department ?? '',
+      }] : [],
+    }
+  } catch {
+    return null
+  }
+}
+
 export async function createDealAction(_prev: DealFormState, formData: FormData): Promise<DealFormState> {
   await validateCsrf()
   const session = await assertPermission(PERMISSIONS['deals.create'].name)

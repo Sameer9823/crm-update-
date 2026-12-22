@@ -9,7 +9,6 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
@@ -20,7 +19,7 @@ import { ContactSelect } from '@/components/crm/contact-select'
 import { RichTextEditor } from '@/components/ui/rich-text-editor'
 import { FileUpload } from '@/components/ui/file-upload'
 import { AiUpload, type UploadedFileInfo } from '@/components/ai/ai-upload'
-import { createDealAction, type DealFormState, type DealProductOption, getDealLineItemOptions } from '../actions'
+import { createDealAction, type DealFormState, type DealProductOption, getDealLineItemOptions, getCompanyForDealForm } from '../actions'
 import type { UserOption } from '@/services/user.service'
 import { SEGMENTS, SEGMENT_LABEL } from '@/types/crm'
 import { computeLineTotal } from '@/lib/sales-money'
@@ -29,7 +28,6 @@ import {
   SAMPLING_STATUS_OPTIONS,
   RD_FEEDBACK_OPTIONS,
   GRADE_OPTIONS,
-  LOA_STATUS_OPTIONS,
   SOURCE_OPTIONS,
   APPLICATION_OPTIONS,
   APPLICATION_OTHER,
@@ -37,7 +35,29 @@ import {
 
 const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST'] as const
 const UOM_OPTIONS = ['kg', 'g', 'L', 'ml', 'pcs', 'm', 'cm', 'mm', 'sqft', 'sqm', 'ton', 'Other'] as const
-const PROJECT_TYPE_OPTIONS = ['New Construction', 'Renovation', 'Maintenance', 'Expansion', 'Retrofit', 'Greenfield', 'Brownfield', 'Other'] as const
+
+const BRAND_GENERIC_MAP: Record<string, string> = {
+  'CafRelExAct™': 'Caffeine',
+  'AsparExAct™': 'Aspartame',
+  'NacExAct™ 85%': 'N-Acetyl L-Cystine',
+  'AlphaExAct™ 75%': 'Alpha Lipoic Acid',
+  'AlphaExAct™ 15% (WS)': 'Alpha Lipoic Acid',
+  'CarniExAct™': 'L-Carnitine',
+  'ArginExAct™': 'Arginine',
+  'MetExAct™': 'Methionine',
+  'α-ketoExAct™': 'Alpha Keto Analogue',
+  'BranChExAct RD™': 'Amino Acids 2:1:1',
+  'TelmiExAct™': 'Telmisartan',
+  'VitExAct™ B12 1%': 'Vitamin B12',
+  'VitExAct™ B12 0.1%': 'Vitamin B12',
+  'CoQExAct™ 10% | 20%': 'Coenzyme Q10',
+  'CoQExAct™': 'Coenzyme Q10',
+  'DHA ExAct™ : CWD': 'DHA',
+  'SoluExAct™ MCT : CWS': 'MCT Oil',
+  'SoluExAct™ Orange : CWS': 'Orange Oil',
+}
+const PRIORITY_OPTIONS = ['LOW', 'MEDIUM', 'HIGH'] as const
+const PROJECT_TYPE_OPTIONS = ['New Project', 'Existing Project'] as const
 const PURPOSE_OPTIONS = ['Procurement', 'R&D', 'Production', 'Quality Control', 'Testing', 'Manufacturing', 'Supply Chain', 'Other'] as const
 const LOCATION_OPTIONS = ['Chennai', 'Mumbai', 'Other'] as const
 
@@ -63,6 +83,82 @@ export default function DealForm({
   const [products, setProducts] = useState<DealProductOption[]>([])
   const [productsStatus, setProductsStatus] = useState<'loading' | 'ready' | 'error'>('loading')
 
+  // Company sync state: when an existing company is selected, pull its
+  // location and contacts and populate the form by default.
+  const [companyLocation, setCompanyLocation] = useState('')
+  const [companyLocationOther, setCompanyLocationOther] = useState(false)
+  const [locationMode, setLocationMode] = useState<'select' | 'text'>('select')
+  const [companySyncing, setCompanySyncing] = useState(false)
+
+  const companyNameToId = useCallback(
+    () => new Map(companies.map((c) => [c.name.toLowerCase(), c.id])),
+    [companies]
+  )
+
+  const handleCompanyChange = async (value: string) => {
+    // Keep the first core entry's name in sync (existing behaviour).
+    if (coreEntries.length > 0) {
+      setCoreEntries((prev) => prev.map((entry, i) =>
+        i === 0 ? { ...entry, name: value } : entry
+      ))
+    }
+    // If the user typed "Other" or cleared it, clear the company-synced contact.
+    if (!value || value === 'Other') {
+      setCompanyLocationOther(true)
+      setLocationMode('text')
+      setCompanyLocation('')
+      setContacts((prev) => prev.map((c) => ({ ...c, contactName: '', designation: '', department: '', email: '', phone: '' })))
+      return
+    }
+    setCompanyLocationOther(false)
+    setLocationMode('select')
+    // Clear any previously-synced company contact before loading the new one.
+    setContacts((prev) => prev.map((c) => ({ ...c, contactName: '', designation: '', department: '', email: '', phone: '' })))
+    const id = companyNameToId().get(value.trim().toLowerCase())
+    if (!id) return
+    setCompanySyncing(true)
+    try {
+      const details = await getCompanyForDealForm(id)
+      if (!details) return
+      // Populate the location field from the company's city/address.
+      const loc = [details.city, details.address].filter(Boolean).join(', ')
+      if (loc) {
+        setCompanyLocation(loc)
+        // If the company's location isn't one of the preset options, fall back to free text.
+        const known = LOCATION_OPTIONS.some((o) => o.toLowerCase() === loc.toLowerCase())
+        if (known) {
+          setLocationMode('select')
+        } else {
+          setLocationMode('text')
+        }
+      } else {
+        setLocationMode('select')
+      }
+      // Populate ONE contact from the company (the primary contact person).
+      if (details.contacts.length > 0) {
+        const c = details.contacts[0]
+        setContacts((prev) => {
+          const next = [...prev]
+          const idx = next.length === 1 && next[0].contactName === '' && !next[0].email && !next[0].phone ? 0 : next.length
+          if (idx === next.length) {
+            next.push({ id: crypto.randomUUID(), contactName: '', designation: '', department: '', email: '', phone: '' })
+          }
+          next[idx] = {
+            ...next[idx],
+            contactName: c.name,
+            designation: c.designation,
+            department: c.department,
+            email: c.email,
+            phone: c.phone,
+          }
+          return next
+        })
+      }
+    } finally {
+      setCompanySyncing(false)
+    }
+  }
+
   // Contacts state
   const [contacts, setContacts] = useState<Array<{ id: string; contactName: string; designation: string; department: string; email: string; phone: string }>>([
     { id: crypto.randomUUID(), contactName: '', designation: '', department: '', email: '', phone: '' }
@@ -72,6 +168,7 @@ export default function DealForm({
   const [coreEntries, setCoreEntries] = useState<Array<{ 
     id: string; 
     name: string;
+    genericName: string;
     productsDiscussed: string[]; 
     customProductNames: string[];
     segment: string; 
@@ -79,6 +176,7 @@ export default function DealForm({
     uom: string; 
     customUom: string;
     pricePerQty: string; 
+    priority: string;
     projectType: string;
     customProjectType: string;
     purposeOfProject: string;
@@ -86,11 +184,17 @@ export default function DealForm({
     application: string;
     customApplication: string;
     comments: string; 
-    amount: string 
+    amount: string
+    competitorName: string;
+    competitorProduct: string;
+    competitorNotes: string;
+    competitorFiles: UploadedFileInfo[]
+    competitorUploadError: string | null 
   }>>([
     { 
       id: crypto.randomUUID(), 
       name: '',
+      genericName: '',
       productsDiscussed: [], 
       customProductNames: [],
       segment: '', 
@@ -98,6 +202,7 @@ export default function DealForm({
       uom: '', 
       customUom: '',
       pricePerQty: '', 
+      priority: '',
       projectType: '',
       customProjectType: '',
       purposeOfProject: '',
@@ -105,14 +210,61 @@ export default function DealForm({
       application: '',
       customApplication: '',
       comments: '', 
-      amount: '' 
+      amount: '',
+      competitorName: '',
+      competitorProduct: '',
+      competitorNotes: '',
+      competitorFiles: [],
+      competitorUploadError: null
     }
   ])
 
-  // Competitor files state
-  const [competitorFiles, setCompetitorFiles] = useState<UploadedFileInfo[]>([])
-  const [competitorUploading, setCompetitorUploading] = useState(false)
-  const [competitorUploadError, setCompetitorUploadError] = useState<string | null>(null)
+  // Competitor file helpers (per-entry)
+  const handleCoreCompetitorFilesSelected = async (entryId: string, list: FileList) => {
+    setCoreEntries((prev) => prev.map((entry) => {
+      if (entry.id !== entryId) return entry
+      if (entry.competitorFiles.length + list.length > 3) {
+        return { ...entry, competitorUploadError: 'You can attach up to 3 files.' }
+      }
+      return { ...entry, competitorUploadError: null }
+    }))
+
+    // Upload each file through the file service so it is stored (Cloudinary)
+    // and we persist the resulting file IDs/URLs on the deal record.
+    const uploaded: UploadedFileInfo[] = []
+    for (const file of Array.from(list)) {
+      if (uploaded.length + entry.competitorFiles.length >= 3) break
+      const form = new FormData()
+      form.append('file', file)
+      form.append('visibility', 'PRIVATE')
+      try {
+        const res = await fetch('/api/files/upload', { method: 'POST', body: form })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error((data as { error?: string }).error || 'Upload failed')
+        uploaded.push({
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          size: file.size,
+          kind: 'file',
+          snippet: '',
+          truncated: false,
+          fileId: (data as { id?: string }).id,
+        } as UploadedFileInfo)
+      } catch (e) {
+        setCoreEntries((prev) => prev.map((entry) =>
+          entry.id === entryId
+            ? { ...entry, competitorUploadError: e instanceof Error ? e.message : 'Upload failed' }
+            : entry
+        ))
+      }
+    }
+    if (uploaded.length > 0) {
+      setCoreEntries((prev) => prev.map((entry) => {
+        if (entry.id !== entryId) return entry
+        return { ...entry, competitorFiles: [...entry.competitorFiles, ...uploaded].slice(0, 3), competitorUploadError: null }
+      }))
+    }
+  }
 
   const addContact = () => {
     setContacts((prev) => [...prev, { id: crypto.randomUUID(), contactName: '', designation: '', department: '', email: '', phone: '' }])
@@ -127,6 +279,7 @@ export default function DealForm({
     setCoreEntries((prev) => [...prev, { 
       id: crypto.randomUUID(), 
       name: '',
+      genericName: '',
       productsDiscussed: [], 
       customProductNames: [],
       segment: '', 
@@ -134,6 +287,7 @@ export default function DealForm({
       uom: '', 
       customUom: '',
       pricePerQty: '', 
+      priority: '',
       projectType: '',
       customProjectType: '',
       purposeOfProject: '',
@@ -141,7 +295,12 @@ export default function DealForm({
       application: '',
       customApplication: '',
       comments: '', 
-      amount: '' 
+      amount: '',
+      competitorName: '',
+      competitorProduct: '',
+      competitorNotes: '',
+      competitorFiles: [],
+      competitorUploadError: null
     }])
   }
 
@@ -150,30 +309,46 @@ export default function DealForm({
     setCoreEntries((prev) => prev.filter((c) => c.id !== id))
   }
 
-  const handleCompetitorFilesSelected = async (list: FileList) => {
-    setCompetitorUploadError(null)
-    if (competitorFiles.length + list.length > 3) {
-      setCompetitorUploadError('You can attach up to 3 files.')
-      return
-    }
-    const form = new FormData()
-    for (let i = 0; i < list.length; i++) form.append('files', list[i])
-    setCompetitorUploading(true)
-    try {
-      const res = await fetch('/api/ai/upload', { method: 'POST', body: form })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error((data as { error?: string }).error || 'Upload failed')
-      const incoming = (data as { files: UploadedFileInfo[] }).files ?? []
-      setCompetitorFiles((prev) => [...prev, ...incoming].slice(0, 3))
-    } catch (e) {
-      setCompetitorUploadError(e instanceof Error ? e.message : 'Upload failed')
-    } finally {
-      setCompetitorUploading(false)
-    }
+  const handleProductChange = useCallback((entryId: string, products: string[]) => {
+    const firstProduct = products[0]
+    const genericName = firstProduct ? BRAND_GENERIC_MAP[firstProduct] || '' : ''
+    setCoreEntries((prev) => prev.map((entry) =>
+      entry.id === entryId ? { ...entry, productsDiscussed: products, genericName } : entry
+    ))
+  }, [])
+
+  const handleQtyChange = (entryId: string, value: string) => {
+    const qty = parseFloat(value) || 0
+    setCoreEntries((prev) => prev.map((entry) => {
+      if (entry.id === entryId) {
+        const price = parseFloat(entry.pricePerQty) || 0
+        return { ...entry, qtyYr: value, amount: (qty * price).toFixed(2) }
+      }
+      return entry
+    }))
   }
 
-  const handleCompetitorFileRemove = (idx: number) => {
-    setCompetitorFiles((prev) => prev.filter((_, i) => i !== idx))
+  const handlePriceChange = (entryId: string, value: string) => {
+    const price = parseFloat(value) || 0
+    setCoreEntries((prev) => prev.map((entry) => {
+      if (entry.id === entryId) {
+        const qty = parseFloat(entry.qtyYr) || 0
+        return { ...entry, pricePerQty: value, amount: (qty * price).toFixed(2) }
+      }
+      return entry
+    }))
+  }
+
+  const handleGenericNameChange = (entryId: string, value: string) => {
+    setCoreEntries((prev) => prev.map((entry) =>
+      entry.id === entryId ? { ...entry, genericName: value } : entry
+    ))
+  }
+
+  const handleAmountChange = (entryId: string, value: string) => {
+    setCoreEntries((prev) => prev.map((entry) =>
+      entry.id === entryId ? { ...entry, amount: value } : entry
+    ))
   }
 
   const loadProducts = useCallback(() => {
@@ -227,13 +402,7 @@ export default function DealForm({
                 name="company"
                 options={[...companies.map(c => c.name), 'Other']}
                 placeholder="Select company"
-                onChange={(value) => {
-                  if (coreEntries.length > 0) {
-                    setCoreEntries(prev => prev.map((entry, i) => 
-                      i === 0 ? { ...entry, name: value } : entry
-                    ))
-                  }
-                }}
+                onChange={handleCompanyChange}
               />
             </Field>
           <Field label="Source" error={state.fieldErrors?.source}>
@@ -245,11 +414,60 @@ export default function DealForm({
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Location of Company" error={state.fieldErrors?.companyLocation}>
-            <SelectWithOther name="companyLocation" options={LOCATION_OPTIONS} placeholder="Select or type location" />
-           </Field>
-           <input type="hidden" name="ownerId" value={currentUser.id} />
-         </div>
+<Field label="Location of Company" error={state.fieldErrors?.companyLocation}>
+            {locationMode === 'text' ? (
+              <Input name="companyLocation" value={companyLocation} onChange={(e) => setCompanyLocation(e.target.value)} placeholder="City / address" />
+            ) : (
+              <SelectWithOther
+                name="companyLocation"
+                options={LOCATION_OPTIONS}
+                placeholder="Select or type location"
+                value={companyLocation}
+                onValueChange={(v) => {
+                  setCompanyLocation(v)
+                  if (v === 'Other') setLocationMode('text')
+                }}
+              />
+            )}
+          </Field>
+             <input type="hidden" name="ownerId" value={currentUser.id} />
+        </div>
+
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-medium text-[var(--color-text-main)]">Contacts</h2>
+          <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={addContact}>
+            <Plus className="h-3.5 w-3.5" /> Add contact
+          </Button>
+        </div>
+        {contacts.map((contact, index) => (
+          <div key={contact.id} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-hover)] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-[var(--color-text-main)]">Contact #{index + 1}</span>
+              {contacts.length > 1 && (
+                <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-[var(--color-danger)] hover:text-[var(--color-danger)]" onClick={() => removeContact(contact.id)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field label="Contact person *" error={state.fieldErrors?.contactName ? state.fieldErrors.contactName[index] : undefined}>
+                <Input name={`contacts.${contact.id}.contactName`} placeholder="Jane Doe" required defaultValue={contact.contactName} />
+              </Field>
+              <Field label="Designation" error={state.fieldErrors?.designation ? state.fieldErrors.designation[index] : undefined}>
+                <Input name={`contacts.${contact.id}.designation`} placeholder="Purchase Manager" defaultValue={contact.designation} />
+              </Field>
+              <Field label="Department" error={state.fieldErrors?.department ? state.fieldErrors.department[index] : undefined}>
+                <Input name={`contacts.${contact.id}.department`} placeholder="Procurement, R&D, Sales" defaultValue={contact.department} />
+              </Field>
+              <Field label="Email" error={state.fieldErrors?.email ? state.fieldErrors.email[index] : undefined}>
+                <Input name={`contacts.${contact.id}.email`} type="email" placeholder="jane@acme.com" defaultValue={contact.email} />
+              </Field>
+              <Field label="Phone" error={state.fieldErrors?.phone ? state.fieldErrors.phone[index] : undefined}>
+                <Input name={`contacts.${contact.id}.phone`} placeholder="+91 98765 43210" defaultValue={contact.phone} />
+              </Field>
+            </div>
+          </div>
+        ))}
       </Card>
 
       <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-5 space-y-4">
@@ -285,7 +503,18 @@ export default function DealForm({
                     required
                     error={state.fieldErrors?.coreEntries?.[entry.id]?.productsDiscussed}
                     placeholder="Select products..."
+                    onChange={(products) => handleProductChange(entry.id, products)}
                   />
+                </div>
+                <div className="sm:col-span-2 space-y-1.5">
+                  <Field label="Generic Name" error={state.fieldErrors?.coreEntries?.[entry.id]?.genericName}>
+                    <Input
+                      name={`coreEntries.${entry.id}.genericName`}
+                      placeholder="Generic name auto-filled from product"
+                      value={entry.genericName}
+                      onChange={(e) => handleGenericNameChange(entry.id, e.target.value)}
+                    />
+                  </Field>
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
                   <Field label="Segment" error={state.fieldErrors?.coreEntries?.[entry.id]?.segment}>
@@ -300,13 +529,16 @@ export default function DealForm({
                   </Field>
                 </div>
                 <Field label="Qty/YR" error={state.fieldErrors?.coreEntries?.[entry.id]?.qtyYr}>
-                  <Input name={`coreEntries.${entry.id}.qtyYr`} type="number" step="0.01" min="0" placeholder="1000" defaultValue={entry.qtyYr} />
+                  <Input name={`coreEntries.${entry.id}.qtyYr`} type="number" step="0.01" min="0" placeholder="1000" defaultValue={entry.qtyYr} onChange={(e) => handleQtyChange(entry.id, e.target.value)} />
                 </Field>
                 <Field label="UOM" error={state.fieldErrors?.coreEntries?.[entry.id]?.uom}>
                   <SelectWithOther name={`coreEntries.${entry.id}.uom`} options={UOM_OPTIONS} placeholder="Select UOM" defaultValue={entry.uom} />
                 </Field>
                 <Field label="Price/Qty (₹)" error={state.fieldErrors?.coreEntries?.[entry.id]?.pricePerQty}>
-                  <Input name={`coreEntries.${entry.id}.pricePerQty`} type="number" step="0.01" min="0" placeholder="500" defaultValue={entry.pricePerQty} />
+                  <Input name={`coreEntries.${entry.id}.pricePerQty`} type="number" step="0.01" min="0" placeholder="500" defaultValue={entry.pricePerQty} onChange={(e) => handlePriceChange(entry.id, e.target.value)} />
+                </Field>
+                <Field label="Priority" error={state.fieldErrors?.coreEntries?.[entry.id]?.priority}>
+                  <SelectWithOther name={`coreEntries.${entry.id}.priority`} options={PRIORITY_OPTIONS} placeholder="Select Priority" defaultValue={entry.priority} />
                 </Field>
                 <Field label="Project Type" error={state.fieldErrors?.coreEntries?.[entry.id]?.projectType}>
                   <SelectWithOther name={`coreEntries.${entry.id}.projectType`} options={PROJECT_TYPE_OPTIONS} placeholder="Select Project Type" defaultValue={entry.projectType} />
@@ -323,104 +555,39 @@ export default function DealForm({
                   </Field>
                 </div>
                 <Field label="Amount (₹)" error={state.fieldErrors?.coreEntries?.[entry.id]?.amount}>
-                  <Input name={`coreEntries.${entry.id}.amount`} type="number" step="0.01" min="0" placeholder="100000" defaultValue={entry.amount} />
+                  <Input name={`coreEntries.${entry.id}.amount`} type="number" step="0.01" min="0" placeholder="100000" value={entry.amount} onChange={(e) => handleAmountChange(entry.id, e.target.value)} />
                 </Field>
+                <div className="sm:col-span-2 space-y-1.5">
+                  <Field label="Competitor Name" error={state.fieldErrors?.coreEntries?.[entry.id]?.competitorName}>
+                    <Input name={`coreEntries.${entry.id}.competitorName`} placeholder="e.g. Acme Nutraceuticals, BioGenix" defaultValue={entry.competitorName} />
+                  </Field>
+                </div>
+                <div className="sm:col-span-2 space-y-1.5">
+                  <Field label="Competitor Product" error={state.fieldErrors?.coreEntries?.[entry.id]?.competitorProduct}>
+                    <Input name={`coreEntries.${entry.id}.competitorProduct`} placeholder="e.g. Vitamin C 1000mg, Ashwagandha Extract" defaultValue={entry.competitorProduct} />
+                  </Field>
+                </div>
+                <div className="sm:col-span-2">
+                  <Field label="Competitor Details (File Upload)" error={state.fieldErrors?.coreEntries?.[entry.id]?.competitorFiles}>
+                    <AiUpload
+                      files={entry.competitorFiles}
+                      uploading={false}
+                      onFilesSelected={(list) => handleCoreCompetitorFilesSelected(entry.id, list)}
+                      onRemove={(idx) => handleCoreCompetitorFileRemove(entry.id, idx)}
+                    />
+                    {entry.competitorUploadError && <p className="text-xs text-[var(--color-danger)]">{entry.competitorUploadError}</p>}
+                    <input type="hidden" name={`coreEntries.${entry.id}.competitorFileIds`} value={entry.competitorFiles.map((f) => f.fileId).filter(Boolean).join(',')} />
+                  </Field>
+                </div>
+                <div className="sm:col-span-2">
+                  <Field label="Competitor Notes" error={state.fieldErrors?.coreEntries?.[entry.id]?.competitorNotes}>
+                    <textarea name={`coreEntries.${entry.id}.competitorNotes`} rows={3} className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-2 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]" placeholder="Pricing, strengths, weaknesses, market positioning, key differentiators..." defaultValue={entry.competitorNotes} />
+                  </Field>
+                </div>
               </div>
             </div>
           )
         })}
-      </Card>
-
-      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-medium text-[var(--color-text-main)]">Contacts</h2>
-          <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={addContact}>
-            <Plus className="h-3.5 w-3.5" /> Add contact
-          </Button>
-        </div>
-        {contacts.map((contact, index) => (
-          <div key={contact.id} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-hover)] p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-[var(--color-text-main)]">Contact #{index + 1}</span>
-              {contacts.length > 1 && (
-                <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-[var(--color-danger)] hover:text-[var(--color-danger)]" onClick={() => removeContact(contact.id)}>
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              )}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Field label="Contact person *" error={state.fieldErrors?.contactName ? state.fieldErrors.contactName[index] : undefined}>
-                <Input name={`contacts.${contact.id}.contactName`} placeholder="Jane Doe" required />
-              </Field>
-              <Field label="Designation" error={state.fieldErrors?.designation ? state.fieldErrors.designation[index] : undefined}>
-                <Input name={`contacts.${contact.id}.designation`} placeholder="Purchase Manager" />
-              </Field>
-              <Field label="Department" error={state.fieldErrors?.department ? state.fieldErrors.department[index] : undefined}>
-                <Input name={`contacts.${contact.id}.department`} placeholder="Procurement, R&D, Sales" />
-              </Field>
-              <Field label="Email" error={state.fieldErrors?.email ? state.fieldErrors.email[index] : undefined}>
-                <Input name={`contacts.${contact.id}.email`} type="email" placeholder="jane@acme.com" />
-              </Field>
-              <Field label="Phone" error={state.fieldErrors?.phone ? state.fieldErrors.phone[index] : undefined}>
-                <Input name={`contacts.${contact.id}.phone`} placeholder="+91 98765 43210" />
-              </Field>
-            </div>
-          </div>
-        ))}
-      </Card>
-
-      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-5 space-y-4">
-        <h2 className="text-sm font-medium text-[var(--color-text-main)]">Competitor</h2>
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Competitor Name" error={state.fieldErrors?.competitorName}>
-              <Input name="competitorName" placeholder="e.g. Acme Nutraceuticals, BioGenix" />
-            </Field>
-            <Field label="Competitor Product" error={state.fieldErrors?.competitorProduct}>
-              <Input name="competitorProduct" placeholder="e.g. Vitamin C 1000mg, Ashwagandha Extract" />
-            </Field>
-          </div>
-          <div className="space-y-1.5">
-            <Field label="Competitor Details (File Upload)" error={state.fieldErrors?.competitorFiles}>
-              <AiUpload
-                files={competitorFiles}
-                uploading={competitorUploading}
-                disabled={false}
-                onFilesSelected={handleCompetitorFilesSelected}
-                onRemove={handleCompetitorFileRemove}
-              />
-              {competitorUploadError && <p className="text-xs text-[var(--color-danger)]">{competitorUploadError}</p>}
-            </Field>
-          </div>
-          <div className="space-y-1.5">
-            <Field label="Competitor Notes" error={state.fieldErrors?.competitorNotes}>
-              <textarea name="competitorNotes" rows={3} className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-2 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]" placeholder="Pricing, strengths, weaknesses, market positioning, key differentiators..." />
-            </Field>
-          </div>
-        </div>
-      </Card>
-
-      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-5 space-y-4">
-        <h2 className="text-sm font-medium text-[var(--color-text-main)]">Tracking</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2">
-            <Field label="Remark" error={state.fieldErrors?.remark}>
-              <textarea name="remark" rows={2} className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-2 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]" placeholder="Contact No.: 9326886243" />
-            </Field>
-          </div>
-          <Field label="Next Follow-up" error={state.fieldErrors?.nextFollowUp}>
-            <Input name="nextFollowUp" type="date" />
-          </Field>
-          <Field label="LOA Status" error={state.fieldErrors?.loaStatus}>
-            <NativeSelect name="loaStatus" placeholder="Select LOA status" error={state.fieldErrors?.loaStatus}>
-              {LOA_STATUS_OPTIONS.map((l) => (
-                <option key={l} value={l} className={optionClass}>
-                  {l}
-                </option>
-              ))}
-            </NativeSelect>
-          </Field>
-        </div>
       </Card>
 
       {state.error && (

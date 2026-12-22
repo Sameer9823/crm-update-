@@ -16,6 +16,7 @@ export const dealCaptureSchema = z.object({
   name: z.string().trim().min(2, 'Name is required'),
   company: z.string().trim().optional(),
   companyId: z.string().trim().optional(),
+  companyLocation: z.string().trim().optional(),
    email: z.string().trim().email('Enter a valid email').optional().or(z.literal('')),
    email2: z.string().trim().email('Enter a valid email').optional().or(z.literal('')),
    phone: z.string().trim().optional(),
@@ -57,6 +58,10 @@ export const dealCaptureSchema = z.object({
   purposeOfProject: z.string().trim().optional(),
   customPurpose: z.string().trim().optional(),
   customApplication: z.string().trim().optional(),
+  competitorName: z.string().trim().optional(),
+  competitorProduct: z.string().trim().optional(),
+  competitorNotes: z.string().trim().optional(),
+  competitorFileIds: z.string().trim().optional(),
 }).refine(
   (data) => {
     if (data.application === APPLICATION_OTHER && (!data.applicationOther || data.applicationOther.trim() === '')) {
@@ -93,12 +98,18 @@ export const OPTIONAL_CAPTURE_STRING_FIELDS = [
   'pinCode',
   'purposeOfVisit',
   'source',
+  'companyLocation',
   // Core form fields
   'qtyYr',
   'uom',
   'pricePerQty',
+  'priority',
   'projectType',
   'customProjectType',
+  'competitorName',
+  'competitorProduct',
+  'competitorNotes',
+  'competitorFileIds',
   'purposeOfProject',
   'customPurpose',
   'customApplication',
@@ -112,11 +123,17 @@ const DEAL_FIELD_NAME_MAP: Record<string, string> = {
   qtyYr: 'qtyYr',
   uom: 'uom',
   pricePerQty: 'pricePerQty',
+  priority: 'priority',
   projectType: 'projectType',
   customProjectType: 'customProjectType',
+  competitorName: 'competitorName',
+  competitorProduct: 'competitorProduct',
+  competitorNotes: 'competitorNotes',
+  competitorFileIds: 'competitorFiles',
   purposeOfProject: 'purposeOfProject',
   customPurpose: 'customPurpose',
   customApplication: 'customApplication',
+  companyLocation: 'city',
 }
 
 export function toDateOrNull(value: string | undefined): Date | null {
@@ -200,13 +217,20 @@ export function parseCaptureFormData(formData: FormData): Record<string, unknown
           qtyYr: 'qtyYr',
           uom: 'uom',
           pricePerQty: 'pricePerQty',
+          priority: 'priority',
           projectType: 'projectType',
           customProjectType: 'customProjectType',
           purposeOfProject: 'purposeOfProject',
           customPurpose: 'customPurpose',
           application: 'application',
-          customApplication: 'customApplication',
-          comments: 'notes',
+customApplication: 'customApplication',
+  companyLocation: 'city',
+  meetingMode: 'meetingMode',
+          competitorName: 'competitorName',
+          competitorProduct: 'competitorProduct',
+competitorNotes: 'competitorNotes',
+  competitorFileIds: 'competitorFiles',
+  comments: 'notes',
           amount: 'value',
         }
         const mappedKey = fieldMap[key] || key
@@ -273,6 +297,10 @@ export function buildDealCaptureData(data: DealCaptureInput): Record<string, unk
     createData.customProductNames = data.customProductNames
   }
   if (data.score !== undefined) createData.score = data.score
+  if (data.competitorFileIds) {
+    const ids = data.competitorFileIds.split(',').map((s) => s.trim()).filter(Boolean)
+    createData.competitorFiles = ids.length > 0 ? ids : null
+  }
   return createData
 }
 
