@@ -1,0 +1,830 @@
+import 'server-only'
+
+import { prisma } from '@/lib/db'
+import { logAudit } from '@/lib/audit-log'
+import type { Quotation, QuotationItem, QuotationStatus } from '@/generated/prisma'
+import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { sendEmail } from '@/lib/email'
+import { createNotification } from '@/services/notification.service'
+import { advanceDealStage } from '@/services/deal-stage.service'
+import type { ChangeDealStageActor } from '@/services/deal-stage.service'
+import { recalculateForDb, determineInterState } from '@/lib/quote-calc'
+
+export interface QuotationWithRelations extends Quotation {
+  items: QuotationItem[]
+}
+
+export interface CreateQuotationInput {
+  dealId: string
+  companyId?: string
+  contactId?: string
+  customerName: string
+  customerLocation?: string
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
+  salespersonName: string
+  quotationDate: Date
+  validityDate: Date
+  deliveryDate?: Date
+  contractType?: string
+  freightLabel?: string
+  billingBranchId?: string
+  termsTemplateId?: string
+  items: Array<{
+    productId?: string
+    productName: string
+    supplierGroup?: string
+    hsnCode?: string
+    quantity: number
+    unit: string
+    unitPrice: number
+    gstRate: number
+  }>
+}
+
+export interface UpdateQuotationInput {
+  customerName?: string
+  customerLocation?: string
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
+  salespersonName?: string
+  quotationDate?: Date
+  validityDate?: Date
+  deliveryDate?: Date
+  contractType?: string
+  freightLabel?: string
+  billingBranchId?: string
+  termsTemplateId?: string
+  items?: Array<{
+    id?: string
+    productId?: string
+    productName: string
+    supplierGroup?: string
+    hsnCode?: string
+    quantity: number
+    unit: string
+    unitPrice: number
+    gstRate: number
+  }>
+}
+
+export interface QuotationFilters {
+  status?: QuotationStatus
+  createdById?: string
+  period?: 'all' | 'monthly' | 'yearly'
+  year?: number
+  month?: number
+  search?: string
+}
+
+export interface QuotationPageResult {
+  quotations: QuotationWithRelations[]
+  total: number
+  page: number
+  pageSize: number
+  pageCount: number
+}
+
+export interface QuotationStatusCounts {
+  REQUESTED: number
+  APPROVED: number
+  REJECTED: number
+  EXPIRED: number
+  total: number
+}
+
+async function getBillingBranch(branchId: string, organizationId: string) {
+  return prisma.billingBranch.findFirst({
+    where: { id: branchId, organizationId },
+  })
+}
+
+async function getTermsTemplate(templateId: string, organizationId: string) {
+  return prisma.termsTemplate.findFirst({
+    where: { id: templateId, organizationId },
+  })
+}
+
+function buildSellerSnapshot(branch: any): any {
+  return {
+    name: branch.name,
+    address: branch.address,
+    state: branch.state,
+    gstin: branch.gstin,
+    bankAccountName: branch.bankAccountName,
+    bankName: branch.bankName,
+    bankBranch: branch.bankBranch,
+    bankAccountNo: branch.bankAccountNo,
+    bankIfsc: branch.bankIfsc,
+  }
+}
+
+async function sendQuotationEmail(
+  quotation: QuotationWithRelations,
+  actor: ChangeDealStageActor,
+  dealUrl: string
+): Promise<void> {
+  const contactEmail = quotation.contactEmail
+  if (!contactEmail) {
+    console.warn('[QUOTATION] No contact email, skipping email')
+    return
+  }
+
+  const html = `
+    <h2>Quotation ${quotation.quotationNumber}</h2>
+    <p><strong>Customer:</strong> ${quotation.customerName}</p>
+    <p><strong>Deal:</strong> <a href="${dealUrl}">${quotation.dealId}</a></p>
+    <p><strong>Prepared by:</strong> ${actor.name}</p>
+    <p><strong>Validity:</strong> ${new Date(quotation.validityDate).toLocaleDateString()}</p>
+    <p>Please find the quotation attached as PDF.</p>
+  `
+
+  await sendEmail({
+    to: contactEmail,
+    subject: `Quotation ${quotation.quotationNumber} - ${quotation.customerName}`,
+    html,
+    replyTo: actor.name ? `${actor.name} <${actor.id}>` : undefined,
+  })
+}
+
+export async function createQuotation(
+  input: CreateQuotationInput,
+  actor: ChangeDealStageActor
+): Promise<QuotationWithRelations> {
+  const { items, ...data } = input
+  const quotationData = data as Omit<typeof data, 'items'>
+
+  // Validate deal, company, contact belong to organization and are visible under record scope
+  const deal = await prisma.deal.findFirst({
+    where: {
+      id: quotationData.dealId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { company: true, contact: true },
+  })
+  if (!deal) throw new Error('Deal not found or not accessible')
+
+  if (quotationData.companyId) {
+    const company = await prisma.company.findFirst({
+      where: { id: quotationData.companyId, organizationId: actor.organizationId },
+    })
+    if (!company) throw new Error('Company not found')
+  }
+
+  if (quotationData.contactId) {
+    const contact = await prisma.contact.findFirst({
+      where: { id: quotationData.contactId, organizationId: actor.organizationId },
+    })
+    if (!contact) throw new Error('Contact not found')
+  }
+
+  // Validate products
+  for (const item of items) {
+    if (item.productId) {
+      const product = await prisma.product.findFirst({
+        where: { id: item.productId, organizationId: actor.organizationId },
+      })
+      if (!product) throw new Error(`Product ${item.productId} not found`)
+    }
+  }
+
+  // Validate dates
+  if (data.validityDate < data.quotationDate) {
+    throw new Error('Validity date must not be before quotation date')
+  }
+
+  // Validate line items
+  for (const item of items) {
+    if (item.quantity <= 0) throw new Error('Item quantity must be greater than 0')
+    if (item.unitPrice < 0) throw new Error('Unit price cannot be negative')
+    if (item.gstRate < 0 || item.gstRate > 28) throw new Error('GST rate must be between 0 and 28')
+  }
+
+  // Get billing branch for seller snapshot
+  let billingBranch = null
+  if (quotationData.billingBranchId) {
+    billingBranch = await getBillingBranch(quotationData.billingBranchId, actor.organizationId)
+    if (!billingBranch) throw new Error('Billing branch not found')
+  }
+
+  // Get terms template for terms snapshot
+  let termsTemplate = null
+  if (quotationData.termsTemplateId) {
+    termsTemplate = await getTermsTemplate(quotationData.termsTemplateId, actor.organizationId)
+    if (!termsTemplate) throw new Error('Terms template not found')
+  }
+
+  // Determine inter-state
+  const customerState = deal.company?.state ?? quotationData.customerLocation
+  const { isInterState, warning } = determineInterState(
+    billingBranch?.state ?? null,
+    customerState ?? null
+  )
+
+  // Recalculate totals server-side
+  const lineInputs = items.map((item) => ({
+    quantity: item.quantity,
+    unitPrice: item.unitPrice,
+    gstRate: item.gstRate,
+  }))
+  const totals = recalculateForDb(lineInputs, isInterState)
+
+  const result = await prisma.$transaction(async (tx) => {
+    const quotation = await tx.quotation.create({
+      data: {
+        dealId: quotationData.dealId,
+        companyId: quotationData.companyId,
+        contactId: quotationData.contactId,
+        customerName: quotationData.customerName,
+        customerLocation: quotationData.customerLocation,
+        contactName: quotationData.contactName,
+        contactEmail: quotationData.contactEmail,
+        contactPhone: quotationData.contactPhone,
+        salespersonName: quotationData.salespersonName,
+        quotationDate: quotationData.quotationDate,
+        validityDate: quotationData.validityDate,
+        deliveryDate: quotationData.deliveryDate,
+        contractType: quotationData.contractType,
+        freightLabel: quotationData.freightLabel,
+        billingBranchId: quotationData.billingBranchId,
+        termsTemplateId: quotationData.termsTemplateId,
+        organizationId: actor.organizationId,
+        createdById: actor.id,
+        subtotal: totals.subtotal,
+        gstAmount: totals.gstAmount,
+        totalAmount: totals.totalAmount,
+        isInterState,
+        sellerSnapshot: billingBranch ? buildSellerSnapshot(billingBranch) : null,
+        termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
+        requestedAt: new Date(),
+        items: {
+          create: totals.lines.map((line, index) => ({
+            productId: items[index].productId,
+            productName: items[index].productName,
+            supplierGroup: items[index].supplierGroup,
+            hsnCode: items[index].hsnCode,
+            quantity: line.quantity,
+            unit: items[index].unit,
+            unitPrice: line.unitPrice,
+            gstRate: line.gstRate,
+            taxableAmount: line.taxableAmount,
+            gstAmount: line.gstAmount,
+            totalAmount: line.totalAmount,
+            sort: line.sort,
+          })),
+        },
+      } as any,
+      include: { items: true },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'QUOTATION_CREATED',
+        description: `${actor.name} created quotation ${quotation.quotationNumber}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: data.dealId,
+      },
+    })
+
+    await logAudit({
+      organizationId: actor.organizationId,
+      actorId: actor.id,
+      action: 'CREATE',
+      resource: 'Quotation',
+      resourceId: quotation.id,
+      metadata: { quotationNumber: quotation.quotationNumber, dealId: data.dealId },
+    })
+
+    return quotation
+  })
+
+  // Notify approvers
+  const approvers = await prisma.user.findMany({
+    where: {
+      organizationId: actor.organizationId,
+      roles: { some: { role: { name: { in: ['SALES_MANAGER', 'MANAGER', 'ADMIN', 'SUPER_ADMIN'] } } } },
+      status: 'ACTIVE',
+    },
+    select: { id: true, email: true, name: true },
+  })
+
+  for (const approver of approvers) {
+    if (approver.email) {
+      await createNotification({
+        organizationId: actor.organizationId,
+        userId: approver.id,
+        type: 'DEAL_UPDATED',
+        title: 'New Quotation Pending Approval',
+        message: `Quotation ${result.quotationNumber} for ${result.customerName} requires your approval`,
+        data: { quotationId: result.id },
+        sendEmail: true,
+      })
+    }
+  }
+
+  const full = await prisma.quotation.findUnique({
+    where: { id: result.id },
+    include: { items: true },
+  })
+
+  return full!
+}
+
+export async function updateQuotation(
+  quotationId: string,
+  input: UpdateQuotationInput,
+  actor: ChangeDealStageActor
+): Promise<QuotationWithRelations> {
+  const { items: updateItems, ...updateDataRaw } = input
+  const updateData = updateDataRaw as Omit<typeof updateDataRaw, 'items'>
+  const existing = await prisma.quotation.findFirst({
+    where: {
+      id: quotationId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { items: true },
+  })
+  if (!existing) throw new Error('Quotation not found or not accessible')
+
+  // Only allow editing in REQUESTED status
+  if (existing.status !== 'REQUESTED') {
+    throw new Error('Quotation can only be edited in REQUESTED status')
+  }
+
+  const { items, ...data } = input
+
+  // Validate dates
+  const quotationDate = data.quotationDate ?? existing.quotationDate
+  const validityDate = data.validityDate ?? existing.validityDate
+  if (validityDate < quotationDate) {
+    throw new Error('Validity date must not be before quotation date')
+  }
+
+  // Validate line items if provided
+  if (updateItems) {
+    for (const item of updateItems) {
+      if (item.quantity <= 0) throw new Error('Item quantity must be greater than 0')
+      if (item.unitPrice < 0) throw new Error('Unit price cannot be negative')
+      if (item.gstRate < 0 || item.gstRate > 28) throw new Error('GST rate must be between 0 and 28')
+    }
+  }
+
+  // Get billing branch for seller snapshot
+  let billingBranch = null
+  if (updateData.billingBranchId) {
+    billingBranch = await getBillingBranch(updateData.billingBranchId, actor.organizationId)
+    if (!billingBranch) throw new Error('Billing branch not found')
+  } else if (existing.billingBranchId) {
+    billingBranch = await getBillingBranch(existing.billingBranchId, actor.organizationId)
+  }
+
+  // Get terms template for terms snapshot
+  let termsTemplate = null
+  if (updateData.termsTemplateId) {
+    termsTemplate = await getTermsTemplate(updateData.termsTemplateId, actor.organizationId)
+    if (!termsTemplate) throw new Error('Terms template not found')
+  } else if (existing.termsTemplateId) {
+    termsTemplate = await getTermsTemplate(existing.termsTemplateId, actor.organizationId)
+  }
+
+  // Determine inter-state (use existing customer state if not changing)
+  const deal = await prisma.deal.findUnique({
+    where: { id: existing.dealId },
+    include: { company: true },
+  })
+  const customerState = deal?.company?.state ?? existing.customerLocation
+  const { isInterState } = determineInterState(
+    billingBranch?.state ?? null,
+    customerState ?? null
+  )
+
+  // Recalculate totals server-side
+  const finalItems = updateItems ?? existing.items.map((i) => ({
+    productId: i.productId ?? undefined,
+    productName: i.productName,
+    supplierGroup: i.supplierGroup ?? undefined,
+    hsnCode: i.hsnCode ?? undefined,
+    quantity: Number(i.quantity),
+    unit: i.unit,
+    unitPrice: Number(i.unitPrice),
+    gstRate: Number(i.gstRate),
+  }))
+  const lineInputs = finalItems.map((item) => ({
+    quantity: item.quantity,
+    unitPrice: item.unitPrice,
+    gstRate: item.gstRate,
+  }))
+  const totals = recalculateForDb(lineInputs, isInterState)
+
+  const result = await prisma.$transaction(async (tx) => {
+    const quotation = await tx.quotation.update({
+      where: { id: quotationId },
+      data: {
+        ...updateData,
+        subtotal: totals.subtotal,
+        gstAmount: totals.gstAmount,
+        totalAmount: totals.totalAmount,
+        isInterState,
+        sellerSnapshot: billingBranch ? buildSellerSnapshot(billingBranch) : null,
+        termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
+      },
+      include: { items: true },
+    })
+
+    if (updateItems) {
+      await tx.quotationItem.deleteMany({ where: { quotationId } })
+      await tx.quotationItem.createMany({
+        data: totals.lines.map((line, index) => ({
+          quotationId,
+          productId: finalItems[index].productId,
+          productName: finalItems[index].productName,
+          supplierGroup: finalItems[index].supplierGroup,
+          hsnCode: finalItems[index].hsnCode,
+          quantity: line.quantity,
+          unit: finalItems[index].unit,
+          unitPrice: line.unitPrice,
+          gstRate: line.gstRate,
+          taxableAmount: line.taxableAmount,
+          gstAmount: line.gstAmount,
+          totalAmount: line.totalAmount,
+          sort: line.sort,
+        })),
+      })
+    }
+
+    await tx.activity.create({
+      data: {
+        type: 'QUOTATION_UPDATED',
+        description: `${actor.name} updated quotation ${existing.quotationNumber}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    await logAudit({
+      organizationId: actor.organizationId,
+      actorId: actor.id,
+      action: 'UPDATE',
+      resource: 'Quotation',
+      resourceId: quotationId,
+      metadata: { quotationNumber: existing.quotationNumber },
+    })
+
+    return quotation
+  })
+
+  const full = await prisma.quotation.findUnique({
+    where: { id: quotationId },
+    include: { items: true },
+  })
+
+  return full!
+}
+
+export async function approveQuotation(
+  quotationId: string,
+  actor: ChangeDealStageActor
+): Promise<QuotationWithRelations> {
+  const existing = await prisma.quotation.findFirst({
+    where: {
+      id: quotationId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { items: true },
+  })
+  if (!existing) throw new Error('Quotation not found or not accessible')
+
+  if (existing.status !== 'REQUESTED') {
+    throw new Error('Only REQUESTED quotations can be approved')
+  }
+
+  // Self-approval check (SUPER_ADMIN exempt)
+  if (existing.createdById === actor.id && !actor.roles.includes('SUPER_ADMIN')) {
+    throw new Error('Cannot approve your own quotation')
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const quotation = await tx.quotation.update({
+      where: { id: quotationId },
+      data: {
+        status: 'APPROVED',
+        approvedById: actor.id,
+        approvedAt: new Date(),
+      },
+      include: { items: true },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'QUOTATION_APPROVED',
+        description: `${actor.name} approved quotation ${existing.quotationNumber}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    await logAudit({
+      organizationId: actor.organizationId,
+      actorId: actor.id,
+      action: 'UPDATE',
+      resource: 'Quotation',
+      resourceId: quotationId,
+      metadata: { quotationNumber: existing.quotationNumber, dealId: existing.dealId, change: 'approved' },
+    })
+
+    return quotation
+  })
+
+  // Notify creator
+  const creator = await prisma.user.findUnique({ where: { id: existing.createdById } })
+  if (creator) {
+    await createNotification({
+      organizationId: actor.organizationId,
+      userId: existing.createdById,
+      type: 'DEAL_UPDATED',
+      title: 'Quotation Approved',
+      message: `Your quotation ${existing.quotationNumber} has been approved`,
+      data: { quotationId: existing.id },
+      sendEmail: true,
+    })
+  }
+
+  // Advance deal stage to APPROVED
+  await advanceDealStage({
+    dealId: existing.dealId,
+    toStage: 'APPROVED',
+    actor,
+    note: `Quotation ${existing.quotationNumber} approved`,
+  })
+
+  const full = await prisma.quotation.findUnique({
+    where: { id: quotationId },
+    include: { items: true },
+  })
+
+  return full!
+}
+
+export async function rejectQuotation(
+  quotationId: string,
+  reason: string,
+  actor: ChangeDealStageActor
+): Promise<QuotationWithRelations> {
+  const existing = await prisma.quotation.findFirst({
+    where: {
+      id: quotationId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { items: true },
+  })
+  if (!existing) throw new Error('Quotation not found or not accessible')
+
+  if (existing.status !== 'REQUESTED') {
+    throw new Error('Only REQUESTED quotations can be rejected')
+  }
+
+  if (!reason.trim()) {
+    throw new Error('Rejection reason is required')
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const quotation = await tx.quotation.update({
+      where: { id: quotationId },
+      data: {
+        status: 'REJECTED',
+        rejectedById: actor.id,
+        rejectedAt: new Date(),
+        rejectedReason: reason,
+      },
+      include: { items: true },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'QUOTATION_REJECTED',
+        description: `${actor.name} rejected quotation ${existing.quotationNumber}: ${reason}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    await logAudit({
+      organizationId: actor.organizationId,
+      actorId: actor.id,
+      action: 'UPDATE',
+      resource: 'Quotation',
+      resourceId: quotationId,
+      metadata: { quotationNumber: existing.quotationNumber, change: 'rejected', reason },
+    })
+
+    return quotation
+  })
+
+  // Notify creator
+  const creator = await prisma.user.findUnique({ where: { id: existing.createdById } })
+  if (creator) {
+    await createNotification({
+      organizationId: actor.organizationId,
+      userId: existing.createdById,
+      type: 'DEAL_UPDATED',
+      title: 'Quotation Rejected',
+      message: `Your quotation ${existing.quotationNumber} has been rejected: ${reason}`,
+      data: { quotationId: existing.id, reason },
+      sendEmail: true,
+    })
+  }
+
+  const full = await prisma.quotation.findUnique({
+    where: { id: quotationId },
+    include: { items: true },
+  })
+
+  return full!
+}
+
+export async function sendQuotationMail(
+  quotationId: string,
+  actor: ChangeDealStageActor,
+  cc?: string[]
+): Promise<void> {
+  const existing = await prisma.quotation.findFirst({
+    where: {
+      id: quotationId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { items: true },
+  })
+  if (!existing) throw new Error('Quotation not found or not accessible')
+
+  const contactEmail = existing.contactEmail
+  if (!contactEmail) throw new Error('Contact email is required to send quotation')
+
+  const dealUrl = `/deals/${existing.dealId}`
+
+  await sendQuotationEmail(existing, actor, dealUrl)
+
+  await prisma.quotation.update({
+    where: { id: quotationId },
+    data: { sentAt: new Date() },
+  })
+
+  await prisma.activity.create({
+    data: {
+      type: 'QUOTATION_SENT',
+      description: `${actor.name} sent quotation ${existing.quotationNumber} via email`,
+      organizationId: actor.organizationId,
+      actorId: actor.id,
+      dealId: existing.dealId,
+    },
+  })
+
+  await logAudit({
+    organizationId: actor.organizationId,
+    actorId: actor.id,
+    action: 'UPDATE',
+    resource: 'Quotation',
+    resourceId: quotationId,
+    metadata: { quotationNumber: existing.quotationNumber, change: 'sent', to: contactEmail, cc: cc ?? [] },
+  })
+}
+
+export async function getQuotationsPage(
+  filters: QuotationFilters = {},
+  page = 1,
+  pageSize = 25,
+  actor: ChangeDealStageActor
+): Promise<QuotationPageResult> {
+  const pageNum = Math.max(1, page)
+  const size = Math.min(100, Math.max(1, pageSize))
+
+  const where: Record<string, unknown> = {
+    organizationId: actor.organizationId,
+    ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+  }
+
+  if (filters.status) where.status = filters.status
+  if (filters.createdById) where.createdById = filters.createdById
+
+  if (filters.period && filters.period !== 'all') {
+    const now = new Date()
+    let startDate: Date
+    if (filters.period === 'monthly') {
+      const year = filters.year ?? now.getFullYear()
+      const month = filters.month ?? now.getMonth()
+      startDate = new Date(year, month, 1)
+    } else {
+      const year = filters.year ?? now.getFullYear()
+      startDate = new Date(year, 0, 1)
+    }
+    where.createdAt = { gte: startDate }
+  }
+
+  if (filters.search) {
+    const search = filters.search.trim()
+    where.OR = [
+      { quotationNumber: { contains: search, mode: 'insensitive' } },
+      { customerName: { contains: search, mode: 'insensitive' } },
+      { contactName: { contains: search, mode: 'insensitive' } },
+    ]
+  }
+
+  const [quotations, total] = await Promise.all([
+    prisma.quotation.findMany({
+      where,
+      include: { items: true },
+      orderBy: { createdAt: 'desc' },
+      skip: (pageNum - 1) * size,
+      take: size,
+    }),
+    prisma.quotation.count({ where }),
+  ])
+
+  return {
+    quotations: quotations as QuotationWithRelations[],
+    total,
+    page: pageNum,
+    pageSize: size,
+    pageCount: Math.ceil(total / size),
+  }
+}
+
+export async function getQuotationStatusCounts(
+  filters: QuotationFilters = {},
+  actor: ChangeDealStageActor
+): Promise<QuotationStatusCounts> {
+  const where: Record<string, unknown> = {
+    organizationId: actor.organizationId,
+    ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+  }
+
+  if (filters.period && filters.period !== 'all') {
+    const now = new Date()
+    let startDate: Date
+    if (filters.period === 'monthly') {
+      const year = filters.year ?? now.getFullYear()
+      const month = filters.month ?? now.getMonth()
+      startDate = new Date(year, month, 1)
+    } else {
+      const year = filters.year ?? now.getFullYear()
+      startDate = new Date(year, 0, 1)
+    }
+    where.createdAt = { gte: startDate }
+  }
+
+  if (filters.search) {
+    const search = filters.search.trim()
+    where.OR = [
+      { quotationNumber: { contains: search, mode: 'insensitive' } },
+      { customerName: { contains: search, mode: 'insensitive' } },
+      { contactName: { contains: search, mode: 'insensitive' } },
+    ]
+  }
+
+  const grouped = await prisma.quotation.groupBy({
+    by: ['status'],
+    where,
+    _count: { _all: true },
+  })
+
+  const counts: QuotationStatusCounts = {
+    REQUESTED: 0,
+    APPROVED: 0,
+    REJECTED: 0,
+    EXPIRED: 0,
+    total: 0,
+  }
+
+  for (const g of grouped) {
+    counts[g.status as keyof QuotationStatusCounts] = g._count._all
+    counts.total += g._count._all
+  }
+
+  return counts
+}
+
+export async function getQuotationsForDeal(dealId: string, actor: ChangeDealStageActor): Promise<QuotationWithRelations[]> {
+  return prisma.quotation.findMany({
+    where: {
+      dealId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: { items: true },
+    orderBy: { createdAt: 'desc' },
+  }) as Promise<QuotationWithRelations[]>
+}
+
+export function getQuotationNumberDisplay(seq: number): string {
+  return `QN-${String(seq).padStart(6, '0')}`
+}
