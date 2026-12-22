@@ -455,9 +455,15 @@ export async function dispatchSampleAction(
   })
   if (!existing) throw new Error('Sample request not found or not accessible')
 
+  // Validate dispatch data before transition
+  const selfDelivery = existing.selfDelivery
+  const hasDispatchFields = selfDelivery
+    ? Boolean(dispatchData.transportMode?.trim())
+    : Boolean(dispatchData.docketNo?.trim() && dispatchData.courierName?.trim() && dispatchData.transportMode?.trim())
+
   const validation = canTransition(existing.status, 'DISPATCHED', actor.roles as RoleType[], {
-    hasDispatchFields: true,
-    selfDelivery: existing.selfDelivery,
+    hasDispatchFields,
+    selfDelivery,
   })
   if (!validation.ok) throw new Error(validation.error)
 
@@ -620,7 +626,7 @@ export async function rejectSampleAction(
   })
   if (!existing) throw new Error('Sample request not found or not accessible')
 
-  const validation = canTransition(existing.status, 'REJECTED', actor.roles as RoleType[], { hasReason: true })
+  const validation = canTransition(existing.status, 'REJECTED', actor.roles as RoleType[], { hasReason: Boolean(reason?.trim()) })
   if (!validation.ok) throw new Error(validation.error)
 
   const result = await prisma.$transaction(async (tx) => {
@@ -681,7 +687,7 @@ export async function cancelSampleAction(
   })
   if (!existing) throw new Error('Sample request not found or not accessible')
 
-  const validation = canTransition(existing.status, 'CANCELLED', actor.roles as RoleType[], { hasReason: true })
+  const validation = canTransition(existing.status, 'CANCELLED', actor.roles as RoleType[], { hasReason: Boolean(reason?.trim()) })
   if (!validation.ok) throw new Error(validation.error)
 
   const result = await prisma.$transaction(async (tx) => {

@@ -13,12 +13,12 @@ export const SAMPLE_STATUS_TRANSITIONS: SampleStatusTransitionRule[] = [
   // From REQUESTED
   { from: 'REQUESTED', to: 'TEAM_IN_PROCESS', requiredPermissions: ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN'], requiresReason: false, requiresDispatchFields: false },
   { from: 'REQUESTED', to: 'REJECTED', requiredPermissions: ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
-  { from: 'REQUESTED', to: 'CANCELLED', requiredPermissions: ['SALES_EXECUTIVE', 'SALES_MANAGER', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
+  { from: 'REQUESTED', to: 'CANCELLED', requiredPermissions: ['SAMPLE_TEAM', 'SALES_EXECUTIVE', 'SALES_MANAGER', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
 
   // From TEAM_IN_PROCESS
   { from: 'TEAM_IN_PROCESS', to: 'DISPATCHED', requiredPermissions: ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN'], requiresReason: false, requiresDispatchFields: true },
   { from: 'TEAM_IN_PROCESS', to: 'REJECTED', requiredPermissions: ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
-  { from: 'TEAM_IN_PROCESS', to: 'CANCELLED', requiredPermissions: ['SALES_EXECUTIVE', 'SALES_MANAGER', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
+  { from: 'TEAM_IN_PROCESS', to: 'CANCELLED', requiredPermissions: ['SAMPLE_TEAM', 'SALES_EXECUTIVE', 'SALES_MANAGER', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
 
   // From DISPATCHED
   { from: 'DISPATCHED', to: 'REACHED', requiredPermissions: ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN'], requiresReason: false, requiresDispatchFields: false },

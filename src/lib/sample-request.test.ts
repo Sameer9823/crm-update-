@@ -32,7 +32,7 @@ describe('Sample Status Engine', () => {
   describe('getAllowedNextStatuses', () => {
     it('returns TEAM_IN_PROCESS, REJECTED, CANCELLED for REQUESTED with SAMPLE_TEAM role', () => {
       const next = getAllowedNextStatuses('REQUESTED', SAMPLE_TEAM_ROLES)
-      expect(next.sort()).toEqual(['TEAM_IN_PROCESS', 'REJECTED'].sort())
+      expect(next.sort()).toEqual(['TEAM_IN_PROCESS', 'REJECTED', 'CANCELLED'].sort())
     })
 
     it('returns TEAM_IN_PROCESS, REJECTED, CANCELLED for REQUESTED with ADMIN role', () => {
@@ -47,7 +47,7 @@ describe('Sample Status Engine', () => {
 
     it('returns DISPATCHED, REJECTED, CANCELLED for TEAM_IN_PROCESS with SAMPLE_TEAM role', () => {
       const next = getAllowedNextStatuses('TEAM_IN_PROCESS', SAMPLE_TEAM_ROLES)
-      expect(next.sort()).toEqual(['DISPATCHED', 'REJECTED'].sort())
+      expect(next.sort()).toEqual(['DISPATCHED', 'REJECTED', 'CANCELLED'].sort())
     })
 
     it('returns REACHED for DISPATCHED with SAMPLE_TEAM role', () => {
