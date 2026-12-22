@@ -38237,6 +38237,7 @@ export namespace Prisma {
     tasksCompletedCount: number | null
     crmRecordsUpdatedCount: number | null
     leadsWorkedOnCount: number | null
+    filesUploadedCount: number | null
     activeWorkingTimeMinutes: number | null
   }
 
@@ -38244,6 +38245,7 @@ export namespace Prisma {
     tasksCompletedCount: number | null
     crmRecordsUpdatedCount: number | null
     leadsWorkedOnCount: number | null
+    filesUploadedCount: number | null
     activeWorkingTimeMinutes: number | null
   }
 
@@ -38260,6 +38262,7 @@ export namespace Prisma {
     tasksCompletedCount: number | null
     crmRecordsUpdatedCount: number | null
     leadsWorkedOnCount: number | null
+    filesUploadedCount: number | null
     activeWorkingTimeMinutes: number | null
     status: $Enums.DailyReportStatus | null
     createdAt: Date | null
@@ -38279,6 +38282,7 @@ export namespace Prisma {
     tasksCompletedCount: number | null
     crmRecordsUpdatedCount: number | null
     leadsWorkedOnCount: number | null
+    filesUploadedCount: number | null
     activeWorkingTimeMinutes: number | null
     status: $Enums.DailyReportStatus | null
     createdAt: Date | null
@@ -38298,6 +38302,7 @@ export namespace Prisma {
     tasksCompletedCount: number
     crmRecordsUpdatedCount: number
     leadsWorkedOnCount: number
+    filesUploadedCount: number
     activeWorkingTimeMinutes: number
     status: number
     createdAt: number
@@ -38310,6 +38315,7 @@ export namespace Prisma {
     tasksCompletedCount?: true
     crmRecordsUpdatedCount?: true
     leadsWorkedOnCount?: true
+    filesUploadedCount?: true
     activeWorkingTimeMinutes?: true
   }
 
@@ -38317,6 +38323,7 @@ export namespace Prisma {
     tasksCompletedCount?: true
     crmRecordsUpdatedCount?: true
     leadsWorkedOnCount?: true
+    filesUploadedCount?: true
     activeWorkingTimeMinutes?: true
   }
 
@@ -38333,6 +38340,7 @@ export namespace Prisma {
     tasksCompletedCount?: true
     crmRecordsUpdatedCount?: true
     leadsWorkedOnCount?: true
+    filesUploadedCount?: true
     activeWorkingTimeMinutes?: true
     status?: true
     createdAt?: true
@@ -38352,6 +38360,7 @@ export namespace Prisma {
     tasksCompletedCount?: true
     crmRecordsUpdatedCount?: true
     leadsWorkedOnCount?: true
+    filesUploadedCount?: true
     activeWorkingTimeMinutes?: true
     status?: true
     createdAt?: true
@@ -38371,6 +38380,7 @@ export namespace Prisma {
     tasksCompletedCount?: true
     crmRecordsUpdatedCount?: true
     leadsWorkedOnCount?: true
+    filesUploadedCount?: true
     activeWorkingTimeMinutes?: true
     status?: true
     createdAt?: true
@@ -38477,6 +38487,7 @@ export namespace Prisma {
     tasksCompletedCount: number
     crmRecordsUpdatedCount: number
     leadsWorkedOnCount: number
+    filesUploadedCount: number
     activeWorkingTimeMinutes: number
     status: $Enums.DailyReportStatus
     createdAt: Date
@@ -38515,6 +38526,7 @@ export namespace Prisma {
     tasksCompletedCount?: boolean
     crmRecordsUpdatedCount?: boolean
     leadsWorkedOnCount?: boolean
+    filesUploadedCount?: boolean
     activeWorkingTimeMinutes?: boolean
     status?: boolean
     createdAt?: boolean
@@ -38537,6 +38549,7 @@ export namespace Prisma {
     tasksCompletedCount?: boolean
     crmRecordsUpdatedCount?: boolean
     leadsWorkedOnCount?: boolean
+    filesUploadedCount?: boolean
     activeWorkingTimeMinutes?: boolean
     status?: boolean
     createdAt?: boolean
@@ -38558,6 +38571,7 @@ export namespace Prisma {
     tasksCompletedCount?: boolean
     crmRecordsUpdatedCount?: boolean
     leadsWorkedOnCount?: boolean
+    filesUploadedCount?: boolean
     activeWorkingTimeMinutes?: boolean
     status?: boolean
     createdAt?: boolean
@@ -38579,13 +38593,14 @@ export namespace Prisma {
     tasksCompletedCount?: boolean
     crmRecordsUpdatedCount?: boolean
     leadsWorkedOnCount?: boolean
+    filesUploadedCount?: boolean
     activeWorkingTimeMinutes?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type DailyReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "organizationId" | "date" | "workDescription" | "completedWork" | "pendingWork" | "blockers" | "tomorrowPlan" | "tasksCompletedCount" | "crmRecordsUpdatedCount" | "leadsWorkedOnCount" | "activeWorkingTimeMinutes" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["dailyReport"]>
+  export type DailyReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "organizationId" | "date" | "workDescription" | "completedWork" | "pendingWork" | "blockers" | "tomorrowPlan" | "tasksCompletedCount" | "crmRecordsUpdatedCount" | "leadsWorkedOnCount" | "filesUploadedCount" | "activeWorkingTimeMinutes" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["dailyReport"]>
   export type DailyReportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     aiReport?: boolean | DailyReport$aiReportArgs<ExtArgs>
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -38620,6 +38635,7 @@ export namespace Prisma {
       tasksCompletedCount: number
       crmRecordsUpdatedCount: number
       leadsWorkedOnCount: number
+      filesUploadedCount: number
       activeWorkingTimeMinutes: number
       status: $Enums.DailyReportStatus
       createdAt: Date
@@ -39062,6 +39078,7 @@ export namespace Prisma {
     readonly tasksCompletedCount: FieldRef<"DailyReport", 'Int'>
     readonly crmRecordsUpdatedCount: FieldRef<"DailyReport", 'Int'>
     readonly leadsWorkedOnCount: FieldRef<"DailyReport", 'Int'>
+    readonly filesUploadedCount: FieldRef<"DailyReport", 'Int'>
     readonly activeWorkingTimeMinutes: FieldRef<"DailyReport", 'Int'>
     readonly status: FieldRef<"DailyReport", 'DailyReportStatus'>
     readonly createdAt: FieldRef<"DailyReport", 'DateTime'>
@@ -61370,6 +61387,7 @@ export namespace Prisma {
     tasksCompletedCount: 'tasksCompletedCount',
     crmRecordsUpdatedCount: 'crmRecordsUpdatedCount',
     leadsWorkedOnCount: 'leadsWorkedOnCount',
+    filesUploadedCount: 'filesUploadedCount',
     activeWorkingTimeMinutes: 'activeWorkingTimeMinutes',
     status: 'status',
     createdAt: 'createdAt',
@@ -64966,6 +64984,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFilter<"DailyReport"> | number
     crmRecordsUpdatedCount?: IntFilter<"DailyReport"> | number
     leadsWorkedOnCount?: IntFilter<"DailyReport"> | number
+    filesUploadedCount?: IntFilter<"DailyReport"> | number
     activeWorkingTimeMinutes?: IntFilter<"DailyReport"> | number
     status?: EnumDailyReportStatusFilter<"DailyReport"> | $Enums.DailyReportStatus
     createdAt?: DateTimeFilter<"DailyReport"> | Date | string
@@ -64988,6 +65007,7 @@ export namespace Prisma {
     tasksCompletedCount?: SortOrder
     crmRecordsUpdatedCount?: SortOrder
     leadsWorkedOnCount?: SortOrder
+    filesUploadedCount?: SortOrder
     activeWorkingTimeMinutes?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -65014,6 +65034,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFilter<"DailyReport"> | number
     crmRecordsUpdatedCount?: IntFilter<"DailyReport"> | number
     leadsWorkedOnCount?: IntFilter<"DailyReport"> | number
+    filesUploadedCount?: IntFilter<"DailyReport"> | number
     activeWorkingTimeMinutes?: IntFilter<"DailyReport"> | number
     status?: EnumDailyReportStatusFilter<"DailyReport"> | $Enums.DailyReportStatus
     createdAt?: DateTimeFilter<"DailyReport"> | Date | string
@@ -65036,6 +65057,7 @@ export namespace Prisma {
     tasksCompletedCount?: SortOrder
     crmRecordsUpdatedCount?: SortOrder
     leadsWorkedOnCount?: SortOrder
+    filesUploadedCount?: SortOrder
     activeWorkingTimeMinutes?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -65063,6 +65085,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntWithAggregatesFilter<"DailyReport"> | number
     crmRecordsUpdatedCount?: IntWithAggregatesFilter<"DailyReport"> | number
     leadsWorkedOnCount?: IntWithAggregatesFilter<"DailyReport"> | number
+    filesUploadedCount?: IntWithAggregatesFilter<"DailyReport"> | number
     activeWorkingTimeMinutes?: IntWithAggregatesFilter<"DailyReport"> | number
     status?: EnumDailyReportStatusWithAggregatesFilter<"DailyReport"> | $Enums.DailyReportStatus
     createdAt?: DateTimeWithAggregatesFilter<"DailyReport"> | Date | string
@@ -70063,6 +70086,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -70085,6 +70109,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -70103,6 +70128,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -70125,6 +70151,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -70145,6 +70172,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -70162,6 +70190,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -70181,6 +70210,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -74323,6 +74353,7 @@ export namespace Prisma {
     tasksCompletedCount?: SortOrder
     crmRecordsUpdatedCount?: SortOrder
     leadsWorkedOnCount?: SortOrder
+    filesUploadedCount?: SortOrder
     activeWorkingTimeMinutes?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -74333,6 +74364,7 @@ export namespace Prisma {
     tasksCompletedCount?: SortOrder
     crmRecordsUpdatedCount?: SortOrder
     leadsWorkedOnCount?: SortOrder
+    filesUploadedCount?: SortOrder
     activeWorkingTimeMinutes?: SortOrder
   }
 
@@ -74349,6 +74381,7 @@ export namespace Prisma {
     tasksCompletedCount?: SortOrder
     crmRecordsUpdatedCount?: SortOrder
     leadsWorkedOnCount?: SortOrder
+    filesUploadedCount?: SortOrder
     activeWorkingTimeMinutes?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -74368,6 +74401,7 @@ export namespace Prisma {
     tasksCompletedCount?: SortOrder
     crmRecordsUpdatedCount?: SortOrder
     leadsWorkedOnCount?: SortOrder
+    filesUploadedCount?: SortOrder
     activeWorkingTimeMinutes?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
@@ -74378,6 +74412,7 @@ export namespace Prisma {
     tasksCompletedCount?: SortOrder
     crmRecordsUpdatedCount?: SortOrder
     leadsWorkedOnCount?: SortOrder
+    filesUploadedCount?: SortOrder
     activeWorkingTimeMinutes?: SortOrder
   }
 
@@ -81907,6 +81942,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -81927,6 +81963,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -83242,6 +83279,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFilter<"DailyReport"> | number
     crmRecordsUpdatedCount?: IntFilter<"DailyReport"> | number
     leadsWorkedOnCount?: IntFilter<"DailyReport"> | number
+    filesUploadedCount?: IntFilter<"DailyReport"> | number
     activeWorkingTimeMinutes?: IntFilter<"DailyReport"> | number
     status?: EnumDailyReportStatusFilter<"DailyReport"> | $Enums.DailyReportStatus
     createdAt?: DateTimeFilter<"DailyReport"> | Date | string
@@ -84368,6 +84406,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -84388,6 +84427,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -103019,6 +103059,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -103040,6 +103081,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -103269,6 +103311,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -103290,6 +103333,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -106301,6 +106345,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -107031,6 +107076,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107051,6 +107097,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107070,6 +107117,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108377,6 +108425,7 @@ export namespace Prisma {
     tasksCompletedCount?: number
     crmRecordsUpdatedCount?: number
     leadsWorkedOnCount?: number
+    filesUploadedCount?: number
     activeWorkingTimeMinutes?: number
     status?: $Enums.DailyReportStatus
     createdAt?: Date | string
@@ -109137,6 +109186,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109157,6 +109207,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109176,6 +109227,7 @@ export namespace Prisma {
     tasksCompletedCount?: IntFieldUpdateOperationsInput | number
     crmRecordsUpdatedCount?: IntFieldUpdateOperationsInput | number
     leadsWorkedOnCount?: IntFieldUpdateOperationsInput | number
+    filesUploadedCount?: IntFieldUpdateOperationsInput | number
     activeWorkingTimeMinutes?: IntFieldUpdateOperationsInput | number
     status?: EnumDailyReportStatusFieldUpdateOperationsInput | $Enums.DailyReportStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

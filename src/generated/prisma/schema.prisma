@@ -767,6 +767,7 @@ model DailyReport {
   tasksCompletedCount      Int               @default(0)
   crmRecordsUpdatedCount   Int               @default(0)
   leadsWorkedOnCount       Int               @default(0)
+  filesUploadedCount       Int               @default(0)
   activeWorkingTimeMinutes Int               @default(0)
   status                   DailyReportStatus @default(DRAFT)
   createdAt                DateTime          @default(now())

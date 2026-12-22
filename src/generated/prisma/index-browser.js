@@ -568,6 +568,7 @@ exports.Prisma.DailyReportScalarFieldEnum = {
   tasksCompletedCount: 'tasksCompletedCount',
   crmRecordsUpdatedCount: 'crmRecordsUpdatedCount',
   leadsWorkedOnCount: 'leadsWorkedOnCount',
+  filesUploadedCount: 'filesUploadedCount',
   activeWorkingTimeMinutes: 'activeWorkingTimeMinutes',
   status: 'status',
   createdAt: 'createdAt',
