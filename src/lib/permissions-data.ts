@@ -71,6 +71,12 @@ export const PERMISSIONS = {
   'samples.cancel': { name: 'samples.cancel', description: 'Cancel sample requests', category: 'Samples' },
   'samples.manage': { name: 'samples.manage', description: 'Manage sample requests (take up, dispatch, reach, reject)', category: 'Samples' },
   'samples.view_all': { name: 'samples.view_all', description: 'View all sample requests across the organization', category: 'Samples' },
+  'quotes.view': { name: 'quotes.view', description: 'View quotations', category: 'Quotes' },
+  'quotes.create': { name: 'quotes.create', description: 'Create quotations', category: 'Quotes' },
+  'quotes.update': { name: 'quotes.update', description: 'Update quotations', category: 'Quotes' },
+  'quotes.approve': { name: 'quotes.approve', description: 'Approve quotations', category: 'Quotes' },
+  'quotes.view_all': { name: 'quotes.view_all', description: 'View all quotations across the organization', category: 'Quotes' },
+  'quotes.export': { name: 'quotes.export', description: 'Export quotations', category: 'Quotes' },
 } as const
 
 export type PermissionKey = keyof typeof PERMISSIONS
@@ -97,6 +103,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'settings.view', 'settings.manage',
     'audit_logs.view',
     'samples.view', 'samples.create', 'samples.update', 'samples.cancel', 'samples.manage', 'samples.view_all',
+    'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all', 'quotes.export',
   ],
   MANAGER: [
     'users.view',
@@ -113,6 +120,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'ai.use',
     'settings.view',
     'samples.view', 'samples.view_all',
+    'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all', 'quotes.export',
   ],
   SALES_MANAGER: [
     'files.view', 'files.upload', 'files.download', 'files.share',
@@ -127,6 +135,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'reports.view', 'reports.submit',
     'ai.use',
     'samples.view', 'samples.create', 'samples.update', 'samples.cancel',
+    'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all',
   ],
   SALES_EXECUTIVE: [
     'files.view', 'files.upload', 'files.download',
@@ -141,6 +150,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'reports.submit',
     'ai.use',
     'samples.view', 'samples.create', 'samples.update', 'samples.cancel',
+    'quotes.view', 'quotes.create', 'quotes.update',
   ],
   MARKETING: [
     'files.view', 'files.upload', 'files.download',
