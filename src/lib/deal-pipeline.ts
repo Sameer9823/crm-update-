@@ -74,6 +74,14 @@ export const DEAL_PIPELINE_STAGES: DealPipelineStage[] = [
     probability: 0,
     isFunnel: false,
   },
+  {
+    id: 'REJECTED',
+    label: 'Rejected',
+    description: 'Opportunity was rejected by the customer or organisation.',
+    color: '#dc2626',
+    probability: 0,
+    isFunnel: false,
+  },
 ]
 
 export const DEAL_STAGES = DEAL_PIPELINE_STAGES as readonly DealPipelineStage[]
@@ -87,6 +95,7 @@ export const STAGE_LABELS: Record<string, string> = {
   APPROVED: 'Approved',
   WON: 'Won',
   LOST: 'Lost',
+  REJECTED: 'Rejected',
 }
 
 export const STAGE_COLORS: Record<string, string> = {
@@ -98,6 +107,7 @@ export const STAGE_COLORS: Record<string, string> = {
   APPROVED: '#3b82f6',
   WON: '#8b5cf6',
   LOST: '#6b7280',
+  REJECTED: '#dc2626',
 }
 
 export const STAGE_PROBABILITIES: Record<string, number> = {
@@ -109,6 +119,7 @@ export const STAGE_PROBABILITIES: Record<string, number> = {
   APPROVED: 80,
   WON: 100,
   LOST: 0,
+  REJECTED: 0,
 }
 
 export const LOST_REASONS = [

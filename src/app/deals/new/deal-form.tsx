@@ -33,7 +33,7 @@ import {
   APPLICATION_OTHER,
 } from '@/lib/lead-dropdown-options'
 
-const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST'] as const
+const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED'] as const
 const UOM_OPTIONS = ['kg', 'g', 'L', 'ml', 'pcs', 'm', 'cm', 'mm', 'sqft', 'sqm', 'ton', 'Other'] as const
 
 const BRAND_GENERIC_MAP: Record<string, string> = {

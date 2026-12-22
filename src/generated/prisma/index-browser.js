@@ -443,6 +443,8 @@ exports.Prisma.DealScalarFieldEnum = {
   subStatus: 'subStatus',
   competitorDetails: 'competitorDetails',
   specsUrl: 'specsUrl',
+  rejectedReason: 'rejectedReason',
+  rejectedAt: 'rejectedAt',
   qtyYr: 'qtyYr',
   uom: 'uom',
   pricePerQty: 'pricePerQty',
@@ -885,7 +887,8 @@ exports.DealStage = exports.$Enums.DealStage = {
   IN_PROCESS: 'IN_PROCESS',
   APPROVED: 'APPROVED',
   WON: 'WON',
-  LOST: 'LOST'
+  LOST: 'LOST',
+  REJECTED: 'REJECTED'
 };
 
 exports.PaymentStatus = exports.$Enums.PaymentStatus = {

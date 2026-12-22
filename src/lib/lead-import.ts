@@ -18,7 +18,7 @@ import { isStandardProduct } from '@/lib/products'
 import { APPLICATION_OPTIONS, APPLICATION_OTHER } from './lead-dropdown-options'
 import type { DealStage } from '@/types/crm'
 
-const DEAL_STAGE_IDS = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST']
+const DEAL_STAGE_IDS = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED']
 
 // ---------------------------------------------------------------------------
 // Types
@@ -154,12 +154,13 @@ const STATUS_MAP: Record<string, string> = {
   active: 'INTRODUCTION',
   close: 'LOST',
   closed: 'LOST',
+  rejected: 'REJECTED',
 }
 
 function mapStatus(raw: string | undefined): string | undefined {
   if (!raw) return undefined
   const upper = raw.trim().toUpperCase()
-  if (['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST'].includes(upper)) return upper
+  if (['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED'].includes(upper)) return upper
   const mapped = STATUS_MAP[raw.trim().toLowerCase()]
   return mapped || upper
 }

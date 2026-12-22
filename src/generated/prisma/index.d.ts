@@ -285,7 +285,8 @@ export const DealStage: {
   IN_PROCESS: 'IN_PROCESS',
   APPROVED: 'APPROVED',
   WON: 'WON',
-  LOST: 'LOST'
+  LOST: 'LOST',
+  REJECTED: 'REJECTED'
 };
 
 export type DealStage = (typeof DealStage)[keyof typeof DealStage]
@@ -29424,6 +29425,8 @@ export namespace Prisma {
     subStatus: $Enums.DealSubStatus | null
     competitorDetails: string | null
     specsUrl: string | null
+    rejectedReason: string | null
+    rejectedAt: Date | null
     qtyYr: Decimal | null
     uom: string | null
     pricePerQty: Decimal | null
@@ -29492,6 +29495,8 @@ export namespace Prisma {
     subStatus: $Enums.DealSubStatus | null
     competitorDetails: string | null
     specsUrl: string | null
+    rejectedReason: string | null
+    rejectedAt: Date | null
     qtyYr: Decimal | null
     uom: string | null
     pricePerQty: Decimal | null
@@ -29563,6 +29568,8 @@ export namespace Prisma {
     subStatus: number
     competitorDetails: number
     specsUrl: number
+    rejectedReason: number
+    rejectedAt: number
     qtyYr: number
     uom: number
     pricePerQty: number
@@ -29649,6 +29656,8 @@ export namespace Prisma {
     subStatus?: true
     competitorDetails?: true
     specsUrl?: true
+    rejectedReason?: true
+    rejectedAt?: true
     qtyYr?: true
     uom?: true
     pricePerQty?: true
@@ -29717,6 +29726,8 @@ export namespace Prisma {
     subStatus?: true
     competitorDetails?: true
     specsUrl?: true
+    rejectedReason?: true
+    rejectedAt?: true
     qtyYr?: true
     uom?: true
     pricePerQty?: true
@@ -29788,6 +29799,8 @@ export namespace Prisma {
     subStatus?: true
     competitorDetails?: true
     specsUrl?: true
+    rejectedReason?: true
+    rejectedAt?: true
     qtyYr?: true
     uom?: true
     pricePerQty?: true
@@ -29946,6 +29959,8 @@ export namespace Prisma {
     subStatus: $Enums.DealSubStatus | null
     competitorDetails: string | null
     specsUrl: string | null
+    rejectedReason: string | null
+    rejectedAt: Date | null
     qtyYr: Decimal | null
     uom: string | null
     pricePerQty: Decimal | null
@@ -30036,6 +30051,8 @@ export namespace Prisma {
     subStatus?: boolean
     competitorDetails?: boolean
     specsUrl?: boolean
+    rejectedReason?: boolean
+    rejectedAt?: boolean
     qtyYr?: boolean
     uom?: boolean
     pricePerQty?: boolean
@@ -30120,6 +30137,8 @@ export namespace Prisma {
     subStatus?: boolean
     competitorDetails?: boolean
     specsUrl?: boolean
+    rejectedReason?: boolean
+    rejectedAt?: boolean
     qtyYr?: boolean
     uom?: boolean
     pricePerQty?: boolean
@@ -30196,6 +30215,8 @@ export namespace Prisma {
     subStatus?: boolean
     competitorDetails?: boolean
     specsUrl?: boolean
+    rejectedReason?: boolean
+    rejectedAt?: boolean
     qtyYr?: boolean
     uom?: boolean
     pricePerQty?: boolean
@@ -30272,6 +30293,8 @@ export namespace Prisma {
     subStatus?: boolean
     competitorDetails?: boolean
     specsUrl?: boolean
+    rejectedReason?: boolean
+    rejectedAt?: boolean
     qtyYr?: boolean
     uom?: boolean
     pricePerQty?: boolean
@@ -30283,7 +30306,7 @@ export namespace Prisma {
     location?: boolean
   }
 
-  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "email" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "branch" | "competitorPdfUrl" | "competitorName" | "competitorProduct" | "competitorNotes" | "competitorFiles" | "inProcessSubStatus" | "phone2" | "email2" | "subStatus" | "competitorDetails" | "specsUrl" | "qtyYr" | "uom" | "pricePerQty" | "projectType" | "customProjectType" | "purposeOfProject" | "customPurpose" | "customApplication" | "location", ExtArgs["result"]["deal"]>
+  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "email" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "branch" | "competitorPdfUrl" | "competitorName" | "competitorProduct" | "competitorNotes" | "competitorFiles" | "inProcessSubStatus" | "phone2" | "email2" | "subStatus" | "competitorDetails" | "specsUrl" | "rejectedReason" | "rejectedAt" | "qtyYr" | "uom" | "pricePerQty" | "projectType" | "customProjectType" | "purposeOfProject" | "customPurpose" | "customApplication" | "location", ExtArgs["result"]["deal"]>
   export type DealInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     activities?: boolean | Deal$activitiesArgs<ExtArgs>
     company?: boolean | Deal$companyArgs<ExtArgs>
@@ -30390,6 +30413,8 @@ export namespace Prisma {
       subStatus: $Enums.DealSubStatus | null
       competitorDetails: string | null
       specsUrl: string | null
+      rejectedReason: string | null
+      rejectedAt: Date | null
       qtyYr: Prisma.Decimal | null
       uom: string | null
       pricePerQty: Prisma.Decimal | null
@@ -30893,6 +30918,8 @@ export namespace Prisma {
     readonly subStatus: FieldRef<"Deal", 'DealSubStatus'>
     readonly competitorDetails: FieldRef<"Deal", 'String'>
     readonly specsUrl: FieldRef<"Deal", 'String'>
+    readonly rejectedReason: FieldRef<"Deal", 'String'>
+    readonly rejectedAt: FieldRef<"Deal", 'DateTime'>
     readonly qtyYr: FieldRef<"Deal", 'Decimal'>
     readonly uom: FieldRef<"Deal", 'String'>
     readonly pricePerQty: FieldRef<"Deal", 'Decimal'>
@@ -61244,6 +61271,8 @@ export namespace Prisma {
     subStatus: 'subStatus',
     competitorDetails: 'competitorDetails',
     specsUrl: 'specsUrl',
+    rejectedReason: 'rejectedReason',
+    rejectedAt: 'rejectedAt',
     qtyYr: 'qtyYr',
     uom: 'uom',
     pricePerQty: 'pricePerQty',
@@ -63991,6 +64020,8 @@ export namespace Prisma {
     subStatus?: EnumDealSubStatusNullableFilter<"Deal"> | $Enums.DealSubStatus | null
     competitorDetails?: StringNullableFilter<"Deal"> | string | null
     specsUrl?: StringNullableFilter<"Deal"> | string | null
+    rejectedReason?: StringNullableFilter<"Deal"> | string | null
+    rejectedAt?: DateTimeNullableFilter<"Deal"> | Date | string | null
     qtyYr?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
     uom?: StringNullableFilter<"Deal"> | string | null
     pricePerQty?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
@@ -64074,6 +64105,8 @@ export namespace Prisma {
     subStatus?: SortOrderInput | SortOrder
     competitorDetails?: SortOrderInput | SortOrder
     specsUrl?: SortOrderInput | SortOrder
+    rejectedReason?: SortOrderInput | SortOrder
+    rejectedAt?: SortOrderInput | SortOrder
     qtyYr?: SortOrderInput | SortOrder
     uom?: SortOrderInput | SortOrder
     pricePerQty?: SortOrderInput | SortOrder
@@ -64160,6 +64193,8 @@ export namespace Prisma {
     subStatus?: EnumDealSubStatusNullableFilter<"Deal"> | $Enums.DealSubStatus | null
     competitorDetails?: StringNullableFilter<"Deal"> | string | null
     specsUrl?: StringNullableFilter<"Deal"> | string | null
+    rejectedReason?: StringNullableFilter<"Deal"> | string | null
+    rejectedAt?: DateTimeNullableFilter<"Deal"> | Date | string | null
     qtyYr?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
     uom?: StringNullableFilter<"Deal"> | string | null
     pricePerQty?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
@@ -64243,6 +64278,8 @@ export namespace Prisma {
     subStatus?: SortOrderInput | SortOrder
     competitorDetails?: SortOrderInput | SortOrder
     specsUrl?: SortOrderInput | SortOrder
+    rejectedReason?: SortOrderInput | SortOrder
+    rejectedAt?: SortOrderInput | SortOrder
     qtyYr?: SortOrderInput | SortOrder
     uom?: SortOrderInput | SortOrder
     pricePerQty?: SortOrderInput | SortOrder
@@ -64322,6 +64359,8 @@ export namespace Prisma {
     subStatus?: EnumDealSubStatusNullableWithAggregatesFilter<"Deal"> | $Enums.DealSubStatus | null
     competitorDetails?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     specsUrl?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    rejectedReason?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    rejectedAt?: DateTimeNullableWithAggregatesFilter<"Deal"> | Date | string | null
     qtyYr?: DecimalNullableWithAggregatesFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
     uom?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     pricePerQty?: DecimalNullableWithAggregatesFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
@@ -68908,6 +68947,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -68991,6 +69032,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -69064,6 +69107,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -69147,6 +69192,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -69225,6 +69272,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -69291,6 +69340,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -69362,6 +69413,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73692,6 +73745,8 @@ export namespace Prisma {
     subStatus?: SortOrder
     competitorDetails?: SortOrder
     specsUrl?: SortOrder
+    rejectedReason?: SortOrder
+    rejectedAt?: SortOrder
     qtyYr?: SortOrder
     uom?: SortOrder
     pricePerQty?: SortOrder
@@ -73768,6 +73823,8 @@ export namespace Prisma {
     subStatus?: SortOrder
     competitorDetails?: SortOrder
     specsUrl?: SortOrder
+    rejectedReason?: SortOrder
+    rejectedAt?: SortOrder
     qtyYr?: SortOrder
     uom?: SortOrder
     pricePerQty?: SortOrder
@@ -73836,6 +73893,8 @@ export namespace Prisma {
     subStatus?: SortOrder
     competitorDetails?: SortOrder
     specsUrl?: SortOrder
+    rejectedReason?: SortOrder
+    rejectedAt?: SortOrder
     qtyYr?: SortOrder
     uom?: SortOrder
     pricePerQty?: SortOrder
@@ -82036,6 +82095,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -82117,6 +82178,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -83365,6 +83428,8 @@ export namespace Prisma {
     subStatus?: EnumDealSubStatusNullableFilter<"Deal"> | $Enums.DealSubStatus | null
     competitorDetails?: StringNullableFilter<"Deal"> | string | null
     specsUrl?: StringNullableFilter<"Deal"> | string | null
+    rejectedReason?: StringNullableFilter<"Deal"> | string | null
+    rejectedAt?: DateTimeNullableFilter<"Deal"> | Date | string | null
     qtyYr?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
     uom?: StringNullableFilter<"Deal"> | string | null
     pricePerQty?: DecimalNullableFilter<"Deal"> | Decimal | DecimalJsLike | number | string | null
@@ -84500,6 +84565,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -84581,6 +84648,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -90411,6 +90480,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -90492,6 +90563,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -91623,6 +91696,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -91704,6 +91779,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -92722,6 +92799,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -92803,6 +92882,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -94739,6 +94820,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -94821,6 +94904,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -95105,6 +95190,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -95187,6 +95274,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -95467,6 +95556,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -95549,6 +95640,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -95781,6 +95874,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -95863,6 +95958,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -97374,6 +97471,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -97456,6 +97555,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -97971,6 +98072,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -98053,6 +98156,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -98909,6 +99014,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -98991,6 +99098,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -99500,6 +99609,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -99582,6 +99693,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -100218,6 +100331,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -100300,6 +100415,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -100778,6 +100895,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -100860,6 +100979,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -105140,6 +105261,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -105222,6 +105345,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -105411,6 +105536,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -105493,6 +105620,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -105672,6 +105801,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -105754,6 +105885,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -105880,6 +106013,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -105962,6 +106097,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -106411,6 +106548,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -107179,6 +107318,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -107260,6 +107401,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -107337,6 +107480,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -108491,6 +108636,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -109289,6 +109436,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -109370,6 +109519,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -109447,6 +109598,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -110817,6 +110970,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -110939,6 +111094,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -111020,6 +111177,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -111097,6 +111256,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -111253,6 +111414,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -111556,6 +111719,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -111637,6 +111802,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -111714,6 +111881,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -112173,6 +112342,8 @@ export namespace Prisma {
     subStatus?: $Enums.DealSubStatus | null
     competitorDetails?: string | null
     specsUrl?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
     qtyYr?: Decimal | DecimalJsLike | number | string | null
     uom?: string | null
     pricePerQty?: Decimal | DecimalJsLike | number | string | null
@@ -112354,6 +112525,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -112435,6 +112608,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -112512,6 +112687,8 @@ export namespace Prisma {
     subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
     competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
     specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     uom?: NullableStringFieldUpdateOperationsInput | string | null
     pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null

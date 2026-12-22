@@ -157,7 +157,7 @@ export async function getCrmSummaryData(
       where: {
         organizationId: orgId,
         ...filters.ownerFilter,
-        stage: { notIn: ['WON', 'LOST'] },
+        stage: { notIn: ['WON', 'LOST', 'REJECTED'] },
       },
       _count: { _all: true },
       _sum: { value: true },
@@ -166,7 +166,7 @@ export async function getCrmSummaryData(
       where: {
         organizationId: orgId,
         ...filters.ownerFilter,
-        status: { notIn: ['WON', 'LOST'] },
+        status: { notIn: ['WON', 'LOST', 'REJECTED'] },
       },
     }),
     prisma.followUp.findMany({
@@ -980,7 +980,7 @@ export function getReportSummaryTool(): ToolDefinition {
           by: ['stage'],
           where: {
             organizationId: orgId,
-        stage: { notIn: ['WON', 'LOST'] },
+        stage: { notIn: ['WON', 'LOST', 'REJECTED'] },
           },
           _count: { _all: true },
           _sum: { value: true },

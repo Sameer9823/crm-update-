@@ -30,7 +30,7 @@ import {
 } from '@/lib/lead-import'
 import { sendEmail } from '@/lib/email'
 
-const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST'] as const
+const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED'] as const
 
 const lineItemSchema = z.object({
   productId: z.string().min(1, 'Product is required'),
@@ -268,9 +268,11 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
         organizationId: session.user.organizationId,
         ownerId: data.ownerId || session.user.id,
         paymentStatus: data.paymentStatus ?? 'PENDING',
-        lostReason: data.lostReason || null,
-        closedAt: (stage === 'LOST' || stage === 'WON') ? new Date() : null,
+        lostReason: stage === 'LOST' ? (data.lostReason || null) : null,
+        rejectedReason: stage === 'REJECTED' ? (data.lostReason || null) : null,
+        closedAt: (stage === 'LOST' || stage === 'WON' || stage === 'REJECTED') ? new Date() : null,
         lostAt: stage === 'LOST' ? new Date() : null,
+        rejectedAt: stage === 'REJECTED' ? new Date() : null,
         lastActivityAt: new Date(),
        // Capture half — same fields the lead form used to own.
        ...buildDealCaptureData(data),
@@ -429,9 +431,11 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
       ownerId: data.ownerId || existing.ownerId,
       notes: typeof notes === 'string' && notes.trim() ? notes.trim() : existing.notes,
       paymentStatus: data.paymentStatus ?? existing.paymentStatus,
-      lostReason: data.lostReason ?? existing.lostReason,
-      closedAt: (data.stage === 'LOST' || data.stage === 'WON') ? (existing.closedAt ?? new Date()) : null,
-      lostAt: data.stage === 'LOST' ? (existing.lostAt ?? new Date()) : null,
+      lostReason: data.stage === 'LOST' ? (data.lostReason ?? existing.lostReason) : existing.lostReason,
+      rejectedReason: data.stage === 'REJECTED' ? (data.lostReason ?? existing.rejectedReason) : existing.rejectedReason,
+      closedAt: (data.stage === 'LOST' || data.stage === 'WON' || data.stage === 'REJECTED') ? (existing.closedAt ?? new Date()) : null,
+      lostAt: data.stage === 'LOST' ? (existing.lostAt ?? new Date()) : existing.lostAt,
+      rejectedAt: data.stage === 'REJECTED' ? (existing.rejectedAt ?? new Date()) : existing.rejectedAt,
       lastActivityAt: new Date(),
        // Capture half — same fields the lead form used to own.
        ...buildDealCaptureUpdateData(data),
@@ -526,14 +530,15 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
   return { success: true }
 }
 
-export async function updateDealStageAction(dealId: string, stage: (typeof STAGES)[number], lostReason?: string): Promise<void> {
+export async function updateDealStageAction(dealId: string, stage: (typeof STAGES)[number], lostReason?: string, rejectedReason?: string): Promise<void> {
   await validateCsrf()
   const session = await assertPermission(PERMISSIONS['deals.update'].name)
   const deal = await prisma.deal.findFirst({ where: { id: dealId, organizationId: session.user.organizationId } })
   if (!deal || deal.stage === stage) return
 
   const previousStage = deal.stage as string
-  const newProbability = stage === 'LOST' ? 0 : STAGE_PROBABILITIES[stage] ?? 0
+  const newProbability = STAGE_PROBABILITIES[stage] ?? 0
+  const now = new Date()
 
   await prisma.deal.update({
     where: { id: dealId },
@@ -541,9 +546,11 @@ export async function updateDealStageAction(dealId: string, stage: (typeof STAGE
       stage,
       probability: newProbability,
       paymentStatus: stage === 'WON' ? 'PENDING' : undefined,
-      closedAt: stage === 'LOST' || stage === 'WON' ? new Date() : null,
-      lostAt: stage === 'LOST' ? new Date() : null,
-      lostReason: stage === 'LOST' ? (lostReason || null) : null,
+      closedAt: stage === 'LOST' || stage === 'WON' || stage === 'REJECTED' ? now : null,
+      lostAt: stage === 'LOST' ? now : deal.lostAt,
+      rejectedAt: stage === 'REJECTED' ? now : deal.rejectedAt,
+      lostReason: stage === 'LOST' ? (lostReason || null) : deal.lostReason,
+      rejectedReason: stage === 'REJECTED' ? (rejectedReason || null) : deal.rejectedReason,
     },
   })
 
@@ -965,8 +972,9 @@ export async function bulkUpdateDealStageAction(ids: string[], stage: string): P
         data: {
           stage: stage as (typeof STAGES)[number],
           probability,
-          closedAt: stage === 'LOST' || stage === 'WON' ? now : null,
+          closedAt: stage === 'LOST' || stage === 'WON' || stage === 'REJECTED' ? now : null,
           lostAt: stage === 'LOST' ? now : null,
+          rejectedAt: stage === 'REJECTED' ? now : null,
         },
       }),
       prisma.dealStageHistory.createMany({

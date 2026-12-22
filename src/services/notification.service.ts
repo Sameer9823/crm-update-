@@ -326,6 +326,7 @@ export async function notifyDealStageChanged(args: {
     APPROVED: 'APPROVED',
     WON: 'WON',
     LOST: 'LOST',
+    REJECTED: 'REJECTED',
   }
 
   await createNotification({

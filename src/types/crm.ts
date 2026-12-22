@@ -2,7 +2,7 @@
 // eventual Prisma query results can be mapped into these shapes with
 // minimal translation. See src/services/{lead,company,contact,deal}.service.ts.
 
-export type DealStage = 'NEW' | 'INTRODUCTION' | 'PROJECT_OPPORTUNITY' | 'REQUESTED' | 'IN_PROCESS' | 'APPROVED' | 'WON' | 'LOST'
+export type DealStage = 'NEW' | 'INTRODUCTION' | 'PROJECT_OPPORTUNITY' | 'REQUESTED' | 'IN_PROCESS' | 'APPROVED' | 'WON' | 'LOST' | 'REJECTED'
 export type DealPriority = 'LOW' | 'MEDIUM' | 'HIGH'
 
 // Lead uses the same stages as Deal since a deal IS the lead

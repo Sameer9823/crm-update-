@@ -35,6 +35,7 @@ export function DealStageChangedTemplate({
     APPROVED: 'APPROVED',
     WON: 'WON',
     LOST: 'LOST',
+    REJECTED: 'REJECTED',
   }
 
   const fromLabel = stageLabels[fromStage] || fromStage

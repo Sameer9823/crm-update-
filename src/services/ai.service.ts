@@ -78,7 +78,7 @@ async function buildOrgContext(organizationId: string, user?: Session['user']): 
     prisma.deal.groupBy({ by: ['stage'], where: dealWhere, _count: { _all: true }, _sum: { value: true } }),
     prisma.deal.aggregate({ where: { ...dealWhere, stage: 'WON', closedAt: { gte: monthStart } }, _sum: { value: true }, _count: { _all: true } }),
     prisma.followUp.count({ where: { ...followUpWhere, status: { in: ['PENDING', 'OVERDUE'] }, dueDate: { lt: tomorrow } } }),
-    prisma.deal.findMany({ where: { ...dealWhere, stage: { notIn: ['WON', 'LOST'] } }, orderBy: { value: 'desc' }, take: 8, select: { name: true, value: true, stage: true, probability: true, expectedClose: true } }),
+    prisma.deal.findMany({ where: { ...dealWhere, stage: { notIn: ['WON', 'LOST', 'REJECTED'] } }, orderBy: { value: 'desc' }, take: 8, select: { name: true, value: true, stage: true, probability: true, expectedClose: true } }),
     prisma.lead.findMany({ where: leadWhere, orderBy: { createdAt: 'desc' }, take: 5, select: { name: true, company: true, status: true, source: true, createdAt: true } }),
     prisma.fieldVisit.findMany({ where: { ...visitWhere, scheduledAt: { gte: today, lt: tomorrow } }, include: { assignee: { select: { id: true, name: true, email: true } }, company: { select: { name: true } }, contact: { select: { name: true } }, deal: { select: { name: true, value: true } } }, orderBy: { scheduledAt: 'asc' } }),
     prisma.fieldVisit.findMany({ where: { ...visitWhere, scheduledAt: { gte: tomorrow, lt: weekEnd }, status: { in: ['SCHEDULED', 'ON_THE_WAY'] } }, include: { assignee: { select: { id: true, name: true } }, company: { select: { name: true } } }, orderBy: { scheduledAt: 'asc' }, take: 10 }),
@@ -741,7 +741,7 @@ export async function generateFieldSalesDailySummary(opts?: { date?: Date }): Pr
       }),
       prisma.fieldVisit.count({ where: { organizationId, assigneeId: session.user.id, scheduledAt: { gte: start, lt: end } } }),
       prisma.deal.findMany({
-        where: { organizationId, ownerId: session.user.id, stage: { notIn: ['WON', 'LOST'] } },
+        where: { organizationId, ownerId: session.user.id, stage: { notIn: ['WON', 'LOST', 'REJECTED'] } },
         orderBy: { value: 'desc' },
         take: 5,
         select: { name: true, stage: true, value: true },

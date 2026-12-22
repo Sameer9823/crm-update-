@@ -523,6 +523,8 @@ model Deal {
   subStatus           DealSubStatus?
   competitorDetails   String?
   specsUrl            String?
+  rejectedReason      String?
+  rejectedAt          DateTime?
   // Core form fields
   qtyYr               Decimal?            @db.Decimal(15, 2)
   uom                 String?
@@ -1201,6 +1203,7 @@ enum DealStage {
   APPROVED
   WON
   LOST
+  REJECTED
 }
 
 enum PaymentStatus {

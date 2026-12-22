@@ -10,7 +10,7 @@ import { NativeSelect } from '@/components/ui/select'
 import { CompanySelect } from '@/components/crm/company-select'
 import { AiUpload, type UploadedFileInfo } from '@/components/ai/ai-upload'
 
-const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST']
+const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED']
 const UOM_OPTIONS = ['kg', 'g', 'L', 'ml', 'pcs', 'm', 'cm', 'mm', 'sqft', 'sqm', 'ton', 'Other'] as const
 const PROJECT_TYPE_OPTIONS = ['New Construction', 'Renovation', 'Maintenance', 'Expansion', 'Retrofit', 'Greenfield', 'Brownfield', 'Other'] as const
 const PURPOSE_OPTIONS = ['Procurement', 'R&D', 'Production', 'Quality Control', 'Testing', 'Manufacturing', 'Supply Chain', 'Other'] as const

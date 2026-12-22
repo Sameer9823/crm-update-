@@ -26,6 +26,7 @@ const STAGE_VARIANT: Record<DealStage, BadgeVariant> = {
   APPROVED: 'info',
   WON: 'success',
   LOST: 'danger',
+  REJECTED: 'danger',
 }
 
 /**
