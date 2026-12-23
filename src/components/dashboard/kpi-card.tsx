@@ -1,6 +1,7 @@
 'use client'
 
-import { Users, DollarSign, MapPin, Bell, Trophy, ArrowUp, ArrowDown } from 'lucide-react'
+import { Users, DollarSign, MapPin, Bell, Trophy, ArrowUp, ArrowDown, ExternalLink } from 'lucide-react'
+import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { Sparkline } from './sparkline'
@@ -25,13 +26,17 @@ const THEME: Record<KpiMetric['icon'], { icon: string; iconBg: string; spark: st
 export function KpiCard({ kpi }: { kpi: KpiMetric }) {
   const Icon = ICONS[kpi.icon]
   const theme = THEME[kpi.icon]
+  const hasLink = !!kpi.link
 
-  return (
-    <Card className="p-5">
+  const renderContent = () => (
+    <>
       <div className="flex items-start justify-between">
         <div className={cn('h-11 w-11 rounded-xl flex items-center justify-center', theme.iconBg)}>
           <Icon className={cn('h-5 w-5', theme.icon)} />
         </div>
+        {hasLink && (
+          <ExternalLink className="h-4 w-4 text-[var(--color-text-muted)] opacity-0 group-hover:opacity-100 transition-opacity" />
+        )}
       </div>
       <div className="mt-3">
         <p className="text-sm text-[var(--color-text-muted)]">{kpi.label}</p>
@@ -55,6 +60,18 @@ export function KpiCard({ kpi }: { kpi: KpiMetric }) {
       <div className="mt-3 -mb-1">
         <Sparkline data={kpi.sparkline} color={theme.spark} />
       </div>
-    </Card>
+    </>
+  )
+
+  if (hasLink) {
+    return (
+      <Link href={kpi.link} className="group block">
+        <Card className="p-5 hover:bg-[var(--color-bg-hover)] transition-colors">{renderContent()}</Card>
+      </Link>
+    )
+  }
+
+  return (
+    <Card className="p-5">{renderContent()}</Card>
   )
 }

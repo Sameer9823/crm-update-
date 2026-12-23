@@ -7,7 +7,9 @@ import { formatCompactCurrency } from '@/lib/currency'
 import { buildCountryDeals } from '@/lib/country-deals'
 import { buildLeadSources } from '@/lib/lead-sources'
 import type { Prisma } from '@/generated/prisma'
-import { CLOSED_STAGES } from '@/lib/deal-pipeline'
+import { CLOSED_STAGES, OPEN_STAGES, DEAL_PIPELINE_STAGES } from '@/lib/deal-pipeline'
+import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { PERMISSIONS } from '@/lib/permissions-data'
 
 const SPARKLINE_DAYS = 12
 const PIPELINE_COLORS: Record<string, string> = {
@@ -105,6 +107,17 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
   const tomorrow = daysAgo(-1)
   const windowStart = daysAgo(SPARKLINE_DAYS - 1)
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+  const weekAgo = daysAgo(7)
+  const userId = session.user.id
+  const userRoles = session.user.roles ?? []
+  const userPermissions = (session.user.permissions as string[]) ?? []
+
+  // Check user roles for scope
+  const isSalesUser = userRoles.some((r) => ['SALES_EXECUTIVE', 'SALES_MANAGER'].includes(r))
+  const isSampleTeam = userRoles.some((r) => ['SAMPLE_TEAM', 'SAMPLE_MANAGER'].includes(r))
+  const isApprover = userPermissions.includes(PERMISSIONS['quotes.approve'].name)
+  const isManager = userRoles.some((r) => ['MANAGER', 'SALES_MANAGER'].includes(r))
+  const isAdmin = userRoles.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r))
 
   // Neon pooled endpoint has limited connections — firing 20 parallel queries
   // against a 10-connection pool causes ETIMEDOUTs that surface as
@@ -118,6 +131,12 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     })
   }
 
+  // Build record scope filter for the current user
+  const scopeFilter = ownerScopeWhere<Record<string, unknown>>(session.user)
+
+  // Build deal scope where clause based on user role
+  const dealScopeWhere = isAdmin || isManager ? { organizationId } : { organizationId, ...scopeFilter }
+
   const [
     totalLeadsCount,
     activeDealsCount,
@@ -125,14 +144,48 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     followUpsDueCount,
     wonDealsThisMonth,
   ] = await Promise.all([
-    // Enquiries are deals now (see the Deal model's merged lead fields), so
-    // every "lead" metric reads the Deal table. Counting prisma.lead here
-    // would report a number frozen at whatever existed before the merge.
     safe(prisma.deal.count({ where: { organizationId } }), 0),
     safe(prisma.deal.count({ where: { organizationId, stage: { notIn: CLOSED_STAGES } } }), 0),
     safe(prisma.fieldVisit.count({ where: { organizationId, scheduledAt: { gte: today, lt: tomorrow } } }), 0),
     safe(prisma.followUp.count({ where: { organizationId, status: { in: ['PENDING', 'OVERDUE'] }, dueDate: { lt: tomorrow } } }), 0),
     safe(prisma.deal.aggregate({ where: { organizationId, stage: 'WON', closedAt: { gte: monthStart } }, _sum: { value: true } }), { _sum: { value: null } } as unknown as Awaited<ReturnType<typeof prisma.deal.aggregate>>),
+  ])
+
+  // New KPI metrics - computed with proper scoping
+  const [
+    openProjectsCount,
+    samplesWaitingDispatchCount,
+    samplesDispatchedNotReached7DaysCount,
+    quotesWaitingApprovalCount,
+    approvedQuotesNoSOPI7DaysCount,
+    wonValueThisMonth,
+    sampleQueueCount,
+    quotesWaitingApprovalForApproverCount,
+  ] = await Promise.all([
+    // Open projects (deals in open stages) - scoped
+    safe(prisma.deal.count({ where: { ...dealScopeWhere, stage: { in: OPEN_STAGES } } }), 0),
+    // Samples waiting for dispatch (status REQUESTED) - sample team sees all, sales user sees own
+    safe(prisma.sampleRequest.count({ where: { organizationId, status: 'REQUESTED', ...(isSampleTeam || isAdmin || isManager ? {} : { createdById: userId }) } }), 0),
+    // Samples dispatched but not reached for more than 7 days - scoped
+    safe(prisma.sampleRequest.count({ where: { organizationId, status: 'DISPATCHED', dispatchedAt: { lt: weekAgo }, reachedAt: null, ...(isSampleTeam || isAdmin || isManager ? {} : { createdById: userId }) } }), 0),
+    // Quotes waiting for approval - approvers see all, sales user sees own
+    safe(prisma.quotation.count({ where: { organizationId, status: 'REQUESTED', ...(isApprover || isAdmin || isManager ? {} : { createdById: userId }) } }), 0),
+    // Approved quotes with no SO or PI for more than 7 days - scoped
+    safe(prisma.quotation.count({
+      where: {
+        organizationId,
+        status: 'APPROVED',
+        approvedAt: { lt: weekAgo },
+        salesDocuments: { none: { status: 'ISSUED' } },
+        ...(isApprover || isAdmin || isManager ? {} : { createdById: userId })
+      }
+    }), 0),
+    // Won value this month - scoped
+    safe(prisma.deal.aggregate({ where: { ...dealScopeWhere, stage: 'WON', closedAt: { gte: monthStart } }, _sum: { value: true } }), { _sum: { value: null } } as unknown as Awaited<ReturnType<typeof prisma.deal.aggregate>>),
+    // Sample queue (Requested and Team In-Process) - sample team only
+    safe(isSampleTeam || isAdmin || isManager ? prisma.sampleRequest.count({ where: { organizationId, status: { in: ['REQUESTED', 'TEAM_IN_PROCESS'] } } }) : Promise.resolve(0), 0),
+    // Quotes waiting for approval with age - approvers only
+    safe(isApprover || isAdmin || isManager ? prisma.quotation.count({ where: { organizationId, status: 'REQUESTED' } }) : Promise.resolve(0), 0),
   ])
 
   const [
@@ -156,6 +209,16 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     ),
   ])
   void leadsBySourceUnused
+
+  // InProcess sub-status split - one groupBy
+  const inProcessSubStatusCounts = await safe(
+    prisma.deal.groupBy({
+      by: ['inProcessSubStatus'],
+      where: { organizationId, stage: 'IN_PROCESS' },
+      _count: { _all: true },
+    }),
+    [] as unknown as Awaited<ReturnType<typeof prisma.deal.groupBy>>
+  )
 
   const [
     checkedInToday,
@@ -218,6 +281,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
   )
 
   const wonValue = wonDealsThisMonth._sum.value ? Number(wonDealsThisMonth._sum.value) : 0
+  const wonValueThisMonthNum = wonValueThisMonth._sum.value ? Number(wonValueThisMonth._sum.value) : 0
 
   // --- Top Products by Sales Value (this month) ---
   const productGroups = new Map<string, { name: string; unit: string; invoiceAmount: number; quantity: number; amountPaid: number; balanceAmount: number }>()
@@ -275,6 +339,146 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
       prisma.followUp.count({ where: { organizationId, status: 'PENDING', dueDate: { gte: today, lt: tomorrow } } }).catch(() => 0),
     ])
 
+  // Build pipeline with all 9 stages and InProcess sub-status split
+  const stageOrder = DEAL_PIPELINE_STAGES.map((s) => s.id)
+  const stageLabels = DEAL_PIPELINE_STAGES.reduce((acc, s) => { acc[s.id] = s.label; return acc }, {} as Record<string, string>)
+  const stageColors = DEAL_PIPELINE_STAGES.reduce((acc, s) => { acc[s.id] = s.color; return acc }, {} as Record<string, string>)
+
+  // Create a map of stage -> { count, value } from dealsByStage
+  const stageDataMap = new Map(dealsByStage.map((d) => [d.stage, { count: d._count._all, value: d._sum.value ? Number(d._sum.value) : 0 }]))
+
+  // InProcess sub-status breakdown
+  const subStatusMap = new Map(inProcessSubStatusCounts.map((d) => [d.inProcessSubStatus ?? 'Not set', d._count._all]))
+
+  const pipeline = stageOrder.map((stageId) => {
+    const data = stageDataMap.get(stageId) ?? { count: 0, value: 0 }
+    let subStages: Array<{ name: string; count: number }> | undefined
+    if (stageId === 'IN_PROCESS') {
+      const subStatusOrder = ['REACHED', 'TRIALS_ON', 'PENDING', 'COMMERCIAL_ISSUE', 'TECHNICAL_ISSUE', 'HOLD', 'Not set']
+      subStages = subStatusOrder.map((sub) => ({
+        name: sub,
+        count: subStatusMap.get(sub) ?? 0,
+      })).filter((s) => s.count > 0 || s.name === 'Not set')
+    }
+    return {
+      id: stageId.toLowerCase().replace(/_/g, '-'),
+      name: stageLabels[stageId] ?? stageId,
+      count: data.count,
+      value: formatCompactCurrency(data.value),
+      color: stageColors[stageId] ?? '#94a3b8',
+      subStages,
+    }
+  })
+
+  // New KPI metrics for different roles
+  const additionalKpis = []
+
+  // Sales KPIs (for sales users and managers/admins)
+  if (isSalesUser || isManager || isAdmin) {
+    additionalKpis.push(
+      {
+        id: 'open-projects',
+        label: 'Open Projects',
+        value: String(openProjectsCount),
+        rawValue: openProjectsCount,
+        trendLabel: '',
+        trendDirection: 'up' as const,
+        sparkline: [],
+        icon: 'deals' as const,
+        link: '/deals?stage=OPEN',
+      },
+      {
+        id: 'samples-waiting-dispatch',
+        label: 'Samples Waiting Dispatch',
+        value: String(samplesWaitingDispatchCount),
+        rawValue: samplesWaitingDispatchCount,
+        trendLabel: '',
+        trendDirection: 'up' as const,
+        sparkline: [],
+        icon: 'visits' as const,
+        link: '/samples?status=REQUESTED',
+      },
+      {
+        id: 'samples-dispatched-not-reached-7d',
+        label: 'Samples Dispatched >7d Not Reached',
+        value: String(samplesDispatchedNotReached7DaysCount),
+        rawValue: samplesDispatchedNotReached7DaysCount,
+        trendLabel: '',
+        trendDirection: 'up' as const,
+        sparkline: [],
+        icon: 'visits' as const,
+        link: '/samples?status=DISPATCHED&days=7',
+      },
+      {
+        id: 'quotes-waiting-approval',
+        label: 'Quotes Waiting Approval',
+        value: String(quotesWaitingApprovalCount),
+        rawValue: quotesWaitingApprovalCount,
+        trendLabel: '',
+        trendDirection: 'up' as const,
+        sparkline: [],
+        icon: 'followups' as const,
+        link: '/quotes?status=REQUESTED',
+      },
+      {
+        id: 'approved-quotes-no-sopi-7d',
+        label: 'Approved Quotes No SO/PI >7d',
+        value: String(approvedQuotesNoSOPI7DaysCount),
+        rawValue: approvedQuotesNoSOPI7DaysCount,
+        trendLabel: '',
+        trendDirection: 'up' as const,
+        sparkline: [],
+        icon: 'won' as const,
+        link: '/quotes?status=APPROVED&days=7',
+      },
+      {
+        id: 'won-value-this-month',
+        label: 'Won Value This Month',
+        value: formatCompactCurrency(wonValueThisMonthNum),
+        rawValue: wonValueThisMonthNum,
+        trendLabel: pctChange(wonTrend).label,
+        trendDirection: pctChange(wonTrend).direction,
+        sparkline: wonTrend,
+        icon: 'won' as const,
+        link: '/deals?stage=WON',
+      }
+    )
+  }
+
+  // Sample team KPIs
+  if (isSampleTeam || isAdmin || isManager) {
+    additionalKpis.push(
+      {
+        id: 'sample-queue',
+        label: 'Sample Queue (Requested + Team In-Process)',
+        value: String(sampleQueueCount),
+        rawValue: sampleQueueCount,
+        trendLabel: '',
+        trendDirection: 'up' as const,
+        sparkline: [],
+        icon: 'visits' as const,
+        link: '/samples?status=REQUESTED,TEAM_IN_PROCESS',
+      }
+    )
+  }
+
+  // Approver KPIs
+  if (isApprover || isAdmin || isManager) {
+    additionalKpis.push(
+      {
+        id: 'quotes-waiting-approval-approver',
+        label: 'Quotes Waiting Approval',
+        value: String(quotesWaitingApprovalForApproverCount),
+        rawValue: quotesWaitingApprovalForApproverCount,
+        trendLabel: '',
+        trendDirection: 'up' as const,
+        sparkline: [],
+        icon: 'followups' as const,
+        link: '/quotes/approvals',
+      }
+    )
+  }
+
   return {
     userName: session.user.name?.split(' ')[0] ?? 'there',
 
@@ -329,17 +533,10 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
         sparkline: wonTrend,
         icon: 'won',
       },
+      ...additionalKpis,
     ],
 
-    pipeline: dealsByStage
-      .sort((a, b) => Object.keys(PIPELINE_LABELS).indexOf(a.stage) - Object.keys(PIPELINE_LABELS).indexOf(b.stage))
-      .map((row) => ({
-        id: row.stage.toLowerCase().replace(/_/g, '-'),
-        name: PIPELINE_LABELS[row.stage] ?? row.stage,
-        count: row._count._all,
-        value: formatCompactCurrency(row._sum.value ? Number(row._sum.value) : 0),
-        color: PIPELINE_COLORS[row.stage] ?? '#94a3b8',
-      })),
+    pipeline,
     conversionRate: (() => {
       const won = dealsByStage.find((d) => d.stage === 'WON')?._count._all ?? 0
       const total = dealsByStage.reduce((sum, d) => sum + d._count._all, 0)
@@ -369,7 +566,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
         title: 'Stuck in Pipeline',
         description: stuckDeals + ' deal' + (stuckDeals === 1 ? '' : 's') + ' stuck in negotiation > 15 days',
       },
-{
+      {
         id: 'top-opportunity',
         icon: 'deal',
         title: 'Top Open Opportunity',
