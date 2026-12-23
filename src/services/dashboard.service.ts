@@ -252,7 +252,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
       [] as unknown as Awaited<ReturnType<typeof prisma.followUp.findMany>>,
     ),
     safe(
-      prisma.activity.findMany({ where: { organizationId }, orderBy: { createdAt: 'desc' }, take: 6, include: { actor: { select: { name: true } }, lead: true, company: true, deal: true } }),
+      prisma.activity.findMany({ where: { organizationId }, orderBy: { createdAt: 'desc' }, take: 6, include: { actor: { select: { name: true } } } }),
       [] as unknown as Awaited<ReturnType<typeof prisma.activity.findMany>>,
     ),
     safe(

@@ -43,7 +43,7 @@ function first(value: string | string[] | undefined): string | undefined {
  * kanban shows, and the board is the default.
  */
 function isListView(view: string | undefined): boolean {
-  return view === 'list'
+  return view !== 'board'
 }
 
 export default async function DealsPage({
@@ -148,7 +148,7 @@ export default async function DealsPage({
       <div className="space-y-6">
         <PageHeader
           title="Deals & Pipeline"
-          subtitle={`${totalDeals} deals • ${formatCurrency(totalValue)} total pipeline value — drag cards between stages`}
+          subtitle={`${totalDeals} deals • ${formatCurrency(totalValue)} total pipeline value`}
           action={
             <div className="flex flex-wrap items-center gap-2">
               <ExportCsvButton href="/api/deals/export?format=csv" />

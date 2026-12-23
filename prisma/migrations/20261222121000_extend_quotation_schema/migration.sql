@@ -37,29 +37,6 @@ ALTER TABLE "Quotation" ALTER COLUMN "createdById" SET NOT NULL;
 -- Add unique constraint on seq
 CREATE UNIQUE INDEX "Quotation_seq_key" ON "Quotation"("seq");
 
--- Add foreign keys for Quotation
-ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "Company"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_contactId_fkey" FOREIGN KEY ("contactId") REFERENCES "Contact"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_billingBranchId_fkey" FOREIGN KEY ("billingBranchId") REFERENCES "BillingBranch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_termsTemplateId_fkey" FOREIGN KEY ("termsTemplateId") REFERENCES "TermsTemplate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_approvedById_fkey" FOREIGN KEY ("approvedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_rejectedById_fkey" FOREIGN KEY ("rejectedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- Update existing Quotation status from DRAFT to REQUESTED
-UPDATE "Quotation" SET "status" = 'REQUESTED' WHERE "status" = 'DRAFT';
-
--- Change default status to REQUESTED
-ALTER TABLE "Quotation" ALTER COLUMN "status" SET DEFAULT 'REQUESTED';
-
--- Add indexes for Quotation
-CREATE INDEX "Quotation_organizationId_idx" ON "Quotation"("organizationId");
-CREATE INDEX "Quotation_dealId_idx" ON "Quotation"("dealId");
-CREATE INDEX "Quotation_status_idx" ON "Quotation"("status");
-CREATE INDEX "Quotation_quotationNumber_idx" ON "Quotation"("quotationNumber");
-CREATE INDEX "Quotation_createdAt_idx" ON "Quotation"("createdAt");
-
 -- Add new columns to QuotationItem
 ALTER TABLE "QuotationItem" ADD COLUMN "supplierGroup" TEXT;
 ALTER TABLE "QuotationItem" ADD COLUMN "taxableAmount" DECIMAL(15,2) NOT NULL DEFAULT 0;
@@ -86,8 +63,8 @@ CREATE TABLE "BillingBranch" (
     CONSTRAINT "BillingBranch_pkey" PRIMARY KEY ("id")
 );
 
-CREATE INDEX "BillingBranch_organizationId_idx" ON "BillingBranch"("organizationId");
-CREATE INDEX "BillingBranch_isActive_idx" ON "BillingBranch"("isActive");
+CREATE INDEX IF NOT EXISTS "BillingBranch_organizationId_idx" ON "BillingBranch"("organizationId");
+CREATE INDEX IF NOT EXISTS "BillingBranch_isActive_idx" ON "BillingBranch"("isActive");
 
 ALTER TABLE "BillingBranch" ADD CONSTRAINT "BillingBranch_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
@@ -105,13 +82,33 @@ CREATE TABLE "TermsTemplate" (
     CONSTRAINT "TermsTemplate_pkey" PRIMARY KEY ("id")
 );
 
-CREATE INDEX "TermsTemplate_organizationId_idx" ON "TermsTemplate"("organizationId");
-CREATE INDEX "TermsTemplate_isActive_idx" ON "TermsTemplate"("isActive");
+CREATE INDEX IF NOT EXISTS "TermsTemplate_organizationId_idx" ON "TermsTemplate"("organizationId");
+CREATE INDEX IF NOT EXISTS "TermsTemplate_isActive_idx" ON "TermsTemplate"("isActive");
 
 ALTER TABLE "TermsTemplate" ADD CONSTRAINT "TermsTemplate_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
--- Add foreign keys for Quotation to BillingBranch and TermsTemplate
--- (Already added above)
+-- Add foreign keys for Quotation
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "Company"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_contactId_fkey" FOREIGN KEY ("contactId") REFERENCES "Contact"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_billingBranchId_fkey" FOREIGN KEY ("billingBranchId") REFERENCES "BillingBranch"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_termsTemplateId_fkey" FOREIGN KEY ("termsTemplateId") REFERENCES "TermsTemplate"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_approvedById_fkey" FOREIGN KEY ("approvedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_rejectedById_fkey" FOREIGN KEY ("rejectedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- Update existing Quotation status from DRAFT to REQUESTED
+UPDATE "Quotation" SET "status" = 'REQUESTED' WHERE "status" = 'DRAFT';
+
+-- Change default status to REQUESTED
+ALTER TABLE "Quotation" ALTER COLUMN "status" SET DEFAULT 'REQUESTED';
+
+-- Add indexes for Quotation
+CREATE INDEX IF NOT EXISTS "Quotation_organizationId_idx" ON "Quotation"("organizationId");
+CREATE INDEX IF NOT EXISTS "Quotation_dealId_idx" ON "Quotation"("dealId");
+CREATE INDEX IF NOT EXISTS "Quotation_status_idx" ON "Quotation"("status");
+CREATE INDEX IF NOT EXISTS "Quotation_quotationNumber_idx" ON "Quotation"("quotationNumber");
+CREATE INDEX IF NOT EXISTS "Quotation_createdAt_idx" ON "Quotation"("createdAt");
 
 -- Add hsnCode and gstRate to Product
 ALTER TABLE "Product" ADD COLUMN "hsnCode" TEXT;

@@ -352,7 +352,6 @@ exports.Prisma.CompanyScalarFieldEnum = {
   employees: 'employees',
   revenue: 'revenue',
   status: 'status',
-  gstin: 'gstin',
   organizationId: 'organizationId',
   ownerId: 'ownerId',
   createdAt: 'createdAt',
@@ -377,8 +376,8 @@ exports.Prisma.ContactScalarFieldEnum = {
   updatedAt: 'updatedAt',
   lastActivityAt: 'lastActivityAt',
   address: 'address',
-  segment: 'segment',
   department: 'department',
+  segment: 'segment',
   mobile2: 'mobile2',
   email2: 'email2',
   phone2: 'phone2'
@@ -410,7 +409,9 @@ exports.Prisma.DealScalarFieldEnum = {
   customProductNames: 'customProductNames',
   customerRequirement: 'customerRequirement',
   designation: 'designation',
+  department: 'department',
   email: 'email',
+  genericName: 'genericName',
   grade: 'grade',
   keyDiscussionPoints: 'keyDiscussionPoints',
   lastActivityAt: 'lastActivityAt',
@@ -432,29 +433,29 @@ exports.Prisma.DealScalarFieldEnum = {
   city: 'city',
   country: 'country',
   pinCode: 'pinCode',
-  branch: 'branch',
-  competitorPdfUrl: 'competitorPdfUrl',
+  phone2: 'phone2',
+  email2: 'email2',
   competitorName: 'competitorName',
   competitorProduct: 'competitorProduct',
   competitorNotes: 'competitorNotes',
   competitorFiles: 'competitorFiles',
-  inProcessSubStatus: 'inProcessSubStatus',
-  phone2: 'phone2',
-  email2: 'email2',
-  subStatus: 'subStatus',
+  branch: 'branch',
   competitorDetails: 'competitorDetails',
-  specsUrl: 'specsUrl',
-  rejectedReason: 'rejectedReason',
-  rejectedAt: 'rejectedAt',
-  qtyYr: 'qtyYr',
-  uom: 'uom',
+  competitorPdfUrl: 'competitorPdfUrl',
+  customApplication: 'customApplication',
+  customProjectType: 'customProjectType',
+  customPurpose: 'customPurpose',
+  inProcessSubStatus: 'inProcessSubStatus',
+  location: 'location',
   pricePerQty: 'pricePerQty',
   projectType: 'projectType',
-  customProjectType: 'customProjectType',
   purposeOfProject: 'purposeOfProject',
-  customPurpose: 'customPurpose',
-  customApplication: 'customApplication',
-  location: 'location'
+  qtyYr: 'qtyYr',
+  specsUrl: 'specsUrl',
+  subStatus: 'subStatus',
+  uom: 'uom',
+  rejectedReason: 'rejectedReason',
+  rejectedAt: 'rejectedAt'
 };
 
 exports.Prisma.DealStageHistoryScalarFieldEnum = {
@@ -482,11 +483,11 @@ exports.Prisma.DealItemScalarFieldEnum = {
   organizationId: 'organizationId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  uom: 'uom',
   application: 'application',
+  comments: 'comments',
   projectType: 'projectType',
   purpose: 'purpose',
-  comments: 'comments'
+  uom: 'uom'
 };
 
 exports.Prisma.ProductScalarFieldEnum = {
@@ -506,9 +507,7 @@ exports.Prisma.ProductScalarFieldEnum = {
   updatedAt: 'updatedAt',
   unitCost: 'unitCost',
   unitPrice: 'unitPrice',
-  supplierGroup: 'supplierGroup',
-  hsnCode: 'hsnCode',
-  gstRate: 'gstRate'
+  supplierGroup: 'supplierGroup'
 };
 
 exports.Prisma.SalesTransactionScalarFieldEnum = {
@@ -867,14 +866,7 @@ exports.Prisma.SalesDocumentItemScalarFieldEnum = {
 
 exports.Prisma.QuotationScalarFieldEnum = {
   id: 'id',
-  seq: 'seq',
-  organizationId: 'organizationId',
   dealId: 'dealId',
-  companyId: 'companyId',
-  contactId: 'contactId',
-  createdById: 'createdById',
-  billingBranchId: 'billingBranchId',
-  termsTemplateId: 'termsTemplateId',
   quotationNumber: 'quotationNumber',
   customerName: 'customerName',
   customerLocation: 'customerLocation',
@@ -886,26 +878,36 @@ exports.Prisma.QuotationScalarFieldEnum = {
   validityDate: 'validityDate',
   deliveryDate: 'deliveryDate',
   contractType: 'contractType',
-  freightLabel: 'freightLabel',
+  freight: 'freight',
+  billingBranch: 'billingBranch',
+  source: 'source',
+  termsTemplate: 'termsTemplate',
+  status: 'status',
+  subtotal: 'subtotal',
+  gstAmount: 'gstAmount',
+  totalAmount: 'totalAmount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  sentAt: 'sentAt',
+  organizationId: 'organizationId',
+  companyId: 'companyId',
+  contactId: 'contactId',
+  createdById: 'createdById',
+  billingBranchId: 'billingBranchId',
+  termsTemplateId: 'termsTemplateId',
   termsSnapshot: 'termsSnapshot',
   customerGstin: 'customerGstin',
   customerAddress: 'customerAddress',
   customerState: 'customerState',
   isInterState: 'isInterState',
   sellerSnapshot: 'sellerSnapshot',
-  status: 'status',
-  subtotal: 'subtotal',
-  gstAmount: 'gstAmount',
-  totalAmount: 'totalAmount',
   approvedById: 'approvedById',
   approvedAt: 'approvedAt',
   rejectedById: 'rejectedById',
   rejectedAt: 'rejectedAt',
   rejectedReason: 'rejectedReason',
   requestedAt: 'requestedAt',
-  sentAt: 'sentAt',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  seq: 'seq'
 };
 
 exports.Prisma.QuotationItemScalarFieldEnum = {
@@ -913,46 +915,14 @@ exports.Prisma.QuotationItemScalarFieldEnum = {
   quotationId: 'quotationId',
   productId: 'productId',
   productName: 'productName',
-  supplierGroup: 'supplierGroup',
   hsnCode: 'hsnCode',
   quantity: 'quantity',
   unit: 'unit',
   unitPrice: 'unitPrice',
   gstRate: 'gstRate',
-  taxableAmount: 'taxableAmount',
   gstAmount: 'gstAmount',
   totalAmount: 'totalAmount',
-  sort: 'sort',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.BillingBranchScalarFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  name: 'name',
-  address: 'address',
-  state: 'state',
-  gstin: 'gstin',
-  bankAccountName: 'bankAccountName',
-  bankName: 'bankName',
-  bankBranch: 'bankBranch',
-  bankAccountNo: 'bankAccountNo',
-  bankIfsc: 'bankIfsc',
-  isActive: 'isActive',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.TermsTemplateScalarFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  name: 'name',
-  lines: 'lines',
-  isActive: 'isActive',
-  isDefault: 'isDefault',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.SampleRequestScalarFieldEnum = {
@@ -1012,6 +982,99 @@ exports.Prisma.SampleRequestEventScalarFieldEnum = {
   actorId: 'actorId',
   actorName: 'actorName',
   note: 'note',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FileScalarFieldEnum = {
+  id: 'id',
+  fileName: 'fileName',
+  originalName: 'originalName',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  cloudinaryPublicId: 'cloudinaryPublicId',
+  cloudinaryResourceType: 'cloudinaryResourceType',
+  secureUrl: 'secureUrl',
+  thumbnailUrl: 'thumbnailUrl',
+  version: 'version',
+  visibility: 'visibility',
+  folderId: 'folderId',
+  organizationId: 'organizationId',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FileActivityScalarFieldEnum = {
+  id: 'id',
+  fileId: 'fileId',
+  userId: 'userId',
+  action: 'action',
+  metadata: 'metadata',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FileCategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  color: 'color',
+  icon: 'icon',
+  organizationId: 'organizationId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FilePermissionScalarFieldEnum = {
+  id: 'id',
+  fileId: 'fileId',
+  userId: 'userId',
+  teamId: 'teamId',
+  departmentId: 'departmentId',
+  level: 'level',
+  createdAt: 'createdAt',
+  createdById: 'createdById',
+  folderId: 'folderId'
+};
+
+exports.Prisma.FileShareScalarFieldEnum = {
+  id: 'id',
+  fileId: 'fileId',
+  sharedById: 'sharedById',
+  sharedWithId: 'sharedWithId',
+  level: 'level',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FileVersionScalarFieldEnum = {
+  id: 'id',
+  fileId: 'fileId',
+  versionNumber: 'versionNumber',
+  originalName: 'originalName',
+  mimeType: 'mimeType',
+  fileSize: 'fileSize',
+  cloudinaryPublicId: 'cloudinaryPublicId',
+  cloudinaryResourceType: 'cloudinaryResourceType',
+  secureUrl: 'secureUrl',
+  thumbnailUrl: 'thumbnailUrl',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FolderScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  parentId: 'parentId',
+  organizationId: 'organizationId',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VisitReportAttachmentScalarFieldEnum = {
+  id: 'id',
+  reportId: 'reportId',
+  fileId: 'fileId',
   createdAt: 'createdAt'
 };
 
@@ -1126,14 +1189,16 @@ exports.NotificationType = exports.$Enums.NotificationType = {
   FOLLOW_UP_DUE: 'FOLLOW_UP_DUE',
   NEW_LEAD: 'NEW_LEAD',
   DEAL_UPDATED: 'DEAL_UPDATED',
-  SAMPLE_UPDATE: 'SAMPLE_UPDATE',
-  QUOTE_UPDATE: 'QUOTE_UPDATE',
-  ORDER_UPDATE: 'ORDER_UPDATE',
+  FILE_SHARED: 'FILE_SHARED',
+  FILE_UPLOADED: 'FILE_UPLOADED',
   AI_REPORT_READY: 'AI_REPORT_READY',
   CHECK_IN_COMPLETED: 'CHECK_IN_COMPLETED',
   SECURITY_EVENT: 'SECURITY_EVENT',
   DAILY_REPORT_SUBMITTED: 'DAILY_REPORT_SUBMITTED',
-  VISIT_ASSIGNED: 'VISIT_ASSIGNED'
+  VISIT_ASSIGNED: 'VISIT_ASSIGNED',
+  SAMPLE_UPDATE: 'SAMPLE_UPDATE',
+  QUOTE_UPDATE: 'QUOTE_UPDATE',
+  ORDER_UPDATE: 'ORDER_UPDATE'
 };
 
 exports.PushPlatform = exports.$Enums.PushPlatform = {
@@ -1149,6 +1214,8 @@ exports.AuditAction = exports.$Enums.AuditAction = {
   ROLE_CHANGE: 'ROLE_CHANGE',
   PERMISSION_CHANGE: 'PERMISSION_CHANGE',
   USER_DELETION: 'USER_DELETION',
+  FILE_DELETION: 'FILE_DELETION',
+  FILE_SHARING: 'FILE_SHARING',
   DATA_EXPORT: 'DATA_EXPORT',
   ADMIN_CHANGES: 'ADMIN_CHANGES',
   SECURITY_CHANGES: 'SECURITY_CHANGES',
@@ -1183,10 +1250,11 @@ exports.SalesDocStatus = exports.$Enums.SalesDocStatus = {
 exports.QuotationStatus = exports.$Enums.QuotationStatus = {
   DRAFT: 'DRAFT',
   SENT: 'SENT',
-  REQUESTED: 'REQUESTED',
-  APPROVED: 'APPROVED',
+  ACCEPTED: 'ACCEPTED',
   REJECTED: 'REJECTED',
-  EXPIRED: 'EXPIRED'
+  EXPIRED: 'EXPIRED',
+  REQUESTED: 'REQUESTED',
+  APPROVED: 'APPROVED'
 };
 
 exports.SampleStatus = exports.$Enums.SampleStatus = {
@@ -1196,6 +1264,20 @@ exports.SampleStatus = exports.$Enums.SampleStatus = {
   REACHED: 'REACHED',
   REJECTED: 'REJECTED',
   CANCELLED: 'CANCELLED'
+};
+
+exports.FileVisibility = exports.$Enums.FileVisibility = {
+  PRIVATE: 'PRIVATE',
+  TEAM: 'TEAM',
+  DEPARTMENT: 'DEPARTMENT',
+  ORGANIZATION: 'ORGANIZATION',
+  SHARED: 'SHARED'
+};
+
+exports.FilePermissionLevel = exports.$Enums.FilePermissionLevel = {
+  VIEWER: 'VIEWER',
+  EDITOR: 'EDITOR',
+  MANAGER: 'MANAGER'
 };
 
 exports.Prisma.ModelName = {
@@ -1245,11 +1327,17 @@ exports.Prisma.ModelName = {
   SalesDocumentItem: 'SalesDocumentItem',
   Quotation: 'Quotation',
   QuotationItem: 'QuotationItem',
-  BillingBranch: 'BillingBranch',
-  TermsTemplate: 'TermsTemplate',
   SampleRequest: 'SampleRequest',
   SampleItem: 'SampleItem',
-  SampleRequestEvent: 'SampleRequestEvent'
+  SampleRequestEvent: 'SampleRequestEvent',
+  File: 'File',
+  FileActivity: 'FileActivity',
+  FileCategory: 'FileCategory',
+  FilePermission: 'FilePermission',
+  FileShare: 'FileShare',
+  FileVersion: 'FileVersion',
+  Folder: 'Folder',
+  VisitReportAttachment: 'VisitReportAttachment'
 };
 
 /**

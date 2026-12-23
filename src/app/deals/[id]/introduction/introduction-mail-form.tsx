@@ -53,13 +53,7 @@ export function IntroductionMailForm({ deal, contacts, companies, dealCompanyId,
   const [comments, setComments] = useState('')
   const [emailContent, setEmailContent] = useState('')
   const [attachments, setAttachments] = useState<File[]>([])
-  const [existingAttachments, setExistingAttachments] = useState<any[]>(deal.items?.map((item: any) => ({
-    id: item.id,
-    name: `${item.productName}.pdf`,
-    size: 0,
-    type: 'application/pdf',
-    url: item.product?.specsUrl ?? '',
-  })) ?? [])
+  const [existingAttachments, setExistingAttachments] = useState<any[]>([])
 
   const coreEntries = deal.items ?? []
   const competitorFiles = deal.competitorFiles ?? []
@@ -138,13 +132,10 @@ Best regards,
       toast.error('Please select a customer')
       return false
     }
-    // Accept either selected contact from dropdown OR deal's direct contact email
-    if (!contactId && !dealContactEmail) {
-      toast.error('Please select a contact or ensure deal has a contact email')
-      return false
-    }
-    if (toContacts.length === 0) {
-      toast.error('At least one recipient is required')
+    // Filter valid emails
+    const validToContacts = toContacts.filter(email => email && email.includes('@'))
+    if (validToContacts.length === 0) {
+      toast.error('At least one valid recipient email is required')
       return false
     }
     if (!emailContent.trim()) {
@@ -157,21 +148,41 @@ Best regards,
   const handleSubmit = async (isDraft = false) => {
     if (!validateForm()) return
 
+    const validToContacts = toContacts.filter(email => email && email.includes('@'))
+    const validCcContacts = ccContacts.filter(email => email && email.includes('@'))
+
     setIsSubmitting(true)
     try {
+      // Upload new attachments first
+      let uploadedDocIds: string[] = []
+      if (attachments.length > 0) {
+        const formData = new FormData()
+        formData.append('kind', 'DOCUMENT')
+        attachments.forEach(file => formData.append('files', file))
+        
+        const uploadResponse = await fetch(`/api/deals/${deal.id}/documents`, {
+          method: 'POST',
+          body: formData,
+        })
+        
+        const uploadData = await uploadResponse.json()
+        if (!uploadResponse.ok) {
+          throw new Error(uploadData.error || 'Failed to upload attachments')
+        }
+        uploadedDocIds = uploadData.documents?.map((d: any) => d.id) ?? []
+      }
+
+      // Combine existing and newly uploaded document IDs
+      const allDocumentIds = [...existingAttachments.map(a => a.id), ...uploadedDocIds]
+
       const response = await fetch(`/api/deals/${deal.id}/introduction-mail`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          to: toContacts,
-          cc: ccContacts,
+          to: validToContacts,
+          cc: validCcContacts,
           comments: comments,
-          customMessage: '',
-          attachmentIds: existingAttachments.map(a => a.id),
-          attachments: [...existingAttachments, ...attachments].map((a: any) => ({
-            filename: a.name ?? 'attachment',
-            url: a.url ?? '',
-          })),
+          documentIds: allDocumentIds,
         }),
       })
 

@@ -79,18 +79,19 @@ export interface Contact {
   name: string
   company: string
   designation: string
+  department: string
   email: string
   email2: string
-   phone: string
-   phone2: string
-   mobile: string
-   mobile2: string
-   address: string
-   owner: string
-   ownerInitials: string
-   status: 'ACTIVE' | 'INACTIVE'
-    segment: string | null
-    lastActivityAt: string
+  phone: string
+  phone2: string
+  mobile: string
+  mobile2: string
+  address: string
+  owner: string
+  ownerInitials: string
+  status: 'ACTIVE' | 'INACTIVE'
+  segment: string | null
+  lastActivityAt: string
 }
 
 export interface Deal {
@@ -114,6 +115,7 @@ export interface Deal {
    source: string
   contactPerson: string | null
   designation: string | null
+  department: string | null
   city: string | null
   country: string | null
   pinCode: string | null
@@ -164,4 +166,5 @@ export interface Deal {
   competitorProduct: string | null
   competitorNotes: string | null
   competitorFiles: string[] | null
+  genericName: string | null
 }

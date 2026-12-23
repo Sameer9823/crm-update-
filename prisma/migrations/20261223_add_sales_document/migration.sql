@@ -1,15 +1,10 @@
 -- CreateEnum
-CREATE TYPE "DealEmailType" AS ENUM ('INTRODUCTION', 'QUOTATION', 'GENERAL', 'SALES_ORDER', 'PROFORMA_INVOICE');
-
--- CreateEnum
 CREATE TYPE "SalesDocType" AS ENUM ('SALES_ORDER', 'PROFORMA_INVOICE');
 
 -- CreateEnum
 CREATE TYPE "SalesDocStatus" AS ENUM ('ISSUED', 'CANCELLED');
 
--- AlterEnum (add values to existing DealEmailType)
-ALTER TYPE "DealEmailType" ADD VALUE 'SALES_ORDER';
-ALTER TYPE "DealEmailType" ADD VALUE 'PROFORMA_INVOICE';
+-- DealEmailType enum already exists with SALES_ORDER and PROFORMA_INVOICE values added in previous migrations
 
 -- CreateTable
 CREATE TABLE "SalesDocument" (
