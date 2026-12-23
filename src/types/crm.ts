@@ -2,7 +2,7 @@
 // eventual Prisma query results can be mapped into these shapes with
 // minimal translation. See src/services/{lead,company,contact,deal}.service.ts.
 
-export type DealStage = 'NEW' | 'INTRODUCTION' | 'PROJECT_OPPORTUNITY' | 'REQUESTED' | 'IN_PROCESS' | 'APPROVED' | 'WON' | 'LOST'
+export type DealStage = 'NEW' | 'INTRODUCTION' | 'PROJECT_OPPORTUNITY' | 'REQUESTED' | 'IN_PROCESS' | 'APPROVED' | 'WON' | 'LOST' | 'REJECTED'
 export type DealPriority = 'LOW' | 'MEDIUM' | 'HIGH'
 
 // Lead uses the same stages as Deal since a deal IS the lead
@@ -79,18 +79,19 @@ export interface Contact {
   name: string
   company: string
   designation: string
+  department: string
   email: string
   email2: string
-   phone: string
-   phone2: string
-   mobile: string
-   mobile2: string
-   address: string
-   owner: string
-   ownerInitials: string
-   status: 'ACTIVE' | 'INACTIVE'
-    segment: string | null
-    lastActivityAt: string
+  phone: string
+  phone2: string
+  mobile: string
+  mobile2: string
+  address: string
+  owner: string
+  ownerInitials: string
+  status: 'ACTIVE' | 'INACTIVE'
+  segment: string | null
+  lastActivityAt: string
 }
 
 export interface Deal {
@@ -114,6 +115,7 @@ export interface Deal {
    source: string
   contactPerson: string | null
   designation: string | null
+  department: string | null
   city: string | null
   country: string | null
   pinCode: string | null
@@ -145,6 +147,11 @@ export interface Deal {
   subStatus: string | null
   score: number
   notes: string | null
+  // Document counts
+  documentCount: number
+  specificationCount: number
+  salesOrderCount: number
+  proformaInvoiceCount: number
   // Core form fields
   qtyYr: number | null
   uom: string | null
@@ -159,4 +166,5 @@ export interface Deal {
   competitorProduct: string | null
   competitorNotes: string | null
   competitorFiles: string[] | null
+  genericName: string | null
 }

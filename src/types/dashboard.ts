@@ -14,6 +14,12 @@ export interface KpiMetric {
   trendDirection: TrendDirection
   sparkline: number[]
   icon: 'leads' | 'deals' | 'visits' | 'followups' | 'won'
+  link?: string
+}
+
+export interface PipelineSubStage {
+  name: string
+  count: number
 }
 
 export interface PipelineStage {
@@ -22,6 +28,7 @@ export interface PipelineStage {
   count: number
   value: string
   color: string
+  subStages?: PipelineSubStage[]
 }
 
 export interface AIInsight {

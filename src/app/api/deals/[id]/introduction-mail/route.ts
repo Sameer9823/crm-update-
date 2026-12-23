@@ -1,9 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
-import { sendIntroductionMail } from '@/lib/email'
+import { sendEmail } from '@/lib/email'
 import { logAudit } from '@/lib/audit-log'
+import { IntroductionMailTemplate, type IntroductionMailTemplateProps } from '@/lib/email/templates/introduction-mail'
+
+const MAX_RECIPIENTS = 5
+const MAX_ATTACHMENTS = 10
+const MAX_TOTAL_ATTACHMENT_SIZE = 20 * 1024 * 1024
+
+const schema = z.object({
+  to: z.array(z.email()).min(1, 'At least one recipient is required').max(MAX_RECIPIENTS),
+  cc: z.array(z.email()).max(MAX_RECIPIENTS).optional().default([]),
+  comments: z.string().optional(),
+  documentIds: z.array(z.string().min(1)).max(MAX_ATTACHMENTS).optional().default([]),
+}).strict()
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+}
 
 export async function POST(
   request: NextRequest,
@@ -13,12 +35,10 @@ export async function POST(
     const { id } = await params
     const session = await requireApiSession()
 
-    // Check permission
-    if (!session.user.permissions?.includes(PERMISSIONS['deals.update'].name)) {
+    if (!(session.user.permissions as string[]).includes(PERMISSIONS['deals.update'].name)) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
     }
 
-    // Get the deal with related data
     const deal = await prisma.deal.findFirst({
       where: { id, organizationId: session.user.organizationId },
       include: {
@@ -37,16 +57,57 @@ export async function POST(
       return NextResponse.json({ error: 'Deal not found' }, { status: 404 })
     }
 
-    // Parse request body
     const body = await request.json()
-    const { to, cc, comments, attachmentIds, attachments } = body
-
-    // Validate required fields
-    if (!to || !Array.isArray(to) || to.length === 0) {
-      return NextResponse.json({ error: 'At least one recipient is required' }, { status: 400 })
+    const parsed = schema.safeParse(body)
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid request', issues: parsed.error.flatten().fieldErrors }, { status: 400 })
     }
 
-    // Build product list from deal items
+    const { to, cc, comments, documentIds } = parsed.data
+
+    const documents = await prisma.dealDocument.findMany({
+      where: {
+        id: { in: documentIds },
+        dealId: id,
+        organizationId: session.user.organizationId,
+        kind: 'DOCUMENT',
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        mimeType: true,
+        fileUrl: true,
+        sizeBytes: true,
+      },
+    })
+
+    if (documents.length !== documentIds.length) {
+      return NextResponse.json({ error: 'One or more documents not found, not accessible, or not of type DOCUMENT' }, { status: 400 })
+    }
+
+    let totalSize = 0
+    const attachments: Array<{ filename: string; content: Buffer; contentType: string }> = []
+
+    for (const doc of documents) {
+      if (totalSize + doc.sizeBytes > MAX_TOTAL_ATTACHMENT_SIZE) {
+        return NextResponse.json({ error: `Total attachment size exceeds ${MAX_TOTAL_ATTACHMENT_SIZE / 1024 / 1024}MB limit` }, { status: 400 })
+      }
+
+      const response = await fetch(doc.fileUrl)
+      if (!response.ok) {
+        return NextResponse.json({ error: `Failed to download document: ${doc.name}` }, { status: 500 })
+      }
+      const buffer = Buffer.from(await response.arrayBuffer())
+      totalSize += buffer.length
+
+      attachments.push({
+        filename: doc.name,
+        content: buffer,
+        contentType: doc.mimeType,
+      })
+    }
+
     const products = deal.items.map(item => {
       const productName = item.product?.name ?? 'Unknown Product'
       const variant = item.product?.variant
@@ -62,63 +123,67 @@ export async function POST(
     const salesperson = deal.owner
     const salespersonName = salesperson?.name ?? 'Sales Team'
     const salespersonEmail = salesperson?.email ?? 'sales@kawmanexact.com'
-    const fromEmail = session.user.email ?? salespersonEmail
 
     const companyName = deal.company?.name ?? 'Our Company'
+    const contactName = deal.contact?.name ?? 'Customer Contact'
 
-    // Build custom message from comments
     const customMessage = comments?.trim()
 
     const dealUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/deals/${deal.id}`
 
-    // Send the introduction email
-    const result = await sendIntroductionMail({
+    const templateProps: IntroductionMailTemplateProps = {
+      customerName: escapeHtml(companyName),
+      contactName: escapeHtml(contactName),
+      opportunityName: escapeHtml(deal.name),
+      productName: escapeHtml(products.join(', ') || 'Products to be discussed'),
+      salespersonName: escapeHtml(salespersonName),
+      salespersonEmail: escapeHtml(salespersonEmail),
+      organizationName: escapeHtml(organizationName),
+      customMessage: customMessage ? escapeHtml(customMessage) : undefined,
+      dealUrl,
+    }
+
+    const { html, text } = IntroductionMailTemplate(templateProps)
+
+    const result = await sendEmail({
       to: to.join(','),
-      cc,
-      from: fromEmail,
-      attachments: attachments?.map((a: { filename: string; url?: string; path?: string }) => ({
-        filename: a.filename ?? a.name ?? 'attachment',
-        path: a.path ?? a.url ?? undefined,
-      })),
-      customerName: deal.company?.name ?? 'Customer',
-      contactName: deal.contact?.name ?? 'Customer Contact',
-      opportunityName: deal.name,
-      productName: products.join(', ') || 'Products to be discussed',
-      salespersonName: salespersonName ?? 'Sales Team',
-      salespersonEmail: salespersonEmail ?? 'sales@kawmanexact.com',
-      organizationName,
-      customMessage,
-      dealUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/deals/${deal.id}`,
+      cc: cc.join(','),
+      replyTo: session.user.email,
+      attachments,
+      subject: `Introduction: ${deal.name} - ${products.join(', ') || 'Products'}`,
+      html,
+      text,
     })
 
-    // Save the email record to DealEmail
+    if (!result.delivered) {
+      return NextResponse.json({ error: 'Failed to send email. Check SMTP configuration.' }, { status: 500 })
+    }
+
     await prisma.dealEmail.create({
       data: {
         id: crypto.randomUUID(),
         dealId: deal.id,
         type: 'INTRODUCTION',
         to: to.join(','),
-        cc: cc?.join(',') ?? '',
+        cc: cc.join(','),
         subject: `Introduction: ${deal.name} - ${products.join(', ') || 'Products'}`,
         content: comments ?? '',
-        attachmentIds: attachmentIds ?? [],
+        attachmentIds: documentIds,
         sentById: session.user.id,
         sentByName: session.user.name ?? 'Unknown',
       },
     })
 
-    // Move deal to INTRODUCTION stage if it's in NEW stage
     if (deal.stage === 'NEW') {
       await prisma.deal.update({
         where: { id: deal.id },
         data: {
           stage: 'INTRODUCTION',
-          probability: 10, // INTRODUCTION stage probability
+          probability: 10,
           lastActivityAt: new Date(),
         },
       })
 
-      // Create stage history record
       await prisma.dealStageHistory.create({
         data: {
           dealId: deal.id,
@@ -131,7 +196,6 @@ export async function POST(
         },
       })
 
-      // Log activity
       await prisma.activity.create({
         data: {
           type: 'DEAL_UPDATED',
@@ -143,7 +207,6 @@ export async function POST(
       })
     }
 
-    // Log audit
     await logAudit({
       organizationId: session.user.organizationId,
       actorId: session.user.id,
@@ -153,7 +216,7 @@ export async function POST(
       metadata: {
         type: 'INTRODUCTION',
         to: to.join(','),
-        cc: cc?.join(',') ?? '',
+        cc: cc.join(','),
         subject: `Introduction: ${deal.name}`,
       },
     })

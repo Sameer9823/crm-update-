@@ -146,14 +146,13 @@ export async function getTodayReportDraft(targetUserId?: string): Promise<Result
     include: { user: { select: { id: true, name: true, email: true } }, aiReport: { select: { id: true, content: true } } },
   })
 
-  const [followUpsCompleted, activityCount, distinctLeadIds, filesUploaded, activeSessions, visitReportsCount, checkInsCount] = await Promise.all([
+  const [followUpsCompleted, activityCount, distinctLeadIds, activeSessions, visitReportsCount, checkInsCount] = await Promise.all([
     prisma.followUp.count({ where: { organizationId, ownerId: userId, status: 'COMPLETED', completedAt: { gte: today, lt: tomorrow } } }),
     prisma.activity.count({ where: { organizationId, actorId: userId, createdAt: { gte: today, lt: tomorrow } } }),
     prisma.activity.findMany({
       where: { organizationId, actorId: userId, createdAt: { gte: today, lt: tomorrow }, leadId: { not: null } },
       select: { leadId: true },
     }),
-    prisma.file.count({ where: { organizationId, uploadedById: userId, createdAt: { gte: today, lt: tomorrow } } }),
     prisma.session.findMany({
       where: {
         userId,
@@ -206,7 +205,7 @@ export async function getTodayReportDraft(targetUserId?: string): Promise<Result
     tasksCompletedCount: followUpsCompleted,
     crmRecordsUpdatedCount: activityCount,
     leadsWorkedOnCount,
-    filesUploadedCount: filesUploaded,
+    filesUploadedCount: 0,
     activeWorkingTimeMinutes,
     visitReportsCount,
     checkInsCount,

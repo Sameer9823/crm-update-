@@ -8,6 +8,7 @@ import { cn, formatCurrency } from '@/lib/utils'
 import type { Deal, DealStage, DealPriority } from '@/types/crm'
 import { updateDealStageAction, deleteDealAction } from '@/app/deals/actions'
 import { DeleteRowButton } from '@/components/crm/delete-row-button'
+import { DealRowActions } from '@/components/crm/deal-row-actions'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { DEAL_PIPELINE_STAGES, LOST_REASONS } from '@/lib/deal-pipeline'
@@ -240,23 +241,36 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                         >
                           {deal.name}
                         </Link>
-                        {deal.stage === 'NEW' && (
-                          <Link
-                            href={`/deals/${deal.id}/introduction`}
-                            className="h-7 w-7 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)/10] rounded-lg flex items-center justify-center transition-colors shrink-0"
-                            title="Send introduction mail"
-                          >
-                            <Mail className="h-4 w-4" />
-                          </Link>
-                        )}
-                        <DeleteRowButton
-                          action={async () => {
-                            await deleteDealAction(deal.id)
-                            setDeals((prev) => prev.filter((d) => d.id !== deal.id))
-                          }}
-                          confirmLabel={`Delete "${deal.name}"?`}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity"
-                        />
+                        <div className="flex items-center gap-1">
+                          {deal.stage === 'NEW' && (
+                            <Link
+                              href={`/deals/${deal.id}/introduction`}
+                              className="h-7 w-7 text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)/10] rounded-lg flex items-center justify-center transition-colors shrink-0"
+                              title="Send introduction mail"
+                            >
+                              <Mail className="h-4 w-4" />
+                            </Link>
+                          )}
+                          <DealRowActions
+                            deal={{
+                              id: deal.id,
+                              name: deal.name,
+                              stage: deal.stage,
+                              email: deal.email,
+                            }}
+                            canEdit
+                            canDelete
+                            canReassign
+                            onStageChange={async (dealId, stage) => {
+                              await updateDealStageAction(dealId, stage as never)
+                              setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, stage: stage as DealStage } : d)))
+                            }}
+                            onDelete={async (dealId) => {
+                              await deleteDealAction(dealId)
+                              setDeals((prev) => prev.filter((d) => d.id !== dealId))
+                            }}
+                          />
+                        </div>
                       </div>
 
                       <p className="text-xs text-[var(--color-text-muted)] flex items-center gap-1 mt-1.5">

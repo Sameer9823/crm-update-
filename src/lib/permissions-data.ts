@@ -65,11 +65,30 @@ export const PERMISSIONS = {
   'settings.view': { name: 'settings.view', description: 'View settings', category: 'Settings' },
   'settings.manage': { name: 'settings.manage', description: 'Manage settings', category: 'Settings' },
   'audit_logs.view': { name: 'audit_logs.view', description: 'View audit logs', category: 'Audit Logs' },
+  'samples.view': { name: 'samples.view', description: 'View sample requests', category: 'Samples' },
+  'samples.create': { name: 'samples.create', description: 'Create sample requests', category: 'Samples' },
+  'samples.update': { name: 'samples.update', description: 'Update sample requests', category: 'Samples' },
+  'samples.cancel': { name: 'samples.cancel', description: 'Cancel sample requests', category: 'Samples' },
+  'samples.manage': { name: 'samples.manage', description: 'Manage sample requests (take up, dispatch, reach, reject)', category: 'Samples' },
+  'samples.view_all': { name: 'samples.view_all', description: 'View all sample requests across the organization', category: 'Samples' },
+  'quotes.view': { name: 'quotes.view', description: 'View quotations', category: 'Quotes' },
+  'quotes.create': { name: 'quotes.create', description: 'Create quotations', category: 'Quotes' },
+  'quotes.update': { name: 'quotes.update', description: 'Update quotations', category: 'Quotes' },
+  'quotes.approve': { name: 'quotes.approve', description: 'Approved quotations', category: 'Quotes' },
+  'quotes.view_all': { name: 'quotes.view_all', description: 'View all quotations across the organization', category: 'Quotes' },
+  'quotes.export': { name: 'quotes.export', description: 'Export quotations', category: 'Quotes' },
+  'orders.view': { name: 'orders.view', description: 'View sales orders and proforma invoices', category: 'Orders' },
+  'orders.create': { name: 'orders.create', description: 'Create sales orders and proforma invoices', category: 'Orders' },
+  'orders.update': { name: 'orders.update', description: 'Update sales orders and proforma invoices', category: 'Orders' },
+  'orders.cancel': { name: 'orders.cancel', description: 'Cancel sales orders and proforma invoices', category: 'Orders' },
+  'orders.view_all': { name: 'orders.view_all', description: 'View all sales orders and proforma invoices across the organization', category: 'Orders' },
+  'orders.export': { name: 'orders.export', description: 'Export sales orders and proforma invoices', category: 'Orders' },
 } as const
 
 export type PermissionKey = keyof typeof PERMISSIONS
+export type RoleName = keyof typeof ROLE_PERMISSIONS
 
-export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
+export const ROLE_PERMISSIONS: Record<RoleName, PermissionKey[]> = {
   SUPER_ADMIN: Object.keys(PERMISSIONS) as PermissionKey[],
   ADMIN: [
     'dashboard.view',
@@ -90,6 +109,9 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'ai.use', 'ai.analytics.view',
     'settings.view', 'settings.manage',
     'audit_logs.view',
+    'samples.view', 'samples.create', 'samples.update', 'samples.cancel', 'samples.manage', 'samples.view_all',
+    'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all', 'quotes.export',
+    'orders.view', 'orders.create', 'orders.update', 'orders.cancel', 'orders.view_all', 'orders.export',
   ],
   MANAGER: [
     'users.view',
@@ -105,6 +127,9 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'reports.view', 'reports.submit',
     'ai.use',
     'settings.view',
+    'samples.view', 'samples.view_all',
+    'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all', 'quotes.export',
+    'orders.view', 'orders.create', 'orders.update', 'orders.cancel', 'orders.view_all', 'orders.export',
   ],
   SALES_MANAGER: [
     'files.view', 'files.upload', 'files.download', 'files.share',
@@ -118,6 +143,9 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'team.view',
     'reports.view', 'reports.submit',
     'ai.use',
+    'samples.view', 'samples.create', 'samples.update', 'samples.cancel',
+    'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all',
+    'orders.view', 'orders.create', 'orders.update', 'orders.cancel', 'orders.view_all', 'orders.export',
   ],
   SALES_EXECUTIVE: [
     'files.view', 'files.upload', 'files.download',
@@ -131,6 +159,9 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'team.view',
     'reports.submit',
     'ai.use',
+    'samples.view', 'samples.create', 'samples.update', 'samples.cancel',
+    'quotes.view', 'quotes.create', 'quotes.update',
+    'orders.view', 'orders.create', 'orders.update',
   ],
   MARKETING: [
     'files.view', 'files.upload', 'files.download',
@@ -140,6 +171,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'team.view',
     'reports.view', 'reports.submit',
     'ai.use',
+    'orders.view',
   ],
   HR: [
     'users.view',
@@ -148,12 +180,14 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'ai.use',
     'files.view', 'files.download',
     'settings.view',
+    'orders.view',
   ],
   FINANCE: [
     'files.view', 'files.download',
     'reports.view', 'reports.export', 'reports.submit',
     'team.view',
     'ai.use',
+    'orders.view',
   ],
   VIEWER: [
     'team.view',
@@ -167,5 +201,10 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'products.view',
     'sales.view',
     'field_visits.view',
+    'orders.view',
+  ],
+  SAMPLE_TEAM: [
+    'dashboard.view',
+    'samples.view', 'samples.view_all', 'samples.manage',
   ],
 }

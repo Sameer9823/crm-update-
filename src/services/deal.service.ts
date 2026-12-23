@@ -8,11 +8,70 @@ import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { productOptionLabel } from '@/types/sales'
 import { toMoney } from '@/lib/sales-money'
 import { toInitials } from '@/lib/utils'
+import { DEAL_PIPELINE_STAGES } from '@/lib/deal-pipeline'
 
 /** See lib/record-scope.ts — the base "deals.view" permission only
  * gates page access, not which rows come back. This adds that filter. */
 function scopeWhere(user: Session['user']): Prisma.DealWhereInput {
   return ownerScopeWhere<Prisma.DealWhereInput>(user)
+}
+
+async function getDealDocumentCounts(dealIds: string[], organizationId: string): Promise<Map<string, { documents: number; specifications: number }>> {
+  const results = await prisma.dealDocument.groupBy({
+    by: ['dealId', 'kind'],
+    where: {
+      dealId: { in: dealIds },
+      organizationId,
+      deletedAt: null,
+    },
+    _count: { id: true },
+  })
+
+  const map = new Map<string, { documents: number; specifications: number }>()
+  for (const dealId of dealIds) {
+    map.set(dealId, { documents: 0, specifications: 0 })
+  }
+
+  for (const row of results) {
+    const entry = map.get(row.dealId) ?? { documents: 0, specifications: 0 }
+    if (row.kind === 'DOCUMENT') {
+      entry.documents = row._count.id
+    } else {
+      entry.specifications = row._count.id
+    }
+    map.set(row.dealId, entry)
+  }
+
+  return map
+}
+
+async function getSalesOrderCounts(dealIds: string[], organizationId: string): Promise<Map<string, { salesOrders: number; proformaInvoices: number }>> {
+  const results = await prisma.salesDocument.groupBy({
+    by: ['dealId', 'type'],
+    where: {
+      dealId: { in: dealIds },
+      organizationId,
+      status: 'ISSUED',
+    },
+    _count: { id: true },
+  })
+
+  const map = new Map<string, { salesOrders: number; proformaInvoices: number }>()
+  for (const dealId of dealIds) {
+    map.set(dealId, { salesOrders: 0, proformaInvoices: 0 })
+  }
+
+  for (const row of results) {
+    const entry = map.get(row.dealId) ?? { salesOrders: 0, proformaInvoices: 0 }
+    if (row.type === 'SALES_ORDER') {
+      entry.salesOrders = row._count.id
+    } else {
+      entry.proformaInvoices = row._count.id
+    }
+    map.set(row.dealId, entry)
+  }
+
+  return map
 }
 
 type DealRow = Awaited<ReturnType<typeof fetchDeals>>[number]
@@ -26,34 +85,96 @@ async function fetchDeals(organizationId: string, scopeFilter: Prisma.DealWhereI
       ...scopeFilter,
       ...(search
         ? {
-       OR: [
-               { name: { contains: search, mode: 'insensitive' as const } },
-               { company: { name: { contains: search, mode: 'insensitive' as const } } },
-               { contact: { name: { contains: search, mode: 'insensitive' as const } } },
-               { contactPerson: { contains: search, mode: 'insensitive' as const } },
-               { email: { contains: search, mode: 'insensitive' as const } },
-               { email2: { contains: search, mode: 'insensitive' as const } },
-               { phone: { contains: search, mode: 'insensitive' as const } },
-               { phone2: { contains: search, mode: 'insensitive' as const } },
-               { productsDiscussed: { has: search } },
-               { city: { contains: search, mode: 'insensitive' as const } },
-               { country: { contains: search, mode: 'insensitive' as const } },
-               { pinCode: { contains: search, mode: 'insensitive' as const } },
-             ],
+            OR: [
+              { name: { contains: search, mode: 'insensitive' as const } },
+              { company: { name: { contains: search, mode: 'insensitive' as const } } },
+              { contact: { name: { contains: search, mode: 'insensitive' as const } } },
+              { contactPerson: { contains: search, mode: 'insensitive' as const } },
+              { email: { contains: search, mode: 'insensitive' as const } },
+              { email2: { contains: search, mode: 'insensitive' as const } },
+              { phone: { contains: search, mode: 'insensitive' as const } },
+              { phone2: { contains: search, mode: 'insensitive' as const } },
+              { productsDiscussed: { has: search } },
+              { city: { contains: search, mode: 'insensitive' as const } },
+              { country: { contains: search, mode: 'insensitive' as const } },
+              { pinCode: { contains: search, mode: 'insensitive' as const } },
+            ],
           }
         : {}),
     },
-    include: {
-      owner: { select: { name: true } },
+    select: {
+      id: true,
+      name: true,
       company: { select: { name: true } },
+      owner: { select: { name: true } },
       contact: { select: { name: true } },
+      value: true,
+      probability: true,
+      stage: true,
+      expectedClose: true,
+      priority: true,
+      paymentStatus: true,
+      email: true,
+      email2: true,
+      phone: true,
+      phone2: true,
+      source: true,
+      contactPerson: true,
+      designation: true,
+      department: true,
+      city: true,
+      country: true,
+      pinCode: true,
+      cdaStatus: true,
+      samplingStatus: true,
+      grade: true,
+      application: true,
+      applicationOther: true,
+      loaStatus: true,
+      nextFollowUp: true,
+      purposeOfVisit: true,
+      keyDiscussionPoints: true,
+      customerRequirement: true,
+      meetingAt: true,
+      meetingDate: true,
+      meetingMode: true,
+      rndFeedback: true,
+      remark: true,
+      productsDiscussed: true,
+      customProductNames: true,
+      createdAt: true,
+      lastActivityAt: true,
+      segment: true,
+      location: true,
+      competitorDetails: true,
+      specsUrl: true,
+      branch: true,
+      inProcessSubStatus: true,
+      subStatus: true,
+      score: true,
+      notes: true,
+      qtyYr: true,
+      uom: true,
+      pricePerQty: true,
+      projectType: true,
+      customProjectType: true,
+      purposeOfProject: true,
+      customPurpose: true,
+      customApplication: true,
+      competitorName: true,
+      competitorProduct: true,
+      competitorNotes: true,
+      competitorFiles: true,
+      genericName: true,
     },
     orderBy: { createdAt: 'desc' },
     take: limit,
   })
 }
 
-function mapDeal(row: DealRow): Deal {
+function mapDeal(row: DealRow, docCounts?: Map<string, { documents: number; specifications: number }>, soCounts?: Map<string, { salesOrders: number; proformaInvoices: number }>): Deal {
+  const counts = docCounts?.get(row.id) ?? { documents: 0, specifications: 0 }
+  const so = soCounts?.get(row.id) ?? { salesOrders: 0, proformaInvoices: 0 }
   return {
     id: row.id,
     name: row.name,
@@ -76,6 +197,7 @@ function mapDeal(row: DealRow): Deal {
     source: row.source ?? '—',
     contactPerson: row.contactPerson ?? null,
     designation: row.designation ?? null,
+    department: row.department ?? null,
     city: row.city ?? null,
     country: row.country ?? null,
     pinCode: row.pinCode ?? null,
@@ -107,6 +229,10 @@ function mapDeal(row: DealRow): Deal {
     subStatus: row.subStatus ?? null,
     score: row.score ?? 0,
     notes: row.notes ?? null,
+    documentCount: counts.documents,
+    specificationCount: counts.specifications,
+    salesOrderCount: so.salesOrders,
+    proformaInvoiceCount: so.proformaInvoices,
     // Core form fields
     qtyYr: row.qtyYr ? Number(row.qtyYr) : null,
     uom: row.uom ?? null,
@@ -116,12 +242,13 @@ function mapDeal(row: DealRow): Deal {
     purposeOfProject: row.purposeOfProject ?? null,
     customPurpose: row.customPurpose ?? null,
     customApplication: row.customApplication ?? null,
-    // Competitor fields
-    competitorName: row.competitorName ?? null,
-    competitorProduct: row.competitorProduct ?? null,
-    competitorNotes: row.competitorNotes ?? null,
-    competitorFiles: row.competitorFiles ?? null,
-  }
+  // Competitor fields
+  competitorName: row.competitorName ?? null,
+  competitorProduct: row.competitorProduct ?? null,
+  competitorNotes: row.competitorNotes ?? null,
+  competitorFiles: (row.competitorFiles as unknown as string[]) ?? null,
+  genericName: row.genericName ?? null,
+}
 }
 
 /**
@@ -139,7 +266,12 @@ function mapDeal(row: DealRow): Deal {
 export async function getDeals(search?: string): Promise<Deal[]> {
   const session = await requireApiSession()
   const rows = await fetchDeals(session.user.organizationId, scopeWhere(session.user), search)
-  return rows.map(mapDeal)
+  const dealIds = rows.map((r) => r.id)
+  const [docCounts, soCounts] = await Promise.all([
+    getDealDocumentCounts(dealIds, session.user.organizationId),
+    getSalesOrderCounts(dealIds, session.user.organizationId),
+  ])
+  return rows.map((row) => mapDeal(row, docCounts, soCounts))
 }
 
 export type DealSortKey = 'name' | 'value' | 'lastActivityAt' | 'createdAt'
@@ -209,10 +341,70 @@ export async function getDealsPage(query: DealQuery = {}): Promise<DealPage> {
     prisma.deal.count({ where }),
     prisma.deal.findMany({
       where,
-      include: {
-        owner: { select: { name: true } },
+      select: {
+        id: true,
+        name: true,
         company: { select: { name: true } },
+        owner: { select: { name: true } },
         contact: { select: { name: true } },
+        value: true,
+        probability: true,
+        stage: true,
+        expectedClose: true,
+        priority: true,
+        paymentStatus: true,
+        email: true,
+        email2: true,
+        phone: true,
+        phone2: true,
+        source: true,
+        contactPerson: true,
+        designation: true,
+        department: true,
+        city: true,
+        country: true,
+        pinCode: true,
+        cdaStatus: true,
+        samplingStatus: true,
+        grade: true,
+        application: true,
+        applicationOther: true,
+        loaStatus: true,
+        nextFollowUp: true,
+        purposeOfVisit: true,
+        keyDiscussionPoints: true,
+        customerRequirement: true,
+        meetingAt: true,
+        meetingDate: true,
+        meetingMode: true,
+        rndFeedback: true,
+        remark: true,
+        productsDiscussed: true,
+        customProductNames: true,
+        createdAt: true,
+        lastActivityAt: true,
+        segment: true,
+        location: true,
+        competitorDetails: true,
+        specsUrl: true,
+        branch: true,
+        inProcessSubStatus: true,
+        subStatus: true,
+        score: true,
+        notes: true,
+        qtyYr: true,
+        uom: true,
+        pricePerQty: true,
+        projectType: true,
+        customProjectType: true,
+        purposeOfProject: true,
+        customPurpose: true,
+        customApplication: true,
+        competitorName: true,
+        competitorProduct: true,
+        competitorNotes: true,
+        competitorFiles: true,
+        genericName: true,
       },
       orderBy: [{ [SORT_FIELD[sortKey]]: sortDir }, { createdAt: 'desc' }],
       skip: (page - 1) * pageSize,
@@ -220,8 +412,14 @@ export async function getDealsPage(query: DealQuery = {}): Promise<DealPage> {
     }),
   ])
 
+  const dealIds = rows.map((r) => r.id)
+  const [docCounts, soCounts] = await Promise.all([
+    getDealDocumentCounts(dealIds, session.user.organizationId),
+    getSalesOrderCounts(dealIds, session.user.organizationId),
+  ])
+
   return {
-    deals: rows.map(mapDeal),
+    deals: rows.map((row) => mapDeal(row, docCounts, soCounts)),
     total,
     page,
     pageSize,
@@ -400,4 +598,50 @@ export async function getDealById(id: string): Promise<DealDetail | null> {
     customPurpose: row.customPurpose ?? null,
     customApplication: row.customApplication ?? null,
   }
+}
+
+export interface PipelineStageSummary {
+  stage: DealStage
+  label: string
+  color: string
+  probability: number
+  isFunnel: boolean
+  count: number
+  value: number
+}
+
+/**
+ * Returns pipeline summary with deal counts and total value per stage,
+ * scoped to the current user's organization and permissions.
+ */
+export async function getPipelineSummary(): Promise<PipelineStageSummary[]> {
+  const session = await requireApiSession()
+  const where: Prisma.DealWhereInput = {
+    organizationId: session.user.organizationId,
+    ...scopeWhere(session.user),
+  }
+
+  const grouped = await prisma.deal.groupBy({
+    by: ['stage'],
+    where,
+    _count: { _all: true },
+    _sum: { value: true },
+  })
+
+  const countsByStage = new Map(
+    grouped.map((g) => [g.stage, { count: g._count._all, value: Number(g._sum.value ?? 0) }]),
+  )
+
+  return DEAL_PIPELINE_STAGES.map((s) => {
+    const { count = 0, value = 0 } = countsByStage.get(s.id) ?? {}
+    return {
+      stage: s.id,
+      label: s.label,
+      color: s.color,
+      probability: s.probability,
+      isFunnel: s.isFunnel,
+      count,
+      value,
+    }
+  })
 }

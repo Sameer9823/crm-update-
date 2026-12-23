@@ -1,5 +1,7 @@
 'use server'
 
+import { randomInt } from 'crypto'
+
 import { validateCsrf } from '@/lib/csrf'
 
 import { z } from 'zod'
@@ -49,7 +51,7 @@ async function assertPermission(permission: string) {
 function generateTempPassword(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$'
   let pw = ''
-  for (let i = 0; i < 12; i++) pw += chars[Math.floor(Math.random() * chars.length)]
+  for (let i = 0; i < 12; i++) pw += chars[randomInt(0, chars.length)]
   return pw
 }
 
@@ -161,6 +163,12 @@ export async function updateUserAction(id: string, _prev: UserFormState, formDat
       status: data.status,
     },
   })
+
+  // Revoke all sessions when the user is no longer ACTIVE so they cannot
+  // continue operating under a deactivated/suspended/invited account.
+  if (data.status !== 'ACTIVE') {
+    await prisma.session.deleteMany({ where: { userId: id } })
+  }
 
   await prisma.userRole.deleteMany({ where: { userId: id } })
   await prisma.userRole.create({ data: { userId: id, roleId: role.id } })

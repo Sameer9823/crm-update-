@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Search, ArrowUpDown, ChevronLeft, ChevronRight, Trash2, X, MapPin } from 'lucide-react'
+import { Search, ArrowUpDown, ChevronLeft, ChevronRight, Trash2, X, MapPin, FileText, FileCode } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,15 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { SavedViewsMenu } from '@/components/crm/saved-views-menu'
 import { MailLink } from '@/components/ui/mail-link'
 import { DEAL_PIPELINE_STAGES, getStageLabel } from '@/lib/deal-pipeline'
+import { DealRowActions } from '@/components/crm/deal-row-actions'
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@/components/ui/table'
 
 const STAGE_VARIANT: Record<DealStage, BadgeVariant> = {
   NEW: 'info',
@@ -26,6 +35,7 @@ const STAGE_VARIANT: Record<DealStage, BadgeVariant> = {
   APPROVED: 'info',
   WON: 'success',
   LOST: 'danger',
+  REJECTED: 'danger',
 }
 
 /**
@@ -171,224 +181,125 @@ export function DealsTable({
         />
       )}
 
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-[var(--color-text-muted)] text-xs uppercase tracking-wide border-b border-[var(--color-border)]">
-              <th className="w-10 px-4 py-3">
+      <Table>
+        <TableHeader>
+          <TableRow className="border-b border-[var(--color-border)]">
+            <TableHead className="w-10 px-4">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={toggleAll}
+                className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] accent-[var(--color-primary)]"
+                aria-label="Select all deals on this page"
+              />
+            </TableHead>
+            <TableHead className="w-12 px-4 text-center font-mono">SR</TableHead>
+            <SortableHeader label="Deal" sortKey="name" activeKey={sortKey} dir={sortDir} onClick={toggleSort} />
+            <TableHead className="px-4">Company</TableHead>
+            <TableHead className="px-4">Generic Name</TableHead>
+            <TableHead className="px-4">Location</TableHead>
+            <TableHead className="px-4">Products</TableHead>
+            <TableHead className="px-4">Source</TableHead>
+            <SortableHeader label="Stage" sortKey="value" activeKey={sortKey} dir={sortDir} onClick={toggleSort} />
+            <SortableHeader
+              label="Last Activity"
+              sortKey="lastActivityAt"
+              activeKey={sortKey}
+              dir={sortDir}
+              onClick={toggleSort}
+            />
+            <TableHead className="px-4">Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {deals.map((deal: Deal, index: number) => (
+            <TableRow
+              key={deal.id}
+              className={`hover:bg-[var(--color-bg-hover)] transition-colors ${
+                selected.has(deal.id) ? 'bg-[var(--color-primary)]/[0.06]' : ''
+              }`}
+            >
+              <TableCell className="px-4">
                 <input
                   type="checkbox"
-                  checked={allSelected}
-                  onChange={toggleAll}
+                  checked={selected.has(deal.id)}
+                  onChange={() => toggleRow(deal.id)}
                   className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] accent-[var(--color-primary)]"
-                  aria-label="Select all deals on this page"
+                  aria-label={`Select ${deal.name}`}
                 />
-              </th>
-              <SortableHeader label="Deal" sortKey="name" activeKey={sortKey} dir={sortDir} onClick={toggleSort} />
-              <th className="px-4 py-3 font-medium">Contact</th>
-              <th className="px-4 py-3 font-medium">Company</th>
-              <th className="px-4 py-3 font-medium">City / Country / Pin</th>
-              <th className="px-4 py-3 font-medium">Products</th>
-              <th className="px-4 py-3 font-medium">Purpose of Visit</th>
-              <th className="px-4 py-3 font-medium">Meeting At</th>
-              <th className="px-4 py-3 font-medium">Meeting Mode</th>
-              <th className="px-4 py-3 font-medium">Key Discussion</th>
-              <th className="px-4 py-3 font-medium">Customer Requirement</th>
-              <th className="px-4 py-3 font-medium">Grade</th>
-              <th className="px-4 py-3 font-medium">Application</th>
-              <th className="px-4 py-3 font-medium">CDA</th>
-              <th className="px-4 py-3 font-medium">Sampling</th>
-              <th className="px-4 py-3 font-medium">R&D Feedback</th>
-              <th className="px-4 py-3 font-medium">LOA Status</th>
-              <th className="px-4 py-3 font-medium">Remark</th>
-              <th className="px-4 py-3 font-medium">Next follow-up</th>
-              <th className="px-4 py-3 font-medium">Source</th>
-              <th className="px-4 py-3 font-medium">Owner</th>
-              <SortableHeader label="Stage" sortKey="value" activeKey={sortKey} dir={sortDir} onClick={toggleSort} />
-              <SortableHeader
-                label="Last Activity"
-                sortKey="lastActivityAt"
-                activeKey={sortKey}
-                dir={sortDir}
-                onClick={toggleSort}
-              />
-              <th className="px-4 py-3 font-medium">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {deals.map((deal: Deal) => (
-              <tr
-                key={deal.id}
-                className={`border-b border-[var(--color-border)] hover:bg-[var(--color-bg-hover)] transition-colors ${
-                  selected.has(deal.id) ? 'bg-[var(--color-primary)]/[0.06]' : ''
-                }`}
-              >
-                <td className="px-4 py-3">
-                  <input
-                    type="checkbox"
-                    checked={selected.has(deal.id)}
-                    onChange={() => toggleRow(deal.id)}
-                    className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] accent-[var(--color-primary)]"
-                    aria-label={`Select ${deal.name}`}
-                  />
-                </td>
-                <td className="px-4 py-3">
-                  <Link href={`/deals/${deal.id}`} className="font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] transition-colors">
-                    {deal.name}
-                  </Link>
-                  <MailLink
-                    email={deal.email}
-                    className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors break-all"
-                  />
-                </td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[12rem]">{deal.contactPerson ?? '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.company === '—' ? '—' : deal.company}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[14rem]">
-                  {deal.city ? [deal.city, deal.country, deal.pinCode].filter(Boolean).join(', ') : '—'}
-                </td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[14rem]">
-                  {deal.productsDiscussed?.slice(0, 2).join(', ') || '—'}
-                  {deal.customProductNames && deal.customProductNames.length > 0 && (
-                    <span className="ml-1 text-[var(--color-warning)]"> ({deal.customProductNames.slice(0, 2).join(', ')})</span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.purposeOfVisit || '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[12rem]">{deal.meetingDate || '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[10rem]">{deal.meetingMode || '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.keyDiscussion || '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.requirement || '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[10rem]">{deal.grade || '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.application === 'Other' ? `Other: ${deal.applicationOther}` : (deal.application || '—')}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)]">{deal.cdaStatus ?? '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)]">{deal.samplingStatus ?? '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)]">{deal.rdFeedback ?? '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)]">{deal.loaStatus ?? '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.remark ?? '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)]">{deal.nextFollowUp || '—'}</td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)]">{deal.source}</td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <div className="h-6 w-6 rounded-full bg-[var(--color-primary)]/25 flex items-center justify-center text-[10px] font-medium text-[var(--color-primary)]">
-                      {deal.ownerInitials}
-                    </div>
-                    <span className="text-[var(--color-text-main)]">{deal.owner}</span>
-                  </div>
-                </td>
-                <td className="px-4 py-3">
-                  <Badge variant={STAGE_VARIANT[deal.stage]}>{getStageLabel(deal.stage)}</Badge>
-                </td>
-                <td className="px-4 py-3 text-[var(--color-text-muted)]">{deal.lastActivityAt || '—'}</td>
-                <td className="px-4 py-3">
-                  {canCreate && (
-                    <Button asChild variant="outline" size="sm" className="h-7 gap-1 border-[var(--color-border)] text-xs">
-                      <Link href={`/field-sales/new?deal=${deal.id}`}>
-                        <MapPin className="h-3 w-3" /> Field visit
-                      </Link>
-                    </Button>
-                  )}
-                </td>
-              </tr>
-            ))}
-            {deals.length === 0 && (
-              <tr>
-                <td colSpan={24} className="px-4 py-10 text-center">
-                  {hasActiveFilters ? (
-                    <span className="text-[var(--color-text-muted)]">No deals match your filters.</span>
-                  ) : (
-                    <span className="flex flex-col items-center gap-3">
-                      <span className="text-[var(--color-text-muted)]">No deals yet.</span>
-                      <Link
-                        href="/deals/new"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
-                      >
-                        Create your first deal
-                      </Link>
-                    </span>
-                  )}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Mobile card view */}
-      <div className="md:hidden divide-y divide-[var(--color-border)]">
-        {deals.map((deal: Deal) => (
-          <div key={deal.id} className="p-4 space-y-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <Link href={`/deals/${deal.id}`} className="text-sm font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] truncate">
-                {deal.name}
-              </Link>
-              <Badge variant={STAGE_VARIANT[deal.stage]}>{getStageLabel(deal.stage)}</Badge>
-            </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
-              <span className="text-[var(--color-text-muted)]">Contact</span><span className="text-[var(--color-text-main)] truncate text-right">{deal.contactPerson || deal.company || '—'}</span>
-              <span className="text-[var(--color-text-muted)]">City / Country / Pin</span><span className="text-[var(--color-text-muted)] truncate text-right">
+              </TableCell>
+              <TableCell className="px-4 text-center font-mono text-xs text-[var(--color-text-muted)]">
+                {rangeStart + index}
+              </TableCell>
+              <TableCell className="px-4">
+                <Link href={`/deals/${deal.id}`} className="font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] transition-colors text-sm">
+                  {deal.name}
+                </Link>
+              </TableCell>
+              <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.company === '—' ? '—' : deal.company}</TableCell>
+              <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.genericName ?? '—'}</TableCell>
+              <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">
                 {deal.city ? [deal.city, deal.country, deal.pinCode].filter(Boolean).join(', ') : '—'}
-              </span>
-              <span className="text-[var(--color-text-muted)]">Products</span><span className="text-[var(--color-text-muted)] truncate text-right">
+              </TableCell>
+              <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">
                 {deal.productsDiscussed?.slice(0, 2).join(', ') || '—'}
                 {deal.customProductNames && deal.customProductNames.length > 0 && (
                   <span className="ml-1 text-[var(--color-warning)]"> ({deal.customProductNames.slice(0, 2).join(', ')})</span>
                 )}
-              </span>
-              <span className="text-[var(--color-text-muted)]">Purpose of Visit</span><span className="text-[var(--color-text-muted)] truncate text-right">{deal.purposeOfVisit || '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Meeting At</span><span className="text-[var(--color-text-muted)] truncate text-right">{deal.meetingDate || '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Meeting Mode</span><span className="text-[var(--color-text-muted)] truncate text-right">{deal.meetingMode || '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Key Discussion</span><span className="text-[var(--color-text-muted)] truncate text-right">{deal.keyDiscussion || '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Customer Requirement</span><span className="text-[var(--color-text-muted)] truncate text-right">{deal.requirement || '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Grade</span><span className="text-[var(--color-text-muted)] truncate text-right">{deal.grade || '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Application</span><span className="text-[var(--color-text-muted)] truncate text-right">{deal.application === 'Other' ? `Other: ${deal.applicationOther}` : (deal.application || '—')}</span>
-              <span className="text-[var(--color-text-muted)]">CDA</span><span className="text-[var(--color-text-muted)] text-right">{deal.cdaStatus ?? '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Sampling</span><span className="text-[var(--color-text-muted)] text-right">{deal.samplingStatus ?? '—'}</span>
-              <span className="text-[var(--color-text-muted)]">R&D Feedback</span><span className="text-[var(--color-text-muted)] text-right">{deal.rdFeedback ?? '—'}</span>
-              <span className="text-[var(--color-text-muted)]">LOA Status</span><span className="text-[var(--color-text-muted)] text-right">{deal.loaStatus ?? '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Remark</span><span className="text-[var(--color-text-muted)] truncate text-right">{deal.remark ?? '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Next follow-up</span><span className="text-[var(--color-text-muted)] text-right">{deal.nextFollowUp || '—'}</span>
-              <span className="text-[var(--color-text-muted)]">Source</span><span className="text-[var(--color-text-muted)] text-right">{deal.source}</span>
-              <span className="text-[var(--color-text-muted)]">Owner</span><span className="text-[var(--color-text-main)] truncate text-right">{deal.owner}</span>
-              <span className="text-[var(--color-text-muted)]">Last activity</span><span className="text-[var(--color-text-muted)] text-right">{deal.lastActivityAt || '—'}</span>
-            </div>
-            <div className="flex items-center gap-2 pt-1">
-              <input
-                type="checkbox"
-                checked={selected.has(deal.id)}
-                onChange={() => toggleRow(deal.id)}
-                className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] accent-[var(--color-primary)]"
-                aria-label={`Select ${deal.name}`}
-              />
-              <span className="text-xs text-[var(--color-text-muted)]">Select</span>
-              <MailLink email={deal.email} className="text-xs text-[var(--color-text-muted)] truncate ml-auto hover:text-[var(--color-text-main)] transition-colors" />
-              {canCreate && (
-                <Link
-                  href={`/field-sales/new?deal=${deal.id}`}
-                  className="inline-flex items-center gap-1 rounded-md bg-[var(--color-primary)]/10 px-2 py-1 text-xs text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20"
-                >
-                  <MapPin className="h-3 w-3" /> Field visit
-                </Link>
-              )}
-            </div>
-          </div>
-        ))}
-        {deals.length === 0 && (
-          <div className="px-4 py-10 text-center">
-            {hasActiveFilters ? (
-              <span className="text-sm text-[var(--color-text-muted)]">No deals match your filters.</span>
-            ) : (
-              <span className="flex flex-col items-center gap-3">
-                <span className="text-sm text-[var(--color-text-muted)]">No deals yet.</span>
-                <Link
-                  href="/deals/new"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
-                >
-                  Create your first deal
-                </Link>
-              </span>
-            )}
-          </div>
-        )}
-      </div>
+              </TableCell>
+              <TableCell className="px-4 text-sm text-[var(--color-text-muted)]">{deal.source}</TableCell>
+              <TableCell className="px-4">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <Badge variant={STAGE_VARIANT[deal.stage]} className="text-[10px] h-5 px-2">{getStageLabel(deal.stage)}</Badge>
+                  {(deal.salesOrderCount ?? 0) > 0 && (
+                    <Badge variant="neutral" className="text-[10px] h-5 px-1.5 gap-0.5">
+                      <FileText className="h-2.5 w-2.5" /> {deal.salesOrderCount}
+                    </Badge>
+                  )}
+                  {(deal.proformaInvoiceCount ?? 0) > 0 && (
+                    <Badge variant="info" className="text-[10px] h-5 px-1.5 gap-0.5">
+                      <FileCode className="h-2.5 w-2.5" /> {deal.proformaInvoiceCount}
+                    </Badge>
+                  )}
+                </div>
+              </TableCell>
+              <TableCell className="px-4 text-sm text-[var(--color-text-muted)]">{deal.lastActivityAt || '—'}</TableCell>
+              <TableCell className="px-4">
+                <DealRowActions
+                  deal={{
+                    id: deal.id,
+                    name: deal.name,
+                    stage: deal.stage,
+                    email: deal.email,
+                  }}
+                  canEdit={canCreate}
+                  canDelete={canCreate}
+                  canReassign={canAssign}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+            {deals.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={11} className="px-4 py-10 text-center">
+                {hasActiveFilters ? (
+                  <span className="text-[var(--color-text-muted)]">No deals match your filters.</span>
+                ) : (
+                  <span className="flex flex-col items-center gap-3">
+                    <span className="text-[var(--color-text-muted)]">No deals yet.</span>
+                    <Link
+                      href="/deals/new"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
+                    >
+                      Create your first deal
+                    </Link>
+                  </span>
+                )}
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
 
       {pageCount > 1 && (
         <div className="flex items-center justify-between gap-3 p-4 border-t border-[var(--color-border)]">

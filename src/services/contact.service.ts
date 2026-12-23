@@ -32,6 +32,7 @@ function mapContact(row: ContactRow): Contact {
     name: row.name,
     company: row.company?.name ?? '—',
     designation: row.designation ?? '—',
+    department: row.department ?? '—',
     email: row.email ?? '',
     email2: row.email2 ?? '',
     phone: row.phone ?? '',
@@ -130,7 +131,7 @@ export async function getContactsPage(query: ContactQuery = {}): Promise<Contact
 }
 
 /** Lightweight list for form <select> pickers (create deal/meeting). Scoped to caller's visibility. */
-export async function getContactOptions(): Promise<{ id: string; name: string; email: string; companyId: string | null }[]> {
+export async function getContactOptions(): Promise<{ id: string; name: string; email: string | null; companyId: string | null }[]> {
   const session = await requireApiSession()
   return prisma.contact.findMany({
     where: { organizationId: session.user.organizationId, ...scopeWhere(session.user) },

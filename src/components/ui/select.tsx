@@ -7,6 +7,8 @@ const SelectContext = React.createContext<{
   value: string
   onValueChange: (value: string) => void
   disabled?: boolean
+  open: boolean
+  onOpenChange: (open: boolean) => void
 } | null>(null)
 
 function useSelectContext() {
@@ -27,16 +29,61 @@ interface SelectProps {
 
 export function Select({ value, onValueChange, defaultValue, disabled, children }: SelectProps) {
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue ?? '')
+  const [open, setOpen] = React.useState(false)
   const controlled = value !== undefined
   const currentValue = controlled ? value : uncontrolledValue
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const contentRef = React.useRef<HTMLDivElement>(null)
+
   const handleChange = (newValue: string) => {
     if (!controlled) setUncontrolledValue(newValue)
     onValueChange?.(newValue)
+    setOpen(false)
   }
 
+  const handleOpenChange = (newOpen: boolean) => {
+    setOpen(newOpen)
+  }
+
+  const handleTriggerClick = () => {
+    if (!disabled) {
+      setOpen((prev) => !prev)
+    }
+  }
+
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        open &&
+        triggerRef.current &&
+        !triggerRef.current.contains(event.target as Node) &&
+        contentRef.current &&
+        !contentRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [open])
+
+  const contextValue = React.useMemo(
+    () => ({
+      value: currentValue,
+      onValueChange: handleChange,
+      disabled,
+      open,
+      onOpenChange: handleOpenChange,
+    }),
+    [currentValue, handleChange, disabled, open, handleOpenChange]
+  )
+
   return (
-    <SelectContext.Provider value={{ value: currentValue, onValueChange: handleChange, disabled }}>
-      <div className="relative">{children}</div>
+    <SelectContext.Provider value={contextValue}>
+      <div className="relative" ref={triggerRef}>
+        {children}
+      </div>
     </SelectContext.Provider>
   )
 }
@@ -47,7 +94,7 @@ interface SelectTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerProps>(
   ({ className, children, disabled, ...props }, ref) => {
-    const { value, disabled: ctxDisabled } = useSelectContext()
+    const { value, disabled: ctxDisabled, open, onOpenChange } = useSelectContext()
     const isDisabled = disabled ?? ctxDisabled
 
     return (
@@ -55,15 +102,21 @@ export const SelectTrigger = React.forwardRef<HTMLButtonElement, SelectTriggerPr
         ref={ref}
         type="button"
         disabled={isDisabled}
+        onClick={(e) => {
+          e.preventDefault()
+          onOpenChange(!open)
+        }}
         className={cn(
           'flex h-10 w-full items-center justify-between rounded-md border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-2 text-sm text-[var(--color-text-main)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] focus:border-[var(--color-border-focus)] transition-colors min-h-[40px]',
           isDisabled && 'opacity-50 cursor-not-allowed',
           className
         )}
+        aria-haspopup="listbox"
+        aria-expanded={open}
         {...props}
       >
         {children ?? value}
-        <svg className="ml-2 h-4 w-4 text-[var(--color-text-muted)]" viewBox="0 0 20 20" fill="currentColor">
+        <svg className={cn('ml-2 h-4 w-4 text-[var(--color-text-muted)] transition-transform', open && 'rotate-180')} viewBox="0 0 20 20" fill="currentColor">
           <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
         </svg>
       </button>
@@ -78,7 +131,7 @@ interface SelectValueProps {
 
 export function SelectValue({ placeholder }: SelectValueProps) {
   const { value } = useSelectContext()
-  return <span className={cn('truncate', !value && 'text-[var(--color-text-muted)]')}>{value || placeholder}</span>
+  return <span className={cn('truncate', value === undefined && 'text-[var(--color-text-muted)]')}>{value !== undefined ? value : placeholder}</span>
 }
 
 interface SelectContentProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -87,6 +140,10 @@ interface SelectContentProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
   ({ className, children, ...props }, ref) => {
+    const { open } = useSelectContext()
+
+    if (!open) return null
+
     return (
       <div
         ref={ref}

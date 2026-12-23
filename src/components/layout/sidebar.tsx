@@ -31,6 +31,10 @@ import {
   ChevronRight,
   UserCog,
   X,
+  Package,
+  FileText,
+  FileCheck,
+  FileCode,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useUIStore } from '@/stores/ui'
@@ -86,6 +90,22 @@ const NAV_GROUPS: NavGroup[] = [
       { name: 'Field Visits', href: '/field-sales', icon: MapPin },
       { name: 'Sales Reports', href: '/reports/sales', icon: BarChart3 },
       { name: 'Product Sales', href: '/reports/sales/by-employee', icon: BarChart3, badge: 'New' },
+      { name: 'Project Specifications', href: '/deals/specifications', icon: FileCode, permission: 'deals.view' },
+    ],
+  },
+  {
+    label: 'Sales Orders',
+    requiresAnyPermission: ['orders.view'],
+    items: [
+      { name: 'Sales Orders', href: '/sales-orders', icon: FileText, permission: 'orders.view' },
+      { name: 'Proforma Invoices', href: '/proforma-invoices', icon: FileCode, permission: 'orders.view' },
+    ],
+  },
+  {
+    label: 'Samples',
+    requiresAnyPermission: ['samples.view'],
+    items: [
+      { name: 'Sample Requests', href: '/samples', icon: Package, permission: 'samples.view' },
     ],
   },
   {
@@ -126,6 +146,8 @@ const NAV_GROUPS: NavGroup[] = [
       { name: 'Integrations', href: '/admin/integrations', icon: Plug, permission: 'organizations.view' },
       { name: 'Departments', href: '/admin/departments', icon: Building2, permission: 'organizations.view' },
       { name: 'Teams', href: '/admin/teams', icon: Users, permission: 'organizations.view' },
+      { name: 'Billing Branches', href: '/admin/billing-branches', icon: FileText, permission: 'organizations.update' },
+      { name: 'Terms Templates', href: '/admin/terms-templates', icon: FileCheck, permission: 'organizations.update' },
       { name: 'Activity Logs', href: '/admin/activity', icon: History, permission: 'audit_logs.view' },
       { name: 'System Settings', href: '/admin/settings', icon: Settings, permission: 'settings.manage' },
     ],

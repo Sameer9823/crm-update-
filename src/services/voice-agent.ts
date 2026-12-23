@@ -6,6 +6,7 @@ import { openai, createClient, defineAgent, runAgent as sdkRunAgent } from 'sama
 import type { RunResult, ToolDefinition } from 'samai-sdk'
 import type { Session } from '@/lib/auth'
 import type { Prisma } from '@/generated/prisma'
+import { CLOSED_STAGES } from '@/lib/deal-pipeline'
 
 export type VoiceScope = 'me' | 'team' | 'org'
 
@@ -157,7 +158,7 @@ export async function getCrmSummaryData(
       where: {
         organizationId: orgId,
         ...filters.ownerFilter,
-        stage: { notIn: ['WON', 'LOST'] },
+        stage: { notIn: [...CLOSED_STAGES] },
       },
       _count: { _all: true },
       _sum: { value: true },
@@ -166,7 +167,7 @@ export async function getCrmSummaryData(
       where: {
         organizationId: orgId,
         ...filters.ownerFilter,
-        status: { notIn: ['WON', 'LOST'] },
+        status: { notIn: ['WON', 'LOST', 'REJECTED'] },
       },
     }),
     prisma.followUp.findMany({
@@ -182,14 +183,14 @@ export async function getCrmSummaryData(
     }),
   ])
 
-  const pipelineValue = pipelineByStage.reduce((sum, row) => sum + Number(row._sum.value ?? 0), 0)
-  const totalOpenDeals = pipelineByStage.reduce((sum, row) => sum + row._count._all, 0)
+  const pipelineValue = pipelineByStage.reduce((sum, row) => sum + Number(row._sum?.value ?? 0), 0)
+  const totalOpenDeals = pipelineByStage.reduce((sum, row) => sum + (row._count?._all ?? 0), 0)
 
   return JSON.stringify({
     pipeline: {
       totalValue: pipelineValue,
       totalOpenDeals,
-      byStage: pipelineByStage.map((row) => ({ stage: row.stage, count: row._count._all, value: Number(row._sum.value ?? 0) })),
+      byStage: pipelineByStage.map((row) => ({ stage: row.stage, count: row._count?._all ?? 0, value: Number(row._sum?.value ?? 0) })),
     },
     openLeads: openLeadsCount,
     overdueFollowUps: overdueFollowUps.map((f) => ({
@@ -980,7 +981,7 @@ export function getReportSummaryTool(): ToolDefinition {
           by: ['stage'],
           where: {
             organizationId: orgId,
-        stage: { notIn: ['WON', 'LOST'] },
+            stage: { notIn: [...CLOSED_STAGES] },
           },
           _count: { _all: true },
           _sum: { value: true },
@@ -1000,10 +1001,10 @@ export function getReportSummaryTool(): ToolDefinition {
         }),
       ])
 
-      const totalPipeline = pipelineValue.reduce((sum, r) => sum + Number(r._sum.value ?? 0), 0)
-      const totalOpenDeals = pipelineValue.reduce((sum, r) => sum + r._count._all, 0)
-      const totalDeals = conversionStats.reduce((sum, r) => sum + r._count._all, 0)
-      const wonDeals = conversionStats.find((r) => r.stage === 'WON')?._count._all ?? 0
+      const totalPipeline = pipelineValue.reduce((sum, r) => sum + Number(r._sum?.value ?? 0), 0)
+      const totalOpenDeals = pipelineValue.reduce((sum, r) => sum + (r._count?._all ?? 0), 0)
+      const totalDeals = conversionStats.reduce((sum, r) => sum + (r._count?._all ?? 0), 0)
+      const wonDeals = conversionStats.find((r) => r.stage === 'WON')?._count?._all ?? 0
       const conversionRate = totalDeals > 0 ? ((wonDeals / totalDeals) * 100).toFixed(1) : '0'
 
       return JSON.stringify({
@@ -1017,7 +1018,7 @@ export function getReportSummaryTool(): ToolDefinition {
           pipeline: {
             totalValue: totalPipeline,
             totalOpenDeals,
-            byStage: pipelineValue.map((r) => ({ stage: r.stage, count: r._count._all, value: Number(r._sum.value ?? 0) })),
+            byStage: pipelineValue.map((r) => ({ stage: r.stage, count: r._count?._all ?? 0, value: Number(r._sum?.value ?? 0) })),
           },
           activity: {
             lastWeek: activityCount,
