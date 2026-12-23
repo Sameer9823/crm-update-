@@ -145,7 +145,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     wonDealsThisMonth,
   ] = await Promise.all([
     safe(prisma.deal.count({ where: { organizationId } }), 0),
-    safe(prisma.deal.count({ where: { organizationId, stage: { notIn: CLOSED_STAGES } } }), 0),
+    safe(prisma.deal.count({ where: { organizationId, stage: { notIn: [...CLOSED_STAGES] } } }), 0),
     safe(prisma.fieldVisit.count({ where: { organizationId, scheduledAt: { gte: today, lt: tomorrow } } }), 0),
     safe(prisma.followUp.count({ where: { organizationId, status: { in: ['PENDING', 'OVERDUE'] }, dueDate: { lt: tomorrow } } }), 0),
     safe(prisma.deal.aggregate({ where: { organizationId, stage: 'WON', closedAt: { gte: monthStart } }, _sum: { value: true } }), { _sum: { value: null } } as unknown as Awaited<ReturnType<typeof prisma.deal.aggregate>>),
@@ -163,7 +163,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     quotesWaitingApprovalForApproverCount,
   ] = await Promise.all([
     // Open projects (deals in open stages) - scoped
-    safe(prisma.deal.count({ where: { ...dealScopeWhere, stage: { in: OPEN_STAGES } } }), 0),
+    safe(prisma.deal.count({ where: { ...dealScopeWhere, stage: { in: [...OPEN_STAGES] } } }), 0),
     // Samples waiting for dispatch (status REQUESTED) - sample team sees all, sales user sees own
     safe(prisma.sampleRequest.count({ where: { organizationId, status: 'REQUESTED', ...(isSampleTeam || isAdmin || isManager ? {} : { createdById: userId }) } }), 0),
     // Samples dispatched but not reached for more than 7 days - scoped
@@ -335,7 +335,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     await Promise.all([
       prisma.deal.count({ where: { organizationId, stage: { in: ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY'] } } }).catch(() => 0),
       prisma.deal.count({ where: { organizationId, stage: 'APPROVED', updatedAt: { lt: daysAgo(15) } } }).catch(() => 0),
-      prisma.deal.findFirst({ where: { organizationId, stage: { notIn: CLOSED_STAGES } }, orderBy: { value: 'desc' }, include: { company: { select: { name: true } } } }).catch(() => null),
+      prisma.deal.findFirst({ where: { organizationId, stage: { notIn: [...CLOSED_STAGES] } }, orderBy: { value: 'desc' }, include: { company: { select: { name: true } } } }).catch(() => null),
       prisma.followUp.count({ where: { organizationId, status: 'PENDING', dueDate: { gte: today, lt: tomorrow } } }).catch(() => 0),
     ])
 

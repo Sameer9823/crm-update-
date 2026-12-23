@@ -1,9 +1,8 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
-import { getLatestActionMap } from './file.service'
 
-export type SearchResultType = 'company' | 'contact' | 'deal' | 'file'
+export type SearchResultType = 'company' | 'contact' | 'deal'
 
 export interface SearchResult {
   type: SearchResultType
@@ -30,7 +29,7 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
   const organizationId = session.user.organizationId
   const contains = { contains: q, mode: 'insensitive' as const }
 
-  const [companies, contacts, deals, files] = await Promise.all([
+  const [companies, contacts, deals] = await Promise.all([
     prisma.company.findMany({
       where: { organizationId, OR: [{ name: contains }, { industry: contains }] },
       select: { id: true, name: true, industry: true },
@@ -59,22 +58,7 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
       select: { id: true, name: true, stage: true, value: true },
       take: RESULTS_PER_TYPE,
     }),
-    prisma.file.findMany({
-      where: { organizationId, originalName: contains },
-      select: { id: true, originalName: true, folderId: true },
-      // Over-fetch slightly since trashed files get filtered out below.
-      take: RESULTS_PER_TYPE * 2,
-    }),
   ])
-
-  // File trash state isn't a column (see file.service.ts) — it's derived
-  // from the most recent TRASHED/RESTORED activity log entry, so exclude
-  // trashed files the same way the rest of the app does.
-  const trashMap = await getLatestActionMap(
-    files.map((f) => f.id),
-    ['TRASHED', 'RESTORED']
-  )
-  const activeFiles = files.filter((f) => trashMap.get(f.id) !== 'TRASHED').slice(0, RESULTS_PER_TYPE)
 
   const results: SearchResult[] = [
     ...companies.map((c) => ({
@@ -97,13 +81,6 @@ export async function globalSearch(query: string): Promise<SearchResult[]> {
       title: d.name,
       subtitle: `Deal · ${d.stage.replace('_', ' ')} · ₹${Number(d.value).toLocaleString('en-IN')}`,
       href: `/deals/${d.id}`,
-    })),
-    ...activeFiles.map((f) => ({
-      type: 'file' as const,
-      id: f.id,
-      title: f.originalName,
-      subtitle: 'File',
-      href: f.folderId ? `/files/my-files?folder=${f.folderId}` : '/files/my-files',
     })),
   ]
 

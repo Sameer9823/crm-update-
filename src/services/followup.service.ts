@@ -135,7 +135,7 @@ export async function getFollowUpLinkOptions(): Promise<{
     prisma.company.findMany({ where: { organizationId }, select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 200 }),
     prisma.contact.findMany({ where: { organizationId }, select: { id: true, name: true, companyId: true }, orderBy: { name: 'asc' }, take: 200 }),
     prisma.deal.findMany({
-      where: { organizationId, stage: { notIn: CLOSED_STAGES } },
+      where: { organizationId, stage: { notIn: [...CLOSED_STAGES] } },
       select: { id: true, name: true, contactId: true, companyId: true },
       orderBy: { name: 'asc' },
       take: 200,

@@ -542,7 +542,13 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
   return { success: true }
 }
 
-export async function updateDealStageAction(dealId: string, stage: (typeof STAGES)[number], lostReason?: string, rejectedReason?: string): Promise<void> {
+export interface UpdateDealStageResult {
+  success: boolean
+  error?: string
+  suggestIntroMail?: boolean
+}
+
+export async function updateDealStageAction(dealId: string, stage: (typeof STAGES)[number], lostReason?: string, rejectedReason?: string): Promise<UpdateDealStageResult> {
   await validateCsrf()
   const session = await assertPermission(PERMISSIONS['deals.update'].name)
 
@@ -561,7 +567,7 @@ export async function updateDealStageAction(dealId: string, stage: (typeof STAGE
     },
   })
 
-  if (!deal || deal.stage === stage) return
+  if (!deal || deal.stage === stage) return { success: true }
 
   const reason = stage === 'LOST' ? lostReason : stage === 'REJECTED' ? rejectedReason : null
 
@@ -573,17 +579,24 @@ export async function updateDealStageAction(dealId: string, stage: (typeof STAGE
   })
 
   if (!result.success) {
-    return
+    return { success: false, error: result.error ?? 'Could not change stage.' }
   }
 
-  // Send introduction email when deal moves to INTRODUCTION stage
+  let suggestIntroMail = false
   if (stage === 'INTRODUCTION') {
-    await sendIntroductionEmail(dealId, session.user.organizationId)
+    const existingIntroEmail = await prisma.dealEmail.findFirst({
+      where: { dealId, type: 'INTRODUCTION', organizationId: session.user.organizationId },
+      select: { id: true },
+    })
+    if (!existingIntroEmail) {
+      suggestIntroMail = true
+    }
   }
 
   revalidatePath('/deals')
   revalidatePath(`/deals/${dealId}`)
   revalidatePath('/dashboard')
+  return { success: true, suggestIntroMail }
 }
 
 const changeDealStageSchema = z.object({
@@ -595,7 +608,7 @@ const changeDealStageSchema = z.object({
 
 export async function changeDealStageAction(
   input: { dealId: string; stage: (typeof STAGES)[number]; subStatus?: string; reason?: string },
-): Promise<{ success: boolean; error?: string }> {
+): Promise<UpdateDealStageResult> {
   try {
     await validateCsrf()
     const session = await requireApiSession()
@@ -639,14 +652,21 @@ export async function changeDealStageAction(
       return { success: false, error: result.error ?? 'Could not change stage.' }
     }
 
+    let suggestIntroMail = false
     if (stage === 'INTRODUCTION') {
-      await sendIntroductionEmail(dealId, session.user.organizationId)
+      const existingIntroEmail = await prisma.dealEmail.findFirst({
+        where: { dealId, type: 'INTRODUCTION', organizationId: session.user.organizationId },
+        select: { id: true },
+      })
+      if (!existingIntroEmail) {
+        suggestIntroMail = true
+      }
     }
 
     revalidatePath('/deals')
     revalidatePath(`/deals/${dealId}`)
     revalidatePath('/dashboard')
-    return { success: true }
+    return { success: true, suggestIntroMail }
   } catch {
     return { success: false, error: 'Something went wrong. Please try again.' }
   }
@@ -1217,90 +1237,3 @@ export async function getDealLineItemOptions(): Promise<DealProductOption[]> {
   }))
 }
 
-async function sendIntroductionEmail(dealId: string, organizationId: string) {
-  try {
-    const deal = await prisma.deal.findFirst({
-      where: { id: dealId, organizationId },
-      include: {
-        company: { select: { name: true, website: true, phone: true, email: true } },
-        contact: { select: { name: true, email: true } },
-        owner: { select: { name: true, email: true } },
-        lineItems: { include: { product: { select: { name: true, variant: true } } } },
-      },
-    })
-
-    if (!deal || !deal.contact?.email) {
-      console.warn('[IntroductionEmail] No contact email found for deal', dealId)
-      return
-    }
-
-    const organization = await prisma.organization.findUnique({ where: { id: organizationId } })
-    const organizationName = organization?.name ?? 'Kawman ExAct'
-
-    const salesperson = deal.owner
-    const salespersonName = salesperson?.name ?? 'Sales Team'
-    const salespersonEmail = salesperson?.email ?? 'sales@kawmanexact.com'
-
-    const company = deal.company
-    const companyName = company?.name ?? 'Our Company'
-    const companyWebsite = company?.website
-    const companyPhone = company?.phone
-
-    const products = deal.lineItems.map(li => {
-      const productName = li.product?.name ?? 'Unknown Product'
-      const variant = li.product?.variant
-      return variant ? `${productName} (${variant})` : productName
-    })
-
-    // Simple inline email template
-    const productListHtml = (products.length > 0 ? products : ['Products to be discussed'])
-      .map(p => `<li style="margin: 8px 0;">${p}</li>`).join('')
-    const productListText = (products.length > 0 ? products : ['Products to be discussed'])
-      .map(p => `• ${p}`).join('\n')
-
-    const html = `
-      <p>Dear ${deal.contact.name ?? 'Valued Customer'},</p>
-      <p>We are excited to introduce our products that match your requirements. Please find the product details below.</p>
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 24px 0;">
-        <p style="margin: 0 0 12px; font-size: 16px;"><strong>Products of Interest:</strong></p>
-        <ul style="margin: 0 0 16px; padding-left: 20px;">
-          ${productListHtml}
-        </ul>
-        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Company:</strong> ${companyName}</p>
-        <p style="margin: 0; font-size: 14px;"><strong>Contact:</strong> ${salespersonName} (${salespersonEmail})</p>
-      </div>
-      <p>We would welcome the opportunity to discuss how our products can meet your requirements. Please feel free to reach out with any questions.</p>
-      <p>Best regards,<br>${organizationName}</p>
-    `
-    const text = `Dear ${deal.contact.name ?? 'Valued Customer'},
-
-We are excited to introduce our products that match your requirements. Please find the product details below.
-
-Products of Interest:
-${productListText}
-
-Company: ${companyName}
-Contact: ${salespersonName} (${salespersonEmail})
-
-We would welcome the opportunity to discuss how our products can meet your requirements. Please feel free to reach out with any questions.
-
-Best regards,
-${organizationName}`
-
-    // Send from deal owner, to client, CC internal team
-    const ccEmails = ['sales@kawmanexact.com', 'marketing@kawmanexact.com']
-
-    await sendEmail({
-      from: salespersonEmail,
-      to: deal.contact.email,
-      cc: ccEmails.join(','),
-      subject: `Product Introduction - ${deal.name} from ${organizationName}`,
-      html,
-      text,
-    })
-
-    console.log('[IntroductionEmail] Sent introduction email for deal', dealId)
-  } catch (err) {
-    console.error('[IntroductionEmail] Failed to send introduction email:', err)
-  }
-}

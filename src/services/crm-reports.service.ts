@@ -77,7 +77,7 @@ export async function getCrmDashboardData(): Promise<CrmDashboardData> {
     prisma.deal.count({ where: { organizationId } }),
     prisma.company.count({ where: { organizationId } }),
     prisma.contact.count({ where: { organizationId } }),
-    prisma.deal.count({ where: { organizationId, stage: { notIn: CLOSED_STAGES } } }),
+    prisma.deal.count({ where: { organizationId, stage: { notIn: [...CLOSED_STAGES] } } }),
     prisma.deal.groupBy({ by: ['stage'], where: { organizationId }, _count: { _all: true }, _sum: { value: true } }),
     prisma.deal.groupBy({ by: ['source'], where: { organizationId }, _count: { _all: true } }),
     prisma.deal.count({ where: { organizationId, stage: 'WON' } }),
@@ -93,7 +93,7 @@ export async function getCrmDashboardData(): Promise<CrmDashboardData> {
       take: 200,
     }),
     prisma.deal.findMany({
-      where: { organizationId, stage: { notIn: CLOSED_STAGES } },
+      where: { organizationId, stage: { notIn: [...CLOSED_STAGES] } },
       orderBy: { value: 'desc' },
       take: 5,
       select: { id: true, name: true, value: true, stage: true, company: { select: { name: true } } },

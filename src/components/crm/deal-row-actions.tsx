@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Eye, Edit, Mail, Plus, ArrowRight, UserPlus, Trash2, MoreHorizontal, Package, Badge } from 'lucide-react'
+import { Eye, Edit, Mail, Plus, ArrowRight, UserPlus, Trash2, MoreHorizontal, Package, Badge, FileText, FileCode } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -25,6 +25,8 @@ interface DealRowActionsProps {
     email?: string
     ownerId?: string
     sampleRequestCount?: number
+    documentCount?: number
+    specificationCount?: number
   }
   canEdit?: boolean
   canDelete?: boolean
@@ -102,6 +104,28 @@ export function DealRowActions({
         <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/activities/new`)} className="flex items-center gap-2 w-full">
           <Plus className="h-4 w-4" />
           Add Activity
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/introduction`)} className="flex items-center gap-2 w-full">
+          <Mail className="h-4 w-4" />
+          {deal.stage === 'NEW' || deal.stage === 'INTRODUCTION' ? 'Introduction Mail' : 'Send Mail'}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/documents?kind=DOCUMENT`)} className="flex items-center gap-2 w-full">
+          <FileText className="h-4 w-4" />
+          Documents
+          {(deal.documentCount ?? 0) > 0 && (
+            <Badge className="ml-auto h-5 w-5 rounded-full text-[10px] flex items-center justify-center bg-[var(--color-primary)] text-white">
+              {deal.documentCount}
+            </Badge>
+          )}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/documents?kind=SPECIFICATION`)} className="flex items-center gap-2 w-full">
+          <FileCode className="h-4 w-4" />
+          Specifications
+          {(deal.specificationCount ?? 0) > 0 && (
+            <Badge className="ml-auto h-5 w-5 rounded-full text-[10px] flex items-center justify-center bg-[var(--color-primary)] text-white">
+              {deal.specificationCount}
+            </Badge>
+          )}
         </DropdownMenuItem>
         {!isClosedStage && (
           <>

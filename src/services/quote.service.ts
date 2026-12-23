@@ -837,7 +837,17 @@ export async function getQuotationsForDeal(dealId: string, actor: ChangeDealStag
     },
     include: { items: true },
     orderBy: { createdAt: 'desc' },
-  }) as Promise<QuotationWithRelations[]>
+  })
+}
+
+export async function getQuotationById(id: string): Promise<QuotationWithRelations | null> {
+  return prisma.quotation.findUnique({
+    where: { id },
+    include: {
+      items: true,
+      deal: { select: { id: true, name: true, stage: true, value: true } },
+    },
+  })
 }
 
 export function getQuotationNumberDisplay(seq: number): string {

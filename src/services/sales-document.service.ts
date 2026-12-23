@@ -6,7 +6,7 @@ import { changeDealStage, type ChangeDealStageActor } from '@/services/deal-stag
 import { createNotification } from '@/services/notification.service'
 import { logAudit } from '@/lib/audit-log'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
-import { toMoney, type Money } from '@/lib/sales-money'
+import { toMoney } from '@/lib/sales-money'
 import type { Prisma } from '@/generated/prisma'
 import { generateDocumentPDF, type PDFDocumentData, type PDFItem } from '@/lib/pdf-builder'
 
@@ -128,8 +128,8 @@ async function assertPermission(permission: string) {
   return session
 }
 
-function getRecordScopeFilter(user: { roles?: string[]; departmentId?: string | null; id: string }): Prisma.DealWhereInput {
-  return ownerScopeWhere(user as any)
+function getRecordScopeFilter<T extends Record<string, unknown> = Record<string, unknown>>(user: { roles?: string[]; departmentId?: string | null; id: string }): T {
+  return ownerScopeWhere(user as any) as T
 }
 
 function formatNumber(seq: number, type: 'SALES_ORDER' | 'PROFORMA_INVOICE'): string {
@@ -148,7 +148,7 @@ async function copyQuoteToSalesDocument(
 
   const deal = await prisma.deal.findFirst({
     where: { id: quotation.dealId, organizationId: actor.organizationId },
-    select: { id: true, name: true, stage: true, value: true }
+    select: { id: true, name: true, stage: true, value: true, ownerId: true }
   })
 
   if (!deal) throw new Error('Deal not found')
@@ -224,7 +224,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
     },
     include: {
       items: true,
-      deal: { select: { id: true, name: true, stage: true, value: true } },
+      deal: { select: { id: true, name: true, stage: true, value: true, ownerId: true } },
     },
   })
 
@@ -285,7 +285,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
       await tx.activity.create({
         data: {
           type: 'DEAL_UPDATED',
-          description: `Deal value changed from ${deal.value.toLocaleString('en-IN')} to ${document.taxableTotal.toNumber().toLocaleString('en-IN')} by ${document.number}`,
+          description: `Deal value changed from ${Number(deal.value).toLocaleString('en-IN')} to ${document.taxableTotal.toNumber().toLocaleString('en-IN')} by ${document.number}`,
           organizationId: actor.organizationId,
           actorId: actor.id,
           dealId: deal.id,
@@ -312,7 +312,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
           include: { product: { select: { id: true, name: true, variant: true, unit: true } } },
           orderBy: { sort: 'asc' },
         },
-        deal: { select: { id: true, name: true, stage: true, value: true } },
+        deal: { select: { id: true, name: true, stage: true, value: true, ownerId: true } },
         quotation: { select: { id: true, quotationNumber: true, status: true } },
         createdBy: { select: { id: true, name: true } },
         cancelledBy: { select: { id: true, name: true } },
@@ -615,7 +615,7 @@ export async function sendSalesDocumentMail(
     subject,
     html,
     text,
-    attachments: [{ filename: `${doc.number}.pdf`, content: pdfBuffer, contentType: 'application/pdf' }],
+    attachments: [{ filename: `${doc.number}.pdf`, content: Buffer.from(pdfBuffer), contentType: 'application/pdf' }],
     replyTo: session.user.email,
   })
 
@@ -707,4 +707,22 @@ async function generateSalesDocumentPDF(doc: any): Promise<Uint8Array> {
   }
 
   return generateDocumentPDF(pdfData)
+}
+
+export async function getSalesDocumentsForDeal(
+  dealId: string,
+  actor: ChangeDealStageActor
+): Promise<any[]> {
+  return prisma.salesDocument.findMany({
+    where: {
+      dealId,
+      organizationId: actor.organizationId,
+      ...getRecordScopeFilter(actor),
+    },
+    include: {
+      quotation: { select: { id: true, quotationNumber: true } },
+      createdBy: { select: { id: true, name: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  })
 }

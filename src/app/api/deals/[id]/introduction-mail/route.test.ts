@@ -8,6 +8,7 @@ vi.mock('@/lib/db', () => ({
     dealEmail: { create: vi.fn() },
     dealStageHistory: { create: vi.fn() },
     activity: { create: vi.fn() },
+    dealDocument: { findMany: vi.fn() },
   },
 }))
 
@@ -20,11 +21,7 @@ vi.mock('@/lib/permissions-data', () => ({
 }))
 
 vi.mock('@/lib/email', () => ({
-  sendIntroductionMail: vi.fn().mockResolvedValue({ delivered: true }),
-}))
-
-vi.mock('@/services/file.service', () => ({
-  canAccessFile: vi.fn(),
+  sendEmail: vi.fn().mockResolvedValue({ delivered: true }),
 }))
 
 vi.mock('@/lib/audit-log', () => ({
@@ -34,13 +31,11 @@ vi.mock('@/lib/audit-log', () => ({
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
-import { sendIntroductionMail } from '@/lib/email'
-import { canAccessFile } from '@/services/file.service'
+import { sendEmail } from '@/lib/email'
 import { logAudit } from '@/lib/audit-log'
 
 const mockPrisma = vi.mocked(prisma)
 const mockRequireApiSession = vi.mocked(requireApiSession)
-const mockCanAccessFile = vi.mocked(canAccessFile)
 
 const deal = {
   id: 'deal-1',
@@ -66,7 +61,7 @@ const baseBody = {
   to: ['buyer@kawmanexact.com'],
   cc: ['mgr@kawmanexact.com'],
   comments: 'Please review',
-  attachmentIds: ['file-1'],
+  documentIds: ['doc-1'],
 }
 
 function makeRequest(body: unknown) {
@@ -86,20 +81,33 @@ beforeEach(() => {
   mockRequireApiSession.mockResolvedValue(session)
   mockPrisma.deal.findFirst.mockResolvedValue(deal)
   mockPrisma.organization.findUnique.mockResolvedValue({ name: 'Acme Org' })
-  mockCanAccessFile.mockResolvedValue({
-    id: 'file-1',
-    uploadedById: 'user-1',
-    secureUrl: 'https://res.cloudinary.com/catcfan5/image/upload/v1/file-1.pdf',
-    fileName: 'spec.pdf',
-    mimeType: 'application/pdf',
-  })
+  mockPrisma.dealDocument.findMany.mockResolvedValue([
+    {
+      id: 'doc-1',
+      name: 'spec.pdf',
+      mimeType: 'application/pdf',
+      fileUrl: 'https://res.cloudinary.com/catcfan5/image/upload/v1/doc-1.pdf',
+      sizeBytes: 1024,
+    },
+  ])
+  mockPrisma.deal.update.mockResolvedValue({})
+  mockPrisma.dealEmail.create.mockResolvedValue({})
+  mockPrisma.dealStageHistory.create.mockResolvedValue({})
+  mockPrisma.activity.create.mockResolvedValue({})
+  vi.mocked(sendEmail).mockResolvedValue({ delivered: true })
+
+  // Mock fetch for document download
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+    ok: true,
+    arrayBuffer: () => Promise.resolve(new ArrayBuffer(1024)),
+  }))
 })
 
 describe('POST /api/deals/[id]/introduction-mail', () => {
   it('rejects attachments supplied as a local file path', async () => {
     const response = await post({ ...baseBody, attachments: [{ filename: 'x', path: '/etc/passwd' }] })
     expect(response.status).toBe(400)
-    expect(sendIntroductionMail).not.toHaveBeenCalled()
+    expect(sendEmail).not.toHaveBeenCalled()
   })
 
   it('rejects attachments supplied as an internal URL', async () => {
@@ -108,14 +116,14 @@ describe('POST /api/deals/[id]/introduction-mail', () => {
       attachments: [{ filename: 'x', url: 'http://localhost/internal/metadata' }],
     })
     expect(response.status).toBe(400)
-    expect(sendIntroductionMail).not.toHaveBeenCalled()
+    expect(sendEmail).not.toHaveBeenCalled()
   })
 
-  it('rejects an attachment the caller cannot access', async () => {
-    mockCanAccessFile.mockResolvedValue(null)
+  it('rejects a document the caller cannot access', async () => {
+    mockPrisma.dealDocument.findMany.mockResolvedValue([])
     const response = await post(baseBody)
     expect(response.status).toBe(400)
-    expect(sendIntroductionMail).not.toHaveBeenCalled()
+    expect(sendEmail).not.toHaveBeenCalled()
   })
 
   it('requires valid recipient addresses', async () => {
@@ -123,22 +131,26 @@ describe('POST /api/deals/[id]/introduction-mail', () => {
     expect(response.status).toBe(400)
   })
 
+  it('requires at least one recipient', async () => {
+    const response = await post({ ...baseBody, to: [] })
+    expect(response.status).toBe(400)
+  })
+
   it('sends with stored secureUrl, EMAIL_FROM sender and user replyTo', async () => {
     const response = await post(baseBody)
     expect(response.status).toBe(200)
 
-    const call = vi.mocked(sendIntroductionMail).mock.calls[0][0]
+    const call = vi.mocked(sendEmail).mock.calls[0][0]
     expect(call.attachments).toEqual([
-      { filename: 'spec.pdf', path: 'https://res.cloudinary.com/catcfan5/image/upload/v1/file-1.pdf' },
+      { filename: 'spec.pdf', content: expect.any(Buffer), contentType: 'application/pdf' },
     ])
-    expect(call.from).toBeUndefined()
     expect(call.replyTo).toBe('rep@kawmanexact.com')
     expect(call.to).toBe('buyer@kawmanexact.com')
-    expect(call.cc).toEqual(['mgr@kawmanexact.com'])
+    expect(call.cc).toBe('mgr@kawmanexact.com')
 
     expect(mockPrisma.dealEmail.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ attachmentIds: ['file-1'] }),
+        data: expect.objectContaining({ attachmentIds: ['doc-1'] }),
       })
     )
     expect(logAudit).toHaveBeenCalled()
@@ -150,5 +162,11 @@ describe('POST /api/deals/[id]/introduction-mail', () => {
       where: { id: 'deal-1' },
       data: expect.objectContaining({ stage: 'INTRODUCTION' }),
     })
+  })
+
+  it('does not move deal if already past NEW stage', async () => {
+    mockPrisma.deal.findFirst.mockResolvedValue({ ...deal, stage: 'INTRODUCTION' })
+    await post(baseBody)
+    expect(mockPrisma.deal.update).not.toHaveBeenCalled()
   })
 })

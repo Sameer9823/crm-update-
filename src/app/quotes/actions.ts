@@ -17,6 +17,7 @@ import {
   getQuotationsPage,
   getQuotationStatusCounts,
   getQuotationsForDeal,
+  getQuotationById,
   type CreateQuotationInput,
   type UpdateQuotationInput,
   type QuotationFilters,
@@ -270,5 +271,16 @@ export async function getQuotationsForDealAction(dealId: string): Promise<any[]>
     return getQuotationsForDeal(dealId, actor)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch quotations for deal')
+  }
+}
+
+export async function getQuotationByIdAction(id: string): Promise<any | null> {
+  try {
+    const actor = await getActor()
+    const quotation = await getQuotationById(id)
+    if (!quotation || quotation.organizationId !== actor.organizationId) return null
+    return quotation
+  } catch (err) {
+    throw new Error(err instanceof Error ? err.message : 'Failed to fetch quotation')
   }
 }
