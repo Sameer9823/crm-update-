@@ -689,6 +689,21 @@ export async function sendQuotationMail(
     },
   })
 
+  await prisma.dealEmail.create({
+    data: {
+      id: crypto.randomUUID(),
+      dealId: existing.dealId,
+      type: 'QUOTATION',
+      to: contactEmail,
+      cc: cc?.join(',') ?? null,
+      subject: `Quotation ${existing.quotationNumber} - ${existing.customerName}`,
+      content: `Quotation ${existing.quotationNumber} sent to ${contactEmail}`,
+      attachmentIds: [],
+      sentById: actor.id,
+      sentByName: actor.name ?? 'Unknown',
+    },
+  })
+
   await logAudit({
     organizationId: actor.organizationId,
     actorId: actor.id,

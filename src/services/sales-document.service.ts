@@ -8,6 +8,7 @@ import { logAudit } from '@/lib/audit-log'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { toMoney, type Money } from '@/lib/sales-money'
 import type { Prisma } from '@/generated/prisma'
+import { generateDocumentPDF, type PDFDocumentData, type PDFItem } from '@/lib/pdf-builder'
 
 export interface CreateSalesDocumentInput {
   quotationId: string
@@ -660,233 +661,50 @@ export async function sendSalesDocumentMail(
 }
 
 async function generateSalesDocumentPDF(doc: any): Promise<Uint8Array> {
-  const { jsPDF } = await import('jspdf')
-  const autoTable = (await import('jspdf-autotable')).default
-
-  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
-  const pageWidth = pdf.internal.pageSize.getWidth()
-  const margin = 15
-  let y = margin
-
-  const primaryColor: [number, number, number] = [101, 67, 33]
-  const textColor: [number, number, number] = [51, 51, 51]
-  const lightTextColor: [number, number, number] = [102, 102, 102]
-  const borderColor: [number, number, number] = [200, 200, 200]
-
-  const addText = (text: string, x: number, y: number, options?: { size?: number; color?: [number, number, number]; bold?: boolean; align?: 'left' | 'center' | 'right' }) => {
-    pdf.setFontSize(options?.size ?? 10)
-    pdf.setTextColor(...(options?.color ?? textColor))
-    pdf.setFont('helvetica', options?.bold ? 'bold' : 'normal')
-    pdf.text(text, x, y, { align: options?.align ?? 'left' })
-  }
-
-  const drawLine = (y: number, color: [number, number, number] = borderColor) => {
-    pdf.setDrawColor(...color)
-    pdf.setLineWidth(0.3)
-    pdf.line(margin, y, pageWidth - margin, y)
-  }
-
-  const formatCurrency = (amount: Prisma.Decimal | number) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(amount))
-  }
-
-  const formatDate = (date: Date | string) => {
-    return new Date(date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-  }
-
-  const escapeText = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;')
-
-  // Header
-  addText(doc.type === 'SALES_ORDER' ? 'SALES ORDER' : 'PROFORMA INVOICE', pageWidth - margin, y + 8, { align: 'right', size: 16, color: primaryColor, bold: true })
-  y += 20
-
-  // Document number and dates
-  addText(`${doc.type === 'SALES_ORDER' ? 'SO' : 'PI'} No: ${doc.number}`, pageWidth - margin, y, { align: 'right', size: 9 })
-  y += 5
-  addText(`Date: ${formatDate(doc.docDate)}`, pageWidth - margin, y, { align: 'right', size: 9 })
-  y += 5
-  if (doc.customerPoNumber) {
-    addText(`Customer PO: ${doc.customerPoNumber}`, pageWidth - margin, y, { align: 'right', size: 9 })
-    y += 5
-  }
-  if (doc.customerPoDate) {
-    addText(`PO Date: ${formatDate(doc.customerPoDate)}`, pageWidth - margin, y, { align: 'right', size: 9 })
-    y += 5
-  }
-  if (doc.expectedDeliveryDate) {
-    addText(`Delivery Date: ${formatDate(doc.expectedDeliveryDate)}`, pageWidth - margin, y, { align: 'right', size: 9 })
-    y += 5
-  }
-  if (doc.dueDate) {
-    addText(`Due Date: ${formatDate(doc.dueDate)}`, pageWidth - margin, y, { align: 'right', size: 9 })
-    y += 5
-  }
-
-  y += 5
-  drawLine(y, primaryColor)
-  y += 5
-
-  // Customer block
-  addText('BILL TO', margin, y, { size: 11, color: primaryColor, bold: true })
-  y += 7
-  addText(escapeText(doc.customerName), margin, y, { size: 10, bold: true })
-  y += 5
-  if (doc.customerGstin) {
-    addText(`GSTIN: ${escapeText(doc.customerGstin)}`, margin, y)
-    y += 5
-  }
-  if (doc.customerAddress) {
-    addText(`Address: ${escapeText(doc.customerAddress)}`, margin, y)
-    y += 5
-  }
-  if (doc.customerState) {
-    addText(`State: ${escapeText(doc.customerState)}`, margin, y)
-    y += 5
-  }
-
-  y += 5
-  drawLine(y)
-  y += 5
-
-  // Reference
-  addText('REFERENCE', margin, y, { size: 11, color: primaryColor, bold: true })
-  y += 7
-  if (doc.deal?.name) {
-    addText(`Deal: ${escapeText(doc.deal.name)}`, margin, y)
-    y += 5
-  }
-  if (doc.quotation?.quotationNumber) {
-    addText(`From Quotation: ${escapeText(doc.quotation.quotationNumber)}`, margin, y)
-    y += 5
-  }
-  if (doc.paymentTerms) {
-    addText(`Payment Terms: ${escapeText(doc.paymentTerms)}`, margin, y)
-    y += 5
-  }
-  if (doc.freightLabel) {
-    addText(`Freight: ${escapeText(doc.freightLabel)}`, margin, y)
-    y += 5
-  }
-
-  y += 5
-  drawLine(y)
-  y += 5
-
-  // Items table
-  const tableData = doc.items.map((item: any, index: number) => [
-    (index + 1).toString(),
-    escapeText(item.productName),
-    escapeText(item.hsnCode ?? '—'),
-    Number(item.quantity).toLocaleString('en-IN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }),
-    escapeText(item.uom),
-    formatCurrency(item.unitPrice),
-    `${item.gstRate}%`,
-    formatCurrency(item.taxableAmount),
-    formatCurrency(item.gstAmount),
-    formatCurrency(item.totalAmount),
-  ])
-
-  autoTable(pdf, {
-    startY: y,
-    head: [['SNo', 'Product', 'HSN/SAC', 'Qty', 'UOM', 'Rate', 'GST%', 'Taxable', 'GST Amt', 'Amount']],
-    body: tableData,
-    theme: 'striped',
-    headStyles: { fillColor: primaryColor, textColor: [255, 255, 255], fontSize: 8, fontStyle: 'bold', halign: 'center' },
-    bodyStyles: { fontSize: 7.5, textColor: textColor, halign: 'center', cellPadding: 2 },
-    columnStyles: {
-      0: { cellWidth: 10, halign: 'center' },
-      1: { cellWidth: 35, halign: 'left' },
-      2: { cellWidth: 20, halign: 'center' },
-      3: { cellWidth: 15, halign: 'center' },
-      4: { cellWidth: 15, halign: 'center' },
-      5: { cellWidth: 20, halign: 'right' },
-      6: { cellWidth: 15, halign: 'center' },
-      7: { cellWidth: 22, halign: 'right' },
-      8: { cellWidth: 22, halign: 'right' },
-      9: { cellWidth: 22, halign: 'right' },
+  const pdfData: PDFDocumentData = {
+    type: doc.type,
+    number: doc.number,
+    docDate: doc.docDate,
+    customerName: doc.customerName,
+    customerGstin: doc.customerGstin,
+    customerAddress: doc.customerAddress,
+    customerState: doc.customerState,
+    customerPoNumber: doc.customerPoNumber,
+    customerPoDate: doc.customerPoDate,
+    expectedDeliveryDate: doc.expectedDeliveryDate,
+    dueDate: doc.dueDate,
+    paymentTerms: doc.paymentTerms,
+    deliveryAddress: doc.deliveryAddress,
+    freightLabel: doc.freightLabel,
+    isInterState: doc.isInterState,
+    taxableTotal: doc.taxableTotal,
+    gstTotal: doc.gstTotal,
+    grandTotal: doc.grandTotal,
+    termsSnapshot: doc.termsSnapshot,
+    sellerSnapshot: doc.sellerSnapshot,
+    dealName: doc.deal?.name,
+    quotationNumber: doc.quotation?.quotationNumber,
+    items: doc.items.map((item: any) => ({
+      productName: item.productName,
+      supplierGroup: item.supplierGroup,
+      hsnCode: item.hsnCode,
+      quantity: item.quantity,
+      uom: item.uom,
+      unitPrice: item.unitPrice,
+      gstRate: item.gstRate,
+      taxableAmount: item.taxableAmount,
+      gstAmount: item.gstAmount,
+      totalAmount: item.totalAmount,
+    })),
+    organization: {
+      name: 'Kawman ExAct',
+      logo: undefined,
+      address: undefined,
+      phone: undefined,
+      email: undefined,
+      gstin: undefined,
     },
-    margin: { left: margin, right: margin },
-    tableLineColor: borderColor,
-    tableLineWidth: 0.2,
-  })
-
-  y = (pdf as any).lastAutoTable.finalY + 10
-
-  // Totals
-  const rightX = pageWidth - margin
-  const labelX = rightX - 60
-
-  addText('Taxable Total', labelX, y, { align: 'right' })
-  addText(formatCurrency(doc.taxableTotal), rightX, y, { align: 'right' })
-  y += 6
-
-  if (doc.isInterState) {
-    addText('IGST', labelX, y, { align: 'right' })
-    addText(formatCurrency(doc.gstTotal), rightX, y, { align: 'right' })
-    y += 6
-  } else {
-    const halfGst = Number(doc.gstTotal) / 2
-    const cgst = Math.floor(halfGst * 100) / 100
-    const sgst = Number(doc.gstTotal.toFixed(2)) - cgst
-    addText('CGST', labelX, y, { align: 'right' })
-    addText(formatCurrency(cgst), rightX, y, { align: 'right' })
-    y += 6
-    addText('SGST', labelX, y, { align: 'right' })
-    addText(formatCurrency(sgst), rightX, y, { align: 'right' })
-    y += 6
   }
 
-  if (doc.freightLabel) {
-    addText('Freight', labelX, y, { align: 'right' })
-    addText(escapeText(doc.freightLabel), rightX, y, { align: 'right' })
-    y += 6
-  }
-
-  drawLine(y - 2, primaryColor)
-  y += 4
-
-  addText('GRAND TOTAL', labelX, y, { align: 'right', size: 12, bold: true, color: primaryColor })
-  addText(formatCurrency(doc.grandTotal), rightX, y, { align: 'right', size: 12, bold: true, color: primaryColor })
-  y += 12
-
-  // Terms
-  if (doc.termsSnapshot) {
-    drawLine(y, primaryColor)
-    y += 5
-    addText('TERMS AND CONDITIONS', margin, y, { size: 11, color: primaryColor, bold: true })
-    y += 7
-    const termsLines = doc.termsSnapshot.split('\n')
-    for (const line of termsLines) {
-      if (line.trim()) {
-        const splitLines = pdf.splitTextToSize(line.trim(), pageWidth - 2 * margin - 10)
-        for (const splitLine of splitLines) {
-          if (y > pdf.internal.pageSize.getHeight() - 20) {
-            pdf.addPage()
-            y = margin
-          }
-          addText(splitLine, margin + 5, y, { size: 9 })
-          y += 5
-        }
-      }
-    }
-    y += 5
-    drawLine(y, primaryColor)
-    y += 5
-  }
-
-  // Footer
-  const pageCount = pdf.getNumberOfPages()
-  for (let i = 1; i <= pageCount; i++) {
-    pdf.setPage(i)
-    pdf.setFontSize(7)
-    pdf.setTextColor(...lightTextColor)
-    pdf.text('This is a digitally generated document', pageWidth / 2, pdf.internal.pageSize.getHeight() - 10, { align: 'center' })
-  }
-
-  return new Uint8Array(pdf.output('arraybuffer'))
+  return generateDocumentPDF(pdfData)
 }
