@@ -342,6 +342,95 @@ export async function notifyDealStageChanged(args: {
   })
 }
 
+/**
+ * Sample Request Notifications
+ */
+export async function notifySampleRequested(args: {
+  organizationId: string
+  sampleRequestId: string
+  sampleRequestNumber: string
+  dealName: string
+  requestedByName: string
+  sampleRequestUrl: string
+}) {
+  const { organizationId, sampleRequestId, sampleRequestNumber, dealName, requestedByName, sampleRequestUrl } = args
+
+  // Notify sample team (users with samples.manage permission)
+  const sampleTeamUsers = await prisma.user.findMany({
+    where: {
+      organizationId,
+      roles: { hasSome: ['SAMPLE_TEAM', 'SAMPLE_MANAGER'] },
+    },
+    select: { id: true },
+  })
+
+  await Promise.all(
+    sampleTeamUsers.map((user) =>
+      createNotification({
+        organizationId,
+        userId: user.id,
+        type: 'SAMPLE_UPDATE',
+        title: 'New Sample Request',
+        message: `${requestedByName} requested samples for "${dealName}" (${sampleRequestNumber})`,
+        data: { sampleRequestId, sampleRequestNumber, dealName, requestedByName, sampleRequestUrl },
+        sendEmail: true,
+        emailTemplate: 'deal-stage-changed',
+        emailData: { dealName, sampleRequestNumber, requestedByName, sampleRequestUrl, organizationName: '' },
+      })
+    )
+  )
+}
+
+export async function notifySampleDispatched(args: {
+  organizationId: string
+  sampleRequestId: string
+  sampleRequestNumber: string
+  dealName: string
+  dispatchedByName: string
+  sampleRequestUrl: string
+  createdById: string
+}) {
+  const { organizationId, sampleRequestId, sampleRequestNumber, dealName, dispatchedByName, sampleRequestUrl, createdById } = args
+
+  // Notify the requester
+  await createNotification({
+    organizationId,
+    userId: createdById,
+    type: 'SAMPLE_UPDATE',
+    title: 'Sample Dispatched',
+    message: `Your sample request ${sampleRequestNumber} for "${dealName}" has been dispatched`,
+    data: { sampleRequestId, sampleRequestNumber, dealName, dispatchedByName, sampleRequestUrl },
+    sendEmail: true,
+    emailTemplate: 'deal-stage-changed',
+    emailData: { dealName, sampleRequestNumber, dispatchedByName, sampleRequestUrl, organizationName: '' },
+  })
+}
+
+export async function notifySampleReached(args: {
+  organizationId: string
+  sampleRequestId: string
+  sampleRequestNumber: string
+  dealName: string
+  reachedByName: string
+  sampleRequestUrl: string
+  createdById: string
+}) {
+  const { organizationId, sampleRequestId, sampleRequestNumber, dealName, reachedByName, sampleRequestUrl, createdById } = args
+
+  // Notify the requester
+  await createNotification({
+    organizationId,
+    userId: createdById,
+    type: 'SAMPLE_UPDATE',
+    title: 'Sample Reached',
+    message: `Your sample request ${sampleRequestNumber} for "${dealName}" has been received`,
+    data: { sampleRequestId, sampleRequestNumber, dealName, reachedByName, sampleRequestUrl },
+    sendEmail: true,
+    emailTemplate: 'deal-stage-changed',
+    emailData: { dealName, sampleRequestNumber, reachedByName, sampleRequestUrl, organizationName: '' },
+  })
+}
+
 export async function notifyDailyReportReminder(args: {
   organizationId: string
   userId: string
@@ -466,4 +555,283 @@ export async function notifyMention(args: {
     emailTemplate: 'mention',
     emailData: { mentionedByName, contextType, contextTitle, contextPreview, contextUrl, organizationName: '' },
   })
+}
+
+/**
+ * Quotation Notifications
+ */
+export async function notifyQuoteCreated(args: {
+  organizationId: string
+  quotationId: string
+  quotationNumber: string
+  dealName: string
+  createdByName: string
+  quotationUrl: string
+}) {
+  const { organizationId, quotationId, quotationNumber, dealName, createdByName, quotationUrl } = args
+
+  // Notify approvers (users with quotes.approve permission)
+  const approverUsers = await prisma.user.findMany({
+    where: {
+      organizationId,
+      OR: [
+        { roles: { hasSome: ['MANAGER', 'SALES_MANAGER', 'ADMIN', 'SUPER_ADMIN'] } },
+        { permissions: { has: 'quotes.approve' } },
+      ],
+    },
+    select: { id: true },
+  })
+
+  await Promise.all(
+    approverUsers.map((user) =>
+      createNotification({
+        organizationId,
+        userId: user.id,
+        type: 'QUOTE_UPDATE',
+        title: 'New Quotation Pending Approval',
+        message: `${createdByName} created quotation ${quotationNumber} for "${dealName}"`,
+        data: { quotationId, quotationNumber, dealName, createdByName, quotationUrl },
+        sendEmail: true,
+        emailTemplate: 'deal-stage-changed',
+        emailData: { dealName, quotationNumber, createdByName, quotationUrl, organizationName: '' },
+      })
+    )
+  )
+}
+
+export async function notifyQuoteApproved(args: {
+  organizationId: string
+  quotationId: string
+  quotationNumber: string
+  dealName: string
+  approvedByName: string
+  quotationUrl: string
+  createdById: string
+}) {
+  const { organizationId, quotationId, quotationNumber, dealName, approvedByName, quotationUrl, createdById } = args
+
+  // Notify the creator
+  await createNotification({
+    organizationId,
+    userId: createdById,
+    type: 'QUOTE_UPDATE',
+    title: 'Quotation Approved',
+    message: `Your quotation ${quotationNumber} for "${dealName}" has been approved by ${approvedByName}`,
+    data: { quotationId, quotationNumber, dealName, approvedByName, quotationUrl },
+    sendEmail: true,
+    emailTemplate: 'deal-stage-changed',
+    emailData: { dealName, quotationNumber, approvedByName, quotationUrl, organizationName: '' },
+  })
+}
+
+export async function notifyQuoteRejected(args: {
+  organizationId: string
+  quotationId: string
+  quotationNumber: string
+  dealName: string
+  rejectedByName: string
+  reason: string
+  quotationUrl: string
+  createdById: string
+}) {
+  const { organizationId, quotationId, quotationNumber, dealName, rejectedByName, reason, quotationUrl, createdById } = args
+
+  // Notify the creator
+  await createNotification({
+    organizationId,
+    userId: createdById,
+    type: 'QUOTE_UPDATE',
+    title: 'Quotation Rejected',
+    message: `Your quotation ${quotationNumber} for "${dealName}" was rejected by ${rejectedByName}: ${reason}`,
+    data: { quotationId, quotationNumber, dealName, rejectedByName, reason, quotationUrl },
+    sendEmail: true,
+    emailTemplate: 'deal-stage-changed',
+    emailData: { dealName, quotationNumber, rejectedByName, reason, quotationUrl, organizationName: '' },
+  })
+}
+
+/**
+ * Sales Document (SO/PI) Notifications
+ */
+export async function notifySalesDocumentCreated(args: {
+  organizationId: string
+  documentId: string
+  documentNumber: string
+  documentType: 'SALES_ORDER' | 'PROFORMA_INVOICE'
+  dealName: string
+  createdByName: string
+  documentUrl: string
+  dealOwnerId: string
+}) {
+  const { organizationId, documentId, documentNumber, documentType, dealName, createdByName, documentUrl, dealOwnerId } = args
+
+  // Notify deal owner if someone else created it
+  if (dealOwnerId !== createdById) {
+    await createNotification({
+      organizationId,
+      userId: dealOwnerId,
+      type: 'ORDER_UPDATE',
+      title: `${documentType === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} Created`,
+      message: `${createdByName} created ${documentType === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${documentNumber} for "${dealName}"`,
+      data: { documentId, documentNumber, documentType, dealName, createdByName, documentUrl },
+      sendEmail: true,
+      emailTemplate: 'deal-stage-changed',
+      emailData: { dealName, documentNumber, documentType, createdByName, documentUrl, organizationName: '' },
+    })
+  }
+}
+
+export async function notifySalesDocumentCancelled(args: {
+  organizationId: string
+  documentId: string
+  documentNumber: string
+  documentType: 'SALES_ORDER' | 'PROFORMA_INVOICE'
+  dealName: string
+  cancelledByName: string
+  reason: string
+  documentUrl: string
+  createdById: string
+}) {
+  const { organizationId, documentId, documentNumber, documentType, dealName, cancelledByName, reason, documentUrl, createdById } = args
+
+  // Notify the creator
+  await createNotification({
+    organizationId,
+    userId: createdById,
+    type: 'ORDER_UPDATE',
+    title: `${documentType === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} Cancelled`,
+    message: `${cancelledByName} cancelled ${documentType === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${documentNumber} for "${dealName}": ${reason}`,
+    data: { documentId, documentNumber, documentType, dealName, cancelledByName, reason, documentUrl },
+    sendEmail: true,
+    emailTemplate: 'deal-stage-changed',
+    emailData: { dealName, documentNumber, documentType, cancelledByName, reason, documentUrl, organizationName: '' },
+  })
+}
+
+/**
+ * Daily reminder cron job
+ * Checks for:
+ * - Quotes expiring in 3 days
+ * - Samples dispatched >7 days ago and not reached
+ * - Approved quotes with no SO/PI after 7 days
+ */
+export async function runDailyReminders(): Promise<void> {
+  const organizations = await prisma.organization.findMany({
+    where: { isActive: true },
+    select: { id: true },
+  })
+
+  const today = new Date()
+  const threeDaysLater = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000)
+  const sevenDaysAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000)
+
+  for (const org of organizations) {
+    // 1. Quotes expiring in 3 days
+    const expiringQuotes = await prisma.quotation.findMany({
+      where: {
+        organizationId: org.id,
+        status: { in: ['REQUESTED', 'APPROVED'] },
+        validityDate: { gte: today, lte: threeDaysLater },
+      },
+      select: { id: true, quotationNumber: true, dealId: true, validityDate: true, deal: { select: { name: true, ownerId: true } } },
+    })
+
+    for (const quote of expiringQuotes) {
+      if (quote.deal?.ownerId) {
+        // Check if we already sent a reminder for this quote today
+        const existingReminder = await prisma.notification.findFirst({
+          where: {
+            organizationId: org.id,
+            userId: quote.deal.ownerId,
+            type: 'QUOTE_UPDATE',
+            data: { path: ['quotationId'], equals: quote.id },
+            createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
+          },
+        })
+
+        if (!existingReminder) {
+          await createNotification({
+            organizationId: org.id,
+            userId: quote.deal.ownerId,
+            type: 'QUOTE_UPDATE',
+            title: 'Quotation Expiring Soon',
+            message: `Quotation ${quote.quotationNumber} for "${quote.deal?.name}" expires in 3 days`,
+            data: { quotationId: quote.id, quotationNumber: quote.quotationNumber, dealName: quote.deal?.name, reminderType: 'EXPIRING_SOON' },
+          })
+        }
+      }
+    }
+
+    // 2. Samples dispatched >7 days ago and not reached
+    const staleSamples = await prisma.sampleRequest.findMany({
+      where: {
+        organizationId: org.id,
+        status: 'DISPATCHED',
+        dispatchedAt: { lt: sevenDaysAgo },
+        reachedAt: null,
+      },
+      select: { id: true, sampleRequestNumber: true, dealId: true, createdById: true, deal: { select: { name: true } } },
+    })
+
+    for (const sample of staleSamples) {
+      if (sample.createdById) {
+        const existingReminder = await prisma.notification.findFirst({
+          where: {
+            organizationId: org.id,
+            userId: sample.createdById,
+            type: 'SAMPLE_UPDATE',
+            data: { path: ['sampleRequestId'], equals: sample.id },
+            createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
+          },
+        })
+
+        if (!existingReminder) {
+          await createNotification({
+            organizationId: org.id,
+            userId: sample.createdById,
+            type: 'SAMPLE_UPDATE',
+            title: 'Sample Not Reached',
+            message: `Sample request ${sample.sampleRequestNumber} for "${sample.deal?.name}" dispatched over 7 days ago but not marked as reached`,
+            data: { sampleRequestId: sample.id, sampleRequestNumber: sample.sampleRequestNumber, dealName: sample.deal?.name, reminderType: 'NOT_REACHED_7D' },
+          })
+        }
+      }
+    }
+
+    // 3. Approved quotes with no SO/PI after 7 days
+    const approvedQuotesNoSOPI = await prisma.quotation.findMany({
+      where: {
+        organizationId: org.id,
+        status: 'APPROVED',
+        approvedAt: { lt: sevenDaysAgo },
+        salesDocuments: { none: { status: 'ISSUED' } },
+      },
+      select: { id: true, quotationNumber: true, dealId: true, deal: { select: { name: true, ownerId: true } } },
+    })
+
+    for (const quote of approvedQuotesNoSOPI) {
+      if (quote.deal?.ownerId) {
+        const existingReminder = await prisma.notification.findFirst({
+          where: {
+            organizationId: org.id,
+            userId: quote.deal.ownerId,
+            type: 'QUOTE_UPDATE',
+            data: { path: ['quotationId'], equals: quote.id },
+            createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
+          },
+        })
+
+        if (!existingReminder) {
+          await createNotification({
+            organizationId: org.id,
+            userId: quote.deal.ownerId,
+            type: 'QUOTE_UPDATE',
+            title: 'Approved Quote - No SO/PI Created',
+            message: `Approved quotation ${quote.quotationNumber} for "${quote.deal?.name}" has no Sales Order or Proforma Invoice after 7 days`,
+            data: { quotationId: quote.id, quotationNumber: quote.quotationNumber, dealName: quote.deal?.name, reminderType: 'NO_SOPI_7D' },
+          })
+        }
+      }
+    }
+  }
 }
