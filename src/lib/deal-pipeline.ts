@@ -160,8 +160,17 @@ export interface StageTransitionRule {
   allowedRoles?: string[]
 }
 
-const OPEN_STAGES: DealStage[] = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED']
-const TERMINAL_STAGES: DealStage[] = ['WON', 'LOST', 'REJECTED']
+// Exported constants for closed-stage consistency
+export const CLOSED_STAGES: readonly DealStage[] = ['WON', 'LOST', 'REJECTED'] as const
+export const OPEN_STAGES: readonly DealStage[] = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED'] as const
+export const TERMINAL_STAGES: readonly DealStage[] = CLOSED_STAGES
+
+export function isClosedStage(stage: string): boolean {
+  return CLOSED_STAGES.includes(stage as DealStage)
+}
+
+const INTERNAL_OPEN_STAGES: DealStage[] = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED']
+const INTERNAL_TERMINAL_STAGES: DealStage[] = ['WON', 'LOST', 'REJECTED']
 
 // Transition rules are plain data so they are easy to edit.
 // Open stages can move to any other open stage, or to WON/LOST/REJECTED.

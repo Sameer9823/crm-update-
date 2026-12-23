@@ -6,6 +6,7 @@ import { openai, createClient, defineAgent, runAgent as sdkRunAgent } from 'sama
 import type { RunResult, ToolDefinition } from 'samai-sdk'
 import type { Session } from '@/lib/auth'
 import type { Prisma } from '@/generated/prisma'
+import { CLOSED_STAGES } from '@/lib/deal-pipeline'
 
 export type VoiceScope = 'me' | 'team' | 'org'
 
@@ -157,7 +158,7 @@ export async function getCrmSummaryData(
       where: {
         organizationId: orgId,
         ...filters.ownerFilter,
-        stage: { notIn: ['WON', 'LOST', 'REJECTED'] },
+        stage: { notIn: CLOSED_STAGES },
       },
       _count: { _all: true },
       _sum: { value: true },
@@ -980,7 +981,7 @@ export function getReportSummaryTool(): ToolDefinition {
           by: ['stage'],
           where: {
             organizationId: orgId,
-        stage: { notIn: ['WON', 'LOST', 'REJECTED'] },
+        stage: { notIn: CLOSED_STAGES },
           },
           _count: { _all: true },
           _sum: { value: true },

@@ -29,7 +29,7 @@ import {
 import { prisma } from '@/lib/db'
 import { deriveLineMoney, salesWriteWhere } from '@/services/sales.service'
 import { STANDARD_PRODUCTS } from '@/lib/products'
-import { STAGE_PROBABILITIES } from '@/lib/deal-pipeline'
+import { STAGE_PROBABILITIES, CLOSED_STAGES } from '@/lib/deal-pipeline'
 
 export interface SalesFormState {
   error?: string
@@ -108,7 +108,7 @@ export async function moveCustomerLeadStage(
     where: {
       organizationId,
       companyId: customerId,
-      stage: { notIn: ['WON', 'LOST'] },
+      stage: { notIn: CLOSED_STAGES },
     },
     select: { id: true, name: true, stage: true, probability: true },
     take: 2,

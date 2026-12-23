@@ -6,10 +6,14 @@ import {
   requiresReason,
   requiresSubStatus,
   STAGE_TRANSITIONS,
+  CLOSED_STAGES,
+  OPEN_STAGES,
+  TERMINAL_STAGES,
+  isClosedStage,
 } from '@/lib/deal-pipeline'
 
-const OPEN_STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED'] as const
-const TERMINAL_STAGES = ['WON', 'LOST', 'REJECTED'] as const
+const OPEN_STAGES_LOCAL = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED'] as const
+const TERMINAL_STAGES_LOCAL = ['WON', 'LOST', 'REJECTED'] as const
 
 describe('deal-pipeline transitions', () => {
   it('every open stage can move to every other open stage', () => {
@@ -130,5 +134,63 @@ describe('deal-pipeline transitions', () => {
 
   it('getDefaultSubStatus returns REACHED', () => {
     expect(getDefaultSubStatus()).toBe('REACHED')
+  })
+})
+
+describe('CLOSED_STAGES, OPEN_STAGES, TERMINAL_STAGES constants', () => {
+  it('CLOSED_STAGES contains WON, LOST, REJECTED', () => {
+    expect(CLOSED_STAGES).toEqual(['WON', 'LOST', 'REJECTED'])
+  })
+
+  it('OPEN_STAGES contains all open stages', () => {
+    expect(OPEN_STAGES).toEqual(['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED'])
+  })
+
+  it('TERMINAL_STAGES equals CLOSED_STAGES', () => {
+    expect(TERMINAL_STAGES).toEqual(CLOSED_STAGES)
+  })
+
+  it('CLOSED_STAGES and OPEN_STAGES are disjoint', () => {
+    for (const closed of CLOSED_STAGES) {
+      expect(OPEN_STAGES).not.toContain(closed)
+    }
+    for (const open of OPEN_STAGES) {
+      expect(CLOSED_STAGES).not.toContain(open)
+    }
+  })
+
+  it('all DealStage values are covered', () => {
+    const allStages = [...OPEN_STAGES, ...CLOSED_STAGES] as const
+    expect(allStages.length).toBe(9)
+    expect(allStages).toContain('NEW')
+    expect(allStages).toContain('INTRODUCTION')
+    expect(allStages).toContain('PROJECT_OPPORTUNITY')
+    expect(allStages).toContain('REQUESTED')
+    expect(allStages).toContain('IN_PROCESS')
+    expect(allStages).toContain('APPROVED')
+    expect(allStages).toContain('WON')
+    expect(allStages).toContain('LOST')
+    expect(allStages).toContain('REJECTED')
+  })
+})
+
+describe('isClosedStage helper', () => {
+  it('returns true for closed stages', () => {
+    expect(isClosedStage('WON')).toBe(true)
+    expect(isClosedStage('LOST')).toBe(true)
+    expect(isClosedStage('REJECTED')).toBe(true)
+  })
+
+  it('returns false for open stages', () => {
+    expect(isClosedStage('NEW')).toBe(false)
+    expect(isClosedStage('INTRODUCTION')).toBe(false)
+    expect(isClosedStage('PROJECT_OPPORTUNITY')).toBe(false)
+    expect(isClosedStage('REQUESTED')).toBe(false)
+    expect(isClosedStage('IN_PROCESS')).toBe(false)
+    expect(isClosedStage('APPROVED')).toBe(false)
+  })
+
+  it('returns false for unknown stage', () => {
+    expect(isClosedStage('UNKNOWN')).toBe(false)
   })
 })
