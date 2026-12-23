@@ -145,6 +145,11 @@ export interface Deal {
   subStatus: string | null
   score: number
   notes: string | null
+  // Document counts
+  documentCount: number
+  specificationCount: number
+  salesOrderCount: number
+  proformaInvoiceCount: number
   // Core form fields
   qtyYr: number | null
   uom: string | null

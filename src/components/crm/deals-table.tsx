@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Search, ArrowUpDown, ChevronLeft, ChevronRight, Trash2, X, MapPin } from 'lucide-react'
+import { Search, ArrowUpDown, ChevronLeft, ChevronRight, Trash2, X, MapPin, FileText, FileCode } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -277,7 +277,19 @@ export function DealsTable({
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  <Badge variant={STAGE_VARIANT[deal.stage]}>{getStageLabel(deal.stage)}</Badge>
+                  <div className="flex items-center gap-1.5">
+                    <Badge variant={STAGE_VARIANT[deal.stage]}>{getStageLabel(deal.stage)}</Badge>
+                    {(deal.salesOrderCount ?? 0) > 0 && (
+                      <Badge variant="default" className="text-[10px] h-4 px-1.5 gap-0.5">
+                        <FileText className="h-2.5 w-2.5" /> {deal.salesOrderCount}
+                      </Badge>
+                    )}
+                    {(deal.proformaInvoiceCount ?? 0) > 0 && (
+                      <Badge variant="secondary" className="text-[10px] h-4 px-1.5 gap-0.5">
+                        <FileCode className="h-2.5 w-2.5" /> {deal.proformaInvoiceCount}
+                      </Badge>
+                    )}
+                  </div>
                 </td>
                 <td className="px-4 py-3 text-[var(--color-text-muted)]">{deal.lastActivityAt || '—'}</td>
                 <td className="px-4 py-3">

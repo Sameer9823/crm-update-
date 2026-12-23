@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, MapPin } from 'lucide-react'
+import { Plus, MapPin, Mail, Paperclip, FileText } from 'lucide-react'
 import { MainLayout } from '@/components/layout'
 import { PageHeader } from '@/components/crm/page-header'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +16,7 @@ import { formatCurrency } from '@/lib/utils'
 import { DealDetailForm } from './deal-detail-form'
 import type { UserOption } from '@/services/user.service'
 import { isOk } from '@/lib/result'
+import { getSalesDocumentsForDeal } from '@/services/sales-document.service'
 
 export const metadata = { title: 'Deal Detail | Kawman ExAct' }
 
@@ -35,7 +36,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
   const currentUser: UserOption = { id: session.user.id, name: session.user.name ?? 'Me' }
   const permissionList = (session.user.permissions as string[] | undefined) ?? []
   const canCreateFieldVisit = permissionList.includes(PERMISSIONS['field_visits.create'].name)
-  const [activities, followUps] = await Promise.all([
+  const [activities, followUps, emails, salesDocuments] = await Promise.all([
     prisma.activity.findMany({
       where: { dealId: id, organizationId: session.user.organizationId },
       orderBy: { createdAt: 'desc' },
@@ -46,7 +47,26 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
       where: { dealId: id, organizationId: session.user.organizationId },
       orderBy: { dueDate: 'asc' },
     }),
+    prisma.dealEmail.findMany({
+      where: { dealId: id, organizationId: session.user.organizationId },
+      orderBy: { sentAt: 'desc' },
+      take: 20,
+      select: {
+        id: true,
+        type: true,
+        to: true,
+        cc: true,
+        subject: true,
+        sentByName: true,
+        sentAt: true,
+        attachmentIds: true,
+      },
+    }),
+    getSalesDocumentsForDeal(id, { id: session.user.id, name: session.user.name ?? '', organizationId: session.user.organizationId, roles: (session.user.roles as string[]) ?? [] }),
   ])
+
+  const formatDate = (date: Date | string) =>
+    new Date(date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
   return (
     <MainLayout>
@@ -113,6 +133,82 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
             </ul>
           </div>
         </div>
+
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-medium text-[var(--color-text-main)] flex items-center gap-2">
+              <Mail className="h-4 w-4" /> Mail History
+            </h3>
+          </div>
+          {emails.length === 0 && <p className="text-sm text-[var(--color-text-muted)]">No emails sent yet.</p>}
+          <ul className="space-y-2">
+            {emails.map((email) => (
+              <li key={email.id} className="border border-[var(--color-border)] rounded-lg p-3 bg-[var(--color-bg-hover)]/50">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="secondary" className="text-[10px]">
+                        {email.type}
+                      </Badge>
+                      <span className="text-sm font-medium text-[var(--color-text-main)] truncate">{email.subject}</span>
+                      {email.attachmentIds.length > 0 && (
+                        <Badge variant="outline" className="text-[10px] gap-1">
+                          <Paperclip className="h-3 w-3" /> {email.attachmentIds.length}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="text-xs text-[var(--color-text-muted)] mt-1 flex flex-wrap gap-4">
+                      <span>To: {email.to}</span>
+                      {email.cc && <span>CC: {email.cc}</span>}
+                      <span>By: {email.sentByName}</span>
+                      <span>{formatDate(email.sentAt)}</span>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-medium text-[var(--color-text-main)] flex items-center gap-2">
+            <FileText className="h-4 w-4" /> Orders and Invoices
+          </h3>
+        </div>
+        {salesDocuments.length === 0 && <p className="text-sm text-[var(--color-text-muted)]">No sales orders or proforma invoices yet.</p>}
+        <ul className="space-y-2">
+          {salesDocuments.map((doc) => (
+            <li key={doc.id} className="border border-[var(--color-border)] rounded-lg p-3 bg-[var(--color-bg-hover)]/50">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge variant="secondary" className="text-[10px]">
+                      {doc.type === 'SALES_ORDER' ? 'SO' : 'PI'}
+                    </Badge>
+                    <Badge variant={doc.status === 'ISSUED' ? 'success' : 'danger'} className="text-[10px]">
+                      {doc.status}
+                    </Badge>
+                    <span className="text-sm font-medium text-[var(--color-text-main)] truncate">{doc.number}</span>
+                    {doc.quotation?.quotationNumber && (
+                      <span className="text-xs text-[var(--color-text-muted)]">from {doc.quotation.quotationNumber}</span>
+                    )}
+                  </div>
+                  <div className="text-xs text-[var(--color-text-muted)] mt-1 flex flex-wrap gap-4">
+                    <span>{formatCurrency(doc.grandTotal)}</span>
+                    <span>{formatDate(doc.docDate)}</span>
+                    <span>By: {doc.createdBy?.name ?? '—'}</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <a href={`/api/sales-documents/${doc.id}/pdf`} target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary)] hover:underline text-xs">PDF</a>
+                  <Link href={`/sales-documents/${doc.id}`} className="text-[var(--color-primary)] hover:underline text-xs">View</Link>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </MainLayout>
   )

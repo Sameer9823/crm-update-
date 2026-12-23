@@ -16,6 +16,64 @@ function scopeWhere(user: Session['user']): Prisma.DealWhereInput {
   return ownerScopeWhere<Prisma.DealWhereInput>(user)
 }
 
+async function getDealDocumentCounts(dealIds: string[], organizationId: string): Promise<Map<string, { documents: number; specifications: number }>> {
+  const results = await prisma.dealDocument.groupBy({
+    by: ['dealId', 'kind'],
+    where: {
+      dealId: { in: dealIds },
+      organizationId,
+      deletedAt: null,
+    },
+    _count: { id: true },
+  })
+
+  const map = new Map<string, { documents: number; specifications: number }>()
+  for (const dealId of dealIds) {
+    map.set(dealId, { documents: 0, specifications: 0 })
+  }
+
+  for (const row of results) {
+    const entry = map.get(row.dealId) ?? { documents: 0, specifications: 0 }
+    if (row.kind === 'DOCUMENT') {
+      entry.documents = row._count.id
+    } else {
+      entry.specifications = row._count.id
+    }
+    map.set(row.dealId, entry)
+  }
+
+  return map
+}
+
+async function getSalesOrderCounts(dealIds: string[], organizationId: string): Promise<Map<string, { salesOrders: number; proformaInvoices: number }>> {
+  const results = await prisma.salesDocument.groupBy({
+    by: ['dealId', 'type'],
+    where: {
+      dealId: { in: dealIds },
+      organizationId,
+      status: 'ISSUED',
+    },
+    _count: { id: true },
+  })
+
+  const map = new Map<string, { salesOrders: number; proformaInvoices: number }>()
+  for (const dealId of dealIds) {
+    map.set(dealId, { salesOrders: 0, proformaInvoices: 0 })
+  }
+
+  for (const row of results) {
+    const entry = map.get(row.dealId) ?? { salesOrders: 0, proformaInvoices: 0 }
+    if (row.type === 'SALES_ORDER') {
+      entry.salesOrders = row._count.id
+    } else {
+      entry.proformaInvoices = row._count.id
+    }
+    map.set(row.dealId, entry)
+  }
+
+  return map
+}
+
 type DealRow = Awaited<ReturnType<typeof fetchDeals>>[number]
 
 const DEALS_KANBAN_LIMIT = 500
@@ -54,7 +112,9 @@ async function fetchDeals(organizationId: string, scopeFilter: Prisma.DealWhereI
   })
 }
 
-function mapDeal(row: DealRow): Deal {
+function mapDeal(row: DealRow, docCounts?: Map<string, { documents: number; specifications: number }>, soCounts?: Map<string, { salesOrders: number; proformaInvoices: number }>): Deal {
+  const counts = docCounts?.get(row.id) ?? { documents: 0, specifications: 0 }
+  const so = soCounts?.get(row.id) ?? { salesOrders: 0, proformaInvoices: 0 }
   return {
     id: row.id,
     name: row.name,
@@ -108,6 +168,10 @@ function mapDeal(row: DealRow): Deal {
     subStatus: row.subStatus ?? null,
     score: row.score ?? 0,
     notes: row.notes ?? null,
+    documentCount: counts.documents,
+    specificationCount: counts.specifications,
+    salesOrderCount: so.salesOrders,
+    proformaInvoiceCount: so.proformaInvoices,
     // Core form fields
     qtyYr: row.qtyYr ? Number(row.qtyYr) : null,
     uom: row.uom ?? null,
@@ -140,7 +204,12 @@ function mapDeal(row: DealRow): Deal {
 export async function getDeals(search?: string): Promise<Deal[]> {
   const session = await requireApiSession()
   const rows = await fetchDeals(session.user.organizationId, scopeWhere(session.user), search)
-  return rows.map(mapDeal)
+  const dealIds = rows.map((r) => r.id)
+  const [docCounts, soCounts] = await Promise.all([
+    getDealDocumentCounts(dealIds, session.user.organizationId),
+    getSalesOrderCounts(dealIds, session.user.organizationId),
+  ])
+  return rows.map((row) => mapDeal(row, docCounts, soCounts))
 }
 
 export type DealSortKey = 'name' | 'value' | 'lastActivityAt' | 'createdAt'
@@ -221,8 +290,14 @@ export async function getDealsPage(query: DealQuery = {}): Promise<DealPage> {
     }),
   ])
 
+  const dealIds = rows.map((r) => r.id)
+  const [docCounts, soCounts] = await Promise.all([
+    getDealDocumentCounts(dealIds, session.user.organizationId),
+    getSalesOrderCounts(dealIds, session.user.organizationId),
+  ])
+
   return {
-    deals: rows.map(mapDeal),
+    deals: rows.map((row) => mapDeal(row, docCounts, soCounts)),
     total,
     page,
     pageSize,
