@@ -74,9 +74,15 @@ export const PERMISSIONS = {
   'quotes.view': { name: 'quotes.view', description: 'View quotations', category: 'Quotes' },
   'quotes.create': { name: 'quotes.create', description: 'Create quotations', category: 'Quotes' },
   'quotes.update': { name: 'quotes.update', description: 'Update quotations', category: 'Quotes' },
-  'quotes.approve': { name: 'quotes.approve', description: 'Approve quotations', category: 'Quotes' },
+  'quotes.approve': { name: 'quotes.approve', description: 'Approved quotations', category: 'Quotes' },
   'quotes.view_all': { name: 'quotes.view_all', description: 'View all quotations across the organization', category: 'Quotes' },
   'quotes.export': { name: 'quotes.export', description: 'Export quotations', category: 'Quotes' },
+  'orders.view': { name: 'orders.view', description: 'View sales orders and proforma invoices', category: 'Orders' },
+  'orders.create': { name: 'orders.create', description: 'Create sales orders and proforma invoices', category: 'Orders' },
+  'orders.update': { name: 'orders.update', description: 'Update sales orders and proforma invoices', category: 'Orders' },
+  'orders.cancel': { name: 'orders.cancel', description: 'Cancel sales orders and proforma invoices', category: 'Orders' },
+  'orders.view_all': { name: 'orders.view_all', description: 'View all sales orders and proforma invoices across the organization', category: 'Orders' },
+  'orders.export': { name: 'orders.export', description: 'Export sales orders and proforma invoices', category: 'Orders' },
 } as const
 
 export type PermissionKey = keyof typeof PERMISSIONS
@@ -104,6 +110,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'audit_logs.view',
     'samples.view', 'samples.create', 'samples.update', 'samples.cancel', 'samples.manage', 'samples.view_all',
     'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all', 'quotes.export',
+    'orders.view', 'orders.create', 'orders.update', 'orders.cancel', 'orders.view_all', 'orders.export',
   ],
   MANAGER: [
     'users.view',
@@ -121,6 +128,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'settings.view',
     'samples.view', 'samples.view_all',
     'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all', 'quotes.export',
+    'orders.view', 'orders.create', 'orders.update', 'orders.cancel', 'orders.view_all', 'orders.export',
   ],
   SALES_MANAGER: [
     'files.view', 'files.upload', 'files.download', 'files.share',
@@ -136,6 +144,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'ai.use',
     'samples.view', 'samples.create', 'samples.update', 'samples.cancel',
     'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all',
+    'orders.view', 'orders.create', 'orders.update', 'orders.cancel', 'orders.view_all', 'orders.export',
   ],
   SALES_EXECUTIVE: [
     'files.view', 'files.upload', 'files.download',
@@ -151,6 +160,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'ai.use',
     'samples.view', 'samples.create', 'samples.update', 'samples.cancel',
     'quotes.view', 'quotes.create', 'quotes.update',
+    'orders.view', 'orders.create', 'orders.update',
   ],
   MARKETING: [
     'files.view', 'files.upload', 'files.download',
@@ -160,6 +170,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'team.view',
     'reports.view', 'reports.submit',
     'ai.use',
+    'orders.view',
   ],
   HR: [
     'users.view',
@@ -168,12 +179,14 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'ai.use',
     'files.view', 'files.download',
     'settings.view',
+    'orders.view',
   ],
   FINANCE: [
     'files.view', 'files.download',
     'reports.view', 'reports.export', 'reports.submit',
     'team.view',
     'ai.use',
+    'orders.view',
   ],
   VIEWER: [
     'team.view',
@@ -187,6 +200,7 @@ export const ROLE_PERMISSIONS: Record<string, PermissionKey[]> = {
     'products.view',
     'sales.view',
     'field_visits.view',
+    'orders.view',
   ],
   SAMPLE_TEAM: [
     'dashboard.view',
