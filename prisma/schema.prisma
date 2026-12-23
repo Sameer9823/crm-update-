@@ -56,6 +56,8 @@ model Organization {
     quotations        Quotation[]
     billingBranches   BillingBranch[]
     termsTemplates    TermsTemplate[]
+    dealDocuments     DealDocument[]
+    salesDocuments    SalesDocument[]
 
   @@index([slug])
   @@index([createdAt])
@@ -91,6 +93,9 @@ model User {
   dailyReports       DailyReport[]
   ownedDeals         Deal[]             @relation("DealOwner")
   DealEmail          DealEmail[]
+  uploadedDocuments  DealDocument[]
+  salesDocuments     SalesDocument[]   @relation("SalesDocumentCreatedBy")
+  cancelledSalesDocuments SalesDocument[] @relation("SalesDocumentCancelledBy")
   movedDealHistory   DealStageHistory[]
   managedDepartments Department[]       @relation("DepartmentManager")
   devicePushTokens   DevicePushToken[]
@@ -557,13 +562,15 @@ model Deal {
   lead                Lead?               @relation(fields: [leadId], references: [id])
   organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   owner               User                @relation("DealOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-    DealEmail           DealEmail[]
-    items               DealItem[]
-    stageHistory        DealStageHistory[]
-    quotations          Quotation[]       @relation("QuotationDeal")
-    visits              FieldVisit[]
-    followUps           FollowUp[]
-    sampleRequests      SampleRequest[] @relation("SampleRequestDeal")
+  DealEmail           DealEmail[]
+  documents           DealDocument[]
+  salesDocuments      SalesDocument[]
+  items               DealItem[]
+  stageHistory        DealStageHistory[]
+  quotations          Quotation[]       @relation("QuotationDeal")
+  visits              FieldVisit[]
+  followUps           FollowUp[]
+  sampleRequests      SampleRequest[] @relation("SampleRequestDeal")
 
   @@index([organizationId])
   @@index([ownerId])
@@ -660,11 +667,12 @@ model Product {
     supplierGroup     String?
     hsnCode           String?
     gstRate           Decimal?           @db.Decimal(5, 2)
-    dealItems         DealItem[]
-  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  QuotationItem     QuotationItem[]
-  salesTransactions SalesTransaction[]
-  sampleItems       SampleItem[]
+    dealItems            DealItem[]
+  organization         Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  QuotationItem        QuotationItem[]
+  salesTransactions    SalesTransaction[]
+  sampleItems          SampleItem[]
+  salesDocumentItems   SalesDocumentItem[]
 
   @@unique([organizationId, name, variant])
   @@index([organizationId])
@@ -1117,8 +1125,39 @@ model WebhookDelivery {
   @@index([deliveredAt])
 }
 
+enum DealDocumentKind {
+  DOCUMENT
+  SPECIFICATION
+}
+
+model DealDocument {
+  id              String            @id @default(cuid())
+  organizationId  String
+  dealId          String
+  kind            DealDocumentKind
+  name            String
+  description     String?
+  fileUrl         String
+  publicId        String
+  resourceType    String
+  mimeType        String
+  sizeBytes       Int
+  uploadedById    String
+  uploadedByName  String
+  createdAt       DateTime          @default(now())
+  deletedAt       DateTime?
+
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deal            Deal              @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  uploadedBy      User              @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([dealId, kind])
+  @@index([deletedAt])
+}
+
 model DealEmail {
-  id            String        @id
+  id            String        @id @default(cuid())
   dealId        String
   type          DealEmailType
   to            String
@@ -1135,6 +1174,81 @@ model DealEmail {
 
   @@index([dealId])
   @@index([sentAt])
+}
+
+model SalesDocument {
+  id                     String           @id @default(cuid())
+  organizationId         String
+  dealId                 String
+  quotationId            String
+  type                   SalesDocType
+  seq                    Int              @default(autoincrement()) @unique
+  number                 String
+  status                 SalesDocStatus   @default(ISSUED)
+  docDate                DateTime
+  customerPoNumber       String?
+  customerPoDate         DateTime?
+  expectedDeliveryDate   DateTime?
+  dueDate                DateTime?
+  paymentTerms           String?
+  deliveryAddress        String?
+  remarks                String?
+  billingBranchId        String?
+  isInterState           Boolean          @default(false)
+  customerName           String
+  customerGstin          String?
+  customerAddress        String?
+  customerState          String?
+  sellerSnapshot         Json?
+  termsSnapshot          String?
+  freightLabel           String?
+  taxableTotal           Decimal          @db.Decimal(15, 2)
+  gstTotal               Decimal          @db.Decimal(15, 2)
+  grandTotal             Decimal          @db.Decimal(15, 2)
+  createdById            String
+  cancelledById          String?
+  cancelledAt            DateTime?
+  cancelledReason        String?
+  sentAt                 DateTime?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+
+  organization           Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deal                   Deal             @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  quotation              Quotation        @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  billingBranch          BillingBranch?   @relation(fields: [billingBranchId], references: [id])
+  createdBy              User             @relation("SalesDocumentCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  cancelledBy            User?            @relation("SalesDocumentCancelledBy", fields: [cancelledById], references: [id])
+  items                  SalesDocumentItem[]
+
+  @@index([organizationId])
+  @@index([dealId])
+  @@index([quotationId])
+  @@index([type, status])
+  @@index([createdAt])
+}
+
+model SalesDocumentItem {
+  id                   String       @id @default(cuid())
+  salesDocumentId      String
+  productId            String?
+  productName          String
+  supplierGroup        String?
+  hsnCode              String?
+  quantity             Decimal      @db.Decimal(15, 3)
+  uom                  String
+  unitPrice            Decimal      @db.Decimal(15, 2)
+  gstRate              Decimal      @db.Decimal(5, 2)
+  taxableAmount        Decimal      @db.Decimal(15, 2)
+  gstAmount            Decimal      @db.Decimal(15, 2)
+  totalAmount          Decimal      @db.Decimal(15, 2)
+  sort                 Int          @default(0)
+
+  salesDocument        SalesDocument @relation(fields: [salesDocumentId], references: [id], onDelete: Cascade)
+  product              Product?     @relation(fields: [productId], references: [id])
+
+  @@index([salesDocumentId])
+  @@index([productId])
 }
 
 model Quotation {
@@ -1189,6 +1303,7 @@ model Quotation {
   approvedBy       User?           @relation("QuotationApprovedBy", fields: [approvedById], references: [id])
   rejectedBy       User?           @relation("QuotationRejectedBy", fields: [rejectedById], references: [id])
   items            QuotationItem[]
+  salesDocuments   SalesDocument[]
 
   @@index([organizationId])
   @@index([dealId])
@@ -1240,6 +1355,7 @@ model BillingBranch {
 
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   quotations          Quotation[]
+  salesDocuments      SalesDocument[]
 
   @@index([organizationId])
   @@index([isActive])
@@ -1358,6 +1474,18 @@ enum DealEmailType {
   INTRODUCTION
   QUOTATION
   GENERAL
+  SALES_ORDER
+  PROFORMA_INVOICE
+}
+
+enum SalesDocType {
+  SALES_ORDER
+  PROFORMA_INVOICE
+}
+
+enum SalesDocStatus {
+  ISSUED
+  CANCELLED
 }
 
 enum DealSubStatus {
