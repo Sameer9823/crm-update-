@@ -5,7 +5,7 @@ import { uploadToCloudinary, deleteFromCloudinary, isCloudinaryConfigured } from
 import { checkRateLimit } from '@/lib/rate-limit'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { validateMimeType, validateFileSize, validateFileCount, MAX_FILE_SIZE, MAX_FILES_PER_REQUEST, DEAL_DOCUMENT_ALLOWED_MIME_TYPES } from '@/lib/upload-rules'
-import type { DealDocumentKind } from '@/generated/prisma'
+import type { DealDocumentKind, Prisma } from '@/generated/prisma'
 
 export interface DealDocumentItem {
   id: string
@@ -50,7 +50,7 @@ export async function uploadDealDocuments(
     where: {
       id: dealId,
       organizationId,
-      ...ownerScopeWhere(session.user),
+      ...ownerScopeWhere<Prisma.DealWhereInput>(session.user),
     },
     select: { id: true },
   })
@@ -135,7 +135,7 @@ export async function listDealDocuments(
     where: {
       id: dealId,
       organizationId,
-      ...ownerScopeWhere(session.user),
+      ...ownerScopeWhere<Prisma.DealWhereInput>(session.user),
     },
     select: { id: true },
   })
@@ -226,7 +226,7 @@ export async function getDealDocumentForDownload(
     where: {
       id: dealId,
       organizationId,
-      ...ownerScopeWhere(session.user),
+      ...ownerScopeWhere<Prisma.DealWhereInput>(session.user),
     },
     select: { id: true },
   })
@@ -285,7 +285,7 @@ export async function deleteDealDocument(dealId: string, documentId: string): Pr
     where: {
       id: dealId,
       organizationId,
-      ...ownerScopeWhere(session.user),
+      ...ownerScopeWhere<Prisma.DealWhereInput>(session.user),
     },
     select: { id: true },
   })

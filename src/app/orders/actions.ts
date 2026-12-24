@@ -99,6 +99,9 @@ export async function createSalesDocumentAction(input: CreateSalesDocumentInput)
       warnDealMarkedWon: dealWasMarkedWon,
     }
   } catch (error) {
+    if (error instanceof Error && (error.message.includes('Not authenticated') || error.message.includes('session') || error.message.includes('No session'))) {
+      return { success: false, error: 'No active session.' }
+    }
     if (error instanceof Error) {
       if (error.message.includes('not found') || error.message.includes('not accessible')) {
         return { success: false, error: 'Quotation not found or not accessible.' }
@@ -161,6 +164,7 @@ export async function updateSalesDocumentAction(input: UpdateSalesDocumentInput)
 export interface CancelSalesDocumentResult {
   success: boolean
   error?: string
+  documentNumber?: string
 }
 
 export async function cancelSalesDocumentAction(input: CancelSalesDocumentInput): Promise<CancelSalesDocumentResult> {
@@ -176,13 +180,13 @@ export async function cancelSalesDocumentAction(input: CancelSalesDocumentInput)
       return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input.' }
     }
 
-    await cancelSalesDocument(parsed.data.id, parsed.data.cancelledReason)
+    const cancelledDoc = await cancelSalesDocument(parsed.data.id, parsed.data.cancelledReason)
 
     revalidatePath('/sales-orders')
     revalidatePath('/proforma-invoices')
     revalidatePath('/deals')
 
-    return { success: true }
+    return { success: true, documentNumber: cancelledDoc.number }
   } catch (error) {
     if (error instanceof Error) {
       if (error.message.includes('not found') || error.message.includes('not accessible')) {
@@ -214,6 +218,7 @@ export async function getSalesDocumentAction(id: string) {
 export interface SendSalesDocumentMailResult {
   success: boolean
   error?: string
+  documentNumber?: string
 }
 
 export async function sendSalesDocumentMailAction(input: MailInput): Promise<SendSalesDocumentMailResult> {
@@ -241,7 +246,7 @@ export async function sendSalesDocumentMailAction(input: MailInput): Promise<Sen
     revalidatePath('/proforma-invoices')
     revalidatePath('/deals')
 
-    return { success: true }
+    return { success: true, documentNumber: result.documentNumber }
   } catch (error) {
     if (error instanceof Error) {
       return { success: false, error: error.message }

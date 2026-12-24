@@ -6,20 +6,20 @@ import { IntroductionMailForm } from './introduction-mail-form'
 import { getDealById } from '@/services/deal.service'
 import { getContactOptions } from '@/services/contact.service'
 import { getCompanyOptions } from '@/services/company.service'
-import { isOk } from '@/lib/result'
 
 export const metadata = { title: 'Send Introduction Mail | Kawman ExAct' }
 
 export default async function IntroductionStagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [deal, contactsResult, companiesResult] = await Promise.all([
+  const [deal, contacts, companies] = await Promise.all([
     getDealById(id),
     getContactOptions(),
     getCompanyOptions(),
   ])
   if (!deal) notFound()
-  const contacts = isOk(contactsResult) ? contactsResult.data : []
-  const companies = isOk(companiesResult) ? companiesResult.data : []
+
+  // Filter contacts to only include those with valid email for the contact selector
+  const contactsWithEmail = contacts.filter((c): c is { id: string; name: string; email: string; companyId: string | null } => c.email != null)
 
   // Find the company ID for the deal's company to filter contacts
   const dealCompanyId = deal.companyId
@@ -31,12 +31,11 @@ export default async function IntroductionStagePage({ params }: { params: Promis
         <PageHeader
           title="Send Introduction Mail"
           subtitle="Notify the customer contact through email, with relevant product documents attached."
-          breadcrumb={['OPPORTUNITIES', 'INTRODUCTION STAGE']}
         />
 
         <IntroductionMailForm 
           deal={deal} 
-          contacts={contacts} 
+          contacts={contactsWithEmail} 
           companies={companies}
           dealCompanyId={dealCompanyId}
           dealCompanyName={dealCompanyName}

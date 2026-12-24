@@ -362,7 +362,8 @@ describe('Sample Request Service', () => {
       expect(result.customerName).toBe('Test Customer')
       expect(result.status).toBe('REQUESTED')
       expect(mockPrismaSampleRequestCreate).toHaveBeenCalled()
-      expect(mockPrismaSampleItemCreateMany).toHaveBeenCalled()
+      expect(mockPrismaSampleRequestCreate.mock.calls[0][0].data.items.create).toHaveLength(1)
+      expect(mockPrismaSampleRequestCreate.mock.calls[0][0].data.items.create[0].amount).toBe(1000)
       expect(mockPrismaSampleRequestEventCreate).toHaveBeenCalled()
       expect(mockPrismaActivityCreate).toHaveBeenCalled()
       expect(mockAdvanceDealStage).toHaveBeenCalledWith(expect.objectContaining({ toStage: 'REQUESTED' }))
@@ -459,8 +460,8 @@ describe('Sample Request Service', () => {
 
       await createSampleRequest(input, actor)
 
-      const createCall = mockPrismaSampleItemCreateMany.mock.calls[0][0]
-      expect(createCall.data[0].amount).toBe(1000) // 10 * 100 = 1000, not 5000
+      const createCall = mockPrismaSampleRequestCreate.mock.calls[0][0]
+      expect(createCall.data.items.create[0].amount).toBe(1000) // 10 * 100 = 1000, not 5000
     })
 
     it('sends email to sample team and sets teamNotifiedAt on success', async () => {
@@ -1224,12 +1225,12 @@ describe('Sample Status Engine', () => {
 })
 
 describe('Record Scope', () => {
-  it('sales user cannot read another user\'s request', async () => {
+  it('sales user cannot create a sample request for another user\'s deal', async () => {
     mockSampleRequestFindFirst({ status: 'REQUESTED', requestedById: 'user-2' }) // Different user
     mockPrismaDealFindFirst.mockResolvedValue({
       id: 'deal-1',
       organizationId: 'org-A',
-      ownerId: 'user-1',
+      ownerId: 'user-2',
       companyId: 'company-1',
       contactId: 'contact-1',
       stage: 'NEW',
@@ -1406,8 +1407,8 @@ describe('Server-Side Amount Calculation', () => {
       items: [{ productName: 'Product 1', quantity: 10, uom: 'kg', price: 100 }],
     }, actor)
 
-    const createCall = mockPrismaSampleItemCreateMany.mock.calls[0][0]
-    expect(createCall.data[0].amount).toBe(1000)
+    const createCall = mockPrismaSampleRequestCreate.mock.calls[0][0]
+    expect(createCall.data.items.create[0].amount).toBe(1000)
   })
 })
 

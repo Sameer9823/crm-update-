@@ -37,6 +37,9 @@ const createQuotationSchema = z.object({
   contactId: z.string().optional(),
   customerName: z.string().min(1, 'Customer name is required'),
   customerLocation: z.string().optional(),
+  customerGstin: z.string().optional(),
+  customerAddress: z.string().optional(),
+  customerState: z.string().optional(),
   contactName: z.string().optional(),
   contactEmail: z.string().email('Invalid email').optional().or(z.literal('')),
   contactPhone: z.string().optional(),
@@ -122,7 +125,7 @@ export function QuotationForm({
       contactName: deal.contactPerson ?? undefined,
       contactEmail: undefined,
       contactPhone: undefined,
-      salespersonName: deal.ownerId ?? 'Sales Person',
+      salespersonName: deal.owner ?? 'Sales Person',
       quotationDate: formatDateForInput(new Date()),
       validityDate: formatDateForInput(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
       deliveryDate: undefined,
@@ -186,20 +189,8 @@ export function QuotationForm({
         unitPrice: item.unitPrice,
         gstRate: item.gstRate,
       })))
-    } else if (deal.items && deal.items.length > 0 && items.length === 0) {
-      const dealItems = deal.items.map(item => ({
-        productId: item.productId,
-        productName: item.product?.name ?? item.application ?? item.productType ?? 'Product',
-        supplierGroup: item.product?.supplierGroup,
-        hsnCode: item.product?.hsnCode,
-        quantity: Number(item.quantity),
-        uom: item.uom ?? item.product?.unit ?? 'kg',
-        unitPrice: Number(item.unitPrice),
-        gstRate: Number(item.product?.gstRate ?? 18),
-      }))
-      setItems(dealItems)
     }
-  }, [deal.items, initialData?.items, items.length])
+  }, [initialData?.items, items.length])
 
   // Sync items state with form
   useEffect(() => {

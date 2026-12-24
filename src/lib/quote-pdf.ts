@@ -293,10 +293,10 @@ export function generateQuotePDF(options: QuotePDFOptions): Uint8Array {
     y += 6
   } else {
     addText('CGST', labelX, y, { align: 'right' })
-    addText(formatCurrency(Number(quotation.cgstAmount ?? quotation.gstAmount / 2)), rightX, y, { align: 'right' })
+    addText(formatCurrency(Number(quotation.gstAmount) / 2), rightX, y, { align: 'right' })
     y += 6
     addText('SGST', labelX, y, { align: 'right' })
-    addText(formatCurrency(Number(quotation.sgstAmount ?? quotation.gstAmount / 2)), rightX, y, { align: 'right' })
+    addText(formatCurrency(Number(quotation.gstAmount) / 2), rightX, y, { align: 'right' })
     y += 6
   }
 

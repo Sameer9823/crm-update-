@@ -1,0 +1,102 @@
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 1: changeDealStageAction / advanceDealStage DENIED: no session
+AssertionError: expected 'Something went wrong. Please try agai…' to contain 'session'
+    at expectDenied (D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:223:28)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:257:7
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 1: changeDealStageAction / advanceDealStage ALLOWED: user with deals.update permission and within scope
+AssertionError: expected false to be true // Object.is equality
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:290:30
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 3-4: Deal Document API Routes DENIED: no session for upload
+AssertionError: expected 500 to be 401 // Object.is equality
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:313:26
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 5: Introduction Mail / General Mail DENIED: no session for intro mail
+AssertionError: expected 500 to be 401 // Object.is equality
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:350:26
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote Actions SELF-APPROVAL: creator cannot approve own quote
+AssertionError: expected '[vitest] No "approveQuotation" export…' to contain 'cannot approve your own'
+    at expectDenied (D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:223:28)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:469:7
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote Actions ALLOWED: different user with quotes.approve can approve
+AssertionError: expected false to be true // Object.is equality
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:483:30
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote Actions SUPER_ADMIN exempt from self-approval restriction
+AssertionError: expected false to be true // Object.is equality
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:497:30
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote PDF DENIED: no session
+Error: Cannot find package '@/app/api/quotes/[id]/pdf/route' imported from D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts
+    at reviveInvokeError (file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/vite/dist/node/module-runner.js:556:14)
+    at Object.invoke (file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/vite/dist/node/module-runner.js:572:33)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at VitestModuleRunner.getModuleInformation (file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/vite/dist/node/module-runner.js:1213:7)
+    at request (file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/vite/dist/node/module-runner.js:1230:83)
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:510:26
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote PDF DENIED: user without quotes.view permission
+Error: Cannot find package '@/app/api/quotes/[id]/pdf/route' imported from D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts
+    at reviveInvokeError (file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/vite/dist/node/module-runner.js:556:14)
+    at Object.invoke (file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/vite/dist/node/module-runner.js:572:33)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at VitestModuleRunner.getModuleInformation (file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/vite/dist/node/module-runner.js:1213:7)
+    at request (file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/vite/dist/node/module-runner.js:1230:83)
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:519:26
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF DENIED: no session for create sales document
+AssertionError: expected 'Something went wrong. Please try agai…' to contain 'session'
+    at expectDenied (D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:223:28)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:556:7
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF DENIED: deal is LOST
+AssertionError: expected 'Something went wrong. Please try agai…' to contain 'LOST'
+    at expectDenied (D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:223:28)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:610:7
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF DENIED: deal is REJECTED
+AssertionError: expected 'Something went wrong. Please try agai…' to contain 'REJECTED'
+    at expectDenied (D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:223:28)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:621:7
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF ALLOWED: deal is WON
+AssertionError: expected false to be true // Object.is equality
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:637:30
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Role Restrictions only ADMIN/SUPER_ADMIN can reopen closed deals (WON/LOST/REJECTED -> PROJECT_OPPORTUNITY)
+AssertionError: expected false to be true // Object.is equality
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:660:30
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+==== pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Role Restrictions only samples.manage can dispatch samples
+AssertionError: expected false to be true // Object.is equality
+    at D:/kawmanexact-crm-redesign-final/kawmanexact-crm/src/tests/pipeline-authorization.test.ts:676:30
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at file:///D:/kawmanexact-crm-redesign-final/kawmanexact-crm/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20

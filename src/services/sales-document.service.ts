@@ -585,7 +585,7 @@ export async function sendSalesDocumentMail(
   subject: string,
   html: string,
   text: string
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; error?: string; documentNumber?: string }> {
   const session = await requireApiSession()
 
   if (!(session.user.permissions as string[]).includes(PERMISSIONS['orders.create'].name)) {
@@ -657,7 +657,7 @@ export async function sendSalesDocumentMail(
     },
   })
 
-  return { success: true }
+  return { success: true, documentNumber: doc.number }
 }
 
 async function generateSalesDocumentPDF(doc: any): Promise<Uint8Array> {

@@ -38,7 +38,7 @@ export function IntroductionMailForm({ deal, contacts, companies, dealCompanyId,
   const dealContactDesignation = deal.designation ?? ''
 
   // Also try to find matching contact in contacts table for dropdown selection
-  const matchedContact = contacts.find(c => c.email.toLowerCase() === dealContactEmail.toLowerCase())
+  const matchedContact = contacts.find(c => c.email?.toLowerCase() === dealContactEmail.toLowerCase())
 
   // Form state - pre-populate from deal data
   // customerName is used for CompanySelect (expects company name)

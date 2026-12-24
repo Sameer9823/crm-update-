@@ -4,10 +4,11 @@ import { MainLayout } from '@/components/layout'
 import { PageHeader } from '@/components/crm/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/utils'
 import { Plus, FileText, FileCode, ArrowRight, ExternalLink, Download } from 'lucide-react'
 import Link from 'next/link'
-import { createSalesDocumentAction } from '@/app/orders/actions'
+import { createSalesDocumentAction, type CreateSalesDocumentInput, type CreateSalesDocumentResult } from '@/app/orders/actions'
 import { useActionState, useTransition } from 'react'
 import { toast } from 'sonner'
 import { useEffect } from 'react'
@@ -24,15 +25,27 @@ function formatDate(date: Date | string) {
 export function QuotationViewClient({ quotation, deal }: QuotationViewClientProps) {
   const [isSubmittingSO, startTransitionSO] = useTransition()
   const [isSubmittingPI, startTransitionPI] = useTransition()
-  const [stateSO, formActionSO] = useActionState(createSalesDocumentAction, { success: false })
-  const [statePI, formActionPI] = useActionState(createSalesDocumentAction, { success: false })
+  
+  const [stateSO, formActionSO] = useActionState(
+    async (_prevState: CreateSalesDocumentResult, payload: CreateSalesDocumentInput) => {
+      return createSalesDocumentAction(payload)
+    },
+    { success: false }
+  )
+  
+  const [statePI, formActionPI] = useActionState(
+    async (_prevState: CreateSalesDocumentResult, payload: CreateSalesDocumentInput) => {
+      return createSalesDocumentAction(payload)
+    },
+    { success: false }
+  )
 
   const handleCreateSO = () => {
     startTransitionSO(() => {
       formActionSO({
         quotationId: quotation.id,
         type: 'SALES_ORDER',
-        docDate: new Date().toISOString().split('T')[0],
+        docDate: new Date(),
       })
     })
   }
@@ -42,7 +55,7 @@ export function QuotationViewClient({ quotation, deal }: QuotationViewClientProp
       formActionPI({
         quotationId: quotation.id,
         type: 'PROFORMA_INVOICE',
-        docDate: new Date().toISOString().split('T')[0],
+        docDate: new Date(),
       })
     })
   }

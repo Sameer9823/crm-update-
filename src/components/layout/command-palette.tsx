@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { useShallow } from 'zustand/react/shallow'
-import { Search, User, Building2, Contact as ContactIcon, Handshake, FileText, Loader2, AlertCircle, LogIn } from 'lucide-react'
+import { Search, User, Building2, Contact as ContactIcon, Handshake, Loader2, AlertCircle, LogIn } from 'lucide-react'
 import { useUIStore } from '@/stores/ui'
 import type { SearchResult, SearchResultType } from '@/services/search.service'
 
@@ -12,17 +12,15 @@ const TYPE_ICON: Record<SearchResultType, typeof User> = {
   company: Building2,
   contact: ContactIcon,
   deal: Handshake,
-  file: FileText,
 }
 
 const TYPE_LABEL: Record<SearchResultType, string> = {
   company: 'Companies',
   contact: 'Contacts',
   deal: 'Deals',
-  file: 'Files',
 }
 
-const GROUP_ORDER: SearchResultType[] = ['deal', 'company', 'contact', 'file']
+const GROUP_ORDER: SearchResultType[] = ['deal', 'company', 'contact']
 
 type FetchState =
   | { status: 'idle' }

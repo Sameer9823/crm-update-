@@ -13,6 +13,7 @@ export interface ConfirmDialogProps {
   variant?: 'default' | 'destructive'
   onConfirm: () => void
   loading?: boolean
+  children?: React.ReactNode
 }
 
 export function ConfirmDialog({
@@ -25,6 +26,7 @@ export function ConfirmDialog({
   variant = 'default',
   onConfirm,
   loading,
+  children,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -32,8 +34,9 @@ export function ConfirmDialog({
         <AlertDialog.Overlay className="fixed inset-0 z-50 bg-[var(--color-bg-page)/60] backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5 shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95">
           <AlertDialog.Title className="text-sm font-semibold text-[var(--color-text-main)]">{title}</AlertDialog.Title>
-          <AlertDialog.Description className="mt-1.5 text-sm text-[var(--color-text-muted)]">{description}</AlertDialog.Description>
-          <div className="mt-5 flex justify-end gap-2">
+        <AlertDialog.Description className="mt-1.5 text-sm text-[var(--color-text-muted)]">{description}</AlertDialog.Description>
+        {children && <div className="mt-4">{children}</div>}
+        <div className="mt-5 flex justify-end gap-2">
             <AlertDialog.Cancel asChild>
               <Button type="button" variant="ghost" size="sm" disabled={loading}>
                 {cancelLabel}

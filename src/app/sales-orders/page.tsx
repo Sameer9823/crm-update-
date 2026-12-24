@@ -62,7 +62,14 @@ export default async function SalesOrdersPage({
           type="SALES_ORDER"
           result={result}
           counts={counts}
-          filters={{ status, owner, period, year, month, search }}
+          filters={{ 
+            status: status as 'ISSUED' | 'CANCELLED' | 'ALL', 
+            createdById: owner || undefined, 
+            period: period as 'monthly' | 'yearly' | 'all', 
+            year, 
+            month, 
+            search: search || undefined 
+          }}
           canCreate={false}
         />
       </div>

@@ -86,7 +86,17 @@ export const PERMISSIONS = {
 } as const
 
 export type PermissionKey = keyof typeof PERMISSIONS
-export type RoleName = keyof typeof ROLE_PERMISSIONS
+export type RoleName =
+  | 'SUPER_ADMIN'
+  | 'ADMIN'
+  | 'MANAGER'
+  | 'SALES_MANAGER'
+  | 'SALES_EXECUTIVE'
+  | 'MARKETING'
+  | 'HR'
+  | 'FINANCE'
+  | 'VIEWER'
+  | 'SAMPLE_TEAM'
 
 export const ROLE_PERMISSIONS: Record<RoleName, PermissionKey[]> = {
   SUPER_ADMIN: Object.keys(PERMISSIONS) as PermissionKey[],

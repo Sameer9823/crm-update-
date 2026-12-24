@@ -23,6 +23,7 @@ import {
   type CreateSampleRequestInput,
   type UpdateSampleRequestInput,
   type SampleRequestFilters,
+  type SampleStatusCounts,
 } from '@/services/sample-request.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
 
@@ -289,7 +290,7 @@ export async function getSampleRequestsPageAction(
 
 export async function getSampleStatusCountsAction(
   params: SampleRequestsPageParams = {}
-): Promise<Record<string, number>> {
+): Promise<SampleStatusCounts> {
   try {
     const actor = await getActor()
     const filters: SampleRequestFilters = {

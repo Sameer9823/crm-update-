@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db'
 import { logAudit } from '@/lib/audit-log'
 import type { SampleStatus, SampleRequest, SampleItem, SampleRequestEvent, RoleType } from '@/generated/prisma'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { getRecordScope } from '@/lib/record-scope'
 import { sendEmail } from '@/lib/email'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
 import { canTransition } from '@/lib/sample-request'
@@ -173,6 +174,8 @@ export async function createSampleRequest(
     },
   })
   if (!deal) throw new Error('Deal not found or not accessible')
+  if (deal.organizationId !== actor.organizationId) throw new Error('Deal not found or not accessible')
+  if (getRecordScope(actor as any) === 'OWN' && deal.ownerId !== actor.id) throw new Error('Deal not found or not accessible')
 
   if (data.companyId) {
     const company = await prisma.company.findFirst({
@@ -301,6 +304,8 @@ export async function updateSampleRequest(
     include: { items: true },
   })
   if (!existing) throw new Error('Sample request not found or not accessible')
+  if (existing.organizationId !== actor.organizationId) throw new Error('Sample request not found or not accessible')
+  if (getRecordScope(actor as any) === 'OWN' && existing.requestedById !== actor.id) throw new Error('Sample request not found or not accessible')
 
   // Only allow editing in REQUESTED status
   if (existing.status !== 'REQUESTED') {

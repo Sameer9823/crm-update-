@@ -70,7 +70,7 @@ Best regards,
       .replace(/{{ContactName}}/g, dealContactName || (deal.contact ?? ''))
       .replace(/{{OpportunityName}}/g, deal.name)
       .replace(/{{ProductName}}/g, deal.items?.map((i: any) => i.productName).join(', ') ?? '')
-      .replace(/{{SalespersonName}}/g, deal.owner?.name ?? '')
+      .replace(/{{SalespersonName}}/g, (deal as any).owner?.name ?? '')
       .replace(/{{OrganizationName}}/g, 'Kawman ExAct')
   }
 

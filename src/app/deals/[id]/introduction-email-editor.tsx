@@ -20,13 +20,14 @@ export function IntroductionEmailEditor({ deal, currentUserId }: IntroductionEma
   const [editContent, setEditContent] = useState(deal.introductionEmailContent ?? '')
 
   const [, , pending] = useActionState(
-    async (content: string) => {
+    async (_prevState: string, content: string) => {
       const result = await updateIntroductionEmailContent(deal.id, content)
       if (result.error) {
         toast.error(result.error)
-        return
+        return _prevState
       }
       toast.success('Introduction email content updated successfully')
+      return content
     },
     ''
   )

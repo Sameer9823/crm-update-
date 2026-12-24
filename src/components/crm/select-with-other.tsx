@@ -94,10 +94,10 @@ export function SelectWithOther({
       setIsOpen(false)
       setShowOtherInput(false)
     }
-    document.addEventListener('scroll', handleScroll, { passive: true, capture: true })
+    document.addEventListener('scroll', handleScroll, { capture: true })
     window.addEventListener('resize', handleScroll)
     return () => {
-      document.removeEventListener('scroll', handleScroll, { passive: true, capture: true })
+      document.removeEventListener('scroll', handleScroll, { capture: true })
       window.removeEventListener('resize', handleScroll)
     }
   }, [isOpen, showOtherInput])

@@ -19,14 +19,13 @@ export const metadata = { title: 'Deal Detail | Kawman ExAct' }
 
 export default async function DealDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [deal, ownersResult, companiesResult] = await Promise.all([
+  const [deal, ownersResult, companies] = await Promise.all([
     getDealById(id),
     getOrgUserOptions(),
     getCompanyOptions(),
   ])
   if (!deal) notFound()
   const owners = isOk(ownersResult) ? ownersResult.data : []
-  const companies = isOk(companiesResult) ? companiesResult.data : []
 
   const session = await requireApiSession()
   const canAssign = canManageAssignments(session.user)
@@ -51,7 +50,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
             )
           }
         />
-        <DealDetailForm deal={deal} companies={companies} owners={owners} canAssign={canAssign} currentUser={currentUser} />
+        <DealDetailForm deal={deal as any} companies={companies} owners={owners} canAssign={canAssign} currentUser={currentUser} />
       </div>
     </MainLayout>
   )

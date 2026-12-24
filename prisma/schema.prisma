@@ -40,9 +40,6 @@ model Organization {
   devicePushTokens    DevicePushToken[]
   dutySessions        DutySession[]
   visits              FieldVisit[]
-  File                File[]
-  FileCategory        FileCategory[]
-  Folder              Folder[]
   followUps           FollowUp[]
   geoFences           GeoFence[]
   integrations        Integration[]
@@ -59,6 +56,8 @@ model Organization {
   teams               Team[]
   users               User[]
   liveLocations       UserLiveLocation[]
+  billingBranches     BillingBranch[]
+  termsTemplates      TermsTemplate[]
 
   @@index([slug])
   @@index([createdAt])
@@ -100,18 +99,12 @@ model User {
   devicePushTokens                                DevicePushToken[]
   dutySessions                                    DutySession[]
   assignedVisits                                  FieldVisit[]         @relation("VisitAssignee")
-  File                                            File[]
-  FileActivity                                    FileActivity[]
-  FilePermission_FilePermission_createdByIdToUser FilePermission[]     @relation("FilePermission_createdByIdToUser")
-  FilePermission_FilePermission_userIdToUser      FilePermission[]     @relation("FilePermission_userIdToUser")
-  FileShare_FileShare_sharedByIdToUser            FileShare[]          @relation("FileShare_sharedByIdToUser")
-  FileShare_FileShare_sharedWithIdToUser          FileShare[]          @relation("FileShare_sharedWithIdToUser")
-  FileVersion                                     FileVersion[]
-  Folder                                          Folder[]
   ownedFollowUps                                  FollowUp[]           @relation("FollowUpOwner")
   ownedLeads                                      Lead[]               @relation("LeadOwner")
   notifications                                   Notification[]
   createdQuotations                               Quotation[]          @relation("QuotationCreatedBy")
+  approvedQuotations                              Quotation[]          @relation("QuotationApprovedBy")
+  rejectedQuotations                              Quotation[]          @relation("QuotationRejectedBy")
   grantsGiven                                     ResourceGrant[]      @relation("GrantsGiven")
   cancelledSalesDocuments                         SalesDocument[]      @relation("SalesDocumentCancelledBy")
   salesDocuments                                  SalesDocument[]      @relation("SalesDocumentCreatedBy")
@@ -308,7 +301,6 @@ model Department {
   updatedAt      DateTime         @updatedAt
   manager        User?            @relation("DepartmentManager", fields: [managerId], references: [id])
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  FilePermission FilePermission[]
   teams          Team[]
   users          User[]           @relation("UserDepartment")
 
@@ -326,7 +318,6 @@ model Team {
   status         String           @default("ACTIVE")
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
-  FilePermission FilePermission[]
   department     Department?      @relation(fields: [departmentId], references: [id])
   manager        User?            @relation("TeamManager", fields: [managerId], references: [id])
   organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -426,6 +417,7 @@ model Company {
   employees         Int?
   revenue           Decimal?           @db.Decimal(15, 2)
   status            String             @default("ACTIVE")
+  gstin             String?
   organizationId    String
   ownerId           String
   createdAt         DateTime           @default(now())
@@ -501,6 +493,7 @@ model Deal {
   expectedClose       DateTime?
   priority            String              @default("MEDIUM")
   notes               String?
+  introductionEmailContent String?
   organizationId      String
   ownerId             String
   companyId           String?
@@ -947,7 +940,6 @@ model VisitReport {
   updatedAt             DateTime                @updatedAt
   createdBy             User                    @relation("VisitReportCreator", fields: [createdById], references: [id], onDelete: Cascade)
   visit                 FieldVisit              @relation(fields: [visitId], references: [id], onDelete: Cascade)
-  VisitReportAttachment VisitReportAttachment[]
 
   @@index([visitId])
   @@index([createdById])
@@ -1178,6 +1170,45 @@ model DealEmail {
   @@index([sentAt])
 }
 
+model BillingBranch {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  address        String?
+  state          String?
+  gstin          String?
+  bankAccountName String?
+  bankName       String?
+  bankBranch     String?
+  bankAccountNo  String?
+  bankIfsc       String?
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  quotations     Quotation[]
+  salesDocuments SalesDocument[]
+
+  @@index([organizationId])
+  @@index([isActive])
+}
+
+model TermsTemplate {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  lines          Json
+  isActive       Boolean      @default(true)
+  isDefault      Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  quotations     Quotation[]
+
+  @@index([organizationId])
+  @@index([isActive])
+}
+
 model SalesDocument {
   id                   String              @id @default(cuid())
   organizationId       String
@@ -1219,6 +1250,7 @@ model SalesDocument {
   deal                 Deal                @relation(fields: [dealId], references: [id], onDelete: Cascade)
   organization         Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   quotation            Quotation           @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  billingBranch        BillingBranch?      @relation(fields: [billingBranchId], references: [id])
   items                SalesDocumentItem[]
 
   @@index([organizationId])
@@ -1264,10 +1296,8 @@ model Quotation {
   validityDate     DateTime
   deliveryDate     DateTime?
   contractType     String?
-  freight          String?
-  billingBranch    String?
+  freightLabel     String?      @map("freight")
   source           String?
-  termsTemplate    String?
   status           QuotationStatus @default(DRAFT)
   subtotal         Decimal         @db.Decimal(15, 2)
   gstAmount        Decimal         @db.Decimal(15, 2)
@@ -1299,12 +1329,18 @@ model Quotation {
   createdBy        User            @relation("QuotationCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
   deal             Deal            @relation("QuotationDeal", fields: [dealId], references: [id], onDelete: Cascade)
   organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  billingBranch    BillingBranch?  @relation(fields: [billingBranchId], references: [id])
+  termsTemplate    TermsTemplate?  @relation(fields: [termsTemplateId], references: [id])
+  approvedBy       User?           @relation("QuotationApprovedBy", fields: [approvedById], references: [id])
+  rejectedBy       User?           @relation("QuotationRejectedBy", fields: [rejectedById], references: [id])
   items            QuotationItem[]
   salesDocuments   SalesDocument[]
 
+  @@index([organizationId])
   @@index([dealId])
   @@index([status])
   @@index([quotationNumber])
+  @@index([createdAt])
 }
 
 model QuotationItem {
@@ -1312,14 +1348,16 @@ model QuotationItem {
   quotationId String
   productId   String?
   productName String
-  hsnCode     String?
-  quantity    Decimal   @db.Decimal(15, 3)
-  unit        String
-  unitPrice   Decimal   @db.Decimal(15, 2)
-  gstRate     Decimal   @db.Decimal(5, 2)
-  gstAmount   Decimal   @db.Decimal(15, 2)
-  totalAmount Decimal   @db.Decimal(15, 2)
-  createdAt   DateTime  @default(now())
+  hsnCode        String?
+  supplierGroup  String?
+  quantity       Decimal   @db.Decimal(15, 3)
+  unit           String
+  unitPrice      Decimal   @db.Decimal(15, 2)
+  gstRate        Decimal   @db.Decimal(5, 2)
+  gstAmount      Decimal   @db.Decimal(15, 2)
+  totalAmount    Decimal   @db.Decimal(15, 2)
+  taxableAmount  Decimal   @db.Decimal(15, 2) @default(0)
+  createdAt      DateTime  @default(now())
   Product     Product?  @relation(fields: [productId], references: [id])
   Quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
 
@@ -1413,164 +1451,6 @@ model SampleRequestEvent {
   @@index([createdAt])
 }
 
-model File {
-  id                     String                  @id
-  fileName               String
-  originalName           String
-  mimeType               String
-  fileSize               BigInt
-  cloudinaryPublicId     String                  @unique
-  cloudinaryResourceType String
-  secureUrl              String
-  thumbnailUrl           String?
-  version                String
-  visibility             FileVisibility          @default(PRIVATE)
-  folderId               String?
-  organizationId         String
-  uploadedById           String
-  createdAt              DateTime                @default(now())
-  updatedAt              DateTime
-  Folder                 Folder?                 @relation(fields: [folderId], references: [id])
-  Organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  User                   User                    @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
-  FileActivity           FileActivity[]
-  FilePermission         FilePermission[]
-  FileShare              FileShare[]
-  FileVersion            FileVersion[]
-  VisitReportAttachment  VisitReportAttachment[]
-
-  @@index([cloudinaryPublicId])
-  @@index([createdAt])
-  @@index([folderId])
-  @@index([organizationId])
-  @@index([uploadedById])
-  @@index([visibility])
-}
-
-model FileActivity {
-  id        String   @id
-  fileId    String
-  userId    String
-  action    String
-  metadata  Json?
-  createdAt DateTime @default(now())
-  File      File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([createdAt])
-  @@index([fileId])
-  @@index([userId])
-}
-
-model FileCategory {
-  id             String       @id
-  name           String
-  description    String?
-  color          String?
-  icon           String?
-  organizationId String
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime
-  Organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@unique([organizationId, name])
-  @@index([organizationId])
-}
-
-model FilePermission {
-  id                                    String              @id
-  fileId                                String?
-  userId                                String?
-  teamId                                String?
-  departmentId                          String?
-  level                                 FilePermissionLevel
-  createdAt                             DateTime            @default(now())
-  createdById                           String
-  folderId                              String?
-  User_FilePermission_createdByIdToUser User                @relation("FilePermission_createdByIdToUser", fields: [createdById], references: [id], onDelete: Cascade)
-  Department                            Department?         @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  File                                  File?               @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  Folder                                Folder?             @relation(fields: [folderId], references: [id], onDelete: Cascade)
-  Team                                  Team?               @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  User_FilePermission_userIdToUser      User?               @relation("FilePermission_userIdToUser", fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([departmentId])
-  @@index([fileId])
-  @@index([folderId])
-  @@index([teamId])
-  @@index([userId])
-}
-
-model FileShare {
-  id                                String              @id
-  fileId                            String
-  sharedById                        String
-  sharedWithId                      String
-  level                             FilePermissionLevel
-  expiresAt                         DateTime?
-  createdAt                         DateTime            @default(now())
-  File                              File                @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  User_FileShare_sharedByIdToUser   User                @relation("FileShare_sharedByIdToUser", fields: [sharedById], references: [id], onDelete: Cascade)
-  User_FileShare_sharedWithIdToUser User                @relation("FileShare_sharedWithIdToUser", fields: [sharedWithId], references: [id], onDelete: Cascade)
-
-  @@index([fileId])
-  @@index([sharedById])
-  @@index([sharedWithId])
-}
-
-model FileVersion {
-  id                     String   @id
-  fileId                 String
-  versionNumber          Int
-  originalName           String
-  mimeType               String
-  fileSize               BigInt
-  cloudinaryPublicId     String
-  cloudinaryResourceType String
-  secureUrl              String
-  thumbnailUrl           String?
-  uploadedById           String
-  createdAt              DateTime @default(now())
-  File                   File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  User                   User     @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
-
-  @@unique([fileId, versionNumber])
-  @@index([fileId])
-  @@index([uploadedById])
-}
-
-model Folder {
-  id             String           @id
-  name           String
-  parentId       String?
-  organizationId String
-  createdById    String
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime
-  File           File[]
-  FilePermission FilePermission[]
-  User           User             @relation(fields: [createdById], references: [id], onDelete: Cascade)
-  Organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  Folder         Folder?          @relation("FolderToFolder", fields: [parentId], references: [id], onDelete: Cascade)
-  other_Folder   Folder[]         @relation("FolderToFolder")
-
-  @@index([createdById])
-  @@index([organizationId])
-  @@index([parentId])
-}
-
-model VisitReportAttachment {
-  id          String      @id
-  reportId    String
-  fileId      String
-  createdAt   DateTime    @default(now())
-  File        File        @relation(fields: [fileId], references: [id], onDelete: Cascade)
-  VisitReport VisitReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
-
-  @@index([fileId])
-  @@index([reportId])
-}
-
 enum DealDocumentKind {
   DOCUMENT
   SPECIFICATION
@@ -1639,8 +1519,6 @@ enum NotificationType {
   FOLLOW_UP_DUE
   NEW_LEAD
   DEAL_UPDATED
-  FILE_SHARED
-  FILE_UPLOADED
   AI_REPORT_READY
   CHECK_IN_COMPLETED
   SECURITY_EVENT
@@ -1649,11 +1527,13 @@ enum NotificationType {
   SAMPLE_UPDATE
   QUOTE_UPDATE
   ORDER_UPDATE
+  FILE_SHARED
+  MENTION
 }
 
 enum DailyReportStatus {
   SUBMITTED
-  MISSED
+  MISSEED
   DRAFT
 }
 
@@ -1665,8 +1545,6 @@ enum AuditAction {
   ROLE_CHANGE
   PERMISSION_CHANGE
   USER_DELETION
-  FILE_DELETION
-  FILE_SHARING
   DATA_EXPORT
   ADMIN_CHANGES
   SECURITY_CHANGES
@@ -1728,28 +1606,4 @@ enum SampleStatus {
   REACHED
   REJECTED
   CANCELLED
-}
-
-enum FilePermissionLevel {
-  VIEWER
-  EDITOR
-  MANAGER
-}
-
-enum FileVisibility {
-  PRIVATE
-  TEAM
-  DEPARTMENT
-  ORGANIZATION
-  SHARED
-}
-
-enum LeadStatus {
-  NEW
-  CONTACTED
-  QUALIFIED
-  PROPOSAL
-  NEGOTIATION
-  WON
-  LOST
 }
