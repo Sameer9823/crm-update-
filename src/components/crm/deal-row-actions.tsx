@@ -199,5 +199,6 @@ export function DealRowActions({
         onSuccess={() => router.refresh()}
       />
     )}
+  </>
   )
 }
