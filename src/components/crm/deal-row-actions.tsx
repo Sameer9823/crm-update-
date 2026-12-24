@@ -17,13 +17,15 @@ import {
   DropdownMenuPortal,
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
-import { changeDealStageAction, deleteDealAction } from '@/app/deals/actions'
+import { changeDealStageAction, deleteDealAction, changeDealSubStatusAction } from '@/app/deals/actions'
 import { DEAL_PIPELINE_STAGES, getAllowedNextStages, getDefaultSubStatus } from '@/lib/deal-pipeline'
 import { startTransition } from 'react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { SampleRequestDialog } from '@/components/samples/sample-request-dialog'
+import { DealSubStatusDialog } from '@/components/crm/deal-sub-status-dialog'
+import { DEAL_SUB_STATUSES, DEAL_SUB_STATUS_LABELS, type DealSubStatus } from '@/lib/deal-sub-status'
 
 interface DealRowActionsProps {
   deal: {
@@ -32,6 +34,7 @@ interface DealRowActionsProps {
     stage: string
     email?: string
     ownerId?: string
+    inProcessSubStatus?: string | null
     sampleRequestCount?: number
     documentCount?: number
     specificationCount?: number
@@ -56,6 +59,8 @@ export function DealRowActions({
   const [sampleDialogOpen, setSampleDialogOpen] = useState(false)
   const [reasonStage, setReasonStage] = useState<string | null>(null)
   const [reason, setReason] = useState('')
+  const [subStatusDialogOpen, setSubStatusDialogOpen] = useState(false)
+  const [subStatusValue, setSubStatusValue] = useState<DealSubStatus>('REACHED')
 
   const handleDelete = async () => {
     try {
@@ -182,6 +187,37 @@ export function DealRowActions({
             </DropdownMenuItem>
           </>
         )}
+        {deal.stage === 'IN_PROCESS' && (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <ArrowRight className="h-4 w-4" />
+              Change Sub-status
+            </DropdownMenuSubTrigger>
+            <DropdownMenuPortal>
+              <DropdownMenuSubContent>
+                {DEAL_SUB_STATUSES.map((s) => (
+                  <DropdownMenuItem
+                    key={s}
+                    onClick={() => {
+                      if (s === 'REACHED' || s === 'TRIALS_ON') {
+                        void (async () => {
+                          const res = await changeDealSubStatusAction({ dealId: deal.id, subStatus: s })
+                          if (!res.success) toast.error(res.error ?? 'Failed')
+                          else router.refresh()
+                        })()
+                      } else {
+                        setSubStatusValue(s)
+                        setSubStatusDialogOpen(true)
+                      }
+                    }}
+                  >
+                    <span className="text-[var(--color-text-main)]">{DEAL_SUB_STATUS_LABELS[s]}</span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuPortal>
+          </DropdownMenuSub>
+        )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>
             <ArrowRight className="h-4 w-4" />
@@ -225,6 +261,15 @@ export function DealRowActions({
       />
     )}
 
+    {subStatusDialogOpen && (
+      <DealSubStatusDialog
+        open={subStatusDialogOpen}
+        onOpenChange={setSubStatusDialogOpen}
+        dealId={deal.id}
+        current={subStatusValue}
+        onDone={() => router.refresh()}
+      />
+    )}
     <ConfirmDialog
       open={confirmOpen}
       onOpenChange={setConfirmOpen}

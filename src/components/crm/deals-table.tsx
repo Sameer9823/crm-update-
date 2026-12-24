@@ -271,6 +271,7 @@ export function DealsTable({
                     name: deal.name,
                     stage: deal.stage,
                     email: deal.email,
+                    inProcessSubStatus: deal.inProcessSubStatus,
                   }}
                   canEdit={canCreate}
                   canDelete={canCreate}

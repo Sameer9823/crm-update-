@@ -263,8 +263,9 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                             deal={{
                               id: deal.id,
                               name: deal.name,
-                              stage: deal.stage,
-                              email: deal.email,
+                               stage: deal.stage,
+                               email: deal.email,
+                               inProcessSubStatus: deal.inProcessSubStatus,
                             }}
                             canEdit
                             canDelete
