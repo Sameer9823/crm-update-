@@ -9,7 +9,9 @@ const SelectContext = React.createContext<{
   disabled?: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
-  labels: React.RefObject<Map<string, string>>
+  labels: Map<string, string>
+  registerLabel: (value: string, label: string) => void
+  unregisterLabel: (value: string) => void
   contentRef: React.RefObject<HTMLDivElement | null>
 } | null>(null)
 
@@ -35,25 +37,35 @@ export function Select({ value, onValueChange, defaultValue, disabled, children 
   const controlled = value !== undefined
   const currentValue = controlled ? value : uncontrolledValue
   const triggerRef = React.useRef<HTMLDivElement>(null)
+  const [labels, setLabels] = React.useState<Map<string, string>>(new Map())
   const contentRef = React.useRef<HTMLDivElement>(null)
-  const labelsRef = React.useRef<Map<string, string>>(new Map())
 
-  const registerLabel = (value: string, label: string) => {
-    labelsRef.current.set(value, label)
-  }
-  const unregisterLabel = (value: string) => {
-    labelsRef.current.delete(value)
-  }
+  const registerLabel = React.useCallback((value: string, label: string) => {
+    setLabels((prev) => {
+      if (prev.get(value) === label) return prev
+      const next = new Map(prev)
+      next.set(value, label)
+      return next
+    })
+  }, [])
+  const unregisterLabel = React.useCallback((value: string) => {
+    setLabels((prev) => {
+      if (!prev.has(value)) return prev
+      const next = new Map(prev)
+      next.delete(value)
+      return next
+    })
+  }, [])
 
-  const handleChange = (newValue: string) => {
+  const handleChange = React.useCallback((newValue: string) => {
     if (!controlled) setUncontrolledValue(newValue)
     onValueChange?.(newValue)
     setOpen(false)
-  }
+  }, [controlled, onValueChange])
 
-  const handleOpenChange = (newOpen: boolean) => {
+  const handleOpenChange = React.useCallback((newOpen: boolean) => {
     setOpen(newOpen)
-  }
+  }, [])
 
   const handleTriggerClick = () => {
     if (!disabled) {
@@ -85,10 +97,12 @@ export function Select({ value, onValueChange, defaultValue, disabled, children 
       disabled,
       open,
       onOpenChange: handleOpenChange,
-      labels: labelsRef,
+      labels,
+      registerLabel,
+      unregisterLabel,
       contentRef,
     }),
-    [currentValue, handleChange, disabled, open, handleOpenChange]
+    [currentValue, handleChange, disabled, open, handleOpenChange, labels, registerLabel, unregisterLabel]
   )
 
   return (
@@ -144,7 +158,7 @@ interface SelectValueProps {
 export function SelectValue({ placeholder }: SelectValueProps) {
   const { value, labels } = useSelectContext()
   if (!value) return <span className="text-[var(--color-text-muted)]">{placeholder}</span>
-  const label = labels.current?.get(value) ?? value
+  const label = labels.get(value) ?? value
   return <span className="truncate">{label}</span>
 }
 
@@ -185,17 +199,17 @@ interface SelectItemProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
   ({ className, value, disabled, children, ...props }, ref) => {
-    const { value: currentValue, onValueChange, disabled: ctxDisabled, labels } = useSelectContext()
+    const { value: currentValue, onValueChange, disabled: ctxDisabled, registerLabel, unregisterLabel } = useSelectContext()
+    const internalRef = React.useRef<HTMLDivElement>(null)
     const isSelected = currentValue === value
     const isDisabled = disabled ?? ctxDisabled
 
     React.useEffect(() => {
-      const label = typeof children === 'string' ? children : ''
-      if (label) labels.current?.set(value, label)
-      return () => {
-        labels.current?.delete(value)
-      }
-    }, [value, labels, children])
+      const label = internalRef.current?.textContent?.trim() ?? ''
+      if (label) registerLabel(value, label)
+      else unregisterLabel(value)
+      return () => unregisterLabel(value)
+    }, [value, registerLabel, unregisterLabel])
 
     const handleClick = () => {
       if (!isDisabled) {
@@ -205,7 +219,11 @@ export const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
 
     return (
       <div
-        ref={ref}
+        ref={(node) => {
+          internalRef.current = node
+          if (typeof ref === 'function') ref(node)
+          else if (ref) ref.current = node
+        }}
         role="option"
         aria-selected={isSelected}
         aria-disabled={isDisabled}

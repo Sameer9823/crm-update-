@@ -17,8 +17,8 @@ import {
   DropdownMenuPortal,
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
-import { updateDealStageAction, deleteDealAction } from '@/app/deals/actions'
-import { DEAL_PIPELINE_STAGES } from '@/lib/deal-pipeline'
+import { changeDealStageAction, deleteDealAction } from '@/app/deals/actions'
+import { DEAL_PIPELINE_STAGES, getAllowedNextStages, getDefaultSubStatus } from '@/lib/deal-pipeline'
 import { startTransition } from 'react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -39,7 +39,7 @@ interface DealRowActionsProps {
   canEdit?: boolean
   canDelete?: boolean
   canReassign?: boolean
-  onStageChange?: (dealId: string, stage: string, lostReason?: string, rejectedReason?: string) => Promise<{ success: boolean; error?: string } | void>
+  onStageChange?: (dealId: string, stage: string, subStatus?: string, reason?: string) => Promise<{ success: boolean; error?: string } | void>
   onDelete?: (dealId: string) => Promise<{ success: boolean; error?: string } | void>
 }
 
@@ -62,8 +62,9 @@ export function DealRowActions({
       if (onDelete) {
         await onDelete(deal.id)
       } else {
-        await deleteDealAction(deal.id)
-        router.refresh()
+        const result = await deleteDealAction(deal.id)
+        if (result.success) router.refresh()
+        else toast.error(result.error ?? 'Failed to delete deal')
       }
       setConfirmOpen(false)
     } catch (err) {
@@ -72,13 +73,15 @@ export function DealRowActions({
   }
 
   const applyStage = async (stage: string, lostReason?: string, rejectedReason?: string) => {
+    const reason = stage === 'LOST' ? lostReason : stage === 'REJECTED' ? rejectedReason : undefined
+    const subStatus = stage === 'IN_PROCESS' ? getDefaultSubStatus() : undefined
     try {
       if (onStageChange) {
-        const result = await onStageChange(deal.id, stage, lostReason, rejectedReason)
+        const result = await onStageChange(deal.id, stage, subStatus, reason)
         if (result && result.success === false) toast.error(result.error ?? 'Could not change stage')
         else router.refresh()
       } else {
-        const result = await updateDealStageAction(deal.id, stage as never, lostReason, rejectedReason)
+        const result = await changeDealStageAction({ dealId: deal.id, stage: stage as never, subStatus, reason })
         if (!result.success) toast.error(result.error ?? 'Could not change stage')
         else router.refresh()
       }
@@ -184,17 +187,15 @@ export function DealRowActions({
             <ArrowRight className="h-4 w-4" />
             Change Stage
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuPortal>
-              <div className="p-1">
-                {DEAL_PIPELINE_STAGES.map((stage) => (
-                  <DropdownMenuItem key={stage.id} onClick={() => handleStageChange(stage.id)}>
-                    <span className="text-[var(--color-text-main)]">{stage.label}</span>
-                  </DropdownMenuItem>
-                ))}
-              </div>
-            </DropdownMenuPortal>
-          </DropdownMenuSubContent>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent>
+              {DEAL_PIPELINE_STAGES.filter((s) => getAllowedNextStages(deal.stage as never).includes(s.id as never)).map((stage) => (
+                <DropdownMenuItem key={stage.id} onClick={() => handleStageChange(stage.id)}>
+                  <span className="text-[var(--color-text-main)]">{stage.label}</span>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
         </DropdownMenuSub>
         {canReassign && (
           <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/reassign`)} className="flex items-center gap-2 w-full">

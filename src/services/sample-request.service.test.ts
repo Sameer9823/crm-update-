@@ -203,8 +203,50 @@ function mockSampleRequestFindFirst(overrides: Record<string, unknown> = {}) {
     updatedAt: new Date(),
     requestedById: 'user-1',
     dealId: 'deal-1',
+    items: [],
+    deal: { owner: { id: 'owner-1', name: 'Deal Owner', email: 'owner@test.com' } },
+    requestedBy: { id: 'user-1', name: 'Test User', email: 'requester@test.com' },
     ...overrides,
   } as never)
+}
+
+function mockDispatchRequest(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'sr-1',
+    number: 1,
+    organizationId: 'org-A',
+    dealId: 'deal-1',
+    companyId: 'company-1',
+    contactId: 'contact-1',
+    requestedById: 'user-1',
+    customerName: 'Test Customer',
+    customerLocation: 'Test Location',
+    contactName: 'Test Contact',
+    requestedDate: new Date(),
+    validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    expectedDeliveryDate: null,
+    instructions: null,
+    deliveryAddress: null,
+    selfDelivery: false,
+    projectQuantity: null,
+    projectPrice: null,
+    status: 'DISPATCHED',
+    rejectedReason: null,
+    cancelledReason: null,
+    docketNo: 'DN-123',
+    courierName: 'Blue Dart',
+    transportMode: 'Air',
+    dispatchedAt: new Date(),
+    dispatchedById: 'user-2',
+    reachedAt: null,
+    teamNotifiedAt: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    items: [],
+    deal: { owner: { id: 'owner-1', name: 'Deal Owner', email: 'owner@test.com' } },
+    requestedBy: { id: 'user-1', name: 'Test User', email: 'requester@test.com' },
+    ...overrides,
+  } as never
 }
 
 function mockSampleRequestFindUnique(overrides: Record<string, unknown> = {}) {
@@ -619,10 +661,10 @@ describe('Sample Request Service', () => {
       expect(result.customerName).toBe('Updated Customer')
     })
 
-    it('rejects update when status is not REQUESTED', async () => {
+    it('rejects update when status is not REQUESTED or PENDING_APPROVAL', async () => {
       mockSampleRequest({ status: 'DISPATCHED', requestedById: 'user-1' })
 
-      await expect(updateSampleRequest('sr-1', { customerName: 'Updated' }, actor)).rejects.toThrow('can only be edited in REQUESTED status')
+      await expect(updateSampleRequest('sr-1', { customerName: 'Updated' }, actor)).rejects.toThrow('can only be edited in REQUESTED or PENDING_APPROVAL status')
     })
 
     it('rejects update when validity date is before requested date', async () => {
@@ -739,6 +781,30 @@ describe('Sample Request Service', () => {
 
       expect(result.status).toBe('DISPATCHED')
       expect(mockCreateNotification).toHaveBeenCalled()
+      expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
+        to: 'owner@test.com',
+        cc: 'requester@test.com',
+        subject: 'Sample dispatched: SR-000001 - Test Customer',
+      }))
+    })
+
+    it('keeps the dispatch recorded when the dispatch mail fails', async () => {
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false })
+      mockPrismaSampleRequestFindUnique.mockResolvedValue(mockDispatchRequest())
+      mockPrismaSampleRequestUpdate.mockResolvedValue({} as never)
+      mockSendEmail.mockResolvedValue({ delivered: false })
+
+      const result = await dispatchSampleAction('sr-1', {
+        docketNo: 'DN-123',
+        courierName: 'Blue Dart',
+        transportMode: 'Air',
+        dispatchedAt: new Date(),
+      }, sampleActor)
+
+      expect(result.status).toBe('DISPATCHED')
+      expect(mockPrismaSampleRequestUpdate).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ status: 'DISPATCHED' }),
+      }))
       expect(mockSendEmail).toHaveBeenCalled()
     })
 

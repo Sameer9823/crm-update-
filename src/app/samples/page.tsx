@@ -43,14 +43,13 @@ export default async function SamplesPage({
   const canCreate = permissionList.includes(PERMISSIONS['samples.create'].name)
 
   const products = await prisma.product.findMany({ where: { organizationId: session?.user.organizationId ?? '', isActive: true }, select: { id: true, name: true }, orderBy: { name: 'asc' } })
-  const groups = Array.from(new Set((await prisma.product.findMany({ where: { organizationId: session?.user.organizationId ?? '', isActive: true }, select: { supplierGroup: true } })).map((p) => p.supplierGroup).filter(Boolean) as string[]))
 
   return (
     <MainLayout>
         <SamplesClient
           pageResult={pageResult}
           owners={owners}
-          statusCounts={statusCounts as { total: number; REQUESTED: number; TEAM_IN_PROCESS: number; DISPATCHED: number; REACHED: number; REJECTED: number; CANCELLED: number }}
+          statusCounts={statusCounts as { total: number; REQUESTED: number; PENDING_APPROVAL: number; TEAM_IN_PROCESS: number; DISPATCHED: number; REACHED: number; REJECTED: number; CANCELLED: number }}
           canCreate={canCreate}
         status={status}
         owner={owner}
@@ -62,7 +61,6 @@ export default async function SamplesPage({
         page={page}
           pageSize={pageSize}
           products={products}
-          groups={groups}
           permissions={permissionList}
           initialView={params.view as string ?? ''}
         />

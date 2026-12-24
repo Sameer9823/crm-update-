@@ -25,6 +25,7 @@ import {
   type SampleRequestFilters,
   type SampleStatusCounts,
 } from '@/services/sample-request.service'
+import { sendForApproval } from '@/services/sample-approval.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
 
@@ -257,6 +258,53 @@ export async function cancelSampleAction(requestId: string, reason: string): Pro
   }
 }
 
+const sendApprovalSchema = z.object({
+  managerEmail: z.string().trim().min(1, 'Manager email is required').refine(
+    (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+    'Enter a valid manager email'
+  ),
+  teamEmails: z.string().min(1, 'Team emails are required'),
+  note: z.string().optional(),
+})
+
+export async function sendForApprovalAction(
+  requestId: string,
+  input: { managerEmail: string; teamEmails: string; note?: string }
+): Promise<{ success: boolean; error?: string; warning?: string }> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    const permissions = session.user.permissions as string[]
+    if (!permissions.includes('samples.manage') && !permissions.includes('samples.update') && !permissions.includes('samples.create')) {
+      return { success: false, error: 'You do not have permission to send approval emails.' }
+    }
+
+    const parsed = sendApprovalSchema.safeParse(input)
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input' }
+    }
+
+    const actor = {
+      id: session.user.id,
+      name: session.user.name,
+      organizationId: session.user.organizationId,
+      roles: (session.user.roles as string[]) ?? [],
+      permissions,
+      department: (session.user as any).department,
+    }
+    const result = await sendForApproval(requestId, {
+      managerEmail: parsed.data.managerEmail,
+      teamEmails: parsed.data.teamEmails.split(','),
+      note: parsed.data.note,
+    }, actor)
+
+    if (result.success) revalidatePath('/samples')
+    return result
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to send the approval email' }
+  }
+}
+
 export interface SampleRequestsPageParams {
   status?: string
   owner?: string
@@ -347,51 +395,6 @@ export async function exportSampleRequestsAction(
   }
 }
 
-export async function approveSampleRequestAction(
-  requestId: string,
-  step: 'product' | 'branch',
-  comment?: string
-): Promise<{ success: boolean; error?: string }> {
-  try {
-    await validateCsrf()
-    const session = await requireApiSession()
-    const permissions = session.user.permissions as string[]
-    const roles = (session.user.roles as string[]) ?? []
-    const required = step === 'product' ? PERMISSIONS['samples.approve_product'].name : PERMISSIONS['samples.approve_branch'].name
-    if (!permissions.includes(required)) {
-      return { success: false, error: 'You do not have permission to approve this step.' }
-    }
-    if (step === 'product' && !roles.includes('PRODUCT_HEAD') && !roles.includes('ADMIN') && !roles.includes('SUPER_ADMIN')) {
-      return { success: false, error: 'Only Product Head, ADMIN or SUPER_ADMIN can approve product.' }
-    }
-    if (step === 'branch' && !roles.includes('BRANCH_HEAD') && !roles.includes('ADMIN') && !roles.includes('SUPER_ADMIN')) {
-      return { success: false, error: 'Only Branch Head, ADMIN or SUPER_ADMIN can approve branch.' }
-    }
-
-    const existing = await prisma.sampleRequest.findFirst({
-      where: { id: requestId, organizationId: session.user.organizationId },
-      select: { id: true, status: true, productApprovedAt: true, branchApprovedAt: true, requestedById: true, number: true },
-    })
-    if (!existing) return { success: false, error: 'Sample request not found.' }
-    if (existing.status !== 'PENDING_APPROVAL') return { success: false, error: 'Request is not pending approval.' }
-    if (step === 'product' && existing.productApprovedAt) return { success: false, error: 'Product approval already recorded.' }
-    if (step === 'branch' && !existing.productApprovedAt) return { success: false, error: 'Product approval must be completed first.' }
-    if (step === 'branch' && existing.branchApprovedAt) return { success: false, error: 'Branch approval already recorded.' }
-
-    await prisma.sampleRequest.update({
-      where: { id: requestId },
-      data: step === 'product'
-        ? { productApprovedById: session.user.id, productApprovedByName: session.user.name, productApprovedAt: new Date(), productApprovalComment: comment || null }
-        : { branchApprovedById: session.user.id, branchApprovedByName: session.user.name, branchApprovedAt: new Date(), branchApprovalComment: comment || null, status: 'TEAM_IN_PROCESS' },
-    })
-
-    revalidatePath('/samples')
-    return { success: true }
-  } catch (err) {
-    return { success: false, error: err instanceof Error ? err.message : 'Failed to approve' }
-  }
-}
-
 export async function getSampleRequestsForDealAction(dealId: string): Promise<any[]> {
   try {
     const actor = await getActor()
@@ -439,7 +442,7 @@ export async function getSampleRequestPrefillAction(
       where: { id: dealId, organizationId },
       select: {
         id: true, name: true, stage: true, companyId: true, contactId: true, ownerId: true,
-        city: true,
+        city: true, productsDiscussed: true, customProductNames: true,
         company: { select: { id: true, name: true, country: true } },
         contact: { select: { id: true, name: true, email: true, companyId: true } },
         owner: { select: { id: true, name: true, email: true } },
@@ -477,11 +480,8 @@ export async function getSampleRequestPrefillAction(
     const mergedUsers = deal.owner && !users.some((u) => u.id === deal.owner.id)
       ? [...users, { id: deal.owner.id, name: deal.owner.name, email: deal.owner.email }]
       : users
-    const dealProductIds = (dealItems ?? []).map((it: any) => it.productId).filter(Boolean) as string[]
     const products = await prisma.product.findMany({
-      where: dealProductIds.length > 0
-        ? { organizationId, isActive: true, id: { in: dealProductIds } }
-        : { organizationId, isActive: true, id: { in: [] } },
+      where: { organizationId, isActive: true },
       orderBy: { name: 'asc' },
       select: { id: true, name: true, variant: true, supplierGroup: true, unit: true, defaultUnitPrice: true },
     })
@@ -490,6 +490,43 @@ export async function getSampleRequestPrefillAction(
       orderBy: { createdAt: 'desc' },
       select: { id: true },
     })
+    const items = dealItems && dealItems.length > 0
+      ? (dealItems as any[]).map((it) => ({
+          productId: it.productId ?? undefined,
+          productName: it.product?.name ?? 'Product',
+          supplierGroup: it.product?.supplierGroup ?? it.supplierGroup ?? undefined,
+          quantity: Number(it.quantity ?? 1),
+          uom: it.product?.unit ?? 'kg',
+          batchCount: Number((it as any).batchCount ?? 1),
+          price: it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined,
+        }))
+      : (() => {
+          const norm = (s: string) => s.replace(/[™®]/g, '').trim().toLowerCase()
+          const names = [...(deal.productsDiscussed ?? []), ...(deal.customProductNames ?? [])]
+            .map((n: string) => n?.trim())
+            .filter((n: string) => n && n.toLowerCase() !== 'other')
+          return names.map((name) => {
+            const match = products.find((p) => norm(p.name) === norm(name))
+            return match
+              ? {
+                  productId: match.id,
+                  productName: match.name,
+                  supplierGroup: match.supplierGroup ?? undefined,
+                  quantity: 1,
+                  uom: match.unit ?? 'kg',
+                  batchCount: 1,
+                  price: match.defaultUnitPrice != null ? Number(match.defaultUnitPrice) : undefined,
+                }
+              : {
+                  productName: name,
+                  supplierGroup: undefined,
+                  quantity: 1,
+                  uom: 'kg',
+                  batchCount: 1,
+                  price: undefined,
+                }
+          })
+        })()
     return {
       success: true,
       data: {
@@ -506,15 +543,7 @@ export async function getSampleRequestPrefillAction(
         requestedDate: new Date().toISOString(),
         validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         expectedDeliveryDate: undefined,
-        items: (dealItems ?? []).map((it: any) => ({
-          productId: it.productId ?? undefined,
-          productName: it.product?.name ?? 'Product',
-          supplierGroup: it.product?.supplierGroup ?? it.supplierGroup ?? undefined,
-          quantity: Number(it.quantity ?? 1),
-          uom: it.product?.unit ?? 'kg',
-          batchCount: Number((it as any).batchCount ?? 1),
-          price: it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined,
-        })),
+        items,
         contacts: mergedContacts,
         companies: mergedCompanies,
         users: mergedUsers,

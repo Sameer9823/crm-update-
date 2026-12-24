@@ -164,11 +164,16 @@ export function parseCaptureFormData(formData: FormData): Record<string, unknown
         const entryId = parts[1]
         const fieldName = parts[2]
         if (!coreEntries[entryId]) coreEntries[entryId] = {}
-        // Convert productsDiscussed to array if it's a string
-        if (fieldName === 'productsDiscussed' && typeof value === 'string') {
-          coreEntries[entryId][fieldName] = [value]
+        const existing = coreEntries[entryId][fieldName]
+        if (fieldName === 'productsDiscussedCustom') {
+          const prev = (coreEntries[entryId]['customProductNames'] as unknown[]) ?? []
+          coreEntries[entryId]['customProductNames'] = [...prev, value]
+        } else if (fieldName === 'productsDiscussed') {
+          coreEntries[entryId][fieldName] = existing
+            ? [...(Array.isArray(existing) ? existing : [existing]), value]
+            : [value]
         } else {
-          coreEntries[entryId][fieldName] = value
+          coreEntries[entryId][fieldName] = existing ?? value
         }
       }
       continue
@@ -199,8 +204,12 @@ export function parseCaptureFormData(formData: FormData): Record<string, unknown
     }
   }
 
-  if (result.productsDiscussedCustom && !result.customProductNames) {
-    result.customProductNames = result.productsDiscussedCustom
+  if (result.productsDiscussedCustom) {
+    result.customProductNames = [
+      ...((result.customProductNames as unknown[]) ?? []),
+      ...(Array.isArray(result.productsDiscussedCustom) ? result.productsDiscussedCustom : [result.productsDiscussedCustom]),
+    ]
+    delete result.productsDiscussedCustom
   }
 
   // Use the first core entry's data for main deal fields
@@ -261,8 +270,12 @@ competitorNotes: 'competitorNotes',
     }
   }
 
-  if (result.productsDiscussedCustom && !result.customProductNames) {
-    result.customProductNames = result.productsDiscussedCustom
+  if (result.productsDiscussedCustom) {
+    result.customProductNames = [
+      ...((result.customProductNames as unknown[]) ?? []),
+      ...(Array.isArray(result.productsDiscussedCustom) ? result.productsDiscussedCustom : [result.productsDiscussedCustom]),
+    ]
+    delete result.productsDiscussedCustom
   }
 
   console.log('[parseCaptureFormData] result:', JSON.stringify(result, null, 2))

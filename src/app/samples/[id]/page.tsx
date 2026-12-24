@@ -6,6 +6,11 @@ import { MainLayout } from '@/components/layout'
 import { SampleRequestForm } from '@/components/samples/sample-request-form'
 import { getSampleRequestAction, getSampleRequestPrefillAction } from '@/app/samples/actions'
 import { toast } from 'sonner'
+import { format } from 'date-fns'
+import { Mail, Pencil } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { SendApprovalDialog } from '../samples-client'
 
 export default function SampleRequestDetailPage() {
   const params = useParams<{ id: string }>()
@@ -14,31 +19,84 @@ export default function SampleRequestDetailPage() {
   const [detail, setDetail] = useState<any>(null)
   const [prefill, setPrefill] = useState<any>(null)
   const [editing, setEditing] = useState(false)
+  const [sendApproval, setSendApproval] = useState<any>(null)
 
   const load = async () => {
-    const r = await getSampleRequestAction(id)
-    if (r.success) setDetail(r.data)
-    else toast.error(r.error ?? 'Failed to load')
+    const result = await getSampleRequestAction(id)
+    if (result.success) setDetail(result.data)
+    else toast.error(result.error ?? 'Failed to load')
   }
 
-  useEffect(() => { load() }, [id])
+  useEffect(() => { void load() }, [id])
+
+  const startEdit = async () => {
+    if (!detail) return
+    const result = await getSampleRequestPrefillAction(detail.dealId)
+    if (!result.success) {
+      toast.error(result.error ?? 'Failed to load the edit form')
+      return
+    }
+    setPrefill(result.data)
+    setEditing(true)
+  }
 
   if (!detail) return <div className="p-6 text-sm text-muted-foreground">Loading...</div>
+
+  const canSendForApproval = ['PENDING_APPROVAL', 'REQUESTED'].includes(detail.status) && !detail.approvalDecisionAt
+  const isStale = Boolean(detail.approvalSentAt)
+    && !detail.approvalDecisionAt
+    && (!detail.approvalContentUpdatedAt || new Date(detail.updatedAt) > new Date(detail.approvalContentUpdatedAt))
 
   return (
     <MainLayout>
       <div className="p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">Sample Request #{detail.number}</h1>
-          <div className="flex gap-2">
-            <button className="px-3 py-2 rounded border text-sm" onClick={() => router.push(`/deals/${detail.dealId}`)}>Open project</button>
-            <button className="px-3 py-2 rounded border text-sm" onClick={() => window.print()}>Print</button>
-            <button className="px-3 py-2 rounded border text-sm" onClick={() => router.push('/samples')}>Back</button>
-            {['REQUESTED', 'PENDING_APPROVAL'].includes(detail.status) && (
-              <button className="px-3 py-2 rounded bg-[var(--color-primary)] text-white text-sm" onClick={() => setEditing(true)}>Edit</button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="text-xl font-semibold">Sample Request #{detail.number}</h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <Badge variant={detail.status === 'PENDING_APPROVAL' ? 'warning' : detail.status === 'REQUESTED' ? 'info' : 'neutral'}>
+                {detail.status.replace(/_/g, ' ')}
+              </Badge>
+              <span className="text-sm text-muted-foreground">
+                {detail.approvalSentAt ? 'Sent to manager' : 'Not sent'}
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => router.push(`/deals/${detail.dealId}`)}>Open project</Button>
+            {canSendForApproval && (
+              <Button onClick={() => setSendApproval(detail)}>
+                <Mail className="mr-2 h-4 w-4" />
+                {detail.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}
+              </Button>
             )}
+            {['REQUESTED', 'PENDING_APPROVAL'].includes(detail.status) && (
+              <Button variant="outline" onClick={startEdit}>
+                <Pencil className="mr-2 h-4 w-4" />
+                Edit
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => window.print()}>Print</Button>
+            <Button variant="outline" onClick={() => router.push('/samples')}>Back</Button>
           </div>
         </div>
+
+        <div className="rounded-md border p-4 text-sm">
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            <div><span className="text-muted-foreground">Manager: </span>{detail.managerEmail ?? '-'}</div>
+            <div><span className="text-muted-foreground">Team: </span>{detail.teamEmails?.length ? detail.teamEmails.join(', ') : '-'}</div>
+            <div><span className="text-muted-foreground">Approval sent: </span>{detail.approvalSentAt ? format(new Date(detail.approvalSentAt), 'dd/MM/yyyy HH:mm') : '-'}</div>
+            <div><span className="text-muted-foreground">Token expires: </span>{detail.approvalTokenExpiresAt ? format(new Date(detail.approvalTokenExpiresAt), 'dd/MM/yyyy HH:mm') : '-'}</div>
+            <div><span className="text-muted-foreground">Decision: </span>{detail.approvalDecisionAt ? format(new Date(detail.approvalDecisionAt), 'dd/MM/yyyy HH:mm') : 'Pending'}</div>
+            {detail.approvedByName && <div><span className="text-muted-foreground">Approved by: </span>{detail.approvedByName}</div>}
+          </div>
+          {isStale && (
+            <div className="mt-2 rounded-md bg-red-50 p-2 text-red-900">
+              This request was edited after the approval mail was sent. Resend the approval mail before deciding.
+            </div>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <div><div className="text-xs text-muted-foreground">Customer name</div><div>{detail.customerName}</div></div>
           <div><div className="text-xs text-muted-foreground">Location</div><div>{detail.customerLocation ?? '-'}</div></div>
@@ -63,11 +121,18 @@ export default function SampleRequestDetailPage() {
               mode="edit"
               prefill={prefill}
               request={detail}
-              onSuccess={() => { setEditing(false); load() }}
-              onClose={() => setEditing(false)}
+              onSuccess={() => { setEditing(false); setPrefill(null); void load() }}
+              onClose={() => { setEditing(false); setPrefill(null) }}
             />
           </div>
         </div>
+      )}
+      {sendApproval && (
+        <SendApprovalDialog
+          request={sendApproval}
+          onClose={() => setSendApproval(null)}
+          onSent={() => { setSendApproval(null); void load() }}
+        />
       )}
     </MainLayout>
   )

@@ -996,6 +996,15 @@ exports.Prisma.SampleRequestScalarFieldEnum = {
   dispatchedById: 'dispatchedById',
   reachedAt: 'reachedAt',
   teamNotifiedAt: 'teamNotifiedAt',
+  managerEmail: 'managerEmail',
+  teamEmails: 'teamEmails',
+  approvalTokenHash: 'approvalTokenHash',
+  approvalTokenExpiresAt: 'approvalTokenExpiresAt',
+  approvalSentAt: 'approvalSentAt',
+  approvalContentUpdatedAt: 'approvalContentUpdatedAt',
+  approvalDecisionAt: 'approvalDecisionAt',
+  approvedAt: 'approvedAt',
+  approvedByName: 'approvedByName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

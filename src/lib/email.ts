@@ -117,6 +117,10 @@ export {
   FileSharedTemplate,
   MentionNotificationTemplate,
   IntroductionMailTemplate,
+  SampleRequestApprovalTemplate,
+  SampleRequestTeamTemplate,
+  SampleRequestRejectedTemplate,
+  SampleRequestDispatchedTemplate,
 } from './email/templates'
 
 // Re-export types
@@ -131,6 +135,13 @@ export type {
   FileSharedTemplateProps,
   MentionNotificationTemplateProps,
   IntroductionMailTemplateProps,
+} from './email/templates'
+
+export type {
+  SampleRequestApprovalTemplateProps,
+  SampleRequestTeamTemplateProps,
+  SampleRequestRejectedTemplateProps,
+  SampleRequestDispatchedTemplateProps,
 } from './email/templates'
 
 // ============================================================

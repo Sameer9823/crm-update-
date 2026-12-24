@@ -106,8 +106,6 @@ const NAV_GROUPS: NavGroup[] = [
     requiresAnyPermission: ['samples.view'],
     items: [
       { name: 'Sample Requests', href: '/samples', icon: Package, permission: 'samples.view' },
-      { name: 'Product Head Approval', href: '/samples?status=PENDING_APPROVAL', icon: Package, permission: 'samples.approve_product' },
-      { name: 'Branch Head Approval', href: '/samples?status=PENDING_APPROVAL', icon: Package, permission: 'samples.approve_branch' },
     ],
   },
   {
