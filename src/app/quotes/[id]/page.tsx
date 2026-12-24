@@ -28,9 +28,16 @@ export default async function QuotationViewPage({ params }: QuotationViewPagePro
 
   if (!deal) notFound()
 
+  const plainDeal = {
+    id: deal.id,
+    name: deal.name,
+    stage: deal.stage,
+    value: deal.value ? Number(deal.value) : deal.value,
+  }
+
   return (
     <MainLayout>
-      <QuotationViewClient quotation={quotation} deal={deal} />
+      <QuotationViewClient quotation={quotation} deal={plainDeal} />
     </MainLayout>
   )
 }

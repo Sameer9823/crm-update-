@@ -102,6 +102,14 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    label: 'Quotes',
+    requiresAnyPermission: ['quotes.view'],
+    items: [
+      { name: 'Quotes', href: '/quotes', icon: FileText, permission: 'quotes.view' },
+      { name: 'Quote Approvals', href: '/quotes/approvals', icon: FileCheck, permission: 'quotes.approve' },
+    ],
+  },
+  {
     label: 'Samples',
     requiresAnyPermission: ['samples.view'],
     items: [

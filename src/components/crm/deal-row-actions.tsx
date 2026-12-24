@@ -208,6 +208,12 @@ export function DealRowActions({
         {!isClosedStage && (
           <>
             <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href={`/quotes/new?dealId=${deal.id}`} className="flex items-center gap-2 w-full">
+                <FileText className="h-4 w-4" />
+                Create Quotation
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setSampleDialogOpen(true)} className="flex items-center gap-2 w-full">
               <Package className="h-4 w-4" />
               Sample Request
@@ -215,35 +221,7 @@ export function DealRowActions({
                 <Badge className="ml-auto h-5 w-5 rounded-full text-[10px] flex items-center justify-center bg-[var(--color-primary)] text-white">
                   {deal.sampleRequestCount}
                 </Badge>
-    )}
-    {viewRemarksOpen && (
-      <ViewRemarksDialog
-        open={viewRemarksOpen}
-        onOpenChange={setViewRemarksOpen}
-        dealId={deal.id}
-        onMail={(hid, ss, rem) => {
-          setMailHistoryId(hid)
-          setMailSubStatus(ss)
-          setMailRemark(rem)
-          setMailOpen(true)
-        }}
-      />
-    )}
-    {mailOpen && mailHistoryId && (
-      <MailComposerDialog
-        open={mailOpen}
-        onOpenChange={setMailOpen}
-        dealId={deal.id}
-        historyId={mailHistoryId}
-        subStatus={mailSubStatus}
-        remark={mailRemark}
-        dealName={deal.name}
-        customer={deal.name}
-        contact=""
-        salesPerson=""
-        onSent={() => setViewRemarksOpen(true)}
-      />
-    )}
+              )}
             </DropdownMenuItem>
           </>
         )}
