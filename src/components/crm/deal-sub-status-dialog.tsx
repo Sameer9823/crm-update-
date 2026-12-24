@@ -74,7 +74,7 @@ export function DealSubStatusDialog({
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={loading}>
             Cancel
           </Button>
-          <Button size="sm" onClick={submit} loading={loading} disabled={loading}>
+          <Button size="sm" onClick={submit} loading={loading} disabled={loading || (requiresRemark(subStatus) && !remark.trim())}>
             Save
           </Button>
         </DialogFooter>
