@@ -9,6 +9,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { updateDealStageAction, deleteDealAction } from '@/app/deals/actions'
@@ -16,6 +19,7 @@ import { DEAL_PIPELINE_STAGES } from '@/lib/deal-pipeline'
 import { useRouter } from 'next/navigation'
 import { startTransition } from 'react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { SampleRequestDialog } from '@/components/samples/sample-request-dialog'
 
 interface DealRowActionsProps {
   deal: {
@@ -71,6 +75,7 @@ export function DealRowActions({
   const isClosedStage = ['WON', 'LOST', 'REJECTED'].includes(deal.stage)
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -130,7 +135,7 @@ export function DealRowActions({
         {!isClosedStage && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.push(`/samples/new?deal=${deal.id}`)} className="flex items-center gap-2 w-full">
+            <DropdownMenuItem onClick={() => setSampleDialogOpen(true)} className="flex items-center gap-2 w-full">
               <Package className="h-4 w-4" />
               Sample Request
               {(deal.sampleRequestCount ?? 0) > 0 && (
@@ -141,10 +146,19 @@ export function DealRowActions({
             </DropdownMenuItem>
           </>
         )}
-        <DropdownMenuItem onClick={() => setStageChangeOpen(true)} className="flex items-center gap-2 w-full">
-          <ArrowRight className="h-4 w-4" />
-          Change Stage
-        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <ArrowRight className="h-4 w-4" />
+            Change Stage
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {DEAL_PIPELINE_STAGES.map((stage) => (
+              <DropdownMenuItem key={stage.id} onClick={() => handleStageChange(stage.id)}>
+                <span className="text-[var(--color-text-main)]">{stage.label}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         {canReassign && (
           <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/reassign`)} className="flex items-center gap-2 w-full">
             <UserPlus className="h-4 w-4" />
@@ -170,48 +184,17 @@ export function DealRowActions({
           onConfirm={handleDelete}
         />
 
-        {stageChangeOpen && (
-          <div className="p-2">
-            <p className="px-2 py-1.5 text-xs font-semibold text-[var(--color-text-muted)]">Move to stage</p>
-            {DEAL_PIPELINE_STAGES.map((stage) => (
-              <button
-                key={stage.id}
-                onClick={() => handleStageChange(stage.id)}
-                className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded-md hover:bg-[var(--color-bg-hover)] transition-colors"
-                style={{ borderLeft: `3px solid ${stage.color}` }}
-              >
-                <span className="text-[var(--color-text-main)]">{stage.label}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {sampleDialogOpen && (
-          <div className="p-2 border-t border-[var(--color-border)]">
-            <p className="px-2 py-1.5 text-xs font-semibold text-[var(--color-text-muted)]">Sample Request</p>
-            <button
-              onClick={() => { router.push(`/samples/new?deal=${deal.id}`); setSampleDialogOpen(false); }}
-              className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded-md hover:bg-[var(--color-bg-hover)] transition-colors"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Create New Request</span>
-            </button>
-            <a
-              href={`/samples?deal=${deal.id}`}
-              onClick={() => setSampleDialogOpen(false)}
-              className="flex items-center gap-2 px-2 py-1.5 text-sm rounded-md hover:bg-[var(--color-bg-hover)] transition-colors w-full"
-            >
-              <Package className="h-4 w-4" />
-              <span>View All Requests</span>
-              {(deal.sampleRequestCount ?? 0) > 0 && (
-                <Badge className="ml-auto h-5 w-5 rounded-full text-[10px] flex items-center justify-center bg-[var(--color-primary)] text-white">
-                  {deal.sampleRequestCount}
-                </Badge>
-              )}
-            </a>
-          </div>
-        )}
-      </DropdownMenuContent>
+        </DropdownMenuContent>
     </DropdownMenu>
+
+    {sampleDialogOpen && deal && !isClosedStage && (
+      <SampleRequestDialog
+        open={sampleDialogOpen}
+        onOpenChange={setSampleDialogOpen}
+        dealId={deal.id}
+        onSuccess={() => router.refresh()}
+      />
+    )}
+  </>
   )
 }

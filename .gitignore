@@ -82,3 +82,9 @@ typecheck-output.txt
 
 # Agent Manager / Kilo local state (worktrees, session state)
 .kilo/
+
+# debug output
+fail*.txt
+failmsgs*.txt
+*-fails.js
+test-output*.txt

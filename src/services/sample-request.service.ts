@@ -8,8 +8,9 @@ import { getRecordScope } from '@/lib/record-scope'
 import { sendEmail } from '@/lib/email'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
 import { canTransition } from '@/lib/sample-request'
-import { advanceDealStage } from '@/services/deal-stage.service'
+import { isSampleApprovalRequired } from '@/lib/sample-request'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
+import { advanceDealStage } from '@/services/deal-stage.service'
 import { createNotification } from '@/services/notification.service'
 
 export interface SampleRequestWithRelations extends SampleRequest {
@@ -75,6 +76,7 @@ export interface SampleRequestFilters {
   month?: number
   product?: string
   search?: string
+  groupName?: string
 }
 
 export interface SampleRequestPageResult {
@@ -219,6 +221,7 @@ export async function createSampleRequest(
         ...data,
         organizationId: actor.organizationId,
         requestedById: actor.id,
+        status: isSampleApprovalRequired() ? 'PENDING_APPROVAL' : undefined,
         items: {
           create: items.map((item) => ({
             productId: item.productId,
@@ -262,15 +265,19 @@ export async function createSampleRequest(
 
   // Send email notification (non-blocking)
   const dealUrl = `/deals/${data.dealId}`
-  try {
-    await sendSampleRequestNotification(actor.organizationId, { ...result, items: result.items, events: [] }, actor, dealUrl)
-    await prisma.sampleRequest.update({
-      where: { id: result.id },
-      data: { teamNotifiedAt: new Date() },
-    })
-  } catch (err) {
-    console.error('[SAMPLE_REQUEST] Failed to send team notification:', err)
-    // Mail failure does not roll back the request
+  if (isSampleApprovalRequired()) {
+    console.log('[SAMPLE_REQUEST] Approval required; skipping sample team notification')
+  } else {
+    try {
+      await sendSampleRequestNotification(actor.organizationId, { ...result, items: result.items, events: [] }, actor, dealUrl)
+      await prisma.sampleRequest.update({
+        where: { id: result.id },
+        data: { teamNotifiedAt: new Date() },
+      })
+    } catch (err) {
+      console.error('[SAMPLE_REQUEST] Failed to send team notification:', err)
+      // Mail failure does not roll back the request
+    }
   }
 
   // Advance deal stage to REQUESTED
@@ -773,6 +780,10 @@ export async function getSampleRequestsPage(
     where.items = { some: { productName: { contains: filters.product, mode: 'insensitive' } } }
   }
 
+  if (filters.groupName) {
+    where.items = { some: { supplierGroup: { contains: filters.groupName, mode: 'insensitive' } } }
+  }
+
   if (filters.search) {
     const search = filters.search.trim()
     where.OR = [
@@ -827,6 +838,10 @@ export async function getSampleStatusCounts(
 
   if (filters.product) {
     where.items = { some: { productName: { contains: filters.product, mode: 'insensitive' } } }
+  }
+
+  if (filters.groupName) {
+    where.items = { some: { supplierGroup: { contains: filters.groupName, mode: 'insensitive' } } }
   }
 
   const grouped = await prisma.sampleRequest.groupBy({

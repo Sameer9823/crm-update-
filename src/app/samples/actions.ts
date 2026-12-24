@@ -26,6 +26,7 @@ import {
   type SampleStatusCounts,
 } from '@/services/sample-request.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
+import { getSampleRequestDisplayId } from '@/lib/sample-request'
 
 const itemSchema = z.object({
   id: z.string().optional(),
@@ -264,6 +265,7 @@ export interface SampleRequestsPageParams {
   month?: number
   product?: string
   search?: string
+  groupName?: string
   page?: number
   pageSize?: number
 }
@@ -280,6 +282,7 @@ export async function getSampleRequestsPageAction(
       year: params.year,
       month: params.month,
       product: params.product,
+      groupName: params.groupName,
       search: params.search,
     }
     return getSampleRequestsPage(filters, params.page ?? 1, params.pageSize ?? 25, actor)
@@ -300,11 +303,92 @@ export async function getSampleStatusCountsAction(
       year: params.year,
       month: params.month,
       product: params.product,
+      groupName: params.groupName,
       search: params.search,
     }
     return getSampleStatusCounts(filters, actor)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch status counts')
+  }
+}
+
+export async function exportSampleRequestsAction(
+  params: SampleRequestsPageParams = {}
+): Promise<{ success: boolean; csv?: string; error?: string }> {
+  try {
+    const actor = await getActor()
+    const filters: SampleRequestFilters = {
+      status: params.status as any,
+      requestedById: params.owner,
+      period: params.period,
+      year: params.year,
+      month: params.month,
+      product: params.product,
+      search: params.search,
+      groupName: params.groupName,
+    }
+    const data = await getSampleRequestsPage(filters, 1, 10000, actor)
+    const header = ['ID', 'Requested date', 'Customer', 'Item', 'Status', 'Quantity', 'Contact person', 'Sales person', 'Location']
+    const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const rows = data.requests.map((r: any) => [
+      getSampleRequestDisplayId(r.number),
+      new Date(r.requestedDate).toISOString().slice(0, 10),
+      r.customerName,
+      r.items?.map((i: any) => i.productName).join('; '),
+      r.status,
+      r.items?.reduce((s: number, i: any) => s + Number(i.quantity), 0),
+      r.contactName,
+      r.requestedBy?.name,
+      r.customerLocation,
+    ])
+    return { success: true, csv: [header, ...rows].map((row) => row.map(esc).join(',')).join('\n') }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Export failed' }
+  }
+}
+
+export async function approveSampleRequestAction(
+  requestId: string,
+  step: 'product' | 'branch',
+  comment?: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    const permissions = session.user.permissions as string[]
+    const roles = (session.user.roles as string[]) ?? []
+    const required = step === 'product' ? PERMISSIONS['samples.approve_product'].name : PERMISSIONS['samples.approve_branch'].name
+    if (!permissions.includes(required)) {
+      return { success: false, error: 'You do not have permission to approve this step.' }
+    }
+    if (step === 'product' && !roles.includes('PRODUCT_HEAD') && !roles.includes('ADMIN') && !roles.includes('SUPER_ADMIN')) {
+      return { success: false, error: 'Only Product Head, ADMIN or SUPER_ADMIN can approve product.' }
+    }
+    if (step === 'branch' && !roles.includes('BRANCH_HEAD') && !roles.includes('ADMIN') && !roles.includes('SUPER_ADMIN')) {
+      return { success: false, error: 'Only Branch Head, ADMIN or SUPER_ADMIN can approve branch.' }
+    }
+
+    const existing = await prisma.sampleRequest.findFirst({
+      where: { id: requestId, organizationId: session.user.organizationId },
+      select: { id: true, status: true, productApprovedAt: true, branchApprovedAt: true, requestedById: true, number: true },
+    })
+    if (!existing) return { success: false, error: 'Sample request not found.' }
+    if (existing.status !== 'PENDING_APPROVAL') return { success: false, error: 'Request is not pending approval.' }
+    if (step === 'product' && existing.productApprovedAt) return { success: false, error: 'Product approval already recorded.' }
+    if (step === 'branch' && !existing.productApprovedAt) return { success: false, error: 'Product approval must be completed first.' }
+    if (step === 'branch' && existing.branchApprovedAt) return { success: false, error: 'Branch approval already recorded.' }
+
+    await prisma.sampleRequest.update({
+      where: { id: requestId },
+      data: step === 'product'
+        ? { productApprovedById: session.user.id, productApprovedByName: session.user.name, productApprovedAt: new Date(), productApprovalComment: comment || null }
+        : { branchApprovedById: session.user.id, branchApprovedByName: session.user.name, branchApprovedAt: new Date(), branchApprovalComment: comment || null, status: 'TEAM_IN_PROCESS' },
+    })
+
+    revalidatePath('/samples')
+    return { success: true }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to approve' }
   }
 }
 
@@ -314,5 +398,128 @@ export async function getSampleRequestsForDealAction(dealId: string): Promise<an
     return getSampleRequestsForDeal(dealId, actor)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch sample requests for deal')
+  }
+}
+
+export async function getSampleRequestAction(
+  requestId: string
+): Promise<{ success: boolean; data?: any; error?: string }> {
+  try {
+    const actor = await getActor()
+    const request = await prisma.sampleRequest.findFirst({
+      where: { id: requestId, organizationId: actor.organizationId, ...ownerScopeWhere<any>(actor as any) },
+      include: {
+        items: { orderBy: { createdAt: 'asc' } },
+        deal: { include: { company: true, contact: true, owner: true } },
+        company: true,
+        contact: true,
+        requestedBy: { select: { id: true, name: true, email: true } },
+        dispatchedBy: { select: { id: true, name: true, email: true } },
+        events: { orderBy: { createdAt: 'asc' } },
+      },
+    })
+    if (!request) return { success: false, error: 'Sample request not found.' }
+    return { success: true, data: request }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to load sample request' }
+  }
+}
+
+export async function getSampleRequestPrefillAction(
+  dealId: string
+): Promise<{ success: boolean; data?: any; error?: string }> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    if (!(session.user.permissions as string[]).includes(PERMISSIONS['samples.create'].name)) {
+      return { success: false, error: 'You do not have permission to create sample requests.' }
+    }
+    const organizationId = session.user.organizationId
+    const deal = (await prisma.deal.findFirst({
+      where: { id: dealId, organizationId },
+      select: {
+        id: true, name: true, stage: true, companyId: true, contactId: true, ownerId: true,
+        city: true,
+        company: { select: { id: true, name: true, country: true } },
+        contact: { select: { id: true, name: true, email: true, companyId: true } },
+        owner: { select: { id: true, name: true, email: true } },
+      },
+    })) as any
+
+    const dealItems = await prisma.dealItem.findMany({
+      where: { dealId, organizationId },
+      include: { product: { select: { id: true, name: true, variant: true, supplierGroup: true, unit: true, defaultUnitPrice: true } } },
+      orderBy: { createdAt: 'asc' },
+    })
+    if (!deal) return { success: false, error: 'Deal not found.' }
+
+    const contacts = await prisma.contact.findMany({
+      where: { organizationId, companyId: deal.companyId ?? undefined },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, email: true, companyId: true },
+    })
+    const mergedContacts = deal.contact && !contacts.some((c) => c.id === deal.contact.id)
+      ? [...contacts, { id: deal.contact.id, name: deal.contact.name, email: deal.contact.email, companyId: deal.contact.companyId }]
+      : contacts
+    const companies = await prisma.company.findMany({
+      where: { organizationId },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    })
+    const mergedCompanies = deal.company && !companies.some((c) => c.id === deal.company.id)
+      ? [...companies, deal.company]
+      : companies
+    const users = await prisma.user.findMany({
+      where: { organizationId, status: 'ACTIVE' },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, email: true },
+    })
+    const mergedUsers = deal.owner && !users.some((u) => u.id === deal.owner.id)
+      ? [...users, { id: deal.owner.id, name: deal.owner.name, email: deal.owner.email }]
+      : users
+    const products = await prisma.product.findMany({
+      where: { organizationId, isActive: true },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, variant: true, supplierGroup: true, unit: true, defaultUnitPrice: true },
+    })
+    const existing = await prisma.sampleRequest.findFirst({
+      where: { dealId, organizationId },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    })
+    return {
+      success: true,
+      data: {
+        dealId: deal.id,
+        dealName: deal.name,
+        dealStage: deal.stage,
+        companyId: deal.companyId ?? undefined,
+        contactId: deal.contactId ?? undefined,
+        customerName: deal.company?.name ?? '',
+        customerLocation: deal.city ?? undefined,
+        contactName: deal.contact?.name ?? undefined,
+        salesPersonId: deal.ownerId ?? undefined,
+        salesPersonName: deal.owner?.name ?? undefined,
+        requestedDate: new Date().toISOString(),
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        expectedDeliveryDate: undefined,
+        items: (dealItems ?? []).map((it: any) => ({
+          productId: it.productId ?? undefined,
+          productName: it.product?.name ?? 'Product',
+          supplierGroup: it.product?.supplierGroup ?? it.supplierGroup ?? undefined,
+          quantity: Number(it.quantity ?? 1),
+          uom: it.product?.unit ?? 'kg',
+          batchCount: Number((it as any).batchCount ?? 1),
+          price: it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined,
+        })),
+        contacts: mergedContacts,
+        companies: mergedCompanies,
+        users: mergedUsers,
+        products,
+        existingRequestId: existing?.id,
+      },
+    }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to load sample request form' }
   }
 }

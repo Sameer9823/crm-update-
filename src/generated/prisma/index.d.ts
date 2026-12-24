@@ -320,7 +320,9 @@ export const RoleType: {
   HR: 'HR',
   FINANCE: 'FINANCE',
   VIEWER: 'VIEWER',
-  SAMPLE_TEAM: 'SAMPLE_TEAM'
+  SAMPLE_TEAM: 'SAMPLE_TEAM',
+  PRODUCT_HEAD: 'PRODUCT_HEAD',
+  BRANCH_HEAD: 'BRANCH_HEAD'
 };
 
 export type RoleType = (typeof RoleType)[keyof typeof RoleType]
@@ -393,6 +395,7 @@ export type NotificationType = (typeof NotificationType)[keyof typeof Notificati
 
 export const DailyReportStatus: {
   SUBMITTED: 'SUBMITTED',
+  MISSED: 'MISSED',
   MISSEED: 'MISSEED',
   DRAFT: 'DRAFT'
 };
@@ -485,6 +488,7 @@ export type QuotationStatus = (typeof QuotationStatus)[keyof typeof QuotationSta
 
 export const SampleStatus: {
   REQUESTED: 'REQUESTED',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
   TEAM_IN_PROCESS: 'TEAM_IN_PROCESS',
   DISPATCHED: 'DISPATCHED',
   REACHED: 'REACHED',
@@ -69777,6 +69781,18 @@ export namespace Prisma {
     projectPrice: Decimal | null
     status: $Enums.SampleStatus | null
     rejectedReason: string | null
+    rejectedById: string | null
+    rejectedByName: string | null
+    rejectedByRole: string | null
+    rejectedAt: Date | null
+    productApprovedById: string | null
+    productApprovedByName: string | null
+    productApprovedAt: Date | null
+    productApprovalComment: string | null
+    branchApprovedById: string | null
+    branchApprovedByName: string | null
+    branchApprovedAt: Date | null
+    branchApprovalComment: string | null
     cancelledReason: string | null
     docketNo: string | null
     courierName: string | null
@@ -69810,6 +69826,18 @@ export namespace Prisma {
     projectPrice: Decimal | null
     status: $Enums.SampleStatus | null
     rejectedReason: string | null
+    rejectedById: string | null
+    rejectedByName: string | null
+    rejectedByRole: string | null
+    rejectedAt: Date | null
+    productApprovedById: string | null
+    productApprovedByName: string | null
+    productApprovedAt: Date | null
+    productApprovalComment: string | null
+    branchApprovedById: string | null
+    branchApprovedByName: string | null
+    branchApprovedAt: Date | null
+    branchApprovalComment: string | null
     cancelledReason: string | null
     docketNo: string | null
     courierName: string | null
@@ -69843,6 +69871,18 @@ export namespace Prisma {
     projectPrice: number
     status: number
     rejectedReason: number
+    rejectedById: number
+    rejectedByName: number
+    rejectedByRole: number
+    rejectedAt: number
+    productApprovedById: number
+    productApprovedByName: number
+    productApprovedAt: number
+    productApprovalComment: number
+    branchApprovedById: number
+    branchApprovedByName: number
+    branchApprovedAt: number
+    branchApprovalComment: number
     cancelledReason: number
     docketNo: number
     courierName: number
@@ -69890,6 +69930,18 @@ export namespace Prisma {
     projectPrice?: true
     status?: true
     rejectedReason?: true
+    rejectedById?: true
+    rejectedByName?: true
+    rejectedByRole?: true
+    rejectedAt?: true
+    productApprovedById?: true
+    productApprovedByName?: true
+    productApprovedAt?: true
+    productApprovalComment?: true
+    branchApprovedById?: true
+    branchApprovedByName?: true
+    branchApprovedAt?: true
+    branchApprovalComment?: true
     cancelledReason?: true
     docketNo?: true
     courierName?: true
@@ -69923,6 +69975,18 @@ export namespace Prisma {
     projectPrice?: true
     status?: true
     rejectedReason?: true
+    rejectedById?: true
+    rejectedByName?: true
+    rejectedByRole?: true
+    rejectedAt?: true
+    productApprovedById?: true
+    productApprovedByName?: true
+    productApprovedAt?: true
+    productApprovalComment?: true
+    branchApprovedById?: true
+    branchApprovedByName?: true
+    branchApprovedAt?: true
+    branchApprovalComment?: true
     cancelledReason?: true
     docketNo?: true
     courierName?: true
@@ -69956,6 +70020,18 @@ export namespace Prisma {
     projectPrice?: true
     status?: true
     rejectedReason?: true
+    rejectedById?: true
+    rejectedByName?: true
+    rejectedByRole?: true
+    rejectedAt?: true
+    productApprovedById?: true
+    productApprovedByName?: true
+    productApprovedAt?: true
+    productApprovalComment?: true
+    branchApprovedById?: true
+    branchApprovedByName?: true
+    branchApprovedAt?: true
+    branchApprovalComment?: true
     cancelledReason?: true
     docketNo?: true
     courierName?: true
@@ -70076,6 +70152,18 @@ export namespace Prisma {
     projectPrice: Decimal | null
     status: $Enums.SampleStatus
     rejectedReason: string | null
+    rejectedById: string | null
+    rejectedByName: string | null
+    rejectedByRole: string | null
+    rejectedAt: Date | null
+    productApprovedById: string | null
+    productApprovedByName: string | null
+    productApprovedAt: Date | null
+    productApprovalComment: string | null
+    branchApprovedById: string | null
+    branchApprovedByName: string | null
+    branchApprovedAt: Date | null
+    branchApprovalComment: string | null
     cancelledReason: string | null
     docketNo: string | null
     courierName: string | null
@@ -70128,6 +70216,18 @@ export namespace Prisma {
     projectPrice?: boolean
     status?: boolean
     rejectedReason?: boolean
+    rejectedById?: boolean
+    rejectedByName?: boolean
+    rejectedByRole?: boolean
+    rejectedAt?: boolean
+    productApprovedById?: boolean
+    productApprovedByName?: boolean
+    productApprovedAt?: boolean
+    productApprovalComment?: boolean
+    branchApprovedById?: boolean
+    branchApprovedByName?: boolean
+    branchApprovedAt?: boolean
+    branchApprovalComment?: boolean
     cancelledReason?: boolean
     docketNo?: boolean
     courierName?: boolean
@@ -70170,6 +70270,18 @@ export namespace Prisma {
     projectPrice?: boolean
     status?: boolean
     rejectedReason?: boolean
+    rejectedById?: boolean
+    rejectedByName?: boolean
+    rejectedByRole?: boolean
+    rejectedAt?: boolean
+    productApprovedById?: boolean
+    productApprovedByName?: boolean
+    productApprovedAt?: boolean
+    productApprovalComment?: boolean
+    branchApprovedById?: boolean
+    branchApprovedByName?: boolean
+    branchApprovedAt?: boolean
+    branchApprovalComment?: boolean
     cancelledReason?: boolean
     docketNo?: boolean
     courierName?: boolean
@@ -70209,6 +70321,18 @@ export namespace Prisma {
     projectPrice?: boolean
     status?: boolean
     rejectedReason?: boolean
+    rejectedById?: boolean
+    rejectedByName?: boolean
+    rejectedByRole?: boolean
+    rejectedAt?: boolean
+    productApprovedById?: boolean
+    productApprovedByName?: boolean
+    productApprovedAt?: boolean
+    productApprovalComment?: boolean
+    branchApprovedById?: boolean
+    branchApprovedByName?: boolean
+    branchApprovedAt?: boolean
+    branchApprovalComment?: boolean
     cancelledReason?: boolean
     docketNo?: boolean
     courierName?: boolean
@@ -70248,6 +70372,18 @@ export namespace Prisma {
     projectPrice?: boolean
     status?: boolean
     rejectedReason?: boolean
+    rejectedById?: boolean
+    rejectedByName?: boolean
+    rejectedByRole?: boolean
+    rejectedAt?: boolean
+    productApprovedById?: boolean
+    productApprovedByName?: boolean
+    productApprovedAt?: boolean
+    productApprovalComment?: boolean
+    branchApprovedById?: boolean
+    branchApprovedByName?: boolean
+    branchApprovedAt?: boolean
+    branchApprovalComment?: boolean
     cancelledReason?: boolean
     docketNo?: boolean
     courierName?: boolean
@@ -70260,7 +70396,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SampleRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organizationId" | "dealId" | "companyId" | "contactId" | "requestedById" | "customerName" | "customerLocation" | "contactName" | "requestedDate" | "validityDate" | "expectedDeliveryDate" | "instructions" | "deliveryAddress" | "selfDelivery" | "projectQuantity" | "projectPrice" | "status" | "rejectedReason" | "cancelledReason" | "docketNo" | "courierName" | "transportMode" | "dispatchedAt" | "dispatchedById" | "reachedAt" | "teamNotifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sampleRequest"]>
+  export type SampleRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organizationId" | "dealId" | "companyId" | "contactId" | "requestedById" | "customerName" | "customerLocation" | "contactName" | "requestedDate" | "validityDate" | "expectedDeliveryDate" | "instructions" | "deliveryAddress" | "selfDelivery" | "projectQuantity" | "projectPrice" | "status" | "rejectedReason" | "rejectedById" | "rejectedByName" | "rejectedByRole" | "rejectedAt" | "productApprovedById" | "productApprovedByName" | "productApprovedAt" | "productApprovalComment" | "branchApprovedById" | "branchApprovedByName" | "branchApprovedAt" | "branchApprovalComment" | "cancelledReason" | "docketNo" | "courierName" | "transportMode" | "dispatchedAt" | "dispatchedById" | "reachedAt" | "teamNotifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sampleRequest"]>
   export type SampleRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     items?: boolean | SampleRequest$itemsArgs<ExtArgs>
     company?: boolean | SampleRequest$companyArgs<ExtArgs>
@@ -70322,6 +70458,18 @@ export namespace Prisma {
       projectPrice: Prisma.Decimal | null
       status: $Enums.SampleStatus
       rejectedReason: string | null
+      rejectedById: string | null
+      rejectedByName: string | null
+      rejectedByRole: string | null
+      rejectedAt: Date | null
+      productApprovedById: string | null
+      productApprovedByName: string | null
+      productApprovedAt: Date | null
+      productApprovalComment: string | null
+      branchApprovedById: string | null
+      branchApprovedByName: string | null
+      branchApprovedAt: Date | null
+      branchApprovalComment: string | null
       cancelledReason: string | null
       docketNo: string | null
       courierName: string | null
@@ -70783,6 +70931,18 @@ export namespace Prisma {
     readonly projectPrice: FieldRef<"SampleRequest", 'Decimal'>
     readonly status: FieldRef<"SampleRequest", 'SampleStatus'>
     readonly rejectedReason: FieldRef<"SampleRequest", 'String'>
+    readonly rejectedById: FieldRef<"SampleRequest", 'String'>
+    readonly rejectedByName: FieldRef<"SampleRequest", 'String'>
+    readonly rejectedByRole: FieldRef<"SampleRequest", 'String'>
+    readonly rejectedAt: FieldRef<"SampleRequest", 'DateTime'>
+    readonly productApprovedById: FieldRef<"SampleRequest", 'String'>
+    readonly productApprovedByName: FieldRef<"SampleRequest", 'String'>
+    readonly productApprovedAt: FieldRef<"SampleRequest", 'DateTime'>
+    readonly productApprovalComment: FieldRef<"SampleRequest", 'String'>
+    readonly branchApprovedById: FieldRef<"SampleRequest", 'String'>
+    readonly branchApprovedByName: FieldRef<"SampleRequest", 'String'>
+    readonly branchApprovedAt: FieldRef<"SampleRequest", 'DateTime'>
+    readonly branchApprovalComment: FieldRef<"SampleRequest", 'String'>
     readonly cancelledReason: FieldRef<"SampleRequest", 'String'>
     readonly docketNo: FieldRef<"SampleRequest", 'String'>
     readonly courierName: FieldRef<"SampleRequest", 'String'>
@@ -74689,6 +74849,18 @@ export namespace Prisma {
     projectPrice: 'projectPrice',
     status: 'status',
     rejectedReason: 'rejectedReason',
+    rejectedById: 'rejectedById',
+    rejectedByName: 'rejectedByName',
+    rejectedByRole: 'rejectedByRole',
+    rejectedAt: 'rejectedAt',
+    productApprovedById: 'productApprovedById',
+    productApprovedByName: 'productApprovedByName',
+    productApprovedAt: 'productApprovedAt',
+    productApprovalComment: 'productApprovalComment',
+    branchApprovedById: 'branchApprovedById',
+    branchApprovedByName: 'branchApprovedByName',
+    branchApprovedAt: 'branchApprovedAt',
+    branchApprovalComment: 'branchApprovalComment',
     cancelledReason: 'cancelledReason',
     docketNo: 'docketNo',
     courierName: 'courierName',
@@ -80686,6 +80858,18 @@ export namespace Prisma {
     projectPrice?: DecimalNullableFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFilter<"SampleRequest"> | $Enums.SampleStatus
     rejectedReason?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedById?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedByName?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedByRole?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    productApprovedById?: StringNullableFilter<"SampleRequest"> | string | null
+    productApprovedByName?: StringNullableFilter<"SampleRequest"> | string | null
+    productApprovedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    productApprovalComment?: StringNullableFilter<"SampleRequest"> | string | null
+    branchApprovedById?: StringNullableFilter<"SampleRequest"> | string | null
+    branchApprovedByName?: StringNullableFilter<"SampleRequest"> | string | null
+    branchApprovedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    branchApprovalComment?: StringNullableFilter<"SampleRequest"> | string | null
     cancelledReason?: StringNullableFilter<"SampleRequest"> | string | null
     docketNo?: StringNullableFilter<"SampleRequest"> | string | null
     courierName?: StringNullableFilter<"SampleRequest"> | string | null
@@ -80727,6 +80911,18 @@ export namespace Prisma {
     projectPrice?: SortOrderInput | SortOrder
     status?: SortOrder
     rejectedReason?: SortOrderInput | SortOrder
+    rejectedById?: SortOrderInput | SortOrder
+    rejectedByName?: SortOrderInput | SortOrder
+    rejectedByRole?: SortOrderInput | SortOrder
+    rejectedAt?: SortOrderInput | SortOrder
+    productApprovedById?: SortOrderInput | SortOrder
+    productApprovedByName?: SortOrderInput | SortOrder
+    productApprovedAt?: SortOrderInput | SortOrder
+    productApprovalComment?: SortOrderInput | SortOrder
+    branchApprovedById?: SortOrderInput | SortOrder
+    branchApprovedByName?: SortOrderInput | SortOrder
+    branchApprovedAt?: SortOrderInput | SortOrder
+    branchApprovalComment?: SortOrderInput | SortOrder
     cancelledReason?: SortOrderInput | SortOrder
     docketNo?: SortOrderInput | SortOrder
     courierName?: SortOrderInput | SortOrder
@@ -80771,6 +80967,18 @@ export namespace Prisma {
     projectPrice?: DecimalNullableFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFilter<"SampleRequest"> | $Enums.SampleStatus
     rejectedReason?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedById?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedByName?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedByRole?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    productApprovedById?: StringNullableFilter<"SampleRequest"> | string | null
+    productApprovedByName?: StringNullableFilter<"SampleRequest"> | string | null
+    productApprovedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    productApprovalComment?: StringNullableFilter<"SampleRequest"> | string | null
+    branchApprovedById?: StringNullableFilter<"SampleRequest"> | string | null
+    branchApprovedByName?: StringNullableFilter<"SampleRequest"> | string | null
+    branchApprovedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    branchApprovalComment?: StringNullableFilter<"SampleRequest"> | string | null
     cancelledReason?: StringNullableFilter<"SampleRequest"> | string | null
     docketNo?: StringNullableFilter<"SampleRequest"> | string | null
     courierName?: StringNullableFilter<"SampleRequest"> | string | null
@@ -80812,6 +81020,18 @@ export namespace Prisma {
     projectPrice?: SortOrderInput | SortOrder
     status?: SortOrder
     rejectedReason?: SortOrderInput | SortOrder
+    rejectedById?: SortOrderInput | SortOrder
+    rejectedByName?: SortOrderInput | SortOrder
+    rejectedByRole?: SortOrderInput | SortOrder
+    rejectedAt?: SortOrderInput | SortOrder
+    productApprovedById?: SortOrderInput | SortOrder
+    productApprovedByName?: SortOrderInput | SortOrder
+    productApprovedAt?: SortOrderInput | SortOrder
+    productApprovalComment?: SortOrderInput | SortOrder
+    branchApprovedById?: SortOrderInput | SortOrder
+    branchApprovedByName?: SortOrderInput | SortOrder
+    branchApprovedAt?: SortOrderInput | SortOrder
+    branchApprovalComment?: SortOrderInput | SortOrder
     cancelledReason?: SortOrderInput | SortOrder
     docketNo?: SortOrderInput | SortOrder
     courierName?: SortOrderInput | SortOrder
@@ -80853,6 +81073,18 @@ export namespace Prisma {
     projectPrice?: DecimalNullableWithAggregatesFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusWithAggregatesFilter<"SampleRequest"> | $Enums.SampleStatus
     rejectedReason?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    rejectedById?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    rejectedByName?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    rejectedByRole?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    rejectedAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    productApprovedById?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    productApprovedByName?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    productApprovedAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    productApprovalComment?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    branchApprovedById?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    branchApprovedByName?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    branchApprovedAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    branchApprovalComment?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
     cancelledReason?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
     docketNo?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
     courierName?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
@@ -87287,6 +87519,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -87327,6 +87571,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -87356,6 +87612,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -87396,6 +87664,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -87431,6 +87711,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -87458,6 +87750,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -87490,6 +87794,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -91754,6 +92070,18 @@ export namespace Prisma {
     projectPrice?: SortOrder
     status?: SortOrder
     rejectedReason?: SortOrder
+    rejectedById?: SortOrder
+    rejectedByName?: SortOrder
+    rejectedByRole?: SortOrder
+    rejectedAt?: SortOrder
+    productApprovedById?: SortOrder
+    productApprovedByName?: SortOrder
+    productApprovedAt?: SortOrder
+    productApprovalComment?: SortOrder
+    branchApprovedById?: SortOrder
+    branchApprovedByName?: SortOrder
+    branchApprovedAt?: SortOrder
+    branchApprovalComment?: SortOrder
     cancelledReason?: SortOrder
     docketNo?: SortOrder
     courierName?: SortOrder
@@ -91793,6 +92121,18 @@ export namespace Prisma {
     projectPrice?: SortOrder
     status?: SortOrder
     rejectedReason?: SortOrder
+    rejectedById?: SortOrder
+    rejectedByName?: SortOrder
+    rejectedByRole?: SortOrder
+    rejectedAt?: SortOrder
+    productApprovedById?: SortOrder
+    productApprovedByName?: SortOrder
+    productApprovedAt?: SortOrder
+    productApprovalComment?: SortOrder
+    branchApprovedById?: SortOrder
+    branchApprovedByName?: SortOrder
+    branchApprovedAt?: SortOrder
+    branchApprovalComment?: SortOrder
     cancelledReason?: SortOrder
     docketNo?: SortOrder
     courierName?: SortOrder
@@ -91826,6 +92166,18 @@ export namespace Prisma {
     projectPrice?: SortOrder
     status?: SortOrder
     rejectedReason?: SortOrder
+    rejectedById?: SortOrder
+    rejectedByName?: SortOrder
+    rejectedByRole?: SortOrder
+    rejectedAt?: SortOrder
+    productApprovedById?: SortOrder
+    productApprovedByName?: SortOrder
+    productApprovedAt?: SortOrder
+    productApprovalComment?: SortOrder
+    branchApprovedById?: SortOrder
+    branchApprovedByName?: SortOrder
+    branchApprovedAt?: SortOrder
+    branchApprovalComment?: SortOrder
     cancelledReason?: SortOrder
     docketNo?: SortOrder
     courierName?: SortOrder
@@ -101491,6 +101843,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -101529,6 +101893,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -103000,6 +103376,18 @@ export namespace Prisma {
     projectPrice?: DecimalNullableFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFilter<"SampleRequest"> | $Enums.SampleStatus
     rejectedReason?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedById?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedByName?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedByRole?: StringNullableFilter<"SampleRequest"> | string | null
+    rejectedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    productApprovedById?: StringNullableFilter<"SampleRequest"> | string | null
+    productApprovedByName?: StringNullableFilter<"SampleRequest"> | string | null
+    productApprovedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    productApprovalComment?: StringNullableFilter<"SampleRequest"> | string | null
+    branchApprovedById?: StringNullableFilter<"SampleRequest"> | string | null
+    branchApprovedByName?: StringNullableFilter<"SampleRequest"> | string | null
+    branchApprovedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    branchApprovalComment?: StringNullableFilter<"SampleRequest"> | string | null
     cancelledReason?: StringNullableFilter<"SampleRequest"> | string | null
     docketNo?: StringNullableFilter<"SampleRequest"> | string | null
     courierName?: StringNullableFilter<"SampleRequest"> | string | null
@@ -104891,6 +105279,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -104930,6 +105330,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -104969,6 +105381,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -105007,6 +105431,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -113008,6 +113444,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -113046,6 +113494,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -114291,6 +114751,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -114329,6 +114801,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -115727,6 +116211,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -115765,6 +116261,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -135840,6 +136348,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -135879,6 +136399,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -135982,6 +136514,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136021,6 +136565,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136278,6 +136834,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -136317,6 +136885,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -136601,6 +137181,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -136640,6 +137232,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -137208,6 +137812,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -139018,6 +139634,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139056,6 +139684,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -139090,6 +139730,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -140107,6 +140759,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -140138,6 +140802,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -142231,6 +142907,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -142270,6 +142958,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -142304,6 +143004,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -142330,6 +143042,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -142368,6 +143092,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -142402,6 +143138,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143939,6 +144687,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -144838,6 +145598,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -144876,6 +145648,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -144910,6 +145694,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145149,6 +145945,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -145830,6 +146638,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145868,6 +146688,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145902,6 +146734,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -146124,6 +146968,18 @@ export namespace Prisma {
     projectPrice?: Decimal | DecimalJsLike | number | string | null
     status?: $Enums.SampleStatus
     rejectedReason?: string | null
+    rejectedById?: string | null
+    rejectedByName?: string | null
+    rejectedByRole?: string | null
+    rejectedAt?: Date | string | null
+    productApprovedById?: string | null
+    productApprovedByName?: string | null
+    productApprovedAt?: Date | string | null
+    productApprovalComment?: string | null
+    branchApprovedById?: string | null
+    branchApprovedByName?: string | null
+    branchApprovedAt?: Date | string | null
+    branchApprovalComment?: string | null
     cancelledReason?: string | null
     docketNo?: string | null
     courierName?: string | null
@@ -146730,6 +147586,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -146768,6 +147636,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -146802,6 +147682,18 @@ export namespace Prisma {
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: EnumSampleStatusFieldUpdateOperationsInput | $Enums.SampleStatus
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedByRole?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    productApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    productApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedById?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedByName?: NullableStringFieldUpdateOperationsInput | string | null
+    branchApprovedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    branchApprovalComment?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     docketNo?: NullableStringFieldUpdateOperationsInput | string | null
     courierName?: NullableStringFieldUpdateOperationsInput | string | null
