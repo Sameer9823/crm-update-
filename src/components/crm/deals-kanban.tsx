@@ -6,7 +6,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Building2, Calendar, Search, AlertCircle, Mail } from 'lucide-react'
 import { cn, formatCurrency } from '@/lib/utils'
 import type { Deal, DealStage, DealPriority } from '@/types/crm'
-import { updateDealStageAction, deleteDealAction } from '@/app/deals/actions'
+import { changeDealStageAction, deleteDealAction } from '@/app/deals/actions'
+import { getDefaultSubStatus } from '@/lib/deal-pipeline'
 import { DeleteRowButton } from '@/components/crm/delete-row-button'
 import { DealRowActions } from '@/components/crm/deal-row-actions'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
@@ -97,7 +98,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
     if (previousStage && previousStage !== stage) {
       startTransition(async () => {
         try {
-          const result = await updateDealStageAction(dealId, stage as DealStage)
+          const result = await changeDealStageAction({ dealId, stage: stage as never, subStatus: stage === 'IN_PROCESS' ? getDefaultSubStatus() : undefined })
           if (result.success) {
             setDeals((prev) => prev.map((deal) => (deal.id === dealId ? { ...deal, stage: stage as DealStage } : deal)))
           } else {
@@ -121,7 +122,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
 
     startTransition(async () => {
       try {
-        const result = await updateDealStageAction(dealId, stage as DealStage, lostReason)
+        const result = await changeDealStageAction({ dealId, stage: stage as never, subStatus: stage === 'IN_PROCESS' ? getDefaultSubStatus() : undefined, reason: lostReason })
         if (result.success) {
           setDeals((prev) =>
             prev.map((deal) => (deal.id === dealId ? { ...deal, stage: stage as DealStage } : deal))
@@ -268,8 +269,8 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                             canEdit
                             canDelete
                             canReassign
-                            onStageChange={async (dealId, stage, lostReason, rejectedReason) => {
-                              const result = await updateDealStageAction(dealId, stage as never, lostReason, rejectedReason)
+                            onStageChange={async (dealId, stage, subStatus, reason) => {
+                              const result = await changeDealStageAction({ dealId, stage: stage as never, subStatus, reason })
                               if (result.success) {
                                 setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, stage: stage as DealStage } : d)))
                               }

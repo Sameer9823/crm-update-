@@ -439,7 +439,7 @@ export async function getSampleRequestPrefillAction(
       where: { id: dealId, organizationId },
       select: {
         id: true, name: true, stage: true, companyId: true, contactId: true, ownerId: true,
-        city: true,
+        city: true, productsDiscussed: true, customProductNames: true,
         company: { select: { id: true, name: true, country: true } },
         contact: { select: { id: true, name: true, email: true, companyId: true } },
         owner: { select: { id: true, name: true, email: true } },
@@ -477,11 +477,8 @@ export async function getSampleRequestPrefillAction(
     const mergedUsers = deal.owner && !users.some((u) => u.id === deal.owner.id)
       ? [...users, { id: deal.owner.id, name: deal.owner.name, email: deal.owner.email }]
       : users
-    const dealProductIds = (dealItems ?? []).map((it: any) => it.productId).filter(Boolean) as string[]
     const products = await prisma.product.findMany({
-      where: dealProductIds.length > 0
-        ? { organizationId, isActive: true, id: { in: dealProductIds } }
-        : { organizationId, isActive: true, id: { in: [] } },
+      where: { organizationId, isActive: true },
       orderBy: { name: 'asc' },
       select: { id: true, name: true, variant: true, supplierGroup: true, unit: true, defaultUnitPrice: true },
     })
@@ -490,6 +487,43 @@ export async function getSampleRequestPrefillAction(
       orderBy: { createdAt: 'desc' },
       select: { id: true },
     })
+    const items = dealItems && dealItems.length > 0
+      ? (dealItems as any[]).map((it) => ({
+          productId: it.productId ?? undefined,
+          productName: it.product?.name ?? 'Product',
+          supplierGroup: it.product?.supplierGroup ?? it.supplierGroup ?? undefined,
+          quantity: Number(it.quantity ?? 1),
+          uom: it.product?.unit ?? 'kg',
+          batchCount: Number((it as any).batchCount ?? 1),
+          price: it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined,
+        }))
+      : (() => {
+          const norm = (s: string) => s.replace(/[™®]/g, '').trim().toLowerCase()
+          const names = [...(deal.productsDiscussed ?? []), ...(deal.customProductNames ?? [])]
+            .map((n: string) => n?.trim())
+            .filter((n: string) => n && n.toLowerCase() !== 'other')
+          return names.map((name) => {
+            const match = products.find((p) => norm(p.name) === norm(name))
+            return match
+              ? {
+                  productId: match.id,
+                  productName: match.name,
+                  supplierGroup: match.supplierGroup ?? undefined,
+                  quantity: 1,
+                  uom: match.unit ?? 'kg',
+                  batchCount: 1,
+                  price: match.defaultUnitPrice != null ? Number(match.defaultUnitPrice) : undefined,
+                }
+              : {
+                  productName: name,
+                  supplierGroup: undefined,
+                  quantity: 1,
+                  uom: 'kg',
+                  batchCount: 1,
+                  price: undefined,
+                }
+          })
+        })()
     return {
       success: true,
       data: {
@@ -506,15 +540,7 @@ export async function getSampleRequestPrefillAction(
         requestedDate: new Date().toISOString(),
         validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         expectedDeliveryDate: undefined,
-        items: (dealItems ?? []).map((it: any) => ({
-          productId: it.productId ?? undefined,
-          productName: it.product?.name ?? 'Product',
-          supplierGroup: it.product?.supplierGroup ?? it.supplierGroup ?? undefined,
-          quantity: Number(it.quantity ?? 1),
-          uom: it.product?.unit ?? 'kg',
-          batchCount: Number((it as any).batchCount ?? 1),
-          price: it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined,
-        })),
+        items,
         contacts: mergedContacts,
         companies: mergedCompanies,
         users: mergedUsers,
