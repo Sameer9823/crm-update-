@@ -16,7 +16,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset --force",
-    "db:deploy": "prisma migrate deploy",
+    "db:check": "dotenv -e .env.scratch -- prisma migrate deploy && dotenv -e .env.scratch -- prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code"
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:backfill-email-key": "tsx prisma/scripts/backfill-contact-email-key.ts",
