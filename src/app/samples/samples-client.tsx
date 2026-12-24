@@ -13,7 +13,7 @@ import { Search, Download, Columns, ChevronDown, Eye, Pencil, Truck, CheckCircle
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
 import { format } from 'date-fns'
 import { toast } from 'sonner'
-import { getSampleRequestAction, getSampleRequestsForDealAction, exportSampleRequestsAction, takeUpSampleAction, dispatchSampleAction, markSampleReachedAction, rejectSampleAction, cancelSampleAction } from '@/app/samples/actions'
+import { getSampleRequestAction, getSampleRequestsForDealAction, exportSampleRequestsAction, takeUpSampleAction, dispatchSampleAction, markSampleReachedAction, rejectSampleAction, cancelSampleAction, approveSampleRequestAction } from '@/app/samples/actions'
 
 const TABS = [
   { key: '', label: 'All' },
@@ -158,6 +158,8 @@ export function SamplesClient({
       if (req.status === 'REQUESTED' && canManage) buttons.push({ type: 'takeup', label: 'Take up', icon: FileText })
       if (req.status === 'TEAM_IN_PROCESS' && canManage) buttons.push({ type: 'dispatch', label: 'Dispatch', icon: Truck })
       if (req.status === 'DISPATCHED' && canManage) buttons.push({ type: 'reached', label: 'Mark reached', icon: CheckCircle2 })
+      if (req.status === 'PENDING_APPROVAL' && permissions.includes('samples.approve_product') && !req.productApprovedAt) buttons.push({ type: 'approveProduct', label: 'Approve product', icon: CheckCircle2 })
+      if (req.status === 'PENDING_APPROVAL' && permissions.includes('samples.approve_branch') && req.productApprovedAt && !req.branchApprovedAt) buttons.push({ type: 'approveBranch', label: 'Approve branch', icon: CheckCircle2 })
       if ((req.status === 'REQUESTED' || req.status === 'PENDING_APPROVAL' || req.status === 'TEAM_IN_PROCESS') && canManage) buttons.push({ type: 'reject', label: 'Reject', icon: X, cls: 'text-red-600' })
       if ((req.status === 'PENDING_APPROVAL' || req.status === 'REQUESTED' || req.status === 'TEAM_IN_PROCESS') && canManage) buttons.push({ type: 'cancel', label: 'Cancel', icon: X, cls: 'text-red-600' })
     }
@@ -175,7 +177,7 @@ export function SamplesClient({
             {buttons.filter((b) => b.type === 'edit').map((b) => (
               <Button key={b.type} variant="ghost" size="icon" className="h-7 w-7" aria-label={b.label} title={b.label} onClick={() => setAction({ id: req.id, type: b.type })}><Pencil className="h-4 w-4" /></Button>
             ))}
-            {buttons.filter((b) => ['takeup', 'dispatch', 'reached', 'reject', 'cancel'].includes(b.type)).map((b) => (
+            {buttons.filter((b) => ['takeup', 'dispatch', 'reached', 'reject', 'cancel', 'approveProduct', 'approveBranch'].includes(b.type)).map((b) => (
               <Button key={b.type} variant="ghost" size="icon" className="h-7 w-7" aria-label={b.label} title={b.label} onClick={() => setAction({ id: req.id, type: b.type })}><b.icon className="h-4 w-4" /></Button>
             ))}
           </div>
@@ -416,6 +418,8 @@ function ViewModal({ id, detail, onClose, onChanged, permissions, onOpenAction }
               {detail.status === 'REQUESTED' && permissions.includes('samples.manage') && <Button onClick={() => onOpenAction({ id: detail.id, type: 'takeup' })}>Take up</Button>}
               {detail.status === 'TEAM_IN_PROCESS' && permissions.includes('samples.manage') && <Button onClick={() => onOpenAction({ id: detail.id, type: 'dispatch' })}>Dispatch</Button>}
               {detail.status === 'DISPATCHED' && permissions.includes('samples.manage') && <Button onClick={() => onOpenAction({ id: detail.id, type: 'reached' })}>Mark reached</Button>}
+              {detail.status === 'PENDING_APPROVAL' && permissions.includes('samples.approve_product') && !detail.productApprovedAt && <Button onClick={() => onOpenAction({ id: detail.id, type: 'approveProduct' })}>Approve (product)</Button>}
+              {detail.status === 'PENDING_APPROVAL' && permissions.includes('samples.approve_branch') && detail.productApprovedAt && !detail.branchApprovedAt && <Button onClick={() => onOpenAction({ id: detail.id, type: 'approveBranch' })}>Approve (branch)</Button>}
               {['REQUESTED', 'PENDING_APPROVAL', 'TEAM_IN_PROCESS'].includes(detail.status) && permissions.includes('samples.manage') && <Button variant="destructive" onClick={() => onOpenAction({ id: detail.id, type: 'cancel' })}>Cancel</Button>}
             </>
           )}
@@ -445,6 +449,8 @@ function ActionDialog({ requestId, type, onClose, onDone, permissions }: any) {
         case 'reached': res = await markSampleReachedAction(requestId); break
         case 'reject': res = await rejectSampleAction(requestId, reason); break
         case 'cancel': res = await cancelSampleAction(requestId, reason); break
+        case 'approveProduct': res = await approveSampleRequestAction(requestId, 'product', reason); break
+        case 'approveBranch': res = await approveSampleRequestAction(requestId, 'branch', reason); break
         default: res = { success: false, error: 'Unknown action' }
       }
       if (!res.success) { setError(res.error ?? 'Action failed'); toast.error(res.error ?? 'Action failed'); return }
@@ -456,7 +462,7 @@ function ActionDialog({ requestId, type, onClose, onDone, permissions }: any) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
       <div className="w-full max-w-md bg-[var(--color-bg-card)] rounded-xl border shadow-xl p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-        <h3 className="font-semibold">{type === 'takeup' ? 'Take up' : type === 'dispatch' ? 'Dispatch' : type === 'reached' ? 'Mark reached' : type === 'reject' ? 'Reject' : 'Cancel'}</h3>
+        <h3 className="font-semibold">{type === 'takeup' ? 'Take up' : type === 'dispatch' ? 'Dispatch' : type === 'reached' ? 'Mark reached' : type === 'reject' ? 'Reject' : type === 'cancel' ? 'Cancel' : type === 'approveProduct' ? 'Approve (product)' : 'Approve (branch)'}</h3>
         {type === 'dispatch' && (
           <>
             <div><label className="text-xs">Docket number</label><Input value={docket} onChange={(e) => setDocket(e.target.value)} /></div>
@@ -465,8 +471,8 @@ function ActionDialog({ requestId, type, onClose, onDone, permissions }: any) {
             <div><label className="text-xs">Dispatched date</label><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
           </>
         )}
-        {(type === 'reject' || type === 'cancel') && (
-          <div><label className="text-xs">Reason *</label><textarea value={reason} onChange={(e) => setReason(e.target.value)} className="w-full border rounded p-2" rows={3} /></div>
+        {(type === 'reject' || type === 'cancel' || type === 'approveProduct' || type === 'approveBranch') && (
+          <div><label className="text-xs">{type.startsWith('approve') ? 'Comment (optional)' : 'Reason *'}</label><textarea value={reason} onChange={(e) => setReason(e.target.value)} className="w-full border rounded p-2" rows={3} /></div>
         )}
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">
