@@ -78,8 +78,30 @@ export type ApprovalPageData = ApprovalRequestRecord
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/+$/, '')
+export function getAppUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_APP_URL
+  if (!raw) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('NEXT_PUBLIC_APP_URL is required in production.')
+    }
+    return 'http://localhost:3000'
+  }
+
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    throw new Error('NEXT_PUBLIC_APP_URL must be a valid URL.')
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    const host = url.hostname
+    if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1') {
+      throw new Error('NEXT_PUBLIC_APP_URL must not point to localhost in production.')
+    }
+  }
+
+  return url.toString().replace(/\/+$/, '')
 }
 
 function hashToken(token: string): string {
@@ -90,8 +112,8 @@ function newToken(): string {
   return randomBytes(32).toString('base64url')
 }
 
-function confirmationUrl(token: string): string {
-  return `${appUrl()}/approval/${token}`
+function confirmationUrl(token: string, action: 'approve' | 'reject'): string {
+  return `${getAppUrl()}/approval/${token}?action=${action}`
 }
 
 function parseEmailList(value: string): string[] {
@@ -179,8 +201,8 @@ export async function sendForApproval(
     const template = SampleRequestApprovalTemplate({
       ...details,
       managerEmail,
-      approveUrl: confirmationUrl(token),
-      rejectUrl: confirmationUrl(token),
+      approveUrl: confirmationUrl(token, 'approve'),
+      rejectUrl: confirmationUrl(token, 'reject'),
     })
 
     const result = await sendEmail({
@@ -280,35 +302,37 @@ export async function decideApproval(
 
     const decidedAt = new Date()
     const approverName = `Manager ${request.managerEmail}`
+    const baseUrl = getAppUrl()
 
-    await prisma.$transaction(async (tx) => {
-      if (decision === 'approve') {
-        await tx.sampleRequest.update({
-          where: { id: request.id },
-          data: {
-            status: 'REQUESTED',
-            approvalDecisionAt: decidedAt,
-            approvedAt: decidedAt,
-            approvedByName: approverName,
-            approvalTokenHash: null,
-            approvalTokenExpiresAt: null,
-            teamNotifiedAt: decidedAt,
-          },
-        })
-      } else {
-        await tx.sampleRequest.update({
-          where: { id: request.id },
-          data: {
-            status: 'REJECTED',
-            rejectedReason: reason?.trim() ?? null,
-            rejectedByName: approverName,
-            rejectedAt: decidedAt,
-            approvalDecisionAt: decidedAt,
-            approvalTokenHash: null,
-            approvalTokenExpiresAt: null,
-          },
-        })
-      }
+    const outcome = await prisma.$transaction(async (tx): Promise<{ ok: boolean }> => {
+      const updated = await tx.sampleRequest.updateMany({
+        where: {
+          id: request.id,
+          approvalTokenHash: tokenHash,
+          status: 'PENDING_APPROVAL',
+        },
+        data: decision === 'approve'
+          ? {
+              status: 'REQUESTED',
+              approvalDecisionAt: decidedAt,
+              approvedAt: decidedAt,
+              approvedByName: approverName,
+              approvalTokenHash: null,
+              approvalTokenExpiresAt: null,
+              teamNotifiedAt: decidedAt,
+            }
+          : {
+              status: 'REJECTED',
+              rejectedReason: reason?.trim() ?? null,
+              rejectedByName: approverName,
+              rejectedAt: decidedAt,
+              approvalDecisionAt: decidedAt,
+              approvalTokenHash: null,
+              approvalTokenExpiresAt: null,
+            },
+      })
+
+      if (updated.count !== 1) return { ok: false }
 
       await tx.sampleRequestEvent.create({
         data: {
@@ -323,10 +347,16 @@ export async function decideApproval(
             : `Rejected by manager via email: ${reason?.trim()}`,
         },
       })
+
+      return { ok: true }
     })
 
+    if (!outcome.ok) {
+      return { success: false, error: 'This approval link is no longer valid or has already been used.' }
+    }
+
     const details = toDetails(request as any, null)
-    const requestUrl = `${appUrl()}/samples/${request.id}`
+    const requestUrl = `${baseUrl}/samples/${request.id}`
 
     if (decision === 'approve') {
       const teamEmails = request.teamEmails?.length ? request.teamEmails : await getSampleTeamEmails(request.organizationId)

@@ -5,6 +5,7 @@ import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
 import { sendEmail } from '@/lib/email'
 import { logAudit } from '@/lib/audit-log'
+import { sanitizeHtml } from '@/lib/sanitize-html'
 
 const MAX_RECIPIENTS = 10
 const MAX_ATTACHMENTS = 10
@@ -18,6 +19,7 @@ const schema = z.object({
   html: z.string().min(1, 'Content is required'),
   text: z.string().optional(),
   documentIds: z.array(z.string().min(1)).max(MAX_ATTACHMENTS).optional().default([]),
+  historyId: z.string().min(1).optional(),
 }).strict()
 
 function escapeHtml(text: string): string {
@@ -65,7 +67,18 @@ export async function POST(
       return NextResponse.json({ error: 'Invalid request', issues: parsed.error.flatten().fieldErrors }, { status: 400 })
     }
 
-    const { to, cc, comments, subject, html, text, documentIds } = parsed.data
+    const { to, cc, comments, subject, html, text, documentIds, historyId } = parsed.data
+
+    const history = historyId
+      ? await prisma.dealSubStatusHistory.findFirst({
+          where: { id: historyId, dealId: id, organizationId: session.user.organizationId },
+          select: { id: true },
+        })
+      : null
+
+    if (historyId && !history) {
+      return NextResponse.json({ error: 'Remark history not found' }, { status: 400 })
+    }
 
     const documents = await prisma.dealDocument.findMany({
       where: {
@@ -119,7 +132,7 @@ export async function POST(
     const salespersonName = salesperson?.name ?? 'Sales Team'
     const salespersonEmail = salesperson?.email ?? 'sales@kawmanexact.com'
 
-    const safeHtml = html
+    const safeHtml = sanitizeHtml(html)
     const safeText = text ?? html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 
     const result = await sendEmail({
@@ -136,19 +149,32 @@ export async function POST(
       return NextResponse.json({ error: 'Failed to send email. Check SMTP configuration.' }, { status: 500 })
     }
 
-    await prisma.dealEmail.create({
-      data: {
-        id: crypto.randomUUID(),
-        dealId: deal.id,
-        type: 'GENERAL',
-        to: to.join(','),
-        cc: cc.join(','),
-        subject: escapeHtml(subject),
-        content: escapeHtml(comments ?? ''),
-        attachmentIds: documentIds,
-        sentById: session.user.id,
-        sentByName: session.user.name ?? 'Unknown',
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.dealEmail.create({
+        data: {
+          id: crypto.randomUUID(),
+          dealId: deal.id,
+          type: 'GENERAL',
+          to: to.join(','),
+          cc: cc.join(','),
+          subject: escapeHtml(subject),
+          content: escapeHtml(comments ?? ''),
+          attachmentIds: documentIds,
+          sentById: session.user.id,
+          sentByName: session.user.name ?? 'Unknown',
+        },
+      })
+
+      if (historyId) {
+        await tx.dealSubStatusHistory.update({
+          where: { id: historyId },
+          data: {
+            mailSentAt: new Date(),
+            mailTo: to.join(','),
+            mailCc: cc.join(',') || null,
+          },
+        })
+      }
     })
 
     await logAudit({

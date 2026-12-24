@@ -475,6 +475,20 @@ exports.Prisma.DealStageHistoryScalarFieldEnum = {
   previousInProcessSubStatus: 'previousInProcessSubStatus'
 };
 
+exports.Prisma.DealSubStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  dealId: 'dealId',
+  organizationId: 'organizationId',
+  subStatus: 'subStatus',
+  remark: 'remark',
+  userId: 'userId',
+  userName: 'userName',
+  mailSentAt: 'mailSentAt',
+  mailTo: 'mailTo',
+  mailCc: 'mailCc',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.DealItemScalarFieldEnum = {
   id: 'id',
   dealId: 'dealId',
@@ -1247,6 +1261,7 @@ exports.Prisma.ModelName = {
   Contact: 'Contact',
   Deal: 'Deal',
   DealStageHistory: 'DealStageHistory',
+  DealSubStatusHistory: 'DealSubStatusHistory',
   DealItem: 'DealItem',
   Product: 'Product',
   SalesTransaction: 'SalesTransaction',

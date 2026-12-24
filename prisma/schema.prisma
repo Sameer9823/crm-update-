@@ -36,6 +36,7 @@ model Organization {
   dealDocuments       DealDocument[]
   dealItems           DealItem[]
   dealStageHistory    DealStageHistory[]
+  dealSubStatusHistories DealSubStatusHistory[]
   departments         Department[]
   devicePushTokens    DevicePushToken[]
   dutySessions        DutySession[]
@@ -568,6 +569,7 @@ model Deal {
   DealEmail           DealEmail[]
   items               DealItem[]
   stageHistory        DealStageHistory[]
+  subStatusHistories  DealSubStatusHistory[]
   visits              FieldVisit[]
   followUps           FollowUp[]
   quotations          Quotation[]         @relation("QuotationDeal")
@@ -611,6 +613,25 @@ model DealStageHistory {
   @@index([dealId])
   @@index([organizationId])
   @@index([createdAt])
+}
+
+model DealSubStatusHistory {
+  id              String              @id @default(cuid())
+  dealId           String
+  organizationId  String
+  subStatus        InProcessSubStatus
+  remark           String?
+  userId           String?
+  userName         String?
+  mailSentAt       DateTime?
+  mailTo           String?
+  mailCc           String?
+  createdAt        DateTime           @default(now()) @db.Timestamptz(3)
+  deal             Deal               @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([dealId, createdAt])
+  @@index([organizationId])
 }
 
 /// One line item on a deal. Snapshot price/cost at creation time so later

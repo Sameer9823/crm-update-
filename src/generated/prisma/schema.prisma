@@ -8,56 +8,57 @@ datasource db {
 }
 
 model Organization {
-  id                  String               @id @default(cuid())
-  name                String
-  slug                String               @unique
-  logo                String?
-  website             String?
-  industry            String?
-  address             String?
-  phone               String?
-  email               String?
-  timezone            String               @default("Asia/Kolkata")
-  currency            String               @default("INR")
-  dateFormat          String               @default("DD/MM/YYYY")
-  settings            Json?
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  aiConversations     AIConversation[]
-  aiInsights          AIInsight[]
-  aiReports           AIReport[]
-  aiUsages            AIUsage[]
-  activities          Activity[]
-  auditLogs           AuditLog[]
-  companies           Company[]
-  contacts            Contact[]
-  dailyReports        DailyReport[]
-  deals               Deal[]
-  dealDocuments       DealDocument[]
-  dealItems           DealItem[]
-  dealStageHistory    DealStageHistory[]
-  departments         Department[]
-  devicePushTokens    DevicePushToken[]
-  dutySessions        DutySession[]
-  visits              FieldVisit[]
-  followUps           FollowUp[]
-  geoFences           GeoFence[]
-  integrations        Integration[]
-  leads               Lead[]
-  notifications       Notification[]
-  products            Product[]
-  quotations          Quotation[]
-  resourceGrants      ResourceGrant[]
-  salesDocuments      SalesDocument[]
-  salesTransactions   SalesTransaction[]
-  sampleRequests      SampleRequest[]      @relation("SampleRequestOrganization")
-  sampleRequestEvents SampleRequestEvent[] @relation("SampleRequestEventOrganization")
-  savedViews          SavedView[]
-  teams               Team[]
-  users               User[]
-  liveLocations       UserLiveLocation[]
-  billingBranches     BillingBranch[]
-  termsTemplates      TermsTemplate[]
+  id                     String                 @id @default(cuid())
+  name                   String
+  slug                   String                 @unique
+  logo                   String?
+  website                String?
+  industry               String?
+  address                String?
+  phone                  String?
+  email                  String?
+  timezone               String                 @default("Asia/Kolkata")
+  currency               String                 @default("INR")
+  dateFormat             String                 @default("DD/MM/YYYY")
+  settings               Json?
+  createdAt              DateTime               @default(now())
+  updatedAt              DateTime               @updatedAt
+  aiConversations        AIConversation[]
+  aiInsights             AIInsight[]
+  aiReports              AIReport[]
+  aiUsages               AIUsage[]
+  activities             Activity[]
+  auditLogs              AuditLog[]
+  companies              Company[]
+  contacts               Contact[]
+  dailyReports           DailyReport[]
+  deals                  Deal[]
+  dealDocuments          DealDocument[]
+  dealItems              DealItem[]
+  dealStageHistory       DealStageHistory[]
+  dealSubStatusHistories DealSubStatusHistory[]
+  departments            Department[]
+  devicePushTokens       DevicePushToken[]
+  dutySessions           DutySession[]
+  visits                 FieldVisit[]
+  followUps              FollowUp[]
+  geoFences              GeoFence[]
+  integrations           Integration[]
+  leads                  Lead[]
+  notifications          Notification[]
+  products               Product[]
+  quotations             Quotation[]
+  resourceGrants         ResourceGrant[]
+  salesDocuments         SalesDocument[]
+  salesTransactions      SalesTransaction[]
+  sampleRequests         SampleRequest[]        @relation("SampleRequestOrganization")
+  sampleRequestEvents    SampleRequestEvent[]   @relation("SampleRequestEventOrganization")
+  savedViews             SavedView[]
+  teams                  Team[]
+  users                  User[]
+  liveLocations          UserLiveLocation[]
+  billingBranches        BillingBranch[]
+  termsTemplates         TermsTemplate[]
 
   @@index([slug])
   @@index([createdAt])
@@ -485,13 +486,13 @@ model Contact {
 }
 
 model Deal {
-  id                       String              @id @default(cuid())
+  id                       String                 @id @default(cuid())
   name                     String
-  value                    Decimal             @db.Decimal(15, 2)
-  probability              Int                 @default(0)
-  stage                    DealStage           @default(NEW)
+  value                    Decimal                @db.Decimal(15, 2)
+  probability              Int                    @default(0)
+  stage                    DealStage              @default(NEW)
   expectedClose            DateTime?
-  priority                 String              @default("MEDIUM")
+  priority                 String                 @default("MEDIUM")
   notes                    String?
   introductionEmailContent String?
   organizationId           String
@@ -499,16 +500,16 @@ model Deal {
   companyId                String?
   contactId                String?
   leadId                   String?
-  createdAt                DateTime            @default(now())
-  updatedAt                DateTime            @updatedAt
+  createdAt                DateTime               @default(now())
+  updatedAt                DateTime               @updatedAt
   closedAt                 DateTime?
   segment                  String?
-  paymentStatus            PaymentStatus       @default(PENDING)
+  paymentStatus            PaymentStatus          @default(PENDING)
   lostReason               String?
-  lostAt                   DateTime?           @db.Timestamptz(3)
+  lostAt                   DateTime?              @db.Timestamptz(3)
   cdaStatus                String?
   contactPerson            String?
-  customProductNames       String[]            @default([])
+  customProductNames       String[]               @default([])
   customerRequirement      String?
   designation              String?
   department               String?
@@ -523,12 +524,12 @@ model Deal {
   meetingMode              String?
   nextFollowUp             DateTime?
   phone                    String?
-  productsDiscussed        String[]            @default([])
+  productsDiscussed        String[]               @default([])
   purposeOfVisit           String?
   remark                   String?
   rndFeedback              String?
   samplingStatus           String?
-  score                    Int                 @default(0)
+  score                    Int                    @default(0)
   source                   String?
   application              String?
   applicationOther         String?
@@ -549,30 +550,31 @@ model Deal {
   customPurpose            String?
   inProcessSubStatus       InProcessSubStatus?
   location                 String?
-  pricePerQty              Decimal?            @db.Decimal(15, 2)
+  pricePerQty              Decimal?               @db.Decimal(15, 2)
   projectType              String?
   purposeOfProject         String?
-  qtyYr                    Decimal?            @db.Decimal(15, 2)
+  qtyYr                    Decimal?               @db.Decimal(15, 2)
   specsUrl                 String?
   subStatus                DealSubStatus?
   uom                      String?
   rejectedReason           String?
   rejectedAt               DateTime?
   activities               Activity[]
-  company                  Company?            @relation(fields: [companyId], references: [id])
-  contact                  Contact?            @relation(fields: [contactId], references: [id])
-  lead                     Lead?               @relation(fields: [leadId], references: [id])
-  organization             Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  owner                    User                @relation("DealOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  company                  Company?               @relation(fields: [companyId], references: [id])
+  contact                  Contact?               @relation(fields: [contactId], references: [id])
+  lead                     Lead?                  @relation(fields: [leadId], references: [id])
+  organization             Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner                    User                   @relation("DealOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   documents                DealDocument[]
   DealEmail                DealEmail[]
   items                    DealItem[]
   stageHistory             DealStageHistory[]
+  subStatusHistories       DealSubStatusHistory[]
   visits                   FieldVisit[]
   followUps                FollowUp[]
-  quotations               Quotation[]         @relation("QuotationDeal")
+  quotations               Quotation[]            @relation("QuotationDeal")
   salesDocuments           SalesDocument[]
-  sampleRequests           SampleRequest[]     @relation("SampleRequestDeal")
+  sampleRequests           SampleRequest[]        @relation("SampleRequestDeal")
 
   @@index([organizationId])
   @@index([ownerId])
@@ -611,6 +613,25 @@ model DealStageHistory {
   @@index([dealId])
   @@index([organizationId])
   @@index([createdAt])
+}
+
+model DealSubStatusHistory {
+  id             String             @id @default(cuid())
+  dealId         String
+  organizationId String
+  subStatus      InProcessSubStatus
+  remark         String?
+  userId         String?
+  userName       String?
+  mailSentAt     DateTime?
+  mailTo         String?
+  mailCc         String?
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  deal           Deal               @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([dealId, createdAt])
+  @@index([organizationId])
 }
 
 /// One line item on a deal. Snapshot price/cost at creation time so later

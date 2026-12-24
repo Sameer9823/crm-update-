@@ -37,6 +37,8 @@ describe('proxy', () => {
       '/api/auth',
       '/api/auth/sign-in/email',
       '/api/health',
+      '/approval/token-1',
+      '/api/samples/approval/token-1',
     ])('passes %s through without a session', (path) => {
       const res = proxy(req(path))
       expect(isRedirect(res)).toBe(false)

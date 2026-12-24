@@ -8,6 +8,7 @@ import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { productOptionLabel } from '@/types/sales'
 import { toMoney } from '@/lib/sales-money'
 import { toInitials } from '@/lib/utils'
+import { type DealSubStatus, type DealSubStatusHistoryEntry } from '@/lib/deal-sub-status'
 import { DEAL_PIPELINE_STAGES } from '@/lib/deal-pipeline'
 
 /** See lib/record-scope.ts — the base "deals.view" permission only
@@ -600,6 +601,34 @@ export async function getDealById(id: string): Promise<DealDetail | null> {
     customPurpose: row.customPurpose ?? null,
     customApplication: row.customApplication ?? null,
   }
+}
+
+export async function getDealSubStatusHistory(dealId: string): Promise<DealSubStatusHistoryEntry[]> {
+  const session = await requireApiSession()
+  const rows = await prisma.dealSubStatusHistory.findMany({
+    where: { dealId, organizationId: session.user.organizationId },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      subStatus: true,
+      remark: true,
+      userName: true,
+      createdAt: true,
+      mailSentAt: true,
+      mailTo: true,
+      mailCc: true,
+    },
+  })
+  return rows.map((r) => ({
+    id: r.id,
+    subStatus: r.subStatus as DealSubStatus,
+    remark: r.remark ?? null,
+    userName: r.userName ?? null,
+    createdAt: r.createdAt.toISOString(),
+    mailSentAt: r.mailSentAt ? r.mailSentAt.toISOString() : null,
+    mailTo: r.mailTo ?? null,
+    mailCc: r.mailCc ?? null,
+  }))
 }
 
 export interface PipelineStageSummary {

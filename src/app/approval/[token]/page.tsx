@@ -1,5 +1,6 @@
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
 import { getApprovalRequestByToken, isApprovalStale } from '@/services/sample-approval.service'
+import { AutoApprove } from './auto-approve'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,10 +9,15 @@ export default async function ApprovalConfirmationPage({
   searchParams,
 }: {
   params: Promise<{ token: string }>
-  searchParams: Promise<{ result?: string }>
+  searchParams: Promise<{ result?: string; action?: string }>
 }) {
   const { token } = await params
-  const { result } = await searchParams
+  const { result, action } = await searchParams
+  const actionCopy = action === 'reject'
+    ? 'Reject this sample request by providing a reason. This link can be used once and expires in 7 days.'
+    : action === 'approve'
+      ? 'Please review the details and approve this request. This link can be used once and expires in 7 days.'
+      : 'Please review the details below and choose Approve or Reject. This link can be used once and expires in 7 days.'
   const request = await getApprovalRequestByToken(token)
 
   if (!request) {
@@ -113,9 +119,7 @@ export default async function ApprovalConfirmationPage({
       <div className="rounded-xl border bg-white p-5 shadow-sm md:p-8">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Sample request approval</p>
         <h1 className="mt-1 text-2xl font-semibold">Approval needed: Sample Request {getSampleRequestDisplayId(request.number)} - {request.customerName}</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Please review the details below and choose Approve or Reject. This link can be used once and expires in 7 days.
-        </p>
+        <p className="mt-2 text-sm text-slate-600">{actionCopy}</p>
 
         <div className="mt-6 grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
           <div><span className="text-slate-500">Customer:</span> <strong>{request.customerName}</strong></div>
@@ -173,20 +177,35 @@ export default async function ApprovalConfirmationPage({
         )}
 
         <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
-          <form method="post" action={`/api/samples/approval/${token}`}>
-            <input type="hidden" name="decision" value="approve" />
-            <button type="submit" className="w-full rounded-md bg-slate-900 px-4 py-3 text-sm font-medium text-white">
-              Approve request
-            </button>
-          </form>
-          <form method="post" action={`/api/samples/approval/${token}`} className="space-y-2">
-            <input type="hidden" name="decision" value="reject" />
-            <label className="block text-sm font-medium" htmlFor="reject-reason">Rejection reason *</label>
-            <textarea id="reject-reason" name="reason" required rows={3} className="w-full rounded-md border p-2 text-sm" />
-            <button type="submit" className="w-full rounded-md border border-red-300 bg-white px-4 py-3 text-sm font-medium text-red-700">
-              Reject request
-            </button>
-          </form>
+          {action === 'approve' ? (
+            <AutoApprove token={token} />
+          ) : action === 'reject' ? (
+            <form method="post" action={`/api/samples/approval/${token}`} className="space-y-2 md:col-span-2">
+              <input type="hidden" name="decision" value="reject" />
+              <label className="block text-sm font-medium" htmlFor="reject-reason">Rejection reason *</label>
+              <textarea id="reject-reason" name="reason" required rows={3} className="w-full rounded-md border p-2 text-sm" />
+              <button type="submit" className="w-full rounded-md border border-red-300 bg-white px-4 py-3 text-sm font-medium text-red-700">
+                Reject request
+              </button>
+            </form>
+          ) : (
+            <>
+              <form method="post" action={`/api/samples/approval/${token}`}>
+                <input type="hidden" name="decision" value="approve" />
+                <button type="submit" className="w-full rounded-md bg-slate-900 px-4 py-3 text-sm font-medium text-white">
+                  Approve request
+                </button>
+              </form>
+              <form method="post" action={`/api/samples/approval/${token}`} className="space-y-2">
+                <input type="hidden" name="decision" value="reject" />
+                <label className="block text-sm font-medium" htmlFor="reject-reason">Rejection reason *</label>
+                <textarea id="reject-reason" name="reason" required rows={3} className="w-full rounded-md border p-2 text-sm" />
+                <button type="submit" className="w-full rounded-md border border-red-300 bg-white px-4 py-3 text-sm font-medium text-red-700">
+                  Reject request
+                </button>
+              </form>
+            </>
+          )}
         </div>
 
         <p className="mt-4 text-xs text-slate-500">
