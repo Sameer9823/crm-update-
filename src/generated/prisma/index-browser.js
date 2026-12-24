@@ -976,6 +976,18 @@ exports.Prisma.SampleRequestScalarFieldEnum = {
   projectPrice: 'projectPrice',
   status: 'status',
   rejectedReason: 'rejectedReason',
+  rejectedById: 'rejectedById',
+  rejectedByName: 'rejectedByName',
+  rejectedByRole: 'rejectedByRole',
+  rejectedAt: 'rejectedAt',
+  productApprovedById: 'productApprovedById',
+  productApprovedByName: 'productApprovedByName',
+  productApprovedAt: 'productApprovedAt',
+  productApprovalComment: 'productApprovalComment',
+  branchApprovedById: 'branchApprovedById',
+  branchApprovedByName: 'branchApprovedByName',
+  branchApprovedAt: 'branchApprovedAt',
+  branchApprovalComment: 'branchApprovalComment',
   cancelledReason: 'cancelledReason',
   docketNo: 'docketNo',
   courierName: 'courierName',
@@ -1061,7 +1073,9 @@ exports.RoleType = exports.$Enums.RoleType = {
   HR: 'HR',
   FINANCE: 'FINANCE',
   VIEWER: 'VIEWER',
-  SAMPLE_TEAM: 'SAMPLE_TEAM'
+  SAMPLE_TEAM: 'SAMPLE_TEAM',
+  PRODUCT_HEAD: 'PRODUCT_HEAD',
+  BRANCH_HEAD: 'BRANCH_HEAD'
 };
 
 exports.DealStage = exports.$Enums.DealStage = {
@@ -1195,6 +1209,7 @@ exports.QuotationStatus = exports.$Enums.QuotationStatus = {
 
 exports.SampleStatus = exports.$Enums.SampleStatus = {
   REQUESTED: 'REQUESTED',
+  PENDING_APPROVAL: 'PENDING_APPROVAL',
   TEAM_IN_PROCESS: 'TEAM_IN_PROCESS',
   DISPATCHED: 'DISPATCHED',
   REACHED: 'REACHED',

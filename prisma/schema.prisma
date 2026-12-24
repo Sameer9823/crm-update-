@@ -1385,8 +1385,20 @@ model SampleRequest {
   projectQuantity      Decimal?             @db.Decimal(15, 3)
   projectPrice         Decimal?             @db.Decimal(15, 2)
   status               SampleStatus         @default(REQUESTED)
-  rejectedReason       String?
-  cancelledReason      String?
+rejectedReason       String?
+  rejectedById          String?
+  rejectedByName        String?
+  rejectedByRole        String?
+  rejectedAt            DateTime?
+  productApprovedById   String?
+  productApprovedByName String?
+  productApprovedAt     DateTime?
+  productApprovalComment String?
+  branchApprovedById    String?
+  branchApprovedByName  String?
+  branchApprovedAt      DateTime?
+  branchApprovalComment String?
+  cancelledReason       String?
   docketNo             String?
   courierName          String?
   transportMode        String?
@@ -1479,6 +1491,8 @@ enum RoleType {
   FINANCE
   VIEWER
   SAMPLE_TEAM
+  PRODUCT_HEAD
+  BRANCH_HEAD
 }
 
 enum DealStage {
@@ -1602,6 +1616,7 @@ enum QuotationStatus {
 
 enum SampleStatus {
   REQUESTED
+  PENDING_APPROVAL
   TEAM_IN_PROCESS
   DISPATCHED
   REACHED

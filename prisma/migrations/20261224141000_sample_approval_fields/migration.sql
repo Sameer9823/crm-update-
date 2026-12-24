@@ -1,0 +1,12 @@
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "rejectedById" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "rejectedByName" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "rejectedByRole" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "rejectedAt" TIMESTAMP(3);
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "productApprovedById" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "productApprovedByName" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "productApprovedAt" TIMESTAMP(3);
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "productApprovalComment" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "branchApprovedById" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "branchApprovedByName" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "branchApprovedAt" TIMESTAMP(3);
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "branchApprovalComment" TEXT;

@@ -17,8 +17,8 @@ const NO_ROLES: RoleType[] = []
 describe('Sample Status Engine', () => {
   describe('SAMPLE_STATUS_TRANSITIONS', () => {
     it('defines all expected transitions', () => {
-      const fromStatuses = [...new Set(SAMPLE_STATUS_TRANSITIONS.map((t) => t.from))]
-      expect(fromStatuses).toEqual(['REQUESTED', 'TEAM_IN_PROCESS', 'DISPATCHED'])
+const fromStatuses = [...new Set(SAMPLE_STATUS_TRANSITIONS.map((t) => t.from))]
+    expect(fromStatuses).toEqual(['PENDING_APPROVAL', 'REQUESTED', 'TEAM_IN_PROCESS', 'DISPATCHED'])
     })
 
     it('has no transitions from final statuses', () => {

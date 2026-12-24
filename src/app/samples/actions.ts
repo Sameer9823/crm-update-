@@ -347,6 +347,51 @@ export async function exportSampleRequestsAction(
   }
 }
 
+export async function approveSampleRequestAction(
+  requestId: string,
+  step: 'product' | 'branch',
+  comment?: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    const permissions = session.user.permissions as string[]
+    const roles = (session.user.roles as string[]) ?? []
+    const required = step === 'product' ? PERMISSIONS['samples.approve_product'].name : PERMISSIONS['samples.approve_branch'].name
+    if (!permissions.includes(required)) {
+      return { success: false, error: 'You do not have permission to approve this step.' }
+    }
+    if (step === 'product' && !roles.includes('PRODUCT_HEAD') && !roles.includes('ADMIN') && !roles.includes('SUPER_ADMIN')) {
+      return { success: false, error: 'Only Product Head, ADMIN or SUPER_ADMIN can approve product.' }
+    }
+    if (step === 'branch' && !roles.includes('BRANCH_HEAD') && !roles.includes('ADMIN') && !roles.includes('SUPER_ADMIN')) {
+      return { success: false, error: 'Only Branch Head, ADMIN or SUPER_ADMIN can approve branch.' }
+    }
+
+    const existing = await prisma.sampleRequest.findFirst({
+      where: { id: requestId, organizationId: session.user.organizationId },
+      select: { id: true, status: true, productApprovedAt: true, branchApprovedAt: true, requestedById: true, number: true },
+    })
+    if (!existing) return { success: false, error: 'Sample request not found.' }
+    if (existing.status !== 'PENDING_APPROVAL') return { success: false, error: 'Request is not pending approval.' }
+    if (step === 'product' && existing.productApprovedAt) return { success: false, error: 'Product approval already recorded.' }
+    if (step === 'branch' && !existing.productApprovedAt) return { success: false, error: 'Product approval must be completed first.' }
+    if (step === 'branch' && existing.branchApprovedAt) return { success: false, error: 'Branch approval already recorded.' }
+
+    await prisma.sampleRequest.update({
+      where: { id: requestId },
+      data: step === 'product'
+        ? { productApprovedById: session.user.id, productApprovedByName: session.user.name, productApprovedAt: new Date(), productApprovalComment: comment || null }
+        : { branchApprovedById: session.user.id, branchApprovedByName: session.user.name, branchApprovedAt: new Date(), branchApprovalComment: comment || null, status: 'TEAM_IN_PROCESS' },
+    })
+
+    revalidatePath('/samples')
+    return { success: true }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to approve' }
+  }
+}
+
 export async function getSampleRequestsForDealAction(dealId: string): Promise<any[]> {
   try {
     const actor = await getActor()
