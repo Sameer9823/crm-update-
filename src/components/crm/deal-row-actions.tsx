@@ -25,6 +25,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Textarea } from '@/components/ui/textarea'
 import { SampleRequestDialog } from '@/components/samples/sample-request-dialog'
 import { DealSubStatusDialog } from '@/components/crm/deal-sub-status-dialog'
+import { ViewRemarksDialog } from '@/components/crm/view-remarks-dialog'
+import { MailComposerDialog } from '@/components/crm/mail-composer-dialog'
+import { History, Mail as MailIcon } from 'lucide-react'
 import { DEAL_SUB_STATUSES, DEAL_SUB_STATUS_LABELS, type DealSubStatus } from '@/lib/deal-sub-status'
 
 interface DealRowActionsProps {
@@ -59,6 +62,11 @@ export function DealRowActions({
   const [sampleDialogOpen, setSampleDialogOpen] = useState(false)
   const [reasonStage, setReasonStage] = useState<string | null>(null)
   const [reason, setReason] = useState('')
+  const [viewRemarksOpen, setViewRemarksOpen] = useState(false)
+  const [mailOpen, setMailOpen] = useState(false)
+  const [mailHistoryId, setMailHistoryId] = useState<string | null>(null)
+  const [mailSubStatus, setMailSubStatus] = useState<string>('PENDING')
+  const [mailRemark, setMailRemark] = useState<string | null>(null)
   const [subStatusDialogOpen, setSubStatusDialogOpen] = useState(false)
   const [subStatusValue, setSubStatusValue] = useState<DealSubStatus>('REACHED')
 
@@ -117,6 +125,30 @@ export function DealRowActions({
 
   return (
     <>
+    {deal.stage === 'IN_PROCESS' && (
+      <div className="flex items-center gap-1">
+        <button type="button" title="View remarks" onClick={() => setViewRemarksOpen(true)} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]">
+          <History className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          title="Mail manager"
+          onClick={async () => {
+            const { getDealSubStatusHistoryAction } = await import('@/app/deals/actions')
+            const res = await getDealSubStatusHistoryAction(deal.id)
+            const issue = (res.history ?? []).find((h: any) => ['PENDING','TECHNICAL_ISSUE','COMMERCIAL_ISSUE','HOLD'].includes(h.subStatus))
+            if (!issue) { toast.error('Add a remark first'); return }
+            setMailHistoryId(issue.id)
+            setMailSubStatus(issue.subStatus)
+            setMailRemark(issue.remark)
+            setMailOpen(true)
+          }}
+          className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]"
+        >
+          <MailIcon className="h-4 w-4" />
+        </button>
+      </div>
+    )}
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -183,7 +215,35 @@ export function DealRowActions({
                 <Badge className="ml-auto h-5 w-5 rounded-full text-[10px] flex items-center justify-center bg-[var(--color-primary)] text-white">
                   {deal.sampleRequestCount}
                 </Badge>
-              )}
+    )}
+    {viewRemarksOpen && (
+      <ViewRemarksDialog
+        open={viewRemarksOpen}
+        onOpenChange={setViewRemarksOpen}
+        dealId={deal.id}
+        onMail={(hid, ss, rem) => {
+          setMailHistoryId(hid)
+          setMailSubStatus(ss)
+          setMailRemark(rem)
+          setMailOpen(true)
+        }}
+      />
+    )}
+    {mailOpen && mailHistoryId && (
+      <MailComposerDialog
+        open={mailOpen}
+        onOpenChange={setMailOpen}
+        dealId={deal.id}
+        historyId={mailHistoryId}
+        subStatus={mailSubStatus}
+        remark={mailRemark}
+        dealName={deal.name}
+        customer={deal.name}
+        contact=""
+        salesPerson=""
+        onSent={() => setViewRemarksOpen(true)}
+      />
+    )}
             </DropdownMenuItem>
           </>
         )}
@@ -291,6 +351,34 @@ export function DealRowActions({
         </div>
       </DialogContent>
     </Dialog>
+    {viewRemarksOpen && (
+      <ViewRemarksDialog
+        open={viewRemarksOpen}
+        onOpenChange={setViewRemarksOpen}
+        dealId={deal.id}
+        onMail={(hid, ss, rem) => {
+          setMailHistoryId(hid)
+          setMailSubStatus(ss)
+          setMailRemark(rem)
+          setMailOpen(true)
+        }}
+      />
+    )}
+    {mailOpen && mailHistoryId && (
+      <MailComposerDialog
+        open={mailOpen}
+        onOpenChange={setMailOpen}
+        dealId={deal.id}
+        historyId={mailHistoryId}
+        subStatus={mailSubStatus}
+        remark={mailRemark}
+        dealName={deal.name}
+        customer={deal.name}
+        contact=""
+        salesPerson=""
+        onSent={() => setViewRemarksOpen(true)}
+      />
+    )}
   </>
   )
 }
