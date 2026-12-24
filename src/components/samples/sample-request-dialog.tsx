@@ -14,13 +14,16 @@ interface SampleRequestDialogProps {
 
 export function SampleRequestDialog({ open, onOpenChange, dealId, onSuccess }: SampleRequestDialogProps) {
   const [prefill, setPrefill] = useState<any>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!open || !dealId) { setPrefill(null); return }
+    if (!open || !dealId) { setPrefill(null); setError(null); return }
     let cancelled = false
+    setError(null)
     getSampleRequestPrefillAction(dealId).then((res) => {
-      if (!cancelled && res.success) setPrefill(res.data)
-      else if (!cancelled) console.error(res.error)
+      if (cancelled) return
+      if (res.success) setPrefill(res.data)
+      else setError(res.error ?? 'Failed to load sample request form')
     })
     return () => { cancelled = true }
   }, [open, dealId])
@@ -31,6 +34,8 @@ export function SampleRequestDialog({ open, onOpenChange, dealId, onSuccess }: S
         <DialogTitle className="sr-only">Sample Request</DialogTitle>
         {!open ? null : !dealId ? (
           <div className="p-6 text-sm text-muted-foreground">Select a deal to start a sample request.</div>
+        ) : error ? (
+          <div className="p-6 text-sm text-red-600">{error}</div>
         ) : !prefill ? (
           <div className="p-6 text-sm text-muted-foreground">Loading...</div>
         ) : (

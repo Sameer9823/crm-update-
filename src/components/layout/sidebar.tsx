@@ -334,7 +334,7 @@ export function Sidebar() {
             <div className="space-y-0.5">
               {group.items.map((item) => (
                 <NavLink
-                  key={item.href}
+                  key={item.name + item.href}
                   item={item}
                   collapsed={sidebarCollapsed}
                   active={activeHref === item.href}
