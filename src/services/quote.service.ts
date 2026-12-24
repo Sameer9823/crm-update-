@@ -14,6 +14,22 @@ export interface QuotationWithRelations extends Quotation {
   items: QuotationItem[]
 }
 
+export async function getBillingBranches(organizationId: string) {
+  return prisma.billingBranch.findMany({
+    where: { organizationId, isActive: true },
+    orderBy: { name: 'asc' },
+    select: { id: true, name: true, state: true },
+  })
+}
+
+export async function getTermsTemplates(organizationId: string) {
+  return prisma.termsTemplate.findMany({
+    where: { organizationId, isActive: true },
+    orderBy: [{ isDefault: 'desc' }, { name: 'asc' }],
+    select: { id: true, name: true, lines: true, isDefault: true },
+  })
+}
+
 export interface CreateQuotationInput {
   dealId: string
   companyId?: string
@@ -34,7 +50,6 @@ export interface CreateQuotationInput {
   items: Array<{
     productId?: string
     productName: string
-    supplierGroup?: string
     hsnCode?: string
     quantity: number
     unit: string
@@ -61,7 +76,6 @@ export interface UpdateQuotationInput {
     id?: string
     productId?: string
     productName: string
-    supplierGroup?: string
     hsnCode?: string
     quantity: number
     unit: string
@@ -232,6 +246,14 @@ export async function createQuotation(
   }))
   const totals = recalculateForDb(lineInputs, isInterState)
 
+  // Generate quotation number
+  const maxSeq = await prisma.quotation.aggregate({
+    where: { organizationId: actor.organizationId },
+    _max: { seq: true },
+  })
+  const nextSeq = (maxSeq._max.seq ?? 0) + 1
+  const quotationNumber = `QT-${String(nextSeq).padStart(6, '0')}`
+
   const result = await prisma.$transaction(async (tx) => {
     const quotation = await tx.quotation.create({
       data: {
@@ -260,11 +282,11 @@ export async function createQuotation(
         sellerSnapshot: billingBranch ? buildSellerSnapshot(billingBranch) : null,
         termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
         requestedAt: new Date(),
+        quotationNumber,
         items: {
           create: totals.lines.map((line, index) => ({
             productId: items[index].productId,
             productName: items[index].productName,
-            supplierGroup: items[index].supplierGroup,
             hsnCode: items[index].hsnCode,
             quantity: line.quantity,
             unit: items[index].unit,
@@ -273,7 +295,6 @@ export async function createQuotation(
             taxableAmount: line.taxableAmount,
             gstAmount: line.gstAmount,
             totalAmount: line.totalAmount,
-            sort: line.sort,
           })),
         },
       } as any,
@@ -286,7 +307,7 @@ export async function createQuotation(
         description: `${actor.name} created quotation ${quotation.quotationNumber}`,
         organizationId: actor.organizationId,
         actorId: actor.id,
-        dealId: data.dealId,
+        dealId: quotationData.dealId,
       },
     })
 
@@ -407,7 +428,6 @@ export async function updateQuotation(
   const finalItems = updateItems ?? existing.items.map((i) => ({
     productId: i.productId ?? undefined,
     productName: i.productName,
-    supplierGroup: i.supplierGroup ?? undefined,
     hsnCode: i.hsnCode ?? undefined,
     quantity: Number(i.quantity),
     unit: i.unit,
@@ -443,7 +463,6 @@ export async function updateQuotation(
           quotationId,
           productId: finalItems[index].productId,
           productName: finalItems[index].productName,
-          supplierGroup: finalItems[index].supplierGroup,
           hsnCode: finalItems[index].hsnCode,
           quantity: line.quantity,
           unit: finalItems[index].unit,
@@ -452,7 +471,6 @@ export async function updateQuotation(
           taxableAmount: line.taxableAmount,
           gstAmount: line.gstAmount,
           totalAmount: line.totalAmount,
-          sort: line.sort,
         })),
       })
     }

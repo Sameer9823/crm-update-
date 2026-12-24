@@ -167,7 +167,7 @@ export function QuotationViewClient({ quotation, deal }: QuotationViewClientProp
                             {index + 1}. {item.productName}
                           </p>
                           <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                            {item.hsnCode && `HSN: ${item.hsnCode} · `}{item.supplierGroup ?? ''}
+                            {item.hsnCode && `HSN: ${item.hsnCode}`}
                           </p>
                         </div>
                         <div className="text-right shrink-0">

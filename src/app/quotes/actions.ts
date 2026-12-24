@@ -23,13 +23,24 @@ import {
   type QuotationFilters,
   type QuotationStatusCounts,
 } from '@/services/quote.service'
+
+function toPlain(value: any): any {
+  if (value instanceof Date) return value
+  if (value && typeof value.toNumber === 'function') return value.toNumber()
+  if (Array.isArray(value)) return value.map(toPlain)
+  if (value && typeof value === 'object') {
+    const out: any = {}
+    for (const [k, v] of Object.entries(value)) out[k] = toPlain(v)
+    return out
+  }
+  return value
+}
 import { advanceDealStage } from '@/services/deal-stage.service'
 
 const itemSchema = z.object({
   id: z.string().optional(),
   productId: z.string().optional(),
   productName: z.string().min(1, 'Product name is required'),
-  supplierGroup: z.string().optional(),
   hsnCode: z.string().optional(),
   quantity: z.coerce.number().gt(0, 'Quantity must be greater than 0'),
   unit: z.string().min(1, 'UOM is required'),
@@ -240,7 +251,8 @@ export async function getQuotationsPageAction(
       month: params.month,
       search: params.search,
     }
-    return getQuotationsPage(filters, params.page ?? 1, params.pageSize ?? 25, actor)
+    const result = await getQuotationsPage(filters, params.page ?? 1, params.pageSize ?? 25, actor)
+    return toPlain(result)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch quotations')
   }
@@ -259,7 +271,8 @@ export async function getQuotationStatusCountsAction(
       month: params.month,
       search: params.search,
     }
-    return getQuotationStatusCounts(filters, actor)
+    const counts = await getQuotationStatusCounts(filters, actor)
+    return toPlain(counts)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch status counts')
   }
@@ -268,7 +281,8 @@ export async function getQuotationStatusCountsAction(
 export async function getQuotationsForDealAction(dealId: string): Promise<any[]> {
   try {
     const actor = await getActor()
-    return getQuotationsForDeal(dealId, actor)
+    const quotations = await getQuotationsForDeal(dealId, actor)
+    return toPlain(quotations)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch quotations for deal')
   }
@@ -279,7 +293,7 @@ export async function getQuotationByIdAction(id: string): Promise<any | null> {
     const actor = await getActor()
     const quotation = await getQuotationById(id)
     if (!quotation || quotation.organizationId !== actor.organizationId) return null
-    return quotation
+    return toPlain(quotation)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch quotation')
   }

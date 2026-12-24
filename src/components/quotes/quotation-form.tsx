@@ -23,7 +23,6 @@ const itemSchema = z.object({
   id: z.string().optional(),
   productId: z.string().optional(),
   productName: z.string().min(1, 'Product name is required'),
-  supplierGroup: z.string().optional(),
   hsnCode: z.string().optional(),
   quantity: z.coerce.number().gt(0, 'Quantity must be greater than 0'),
   unit: z.string().min(1, 'UOM is required'),
@@ -64,7 +63,6 @@ interface ItemFormData {
   id?: string
   productId?: string
   productName: string
-  supplierGroup?: string
   hsnCode?: string
   quantity: number
   unit: string
@@ -123,18 +121,18 @@ export function QuotationForm({
       customerName: deal.company,
       customerLocation: deal.city ?? undefined,
       contactName: deal.contactPerson ?? undefined,
-      contactEmail: undefined,
-      contactPhone: undefined,
+      contactEmail: (deal as any)?.contactEmail ?? undefined,
+      contactPhone: (deal as any)?.contactMobile ?? undefined,
       salespersonName: deal.owner ?? 'Sales Person',
       quotationDate: formatDateForInput(new Date()),
       validityDate: formatDateForInput(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
       deliveryDate: undefined,
       contractType: CONTRACT_TYPES[0].value,
       freightLabel: FREIGHT_OPTIONS[0].value,
-      billingBranchId: billingBranches[0]?.id ?? undefined,
-      termsTemplateId: termsTemplates.find(t => t.isDefault)?.id ?? termsTemplates[0]?.id ?? undefined,
+      billingBranchId: billingBranches.length > 0 ? (billingBranches[0]?.id ?? undefined) : undefined,
+      termsTemplateId: termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.id ?? termsTemplates[0]?.id ?? undefined) : undefined,
       items: [],
-      termsSnapshot: termsTemplates.find(t => t.isDefault)?.lines.join('\n') ?? termsTemplates[0]?.lines.join('\n') ?? '',
+      termsSnapshot: termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.lines.join('\n') ?? termsTemplates[0]?.lines.join('\n') ?? '') : '',
     },
   })
 
@@ -175,22 +173,37 @@ export function QuotationForm({
     })
   }, [items, watchedBillingBranchId, watchedCustomerState, billingBranches, deal.city])
 
-  // Prefill items from deal items
+  // Prefill items from deal items (or productsDiscussed/customProductNames fallback)
   useEffect(() => {
-    if (initialData?.items && initialData.items.length > 0) {
-      setItems(initialData.items.map(item => ({
+    if (items.length > 0) return
+    const dealItems = (deal as any)?.items ?? []
+    const sourceItems = (initialData?.items && initialData.items.length > 0) ? initialData.items : dealItems
+    if (sourceItems.length > 0) {
+      setItems(sourceItems.map((item: any) => ({
         id: item.id,
         productId: item.productId,
-        productName: item.productName,
-        supplierGroup: item.supplierGroup,
+        productName: item.productName || '',
         hsnCode: item.hsnCode,
         quantity: item.quantity,
-        unit: item.unit,
+        unit: item.unit ?? 'kg',
         unitPrice: item.unitPrice,
-        gstRate: item.gstRate,
+        gstRate: item.gstRate ?? 18,
       })))
+    } else {
+      const products = (deal as any)?.productsDiscussed ?? []
+      const custom = (deal as any)?.customProductNames ?? []
+      const allProducts = [...products, ...custom].filter(Boolean)
+      if (allProducts.length > 0) {
+        setItems(allProducts.map((name: string) => ({
+          productName: name,
+          quantity: 1,
+          unit: 'kg',
+          unitPrice: 0,
+          gstRate: 18,
+        })))
+      }
     }
-  }, [initialData?.items, items.length])
+  }, [initialData?.items, (deal as any)?.items, (deal as any)?.productsDiscussed, (deal as any)?.customProductNames, items.length])
 
   // Sync items state with form
   useEffect(() => {
@@ -242,7 +255,6 @@ export function QuotationForm({
           items: items.map(item => ({
             productId: item.productId,
             productName: item.productName,
-            supplierGroup: item.supplierGroup,
             hsnCode: item.hsnCode,
             quantity: item.quantity,
             unit: item.unit,
@@ -459,6 +471,7 @@ export function QuotationForm({
                 </SelectContent>
               </Select>
             </div>
+            {billingBranches.length > 0 && (
             <div className="space-y-1">
               <Label htmlFor="billingBranchId">Billing Branch</Label>
               <Select value={watch('billingBranchId') ?? ''} onValueChange={v => setValue('billingBranchId', v)}>
@@ -468,6 +481,8 @@ export function QuotationForm({
                 </SelectContent>
               </Select>
             </div>
+            )}
+            {termsTemplates.length > 0 && (
             <div className="space-y-1">
               <Label htmlFor="termsTemplateId">Terms Template</Label>
               <Select value={watch('termsTemplateId') ?? ''} onValueChange={v => setValue('termsTemplateId', v)}>
@@ -477,6 +492,7 @@ export function QuotationForm({
                 </SelectContent>
               </Select>
             </div>
+            )}
           </div>
 
           <Separator />
@@ -495,7 +511,6 @@ export function QuotationForm({
                 <thead>
                   <tr className="border-b border-[var(--color-border)] text-left">
                     <th className="pb-2 pr-4">Product</th>
-                    <th className="pb-2 pr-4">Supplier</th>
                     <th className="pb-2 pr-4">HSN/SAC</th>
                     <th className="pb-2 pr-4 text-right">Qty</th>
                     <th className="pb-2 pr-4">UOM</th>
@@ -513,14 +528,6 @@ export function QuotationForm({
                           value={item.productName}
                           onChange={e => updateItem(index, 'productName', e.target.value)}
                           placeholder="Product name"
-                          className="w-full"
-                        />
-                      </td>
-                      <td className="py-2 pr-4">
-                        <Input
-                          value={item.supplierGroup ?? ''}
-                          onChange={e => updateItem(index, 'supplierGroup', e.target.value)}
-                          placeholder="Supplier group"
                           className="w-full"
                         />
                       </td>
@@ -591,7 +598,7 @@ export function QuotationForm({
                   ))}
                   {items.length === 0 && (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-[var(--color-text-muted)]">
+                      <td colSpan={8} className="py-8 text-center text-[var(--color-text-muted)]">
                         No items added yet. Click "Add Item" to start.
                       </td>
                     </tr>
