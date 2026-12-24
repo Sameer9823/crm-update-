@@ -9,6 +9,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { updateDealStageAction, deleteDealAction } from '@/app/deals/actions'
@@ -143,10 +146,19 @@ export function DealRowActions({
             </DropdownMenuItem>
           </>
         )}
-        <DropdownMenuItem onClick={() => setStageChangeOpen(true)} className="flex items-center gap-2 w-full">
-          <ArrowRight className="h-4 w-4" />
-          Change Stage
-        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <ArrowRight className="h-4 w-4" />
+            Change Stage
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {DEAL_PIPELINE_STAGES.map((stage) => (
+              <DropdownMenuItem key={stage.id} onClick={() => handleStageChange(stage.id)}>
+                <span className="text-[var(--color-text-main)]">{stage.label}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         {canReassign && (
           <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/reassign`)} className="flex items-center gap-2 w-full">
             <UserPlus className="h-4 w-4" />
@@ -172,23 +184,7 @@ export function DealRowActions({
           onConfirm={handleDelete}
         />
 
-        {stageChangeOpen && (
-          <div className="p-2">
-            <p className="px-2 py-1.5 text-xs font-semibold text-[var(--color-text-muted)]">Move to stage</p>
-            {DEAL_PIPELINE_STAGES.map((stage) => (
-              <button
-                key={stage.id}
-                onClick={() => handleStageChange(stage.id)}
-                className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded-md hover:bg-[var(--color-bg-hover)] transition-colors"
-                style={{ borderLeft: `3px solid ${stage.color}` }}
-              >
-                <span className="text-[var(--color-text-main)]">{stage.label}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-      </DropdownMenuContent>
+        </DropdownMenuContent>
     </DropdownMenu>
 
     {sampleDialogOpen && deal && !isClosedStage && (
