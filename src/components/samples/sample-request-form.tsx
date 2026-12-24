@@ -292,7 +292,6 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
                 <tr>
                   <th className="p-2 text-left">SNo</th>
                   <th className="p-2 text-left">Product</th>
-                  <th className="p-2 text-left">Supplier group</th>
                   <th className="p-2 text-left">Qty</th>
                   <th className="p-2 text-left">UOM</th>
                   <th className="p-2 text-left">No. of batch</th>
@@ -334,9 +333,6 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
                           placeholder="Custom product"
                         />
                       )}
-                    </td>
-                    <td className="p-2">
-                      <Input value={watch(`items.${index}.supplierGroup`) as string} onChange={(e) => setValue(`items.${index}.supplierGroup`, e.target.value)} />
                     </td>
                     <td className="p-2"><Input type="number" {...register(`items.${index}.quantity`)} className="w-20" /></td>
                     <td className="p-2">

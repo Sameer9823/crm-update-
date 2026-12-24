@@ -477,8 +477,11 @@ export async function getSampleRequestPrefillAction(
     const mergedUsers = deal.owner && !users.some((u) => u.id === deal.owner.id)
       ? [...users, { id: deal.owner.id, name: deal.owner.name, email: deal.owner.email }]
       : users
+    const dealProductIds = (dealItems ?? []).map((it: any) => it.productId).filter(Boolean) as string[]
     const products = await prisma.product.findMany({
-      where: { organizationId, isActive: true },
+      where: dealProductIds.length > 0
+        ? { organizationId, isActive: true, id: { in: dealProductIds } }
+        : { organizationId, isActive: true, id: { in: [] } },
       orderBy: { name: 'asc' },
       select: { id: true, name: true, variant: true, supplierGroup: true, unit: true, defaultUnitPrice: true },
     })

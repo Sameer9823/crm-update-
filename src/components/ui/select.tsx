@@ -9,6 +9,8 @@ const SelectContext = React.createContext<{
   disabled?: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
+  labels: React.RefObject<Map<string, string>>
+  contentRef: React.RefObject<HTMLDivElement | null>
 } | null>(null)
 
 function useSelectContext() {
@@ -34,6 +36,14 @@ export function Select({ value, onValueChange, defaultValue, disabled, children 
   const currentValue = controlled ? value : uncontrolledValue
   const triggerRef = React.useRef<HTMLDivElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
+  const labelsRef = React.useRef<Map<string, string>>(new Map())
+
+  const registerLabel = (value: string, label: string) => {
+    labelsRef.current.set(value, label)
+  }
+  const unregisterLabel = (value: string) => {
+    labelsRef.current.delete(value)
+  }
 
   const handleChange = (newValue: string) => {
     if (!controlled) setUncontrolledValue(newValue)
@@ -75,6 +85,8 @@ export function Select({ value, onValueChange, defaultValue, disabled, children 
       disabled,
       open,
       onOpenChange: handleOpenChange,
+      labels: labelsRef,
+      contentRef,
     }),
     [currentValue, handleChange, disabled, open, handleOpenChange]
   )
@@ -130,8 +142,10 @@ interface SelectValueProps {
 }
 
 export function SelectValue({ placeholder }: SelectValueProps) {
-  const { value } = useSelectContext()
-  return <span className={cn('truncate', value === undefined && 'text-[var(--color-text-muted)]')}>{value !== undefined ? value : placeholder}</span>
+  const { value, labels } = useSelectContext()
+  if (!value) return <span className="text-[var(--color-text-muted)]">{placeholder}</span>
+  const label = labels.current?.get(value) ?? value
+  return <span className="truncate">{label}</span>
 }
 
 interface SelectContentProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -140,15 +154,19 @@ interface SelectContentProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
   ({ className, children, ...props }, ref) => {
-    const { open } = useSelectContext()
-
-    if (!open) return null
+    const { open, contentRef } = useSelectContext()
 
     return (
       <div
-        ref={ref}
+        ref={(node) => {
+          contentRef.current = node
+          if (typeof ref === 'function') ref(node)
+          else if (ref) ref.current = node
+        }}
+        hidden={!open}
         className={cn(
           'absolute z-50 min-w-[8rem] overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-bg-dropdown)] p-1 text-[var(--color-text-main)] shadow-lg animate-in fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
+          !open && 'hidden',
           className
         )}
         {...props}
@@ -167,9 +185,17 @@ interface SelectItemProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
   ({ className, value, disabled, children, ...props }, ref) => {
-    const { value: currentValue, onValueChange, disabled: ctxDisabled } = useSelectContext()
+    const { value: currentValue, onValueChange, disabled: ctxDisabled, labels } = useSelectContext()
     const isSelected = currentValue === value
     const isDisabled = disabled ?? ctxDisabled
+
+    React.useEffect(() => {
+      const label = typeof children === 'string' ? children : ''
+      if (label) labels.current?.set(value, label)
+      return () => {
+        labels.current?.delete(value)
+      }
+    }, [value, labels, children])
 
     const handleClick = () => {
       if (!isDisabled) {
