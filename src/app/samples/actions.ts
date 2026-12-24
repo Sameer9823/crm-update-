@@ -26,6 +26,7 @@ import {
   type SampleStatusCounts,
 } from '@/services/sample-request.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
+import { getSampleRequestDisplayId } from '@/lib/sample-request'
 
 const itemSchema = z.object({
   id: z.string().optional(),
@@ -264,6 +265,7 @@ export interface SampleRequestsPageParams {
   month?: number
   product?: string
   search?: string
+  groupName?: string
   page?: number
   pageSize?: number
 }
@@ -280,6 +282,7 @@ export async function getSampleRequestsPageAction(
       year: params.year,
       month: params.month,
       product: params.product,
+      groupName: params.groupName,
       search: params.search,
     }
     return getSampleRequestsPage(filters, params.page ?? 1, params.pageSize ?? 25, actor)
@@ -300,11 +303,47 @@ export async function getSampleStatusCountsAction(
       year: params.year,
       month: params.month,
       product: params.product,
+      groupName: params.groupName,
       search: params.search,
     }
     return getSampleStatusCounts(filters, actor)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch status counts')
+  }
+}
+
+export async function exportSampleRequestsAction(
+  params: SampleRequestsPageParams = {}
+): Promise<{ success: boolean; csv?: string; error?: string }> {
+  try {
+    const actor = await getActor()
+    const filters: SampleRequestFilters = {
+      status: params.status as any,
+      requestedById: params.owner,
+      period: params.period,
+      year: params.year,
+      month: params.month,
+      product: params.product,
+      search: params.search,
+      groupName: params.groupName,
+    }
+    const data = await getSampleRequestsPage(filters, 1, 10000, actor)
+    const header = ['ID', 'Requested date', 'Customer', 'Item', 'Status', 'Quantity', 'Contact person', 'Sales person', 'Location']
+    const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const rows = data.requests.map((r: any) => [
+      getSampleRequestDisplayId(r.number),
+      new Date(r.requestedDate).toISOString().slice(0, 10),
+      r.customerName,
+      r.items?.map((i: any) => i.productName).join('; '),
+      r.status,
+      r.items?.reduce((s: number, i: any) => s + Number(i.quantity), 0),
+      r.contactName,
+      r.requestedBy?.name,
+      r.customerLocation,
+    ])
+    return { success: true, csv: [header, ...rows].map((row) => row.map(esc).join(',')).join('\n') }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Export failed' }
   }
 }
 

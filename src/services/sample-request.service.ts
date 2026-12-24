@@ -75,6 +75,7 @@ export interface SampleRequestFilters {
   month?: number
   product?: string
   search?: string
+  groupName?: string
 }
 
 export interface SampleRequestPageResult {
@@ -773,6 +774,10 @@ export async function getSampleRequestsPage(
     where.items = { some: { productName: { contains: filters.product, mode: 'insensitive' } } }
   }
 
+  if (filters.groupName) {
+    where.items = { some: { supplierGroup: { contains: filters.groupName, mode: 'insensitive' } } }
+  }
+
   if (filters.search) {
     const search = filters.search.trim()
     where.OR = [
@@ -827,6 +832,10 @@ export async function getSampleStatusCounts(
 
   if (filters.product) {
     where.items = { some: { productName: { contains: filters.product, mode: 'insensitive' } } }
+  }
+
+  if (filters.groupName) {
+    where.items = { some: { supplierGroup: { contains: filters.groupName, mode: 'insensitive' } } }
   }
 
   const grouped = await prisma.sampleRequest.groupBy({
