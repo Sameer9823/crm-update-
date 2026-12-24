@@ -72,6 +72,7 @@ export function DealRowActions({
   const isClosedStage = ['WON', 'LOST', 'REJECTED'].includes(deal.stage)
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -187,15 +188,16 @@ export function DealRowActions({
           </div>
         )}
 
-        {sampleDialogOpen && deal && !isClosedStage && (
-          <SampleRequestDialog
-            open={sampleDialogOpen}
-            onOpenChange={setSampleDialogOpen}
-            dealId={deal.id}
-            onSuccess={() => router.refresh()}
-          />
-        )}
       </DropdownMenuContent>
     </DropdownMenu>
+
+    {sampleDialogOpen && deal && !isClosedStage && (
+      <SampleRequestDialog
+        open={sampleDialogOpen}
+        onOpenChange={setSampleDialogOpen}
+        dealId={deal.id}
+        onSuccess={() => router.refresh()}
+      />
+    )}
   )
 }
