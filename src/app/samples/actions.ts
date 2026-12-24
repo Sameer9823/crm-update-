@@ -458,16 +458,25 @@ export async function getSampleRequestPrefillAction(
       orderBy: { name: 'asc' },
       select: { id: true, name: true, email: true, companyId: true },
     })
+    const mergedContacts = deal.contact && !contacts.some((c) => c.id === deal.contact.id)
+      ? [...contacts, { id: deal.contact.id, name: deal.contact.name, email: deal.contact.email, companyId: deal.contact.companyId }]
+      : contacts
     const companies = await prisma.company.findMany({
       where: { organizationId },
       orderBy: { name: 'asc' },
       select: { id: true, name: true },
     })
+    const mergedCompanies = deal.company && !companies.some((c) => c.id === deal.company.id)
+      ? [...companies, deal.company]
+      : companies
     const users = await prisma.user.findMany({
       where: { organizationId, status: 'ACTIVE' },
       orderBy: { name: 'asc' },
       select: { id: true, name: true, email: true },
     })
+    const mergedUsers = deal.owner && !users.some((u) => u.id === deal.owner.id)
+      ? [...users, { id: deal.owner.id, name: deal.owner.name, email: deal.owner.email }]
+      : users
     const products = await prisma.product.findMany({
       where: { organizationId, isActive: true },
       orderBy: { name: 'asc' },
@@ -503,9 +512,9 @@ export async function getSampleRequestPrefillAction(
           batchCount: Number((it as any).batchCount ?? 1),
           price: it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined,
         })),
-        contacts,
-        companies,
-        users,
+        contacts: mergedContacts,
+        companies: mergedCompanies,
+        users: mergedUsers,
         products,
         existingRequestId: existing?.id,
       },
