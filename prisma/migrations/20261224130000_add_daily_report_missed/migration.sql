@@ -1,0 +1,1 @@
+ALTER TYPE "DailyReportStatus" ADD VALUE IF NOT EXISTS 'MISSED';

@@ -1533,7 +1533,8 @@ enum NotificationType {
 
 enum DailyReportStatus {
   SUBMITTED
-  MISSEED
+  MISSED // canonical
+  MISSEED // legacy typo, kept for compatibility
   DRAFT
 }
 

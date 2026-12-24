@@ -1,5 +1,6 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
+import { isMissedStatus } from '@/lib/daily-report-status'
 import { requireApiSession } from '@/lib/session'
 import type { Prisma } from '@/generated/prisma'
 import { ok, err, Result } from '@/lib/result'
@@ -422,7 +423,7 @@ export async function getEmployeeProfile(userId: string, dateRange?: { from: Dat
 
   const totalReports = allReports.length
   const submittedReports = allReports.filter((r) => r.status === 'SUBMITTED').length
-  const missedReports = allReports.filter((r) => r.status === 'MISSEED').length
+  const missedReports = allReports.filter((r) => isMissedStatus(r.status)).length
   const avg = (arr: number[]) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0)
 
   const overview = {

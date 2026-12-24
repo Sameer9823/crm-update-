@@ -1102,6 +1102,7 @@ exports.DealSubStatus = exports.$Enums.DealSubStatus = {
 
 exports.DailyReportStatus = exports.$Enums.DailyReportStatus = {
   SUBMITTED: 'SUBMITTED',
+  MISSED: 'MISSED',
   MISSEED: 'MISSEED',
   DRAFT: 'DRAFT'
 };

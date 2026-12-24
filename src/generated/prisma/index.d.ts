@@ -393,6 +393,7 @@ export type NotificationType = (typeof NotificationType)[keyof typeof Notificati
 
 export const DailyReportStatus: {
   SUBMITTED: 'SUBMITTED',
+  MISSED: 'MISSED',
   MISSEED: 'MISSEED',
   DRAFT: 'DRAFT'
 };
