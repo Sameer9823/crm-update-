@@ -10,10 +10,13 @@ export interface SampleStatusTransitionRule {
 }
 
 export const SAMPLE_STATUS_TRANSITIONS: SampleStatusTransitionRule[] = [
-  // From PENDING_APPROVAL (approval chain)
-  { from: 'PENDING_APPROVAL', to: 'REJECTED', requiredPermissions: ['PRODUCT_HEAD', 'BRANCH_HEAD', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
-  { from: 'PENDING_APPROVAL', to: 'CANCELLED', requiredPermissions: ['PRODUCT_HEAD', 'BRANCH_HEAD', 'SALES_EXECUTIVE', 'SALES_MANAGER', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
+  // From PENDING_APPROVAL. The mail decision is the normal path; ADMIN and
+  // SUPER_ADMIN retain the existing override for operational corrections.
+  { from: 'PENDING_APPROVAL', to: 'REJECTED', requiredPermissions: ['ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
+  { from: 'PENDING_APPROVAL', to: 'CANCELLED', requiredPermissions: ['ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
   { from: 'PENDING_APPROVAL', to: 'TEAM_IN_PROCESS', requiredPermissions: ['ADMIN', 'SUPER_ADMIN'], requiresReason: false, requiresDispatchFields: false },
+
+  // From REQUESTED
 
   // From REQUESTED
   { from: 'REQUESTED', to: 'TEAM_IN_PROCESS', requiredPermissions: ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN'], requiresReason: false, requiresDispatchFields: false },
@@ -77,21 +80,6 @@ export function isFinalStatus(status: SampleStatus): boolean {
 
 export function isSampleApprovalRequired(): boolean {
   return process.env.SAMPLE_APPROVAL_REQUIRED === 'true'
-}
-
-export const SAMPLE_APPROVAL_ORDER = ['PRODUCT_HEAD', 'BRANCH_HEAD'] as const
-
-export function canApprove(role: RoleType, step: 'product' | 'branch'): boolean {
-  if (role === 'ADMIN' || role === 'SUPER_ADMIN') return true
-  if (step === 'product') return role === 'PRODUCT_HEAD'
-  return role === 'BRANCH_HEAD'
-}
-
-export function hasApproval(request: {
-  productApprovedAt?: Date | null
-  branchApprovedAt?: Date | null
-}): boolean {
-  return !!request.productApprovedAt && !!request.branchApprovedAt
 }
 
 export function getSampleRequestDisplayId(number: number): string {

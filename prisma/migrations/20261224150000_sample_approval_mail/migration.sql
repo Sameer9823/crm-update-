@@ -1,0 +1,10 @@
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "managerEmail" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "teamEmails" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "approvalTokenHash" TEXT;
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "approvalTokenExpiresAt" TIMESTAMP(3);
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "approvalSentAt" TIMESTAMP(3);
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "approvalContentUpdatedAt" TIMESTAMP(3);
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "approvalDecisionAt" TIMESTAMP(3);
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "approvedAt" TIMESTAMP(3);
+ALTER TABLE "SampleRequest" ADD COLUMN IF NOT EXISTS "approvedByName" TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS "SampleRequest_approvalTokenHash_key" ON "SampleRequest"("approvalTokenHash");

@@ -25,6 +25,7 @@ import {
   type SampleRequestFilters,
   type SampleStatusCounts,
 } from '@/services/sample-request.service'
+import { sendForApproval } from '@/services/sample-approval.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
 
@@ -257,6 +258,53 @@ export async function cancelSampleAction(requestId: string, reason: string): Pro
   }
 }
 
+const sendApprovalSchema = z.object({
+  managerEmail: z.string().trim().min(1, 'Manager email is required').refine(
+    (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+    'Enter a valid manager email'
+  ),
+  teamEmails: z.string().min(1, 'Team emails are required'),
+  note: z.string().optional(),
+})
+
+export async function sendForApprovalAction(
+  requestId: string,
+  input: { managerEmail: string; teamEmails: string; note?: string }
+): Promise<{ success: boolean; error?: string; warning?: string }> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    const permissions = session.user.permissions as string[]
+    if (!permissions.includes('samples.manage') && !permissions.includes('samples.update') && !permissions.includes('samples.create')) {
+      return { success: false, error: 'You do not have permission to send approval emails.' }
+    }
+
+    const parsed = sendApprovalSchema.safeParse(input)
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input' }
+    }
+
+    const actor = {
+      id: session.user.id,
+      name: session.user.name,
+      organizationId: session.user.organizationId,
+      roles: (session.user.roles as string[]) ?? [],
+      permissions,
+      department: (session.user as any).department,
+    }
+    const result = await sendForApproval(requestId, {
+      managerEmail: parsed.data.managerEmail,
+      teamEmails: parsed.data.teamEmails.split(','),
+      note: parsed.data.note,
+    }, actor)
+
+    if (result.success) revalidatePath('/samples')
+    return result
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to send the approval email' }
+  }
+}
+
 export interface SampleRequestsPageParams {
   status?: string
   owner?: string
@@ -344,51 +392,6 @@ export async function exportSampleRequestsAction(
     return { success: true, csv: [header, ...rows].map((row) => row.map(esc).join(',')).join('\n') }
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : 'Export failed' }
-  }
-}
-
-export async function approveSampleRequestAction(
-  requestId: string,
-  step: 'product' | 'branch',
-  comment?: string
-): Promise<{ success: boolean; error?: string }> {
-  try {
-    await validateCsrf()
-    const session = await requireApiSession()
-    const permissions = session.user.permissions as string[]
-    const roles = (session.user.roles as string[]) ?? []
-    const required = step === 'product' ? PERMISSIONS['samples.approve_product'].name : PERMISSIONS['samples.approve_branch'].name
-    if (!permissions.includes(required)) {
-      return { success: false, error: 'You do not have permission to approve this step.' }
-    }
-    if (step === 'product' && !roles.includes('PRODUCT_HEAD') && !roles.includes('ADMIN') && !roles.includes('SUPER_ADMIN')) {
-      return { success: false, error: 'Only Product Head, ADMIN or SUPER_ADMIN can approve product.' }
-    }
-    if (step === 'branch' && !roles.includes('BRANCH_HEAD') && !roles.includes('ADMIN') && !roles.includes('SUPER_ADMIN')) {
-      return { success: false, error: 'Only Branch Head, ADMIN or SUPER_ADMIN can approve branch.' }
-    }
-
-    const existing = await prisma.sampleRequest.findFirst({
-      where: { id: requestId, organizationId: session.user.organizationId },
-      select: { id: true, status: true, productApprovedAt: true, branchApprovedAt: true, requestedById: true, number: true },
-    })
-    if (!existing) return { success: false, error: 'Sample request not found.' }
-    if (existing.status !== 'PENDING_APPROVAL') return { success: false, error: 'Request is not pending approval.' }
-    if (step === 'product' && existing.productApprovedAt) return { success: false, error: 'Product approval already recorded.' }
-    if (step === 'branch' && !existing.productApprovedAt) return { success: false, error: 'Product approval must be completed first.' }
-    if (step === 'branch' && existing.branchApprovedAt) return { success: false, error: 'Branch approval already recorded.' }
-
-    await prisma.sampleRequest.update({
-      where: { id: requestId },
-      data: step === 'product'
-        ? { productApprovedById: session.user.id, productApprovedByName: session.user.name, productApprovedAt: new Date(), productApprovalComment: comment || null }
-        : { branchApprovedById: session.user.id, branchApprovedByName: session.user.name, branchApprovedAt: new Date(), branchApprovalComment: comment || null, status: 'TEAM_IN_PROCESS' },
-    })
-
-    revalidatePath('/samples')
-    return { success: true }
-  } catch (err) {
-    return { success: false, error: err instanceof Error ? err.message : 'Failed to approve' }
   }
 }
 

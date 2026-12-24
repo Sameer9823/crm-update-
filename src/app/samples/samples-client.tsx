@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PageHeader } from '@/components/crm/page-header'
 import { Button } from '@/components/ui/button'
@@ -9,11 +9,43 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge, type BadgeVariant } from '@/components/ui/badge'
-import { Search, Download, Columns, ChevronDown, Eye, Pencil, Truck, CheckCircle2, X, FileText, MoreHorizontal, Loader2 } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
+} from '@/components/ui/dropdown-menu'
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Columns,
+  Download,
+  Eye,
+  FileText,
+  Mail,
+  MoreHorizontal,
+  Pencil,
+  Search,
+  Truck,
+  X,
+} from 'lucide-react'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
 import { format } from 'date-fns'
 import { toast } from 'sonner'
-import { getSampleRequestAction, getSampleRequestsForDealAction, exportSampleRequestsAction, takeUpSampleAction, dispatchSampleAction, markSampleReachedAction, rejectSampleAction, cancelSampleAction, approveSampleRequestAction } from '@/app/samples/actions'
+import {
+  cancelSampleAction,
+  dispatchSampleAction,
+  exportSampleRequestsAction,
+  getSampleRequestAction,
+  markSampleReachedAction,
+  rejectSampleAction,
+  takeUpSampleAction,
+  sendForApprovalAction,
+} from '@/app/samples/actions'
 
 const TABS = [
   { key: '', label: 'All' },
@@ -25,6 +57,16 @@ const TABS = [
   { key: 'REJECTED', label: 'Rejected' },
   { key: 'CANCELLED', label: 'Cancelled' },
 ]
+
+const STATUS_LABELS: Record<string, string> = {
+  REQUESTED: 'Requested',
+  PENDING_APPROVAL: 'Pending approval',
+  TEAM_IN_PROCESS: 'Sample team - in process',
+  DISPATCHED: 'Dispatched',
+  REACHED: 'Reached',
+  REJECTED: 'Rejected',
+  CANCELLED: 'Cancelled',
+}
 
 const STATUS_VARIANT: Record<string, BadgeVariant> = {
   REQUESTED: 'info',
@@ -38,24 +80,22 @@ const STATUS_VARIANT: Record<string, BadgeVariant> = {
 
 const PER_PAGE_OPTIONS = [10, 25, 50, 100]
 
-const COLUMNS_BY_TAB: Record<string, string[]> = {
-  ALL: ['ID', 'Action', 'Requested date', 'Customer', 'Item', 'Status', 'Quantity', 'Contact person'],
-  REQUESTED: ['ID', 'Action', 'Requested date', 'Customer', 'Item', 'Quantity', 'Contact person'],
-  PENDING_APPROVAL: ['ID', 'Action', 'Requested date', 'Customer', 'Item', 'Quantity', 'Contact person'],
-  TEAM_IN_PROCESS: ['ID', 'Action', 'Requested date', 'Customer', 'Item', 'Quantity', 'Contact person'],
-  DISPATCHED: ['ID', 'Action', 'Requested date', 'Customer', 'Item', 'Quantity', 'Contact person'],
-  REACHED: ['ID', 'Action', 'Requested date', 'Customer', 'Item', 'Quantity', 'Contact person'],
-  REJECTED: ['ID', 'Action', 'Project name', 'Customer', 'Sales person', 'Customer location', 'Rejected by', 'Reason'],
-  CANCELLED: ['ID', 'Action', 'Requested date', 'Customer', 'Item', 'Quantity', 'Contact person'],
-}
+const TABLE_COLUMNS = ['ID', 'Customer', 'Items', 'Quantity', 'Requested date', 'Sales person', 'Status', 'Actions'] as const
+type Column = (typeof TABLE_COLUMNS)[number]
+const TOGGLE_COLUMNS = TABLE_COLUMNS.filter((column) => column !== 'Status' && column !== 'Actions') as Column[]
+const DEFAULT_COLUMNS: Column[] = [...TOGGLE_COLUMNS]
+const STORAGE_KEY = 'samples-columns-v2'
 
-const ALL_COLUMNS = new Set(['ID', 'Action', 'Requested date', 'Customer', 'Item', 'Status', 'Quantity', 'Contact person', 'Project name', 'Sales person', 'Customer location', 'Rejected by', 'Reason'])
+function isApprovalStaleRequest(request: any): boolean {
+  return Boolean(request.approvalSentAt)
+    && !request.approvalDecisionAt
+    && (!request.approvalContentUpdatedAt || new Date(request.updatedAt) > new Date(request.approvalContentUpdatedAt))
+}
 
 interface SamplesClientProps {
   pageResult: { requests: any[]; total: number; page: number; pageSize: number; pageCount: number }
   owners: { id: string; name: string }[]
   products: { id: string; name: string }[]
-  groups: string[]
   statusCounts: any
   canCreate: boolean
   status: string
@@ -72,23 +112,35 @@ interface SamplesClientProps {
 }
 
 export function SamplesClient({
-  pageResult, owners, products, groups, statusCounts, canCreate, status, owner, period, year, month, product, search, page, pageSize, permissions, initialView,
+  pageResult, owners, products, statusCounts, canCreate, status, owner, period, year, month, product, search, page, pageSize, permissions, initialView,
 }: SamplesClientProps) {
   const router = useRouter()
   const [viewId, setViewId] = useState<string | null>(null)
+  const [detail, setDetail] = useState<any>(null)
   const [action, setAction] = useState<null | { id: string; type: string }>(null)
-  const [actionData, setActionData] = useState<any>(null)
-  const [expanded, setExpanded] = useState<string | null>(null)
-  const [columns, setColumns] = useState<string[]>(() => {
-    if (typeof localStorage === 'undefined') return Array.from(ALL_COLUMNS)
-    try { return JSON.parse(localStorage.getItem('samples-columns') || '[]') } catch { return Array.from(ALL_COLUMNS) }
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [sendApprovalTarget, setSendApprovalTarget] = useState<any>(null)
+  const [columnsOpen, setColumnsOpen] = useState(false)
+  const [columns, setColumns] = useState<Column[]>(() => {
+    if (typeof localStorage === 'undefined') return DEFAULT_COLUMNS
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY)
+      if (!stored) return DEFAULT_COLUMNS
+      const parsed = JSON.parse(stored)
+      if (!Array.isArray(parsed)) return DEFAULT_COLUMNS
+      const valid = parsed.filter((column): column is Column => (TABLE_COLUMNS as readonly string[]).includes(column))
+      if (valid.length === 0) return DEFAULT_COLUMNS
+      return valid
+    } catch {
+      return DEFAULT_COLUMNS
+    }
   })
   const [rowsPerPage, setRowsPerPage] = useState(pageSize)
   const [busy, setBusy] = useState(false)
-  const [detail, setDetail] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    try { const stored = localStorage.getItem('samples-columns'); if (stored) setColumns(JSON.parse(stored)) } catch {}
+    setLoading(false)
   }, [])
 
   useEffect(() => {
@@ -99,9 +151,9 @@ export function SamplesClient({
   const buildUrl = (overrides: Record<string, string | number | undefined>) => {
     const next = new URLSearchParams()
     const base = { status, owner, period, year, month, product, search, page, pageSize }
-    for (const [k, v] of Object.entries({ ...base, ...overrides })) {
-      if (v === undefined || v === '' || v === null) continue
-      next.set(k, String(v))
+    for (const [key, value] of Object.entries({ ...base, ...overrides })) {
+      if (value === undefined || value === '' || value === null) continue
+      next.set(key, String(value))
     }
     const qs = next.toString()
     return `/samples${qs ? `?${qs}` : ''}`
@@ -110,88 +162,362 @@ export function SamplesClient({
   const go = (overrides: Record<string, string | number | undefined>) => router.push(buildUrl(overrides))
 
   const visibleColumns = useMemo(() => {
-    const tab = status === '' ? 'ALL' : status
-    const def = COLUMNS_BY_TAB[tab] ?? COLUMNS_BY_TAB.ALL
-    return def.filter((c) => columns.includes(c))
-  }, [status, columns])
+    return TABLE_COLUMNS.filter((column) => column === 'Status' || column === 'Actions' || columns.includes(column))
+  }, [columns])
 
-  const toggleColumn = (col: string) => {
+  const toggleColumn = (column: Column) => {
     setColumns((prev) => {
-      const next = prev.includes(col) ? prev.filter((c) => c !== col) : [...prev, col]
-      localStorage.setItem('samples-columns', JSON.stringify(next))
+      const next = prev.includes(column) ? prev.filter((item) => item !== column) : [...prev, column]
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
       return next
     })
+  }
+
+  const resetColumns = () => {
+    setColumns(DEFAULT_COLUMNS)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_COLUMNS))
   }
 
   const openView = async (id: string) => {
     router.replace(buildUrl({ view: id }))
     setViewId(id)
+    setExpandedId(null)
     const res = await getSampleRequestAction(id)
     if (res.success) setDetail(res.data)
     else toast.error(res.error ?? 'Failed to load request')
   }
 
-  const closeView = () => { setViewId(null); setDetail(null) }
+  const closeView = () => {
+    setViewId(null)
+    setDetail(null)
+  }
+
+  const reloadDetail = async () => {
+    if (!viewId) return
+    const res = await getSampleRequestAction(viewId)
+    if (res.success) setDetail(res.data)
+    else toast.error(res.error ?? 'Failed to load request')
+  }
 
   const runAction = async (fn: () => Promise<any>) => {
     setBusy(true)
     try {
       const res = await fn()
-      if (!res.success) { toast.error(res.error ?? 'Action failed'); return }
-      toast.success('Done')
+      if (!res.success) {
+        toast.error(res.error ?? 'Action failed')
+        return
+      }
+      toast.success(res.warning ? res.warning : 'Done')
       router.refresh()
       setAction(null)
-      if (viewId) { const r = await getSampleRequestAction(viewId); if (r.success) setDetail(r.data) }
-    } finally { setBusy(false) }
-  }
-
-  const deny = (msg: string) => toast.error(msg)
-
-  const canManage = permissions.includes('samples.manage') || permissions.includes('samples.approve_product') || permissions.includes('samples.approve_branch')
-  const canEdit = permissions.includes('samples.update') || canManage
-  const isFinal = (s: string) => s === 'REACHED' || s === 'REJECTED' || s === 'CANCELLED'
-
-  const actionFor = (req: any) => {
-    const buttons: { type: string; label: string; icon: any; disabled?: string; cls?: string }[] = [{ type: 'view', label: 'View', icon: Eye }]
-    if (!isFinal(req.status)) {
-      if ((req.status === 'REQUESTED' || req.status === 'PENDING_APPROVAL') && canEdit) buttons.push({ type: 'edit', label: 'Edit', icon: Pencil })
-      if (req.status === 'REQUESTED' && canManage) buttons.push({ type: 'takeup', label: 'Take up', icon: FileText })
-      if (req.status === 'TEAM_IN_PROCESS' && canManage) buttons.push({ type: 'dispatch', label: 'Dispatch', icon: Truck })
-      if (req.status === 'DISPATCHED' && canManage) buttons.push({ type: 'reached', label: 'Mark reached', icon: CheckCircle2 })
-      if (req.status === 'PENDING_APPROVAL' && permissions.includes('samples.approve_product') && !req.productApprovedAt) buttons.push({ type: 'approveProduct', label: 'Approve product', icon: CheckCircle2 })
-      if (req.status === 'PENDING_APPROVAL' && permissions.includes('samples.approve_branch') && req.productApprovedAt && !req.branchApprovedAt) buttons.push({ type: 'approveBranch', label: 'Approve branch', icon: CheckCircle2 })
-      if ((req.status === 'REQUESTED' || req.status === 'PENDING_APPROVAL' || req.status === 'TEAM_IN_PROCESS') && canManage) buttons.push({ type: 'reject', label: 'Reject', icon: X, cls: 'text-red-600' })
-      if ((req.status === 'PENDING_APPROVAL' || req.status === 'REQUESTED' || req.status === 'TEAM_IN_PROCESS') && canManage) buttons.push({ type: 'cancel', label: 'Cancel', icon: X, cls: 'text-red-600' })
+      if (viewId) await reloadDetail()
+    } finally {
+      setBusy(false)
     }
-    return buttons
   }
 
-  const renderRow = (req: any) => {
-    const buttons = actionFor(req)
+  const canManage = permissions.includes('samples.manage') || permissions.includes('samples.update')
+  const canEdit = permissions.includes('samples.update') || permissions.includes('samples.manage')
+  const canSend = (request: any) =>
+    (request.status === 'PENDING_APPROVAL' || request.status === 'REQUESTED')
+    && !request.approvalDecisionAt
+    && (permissions.includes('samples.manage') || permissions.includes('samples.update') || permissions.includes('samples.create'))
+  const isEditable = (request: any) =>
+    (request.status === 'REQUESTED' || request.status === 'PENDING_APPROVAL') && canEdit
+  const isFinal = (status: string) => status === 'REACHED' || status === 'REJECTED' || status === 'CANCELLED'
+
+  const isStale = (request: any) => isApprovalStaleRequest(request)
+
+  const dropdownActions = (request: any) => {
+    const items: { type: string; label: string; icon: any; destructive?: boolean }[] = []
+    if (isEditable(request)) items.push({ type: 'edit', label: 'Edit', icon: Pencil })
+    if (request.status === 'REQUESTED' && canManage) items.push({ type: 'takeup', label: 'Take up', icon: FileText })
+    if (request.status === 'TEAM_IN_PROCESS' && canManage) items.push({ type: 'dispatch', label: 'Dispatch', icon: Truck })
+    if (request.status === 'DISPATCHED' && canManage) items.push({ type: 'reached', label: 'Mark reached', icon: CheckCircle2 })
+    if ((request.status === 'REQUESTED' || request.status === 'PENDING_APPROVAL' || request.status === 'TEAM_IN_PROCESS') && canManage) {
+      items.push({ type: 'reject', label: 'Reject', icon: X, destructive: true })
+      items.push({ type: 'cancel', label: 'Cancel', icon: X, destructive: true })
+    }
+    return items
+  }
+
+  const renderActions = (request: any) => {
+    const items = dropdownActions(request)
     return (
-      <TableRow key={req.id} className="cursor-pointer" onClick={() => openView(req.id)}>
-        <TableCell className="font-medium">{getSampleRequestDisplayId(req.number)}</TableCell>
-        <TableCell onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-7 w-7" aria-label="View" title="View" onClick={() => openView(req.id)}><Eye className="h-4 w-4" /></Button>
-            {buttons.filter((b) => b.type === 'edit').map((b) => (
-              <Button key={b.type} variant="ghost" size="icon" className="h-7 w-7" aria-label={b.label} title={b.label} onClick={() => setAction({ id: req.id, type: b.type })}><Pencil className="h-4 w-4" /></Button>
+      <div className="flex items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
+        {canSend(request) && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8"
+            title={request.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}
+            aria-label={request.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}
+            onClick={() => setSendApprovalTarget(request)}
+          >
+            <Mail className="h-4 w-4" />
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          title="View request"
+          aria-label="View request"
+          onClick={() => openView(request.id)}
+        >
+          <Eye className="h-4 w-4" />
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8" title="More actions" aria-label="More actions">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {items.map((item) => (
+              <DropdownMenuItem
+                key={item.type}
+                className={item.destructive ? 'text-red-600' : undefined}
+                onClick={() => setAction({ id: request.id, type: item.type })}
+              >
+                <item.icon className="mr-2 h-4 w-4" />
+                {item.label}
+              </DropdownMenuItem>
             ))}
-            {buttons.filter((b) => ['takeup', 'dispatch', 'reached', 'reject', 'cancel', 'approveProduct', 'approveBranch'].includes(b.type)).map((b) => (
-              <Button key={b.type} variant="ghost" size="icon" className="h-7 w-7" aria-label={b.label} title={b.label} onClick={() => setAction({ id: req.id, type: b.type })}><b.icon className="h-4 w-4" /></Button>
-            ))}
-          </div>
-        </TableCell>
-        <TableCell>{format(new Date(req.requestedDate), 'dd/MM/yyyy')}</TableCell>
-        <TableCell>{req.customerName}</TableCell>
-        <TableCell>{req.items?.[0]?.productName ?? '-'}</TableCell>
-        <TableCell>{req.items ? req.items.reduce((s: number, i: any) => s + Number(i.quantity), 0) : 0}</TableCell>
-        {!['REJECTED'].includes(req.status) && <TableCell><Badge variant={STATUS_VARIANT[req.status] ?? 'neutral'}>{req.status.replace(/_/g, ' ')}</Badge></TableCell>}
-        {['REQUESTED', 'PENDING_APPROVAL', 'TEAM_IN_PROCESS', 'DISPATCHED', 'REACHED', 'CANCELLED'].includes(req.status) && <TableCell>{req.contactName ?? '-'}</TableCell>}
-        {req.status === 'REJECTED' && <><TableCell>{req.deal?.name ?? '-'}</TableCell><TableCell>{req.requestedBy?.name ?? '-'}</TableCell><TableCell>{req.customerLocation ?? '-'}</TableCell><TableCell>{req.rejectedByName ? `${req.rejectedByName} (${req.rejectedByRole ?? ''})` : '-'}</TableCell><TableCell>{req.rejectedReason ?? '-'}</TableCell></>}
-      </TableRow>
+            {items.length > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuItem onClick={() => openView(request.id)}>
+              <Eye className="mr-2 h-4 w-4" />
+              View details
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     )
   }
+
+  const cellContent = (column: Column, request: any) => {
+    switch (column) {
+      case 'ID':
+        return (
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7"
+              title={expandedId === request.id ? 'Collapse details' : 'Expand details'}
+              aria-label={expandedId === request.id ? 'Collapse details' : 'Expand details'}
+              onClick={(event) => {
+                event.stopPropagation()
+                setExpandedId((current) => (current === request.id ? null : request.id))
+              }}
+            >
+              {expandedId === request.id ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+            </Button>
+            <span className="font-medium">{getSampleRequestDisplayId(request.number)}</span>
+          </div>
+        )
+      case 'Customer':
+        return (
+          <div>
+            <div className="font-medium">{request.customerName}</div>
+            <div className="text-xs text-muted-foreground">{request.customerLocation || '-'}</div>
+          </div>
+        )
+      case 'Items': {
+        const items = request.items ?? []
+        const first = items[0]
+        return (
+          <div>
+            <div>{first ? first.productName : '-'}</div>
+            {items.length > 1 && <div className="text-xs text-muted-foreground">+{items.length - 1} more</div>}
+          </div>
+        )
+      }
+      case 'Quantity': {
+        const items = request.items ?? []
+        const total = items.reduce((sum: number, item: any) => sum + Number(item.quantity), 0)
+        return <>{items.length > 0 ? `${total} ${items[0].uom}` : '-'}</>
+      }
+      case 'Requested date':
+        return <>{format(new Date(request.requestedDate), 'dd/MM/yyyy')}</>
+      case 'Sales person':
+        return <>{request.requestedBy?.name ?? '-'}</>
+      case 'Status':
+        return (
+          <div>
+            <Badge variant={STATUS_VARIANT[request.status] ?? 'neutral'}>
+              {STATUS_LABELS[request.status] ?? request.status}
+            </Badge>
+            <div className="mt-1 text-xs text-muted-foreground">
+              {request.approvalSentAt ? 'Sent to manager' : 'Not sent'}
+            </div>
+          </div>
+        )
+      case 'Actions':
+        return <div className="flex justify-end">{renderActions(request)}</div>
+      default:
+        return null
+    }
+  }
+
+  const renderExpandedDetails = (request: any) => {
+    const items = request.items ?? []
+    const total = items.reduce((sum: number, item: any) => sum + Number(item.amount ?? 0), 0)
+    return (
+      <div className="space-y-4 p-4 text-sm">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <div className="mb-2 font-semibold">Items</div>
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-left text-muted-foreground">
+                  <th className="py-1 pr-2">Product</th>
+                  <th className="py-1 pr-2">Qty</th>
+                  <th className="py-1 pr-2">UOM</th>
+                  <th className="py-1 pr-2">Batches</th>
+                  <th className="py-1 pr-2">Price</th>
+                  <th className="py-1">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item: any) => (
+                  <tr key={item.id} className="border-t">
+                    <td className="py-1 pr-2">{item.productName}</td>
+                    <td className="py-1 pr-2">{item.quantity}</td>
+                    <td className="py-1 pr-2">{item.uom}</td>
+                    <td className="py-1 pr-2">{item.batchCount}</td>
+                    <td className="py-1 pr-2">{item.price ?? '-'}</td>
+                    <td className="py-1">{item.amount ?? '-'}</td>
+                  </tr>
+                ))}
+                {items.length > 0 && (
+                  <tr className="border-t font-medium">
+                    <td className="py-1 pr-2" colSpan={5}>Total</td>
+                    <td className="py-1">{total}</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="space-y-2">
+            <div><span className="text-muted-foreground">Instructions: </span>{request.instructions || '-'}</div>
+            <div><span className="text-muted-foreground">Delivery address: </span>{request.deliveryAddress || '-'}</div>
+            {request.projectQuantity != null && <div><span className="text-muted-foreground">Project quantity: </span>{request.projectQuantity}</div>}
+            {request.projectPrice != null && <div><span className="text-muted-foreground">Project price: </span>{request.projectPrice}</div>}
+            {request.docketNo && (
+              <div>
+                <span className="text-muted-foreground">Dispatch: </span>
+                {request.docketNo} / {request.courierName ?? '-'} / {request.transportMode ?? '-'}
+                {request.dispatchedAt ? ` / ${format(new Date(request.dispatchedAt), 'dd/MM/yyyy HH:mm')}` : ''}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-md border p-3">
+          <div className="mb-1 font-semibold">Approval</div>
+          <div>Manager: {request.managerEmail ?? '-'}</div>
+          <div>Status: {request.approvalSentAt ? `Sent ${format(new Date(request.approvalSentAt), 'dd/MM/yyyy HH:mm')}` : 'Not sent'}</div>
+          {request.approvalTokenExpiresAt && <div>Expires: {format(new Date(request.approvalTokenExpiresAt), 'dd/MM/yyyy HH:mm')}</div>}
+          {request.approvalDecisionAt
+            ? <div>Decided: {format(new Date(request.approvalDecisionAt), 'dd/MM/yyyy HH:mm')}{request.approvedByName ? ` by ${request.approvedByName}` : ''}</div>
+            : isStale(request)
+              ? <div className="text-red-600">Edited after sending — resend the approval mail before deciding.</div>
+              : null}
+        </div>
+
+        <div>
+          <div className="mb-1 font-semibold">Timeline</div>
+          <ul className="space-y-1 text-xs">
+            {(request.events ?? []).map((event: any) => (
+              <li key={event.id}>
+                {format(new Date(event.createdAt), 'dd/MM/yyyy HH:mm')} — {event.actorName}: {event.fromStatus ?? '—'} → {event.toStatus}
+                {event.note ? ` (${event.note})` : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {canSend(request) && (
+            <Button size="sm" onClick={() => setSendApprovalTarget(request)}>
+              <Mail className="mr-2 h-4 w-4" />
+              {request.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}
+            </Button>
+          )}
+          {isEditable(request) && (
+            <Button variant="outline" onClick={() => setAction({ id: request.id, type: 'edit' })}>
+              <Pencil className="mr-2 h-4 w-4" />
+              Edit
+            </Button>
+          )}
+          <Button variant="outline" onClick={() => openView(request.id)}>
+            View full details
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  const renderMobileCard = (request: any) => (
+    <Card key={request.id} className="overflow-hidden">
+      <CardContent className="p-4 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="font-medium">{getSampleRequestDisplayId(request.number)}</div>
+            <div className="text-sm">{request.customerName}</div>
+            <div className="text-xs text-muted-foreground">{request.customerLocation || '-'}</div>
+          </div>
+          <Badge variant={STATUS_VARIANT[request.status] ?? 'neutral'}>
+            {STATUS_LABELS[request.status] ?? request.status}
+          </Badge>
+        </div>
+        <div className="text-sm">
+          <div><span className="text-muted-foreground">Items: </span>{request.items?.[0]?.productName ?? '-'}{request.items?.length > 1 ? ` +${request.items.length - 1}` : ''}</div>
+          <div><span className="text-muted-foreground">Quantity: </span>{request.items?.length ? `${request.items.reduce((sum: number, item: any) => sum + Number(item.quantity), 0)} ${request.items[0].uom}` : '-'}</div>
+          <div><span className="text-muted-foreground">Requested: </span>{format(new Date(request.requestedDate), 'dd/MM/yyyy')}</div>
+          <div><span className="text-muted-foreground">Sales person: </span>{request.requestedBy?.name ?? '-'}</div>
+          <div className="text-xs text-muted-foreground">{request.approvalSentAt ? 'Sent to manager' : 'Not sent'}</div>
+        </div>
+        {expandedId === request.id && renderExpandedDetails(request)}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setExpandedId((current) => (current === request.id ? null : request.id))}>
+            {expandedId === request.id ? <ChevronDown className="mr-1 h-4 w-4" /> : <ChevronRight className="mr-1 h-4 w-4" />}
+            {expandedId === request.id ? 'Collapse' : 'Expand'}
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => openView(request.id)}>
+            <Eye className="mr-1 h-4 w-4" /> View
+          </Button>
+          {canSend(request) && (
+            <Button size="sm" onClick={() => setSendApprovalTarget(request)}>
+              <Mail className="mr-1 h-4 w-4" />
+              {request.approvalSentAt ? 'Resend' : 'Send for approval'}
+            </Button>
+          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm" variant="outline">
+                <MoreHorizontal className="h-4 w-4" />
+                <span className="sr-only">More actions</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {dropdownActions(request).map((item) => (
+                <DropdownMenuItem
+                  key={item.type}
+                  className={item.destructive ? 'text-red-600' : undefined}
+                  onClick={() => setAction({ id: request.id, type: item.type })}
+                >
+                  <item.icon className="mr-2 h-4 w-4" />
+                  {item.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </CardContent>
+    </Card>
+  )
 
   return (
     <div className="space-y-6">
@@ -204,13 +530,16 @@ export function SamplesClient({
       />
 
       <div className="flex gap-2 overflow-x-auto pb-2">
-        {TABS.map((t) => {
-          const key = t.key === '' ? 'ALL' : t.key
-          const count = t.key === '' ? statusCounts.total : statusCounts[t.key] ?? 0
+        {TABS.map((tab) => {
+          const key = tab.key === '' ? 'ALL' : tab.key
+          const count = tab.key === '' ? statusCounts.total : statusCounts[tab.key] ?? 0
           return (
-            <button key={t.label} onClick={() => go({ status: t.key, page: 1 })}
-              className={`whitespace-nowrap flex items-center gap-2 px-4 py-2 rounded-md text-sm ${status === t.key ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-bg-hover)] text-[var(--color-text-main)]'}`}>
-              {t.label}<span className="text-xs opacity-80">({count})</span>
+            <button
+              key={tab.label}
+              onClick={() => go({ status: tab.key, page: 1 })}
+              className={`whitespace-nowrap flex items-center gap-2 px-4 py-2 rounded-md text-sm ${status === tab.key ? 'bg-[var(--color-primary)] text-white' : 'bg-[var(--color-bg-hover)] text-[var(--color-text-main)]'}`}
+            >
+              {tab.label}<span className="text-xs opacity-80">({count})</span>
             </button>
           )
         })}
@@ -223,56 +552,67 @@ export function SamplesClient({
               <label className="text-xs text-muted-foreground">Search</label>
               <div className="relative">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input value={search} onChange={(e) => go({ search: e.target.value, page: 1 })} placeholder="Search..." className="pl-8 mt-1" />
+                <Input value={search} onChange={(event) => go({ search: event.target.value, page: 1 })} placeholder="Search..." className="pl-8 mt-1" />
               </div>
             </div>
             <div className="min-w-[160px]">
               <label className="text-xs text-muted-foreground">Owner</label>
-              <Select value={owner} onValueChange={(v) => go({ owner: v, page: 1 })}>
+              <Select value={owner} onValueChange={(value) => go({ owner: value, page: 1 })}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="All owners" /></SelectTrigger>
-                <SelectContent><SelectItem value="">All owners</SelectItem>{owners.map((o) => <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>)}</SelectContent>
+                <SelectContent><SelectItem value="">All owners</SelectItem>{owners.map((ownerItem) => <SelectItem key={ownerItem.id} value={ownerItem.id}>{ownerItem.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="min-w-[180px]">
-              <label className="text-xs text-muted-foreground">Group name</label>
-              <Select value={product} onValueChange={(v) => go({ product: v, page: 1 })}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="All groups" /></SelectTrigger>
-                <SelectContent><SelectItem value="">All groups</SelectItem>{groups.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div className="min-w-[160px]">
               <label className="text-xs text-muted-foreground">Product</label>
-              <Select value={product} onValueChange={(v) => go({ product: v, page: 1 })}>
+              <Select value={product} onValueChange={(value) => go({ product: value, page: 1 })}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="All products" /></SelectTrigger>
-                <SelectContent><SelectItem value="">All products</SelectItem>{products.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+                <SelectContent><SelectItem value="">All products</SelectItem>{products.map((productItem) => <SelectItem key={productItem.id} value={productItem.id}>{productItem.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="min-w-[120px]">
               <label className="text-xs text-muted-foreground">Period</label>
-              <Select value={period} onValueChange={(v: any) => go({ period: v, page: 1 })}>
+              <Select value={period} onValueChange={(value: any) => go({ period: value, page: 1 })}>
                 <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="monthly">Monthly</SelectItem><SelectItem value="yearly">Yearly</SelectItem></SelectContent>
               </Select>
             </div>
             <div className="min-w-[90px]">
               <label className="text-xs text-muted-foreground">Year</label>
-              <Input type="number" value={year} onChange={(e) => go({ year: Number(e.target.value), page: 1 })} className="mt-1" />
+              <Input type="number" value={year} onChange={(event) => go({ year: Number(event.target.value), page: 1 })} className="mt-1" />
             </div>
             <div className="min-w-[90px]">
               <label className="text-xs text-muted-foreground">Month</label>
-              <Input type="number" min={1} max={12} value={month} onChange={(e) => go({ month: Number(e.target.value), page: 1 })} className="mt-1" />
+              <Input type="number" min={1} max={12} value={month} onChange={(event) => go({ month: Number(event.target.value), page: 1 })} className="mt-1" />
             </div>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => {
-                const cols = ALL_COLUMNS
-                setColumns(Array.from(cols)); localStorage.setItem('samples-columns', JSON.stringify(Array.from(cols)))
-              }}><Columns className="h-4 w-4 mr-2" />Columns</Button>
+            <div className="flex flex-wrap gap-2">
+              <DropdownMenu open={columnsOpen} onOpenChange={setColumnsOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline"><Columns className="h-4 w-4 mr-2" />Columns</Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  {TOGGLE_COLUMNS.map((column) => (
+                    <DropdownMenuCheckboxItem
+                      key={column}
+                      checked={columns.includes(column)}
+                      onCheckedChange={() => toggleColumn(column)}
+                    >
+                      {column}
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={resetColumns}>Reset columns</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button variant="outline" onClick={async () => {
                 const res = await exportSampleRequestsAction({ status, owner, period, year, month, product, search, page: 1, pageSize: rowsPerPage })
                 if (!res.success || !res.csv) { toast.error(res.error ?? 'Export failed'); return }
                 const blob = new Blob([res.csv], { type: 'text/csv' })
                 const url = URL.createObjectURL(blob)
-                const a = document.createElement('a'); a.href = url; a.download = 'samples.csv'; a.click(); URL.revokeObjectURL(url)
+                const anchor = document.createElement('a')
+                anchor.href = url
+                anchor.download = 'samples.csv'
+                anchor.click()
+                URL.revokeObjectURL(url)
               }}><Download className="h-4 w-4 mr-2" />Export</Button>
             </div>
           </div>
@@ -283,67 +623,89 @@ export function SamplesClient({
         <span>{((page - 1) * rowsPerPage) + 1}-{Math.min(page * rowsPerPage, pageResult.total)} of {pageResult.total}</span>
         <div className="flex items-center gap-2">
           Rows per page
-          <Select value={String(rowsPerPage)} onValueChange={(v) => { setRowsPerPage(Number(v)); go({ pageSize: Number(v), page: 1 }) }}>
+          <Select value={String(rowsPerPage)} onValueChange={(value) => { setRowsPerPage(Number(value)); go({ pageSize: Number(value), page: 1 }) }}>
             <SelectTrigger className="w-20"><SelectValue /></SelectTrigger>
-            <SelectContent>{PER_PAGE_OPTIONS.map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
+            <SelectContent>{PER_PAGE_OPTIONS.map((option) => <SelectItem key={option} value={String(option)}>{option}</SelectItem>)}</SelectContent>
           </Select>
         </div>
       </div>
 
       <Card>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {visibleColumns.includes('ID') && <TableHead>ID</TableHead>}
-                {visibleColumns.includes('Action') && <TableHead>Action</TableHead>}
-                {visibleColumns.includes('Requested date') && <TableHead>Requested date</TableHead>}
-                {visibleColumns.includes('Customer') && <TableHead>Customer</TableHead>}
-                {visibleColumns.includes('Item') && <TableHead>Item</TableHead>}
-                {visibleColumns.includes('Status') && <TableHead>Status</TableHead>}
-                {visibleColumns.includes('Quantity') && <TableHead>Quantity</TableHead>}
-                {visibleColumns.includes('Contact person') && <TableHead>Contact person</TableHead>}
-                {visibleColumns.includes('Project name') && <TableHead>Project name</TableHead>}
-                {visibleColumns.includes('Sales person') && <TableHead>Sales person</TableHead>}
-                {visibleColumns.includes('Customer location') && <TableHead>Customer location</TableHead>}
-                {visibleColumns.includes('Rejected by') && <TableHead>Rejected by</TableHead>}
-                {visibleColumns.includes('Reason') && <TableHead>Reason</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pageResult.requests.length === 0 && (
-                <TableRow><TableCell colSpan={12} className="text-center py-8 text-muted-foreground">No matching records found</TableCell></TableRow>
-              )}
-              {pageResult.requests.map((req) => (
-                <>{renderRow(req)}
-                  <TableRow key={`exp-${req.id}`}>
-                    <TableCell colSpan={12} className="bg-muted/30">
-                      <div className="text-sm space-y-1">
-                        <p><strong>Items:</strong> {req.items?.map((i: any) => `${i.productName} x${i.quantity} ${i.uom}`).join(', ') || 'None'}</p>
-                        {req.instructions && <p><strong>Instructions:</strong> {req.instructions}</p>}
-                        {req.docketNo && <p><strong>Dispatch:</strong> {req.docketNo} / {req.courierName} / {req.transportMode}</p>}
-                        <p><strong>Timeline:</strong> {(req.events ?? []).map((e: any) => `${e.actorName}: ${e.toStatus}`).join(' → ') || 'None'}</p>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                </>
+          {loading ? (
+            <div className="space-y-2 p-4">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <div key={index} className="h-12 animate-pulse rounded-md bg-muted/50" />
               ))}
-            </TableBody>
-          </Table>
+            </div>
+          ) : pageResult.requests.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+              <FileText className="h-10 w-10 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">No sample requests found.</p>
+              <Button variant="outline" size="sm" onClick={() => go({ status: '', owner: '', product: '', search: '', page: 1 })}>Clear filters</Button>
+            </div>
+          ) : (
+            <>
+              <div className="hidden md:block">
+                <Table className="min-w-[1100px]">
+                  <TableHeader>
+                    <TableRow>
+                      {visibleColumns.map((column) => (
+                        <TableHead key={column} className={column === 'Actions' ? 'text-right' : undefined}>
+                          {column}
+                        </TableHead>
+                      ))}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {pageResult.requests.map((request) => (
+                      <Fragment key={request.id}>
+                        <TableRow className="cursor-pointer hover:bg-[var(--color-table-row-hover)]" onClick={() => openView(request.id)}>
+                          {visibleColumns.map((column) => (
+                            <TableCell key={column} className={column === 'Actions' ? 'text-right' : undefined}>
+                              {cellContent(column, request)}
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                        {expandedId === request.id && (
+                          <TableRow>
+                            <TableCell colSpan={visibleColumns.length} className="p-0">
+                              {renderExpandedDetails(request)}
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </Fragment>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              <div className="space-y-3 p-4 md:hidden">
+                {pageResult.requests.map((request) => renderMobileCard(request))}
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
 
       <div className="flex items-center justify-center gap-2">
         <Button variant="outline" disabled={page <= 1} onClick={() => go({ page: page - 1 })}>Previous</Button>
-        {Array.from({ length: Math.min(5, pageResult.pageCount) }, (_, i) => {
-          const p = Math.min(pageResult.pageCount, Math.max(1, page - 2 + i))
-          return <Button key={p} variant={p === page ? 'default' : 'outline'} size="sm" onClick={() => go({ page: p })}>{p}</Button>
+        {Array.from({ length: Math.min(5, pageResult.pageCount) }, (_, index) => {
+          const pageNumber = Math.min(pageResult.pageCount, Math.max(1, page - 2 + index))
+          return <Button key={pageNumber} variant={pageNumber === page ? 'default' : 'outline'} size="sm" onClick={() => go({ page: pageNumber })}>{pageNumber}</Button>
         })}
         <Button variant="outline" disabled={page >= pageResult.pageCount} onClick={() => go({ page: page + 1 })}>Next</Button>
       </div>
 
       {viewId && (
-        <ViewModal id={viewId} detail={detail} onClose={closeView} onChanged={() => router.refresh()} permissions={permissions} onOpenAction={(a: { id: string; type: string }) => setAction(a)} />
+        <ViewModal
+          id={viewId}
+          detail={detail}
+          onClose={closeView}
+          onChanged={() => router.refresh()}
+          permissions={permissions}
+          onOpenAction={(nextAction: { id: string; type: string }) => setAction(nextAction)}
+          onSendApproval={(request: any) => setSendApprovalTarget(request)}
+        />
       )}
 
       {action && (
@@ -355,22 +717,49 @@ export function SamplesClient({
           permissions={permissions}
         />
       )}
+
+      {sendApprovalTarget && (
+        <SendApprovalDialog
+          request={sendApprovalTarget}
+          onClose={() => setSendApprovalTarget(null)}
+          onSent={() => { router.refresh(); if (viewId) void reloadDetail() }}
+        />
+      )}
     </div>
   )
 }
 
-function ViewModal({ id, detail, onClose, onChanged, permissions, onOpenAction }: any) {
+function ViewModal({
+  id,
+  detail,
+  onClose,
+  onChanged,
+  permissions,
+  onOpenAction,
+  onSendApproval,
+}: any) {
   const router = useRouter()
+  const canManage = permissions.includes('samples.manage') || permissions.includes('samples.update')
+  const canSend = detail
+    && (detail.status === 'PENDING_APPROVAL' || detail.status === 'REQUESTED')
+    && !detail.approvalDecisionAt
+    && (permissions.includes('samples.manage') || permissions.includes('samples.update') || permissions.includes('samples.create'))
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/50 overflow-y-auto" onClick={onClose}>
-      <div className="w-full max-w-4xl bg-[var(--color-bg-card)] rounded-xl border shadow-xl my-8" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6 border-b flex items-start justify-between">
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 overflow-y-auto" onClick={onClose}>
+      <div className="w-full max-w-4xl bg-[var(--color-bg-card)] rounded-xl border shadow-xl my-8" onClick={(event) => event.stopPropagation()}>
+        <div className="p-6 border-b flex items-start justify-between gap-2">
           <div>
             <div className="text-xs text-muted-foreground">SAMPLE OUTWARD PROCESS</div>
             <h2 className="text-xl font-semibold">Sample Request #{detail ? getSampleRequestDisplayId(detail.number) : id}</h2>
-            <Badge variant={STATUS_VARIANT[detail?.status] ?? 'neutral'} className="mt-1">{detail?.status ?? ''}</Badge>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <Badge variant={STATUS_VARIANT[detail?.status] ?? 'neutral'}>{detail?.status ?? ''}</Badge>
+              <span className="text-xs text-muted-foreground">
+                {detail?.approvalSentAt ? 'Sent to manager' : 'Not sent'}
+              </span>
+            </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => detail && router.push(`/deals/${detail.dealId}`)}>Open project</Button>
             <Button variant="outline" onClick={() => window.print()}>Print</Button>
             <Button variant="ghost" onClick={onClose}>Close</Button>
@@ -379,6 +768,21 @@ function ViewModal({ id, detail, onClose, onChanged, permissions, onOpenAction }
         <div className="p-6 space-y-6">
           {detail && (
             <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm text-muted-foreground">
+                  {detail.approvalSentAt
+                    ? `Approval mail sent to ${detail.managerEmail ?? 'the manager'} on ${format(new Date(detail.approvalSentAt), 'dd/MM/yyyy HH:mm')}`
+                    : 'No approval mail has been sent'}
+                  {detail.approvalTokenExpiresAt && !detail.approvalDecisionAt && ` · expires ${format(new Date(detail.approvalTokenExpiresAt), 'dd/MM/yyyy HH:mm')}`}
+                </div>
+                {canSend && (
+                  <Button size="sm" onClick={() => onSendApproval(detail)}>
+                    <Mail className="mr-2 h-4 w-4" />
+                    {detail.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}
+                  </Button>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                 <div><div className="text-xs text-muted-foreground">Request ID</div><div>{getSampleRequestDisplayId(detail.number)}</div></div>
                 <div><div className="text-xs text-muted-foreground">Customer name</div><div>{detail.customerName}</div></div>
@@ -390,39 +794,215 @@ function ViewModal({ id, detail, onClose, onChanged, permissions, onOpenAction }
                 <div><div className="text-xs text-muted-foreground">Expected delivery</div><div>{detail.expectedDeliveryDate ? format(new Date(detail.expectedDeliveryDate), 'dd/MM/yyyy') : '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Created at</div><div>{detail.createdAt ? format(new Date(detail.createdAt), 'dd/MM/yyyy HH:mm') : '-'}</div></div>
               </div>
-              {detail.instructions && <div><div className="text-xs text-muted-foreground">Instructions</div><p>{detail.instructions}</p></div>}
+
+              {detail.instructions && (
+                <div>
+                  <div className="text-xs text-muted-foreground">Instructions</div>
+                  <p>{detail.instructions}</p>
+                </div>
+              )}
+
               <table className="w-full text-sm border">
-                <thead className="bg-muted"><tr><th className="p-2 text-left">SNo</th><th className="p-2 text-left">Product</th><th className="p-2 text-left">Supplier group</th><th className="p-2 text-left">Quantity</th><th className="p-2 text-left">UOM</th><th className="p-2 text-left">No. of batch</th><th className="p-2 text-left">Price</th><th className="p-2 text-left">Amount</th></tr></thead>
-                <tbody>{detail.items?.map((i: any, idx: number) => (
-                  <tr key={i.id}><td className="p-2">{idx + 1}</td><td className="p-2">{i.productName}</td><td className="p-2">{i.supplierGroup ?? '-'}</td><td className="p-2">{i.quantity}</td><td className="p-2">{i.uom}</td><td className="p-2">{i.batchCount}</td><td className="p-2">{i.price ?? '-'}</td><td className="p-2">{i.amount ?? '-'}</td></tr>
-                ))}</tbody>
+                <thead className="bg-muted">
+                  <tr>
+                    <th className="p-2 text-left">SNo</th>
+                    <th className="p-2 text-left">Product</th>
+                    <th className="p-2 text-left">Supplier group</th>
+                    <th className="p-2 text-left">Quantity</th>
+                    <th className="p-2 text-left">UOM</th>
+                    <th className="p-2 text-left">No. of batch</th>
+                    <th className="p-2 text-left">Price</th>
+                    <th className="p-2 text-left">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.items?.map((item: any, index: number) => (
+                    <tr key={item.id}>
+                      <td className="p-2">{index + 1}</td>
+                      <td className="p-2">{item.productName}</td>
+                      <td className="p-2">{item.supplierGroup ?? '-'}</td>
+                      <td className="p-2">{item.quantity}</td>
+                      <td className="p-2">{item.uom}</td>
+                      <td className="p-2">{item.batchCount}</td>
+                      <td className="p-2">{item.price ?? '-'}</td>
+                      <td className="p-2">{item.amount ?? '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div><div className="text-xs text-muted-foreground">Docket no</div><div>{detail.docketNo ?? '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Courier</div><div>{detail.courierName ?? '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Mode of transport</div><div>{detail.transportMode ?? '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Dispatched by</div><div>{detail.dispatchedBy?.name ?? '-'}</div></div>
               </div>
+
               <div>
                 <div className="text-xs text-muted-foreground mb-1">Timeline</div>
-                <ul className="space-y-1 text-sm">{(detail.events ?? []).map((e: any, i: number) => (
-                  <li key={e.id}>{format(new Date(e.createdAt), 'dd/MM/yyyy HH:mm')} — {e.actorName}: {e.fromStatus ?? '—'} → {e.toStatus} {e.note ? `(${e.note})` : ''}</li>
-                ))}</ul>
+                <ul className="space-y-1 text-sm">
+                  {(detail.events ?? []).map((event: any, index: number) => (
+                    <li key={event.id}>
+                      {format(new Date(event.createdAt), 'dd/MM/yyyy HH:mm')} — {event.actorName}: {event.fromStatus ?? '—'} → {event.toStatus}
+                      {event.note ? ` (${event.note})` : ''}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </>
           )}
         </div>
-        <div className="p-4 border-t flex justify-end gap-2">
+        <div className="p-4 border-t flex flex-wrap justify-end gap-2">
           {detail && !['REACHED', 'REJECTED', 'CANCELLED'].includes(detail.status) && (
             <>
-              {detail.status === 'REQUESTED' && permissions.includes('samples.manage') && <Button onClick={() => onOpenAction({ id: detail.id, type: 'takeup' })}>Take up</Button>}
-              {detail.status === 'TEAM_IN_PROCESS' && permissions.includes('samples.manage') && <Button onClick={() => onOpenAction({ id: detail.id, type: 'dispatch' })}>Dispatch</Button>}
-              {detail.status === 'DISPATCHED' && permissions.includes('samples.manage') && <Button onClick={() => onOpenAction({ id: detail.id, type: 'reached' })}>Mark reached</Button>}
-              {detail.status === 'PENDING_APPROVAL' && permissions.includes('samples.approve_product') && !detail.productApprovedAt && <Button onClick={() => onOpenAction({ id: detail.id, type: 'approveProduct' })}>Approve (product)</Button>}
-              {detail.status === 'PENDING_APPROVAL' && permissions.includes('samples.approve_branch') && detail.productApprovedAt && !detail.branchApprovedAt && <Button onClick={() => onOpenAction({ id: detail.id, type: 'approveBranch' })}>Approve (branch)</Button>}
-              {['REQUESTED', 'PENDING_APPROVAL', 'TEAM_IN_PROCESS'].includes(detail.status) && permissions.includes('samples.manage') && <Button variant="destructive" onClick={() => onOpenAction({ id: detail.id, type: 'cancel' })}>Cancel</Button>}
+              {detail.status === 'REQUESTED' && permissions.includes('samples.manage') && (
+                <Button onClick={() => onOpenAction({ id: detail.id, type: 'takeup' })}>Take up</Button>
+              )}
+              {detail.status === 'TEAM_IN_PROCESS' && permissions.includes('samples.manage') && (
+                <Button onClick={() => onOpenAction({ id: detail.id, type: 'dispatch' })}>Dispatch</Button>
+              )}
+              {detail.status === 'DISPATCHED' && permissions.includes('samples.manage') && (
+                <Button onClick={() => onOpenAction({ id: detail.id, type: 'reached' })}>Mark reached</Button>
+              )}
+              {['REQUESTED', 'PENDING_APPROVAL', 'TEAM_IN_PROCESS'].includes(detail.status) && permissions.includes('samples.manage') && (
+                <Button variant="destructive" onClick={() => onOpenAction({ id: detail.id, type: 'reject' })}>Reject</Button>
+              )}
+              {['REQUESTED', 'PENDING_APPROVAL', 'TEAM_IN_PROCESS'].includes(detail.status) && permissions.includes('samples.manage') && (
+                <Button variant="outline" onClick={() => onOpenAction({ id: detail.id, type: 'cancel' })}>Cancel</Button>
+              )}
             </>
           )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function SendApprovalDialog({ request, onClose, onSent }: any) {
+  const [managerEmail, setManagerEmail] = useState('')
+  const [teamEmails, setTeamEmails] = useState('')
+  const [note, setNote] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    setError(null)
+    if (!managerEmail.trim()) { setError('Manager email is required.'); return }
+    if (!teamEmails.trim()) { setError('At least one team email is required.'); return }
+    setBusy(true)
+    try {
+      const res = await sendForApprovalAction(request.id, {
+        managerEmail: managerEmail.trim(),
+        teamEmails: teamEmails.trim(),
+        note: note.trim() || undefined,
+      })
+      if (!res.success) {
+        setError(res.error ?? 'Failed to send the approval email')
+        return
+      }
+      toast.success(res.warning ?? 'Approval email sent')
+      onSent()
+      onClose()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to send the approval email')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[var(--color-bg-card)] rounded-xl border shadow-xl p-6 space-y-4" onClick={(event) => event.stopPropagation()}>
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className="text-lg font-semibold">{request.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}</h3>
+            <p className="text-sm text-muted-foreground">
+              Sample Request {getSampleRequestDisplayId(request.number)} · {request.customerName}
+            </p>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X className="h-4 w-4" /></Button>
+        </div>
+
+        <div className="rounded-md border p-3 text-sm">
+          <div className="grid grid-cols-1 gap-1 md:grid-cols-2">
+            <div><span className="text-muted-foreground">Location: </span>{request.customerLocation || '-'}</div>
+            <div><span className="text-muted-foreground">Contact: </span>{request.contactName || '-'}</div>
+            <div><span className="text-muted-foreground">Sales person: </span>{request.requestedBy?.name ?? '-'}</div>
+            <div><span className="text-muted-foreground">Requested: </span>{format(new Date(request.requestedDate), 'dd/MM/yyyy')}</div>
+            <div><span className="text-muted-foreground">Validity: </span>{format(new Date(request.validityDate), 'dd/MM/yyyy')}</div>
+            <div><span className="text-muted-foreground">Items: </span>{request.items?.length ?? 0}</div>
+          </div>
+          {request.approvalSentAt && (
+            <div className="mt-2 rounded-md bg-amber-50 p-2 text-amber-900">
+              Last sent to {request.managerEmail ?? 'the manager'} on {format(new Date(request.approvalSentAt), 'dd/MM/yyyy HH:mm')}. Resending cancels the previous link.
+            </div>
+          )}
+          {isApprovalStaleRequest(request) && (
+            <div className="mt-2 rounded-md bg-red-50 p-2 text-red-900">
+              This request was edited after the last approval mail. Send a fresh approval mail before the manager decides.
+            </div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div>
+            <label className="text-xs font-medium">Manager email *</label>
+            <Input
+              type="email"
+              value={managerEmail}
+              onChange={(event) => setManagerEmail(event.target.value)}
+              placeholder="manager@example.com"
+              className="mt-1"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium">Team emails (comma separated) *</label>
+            <Input
+              type="text"
+              value={teamEmails}
+              onChange={(event) => setTeamEmails(event.target.value)}
+              placeholder="team1@example.com, team2@example.com"
+              className="mt-1"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium">Note</label>
+          <textarea
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            rows={3}
+            placeholder="Optional note for the manager"
+            className="w-full rounded-md border p-2"
+          />
+        </div>
+
+        <div className="rounded-md border bg-muted/30 p-3">
+          <div className="mb-2 flex items-center gap-2 text-sm font-medium">
+            <AlertCircle className="h-4 w-4" />
+            Preview
+          </div>
+          <div className="rounded-md border bg-white p-3 text-sm">
+            <p className="font-medium">Approval needed: Sample Request {getSampleRequestDisplayId(request.number)} - {request.customerName}</p>
+            <p className="mt-1 text-muted-foreground">
+              To: {managerEmail || 'manager email'} · Team: {teamEmails || 'team emails'}
+            </p>
+            {note && <p className="mt-1">Note: {note}</p>}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <span className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">Approve request</span>
+              <span className="rounded-md border px-3 py-1.5 text-xs font-medium">Reject request</span>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              The manager receives unique one-use links that expire in 7 days. The team is notified after approval.
+            </p>
+          </div>
+        </div>
+
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button onClick={submit} disabled={busy}>{busy ? 'Sending...' : request.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}</Button>
         </div>
       </div>
     </div>
@@ -449,30 +1029,59 @@ function ActionDialog({ requestId, type, onClose, onDone, permissions }: any) {
         case 'reached': res = await markSampleReachedAction(requestId); break
         case 'reject': res = await rejectSampleAction(requestId, reason); break
         case 'cancel': res = await cancelSampleAction(requestId, reason); break
-        case 'approveProduct': res = await approveSampleRequestAction(requestId, 'product', reason); break
-        case 'approveBranch': res = await approveSampleRequestAction(requestId, 'branch', reason); break
         default: res = { success: false, error: 'Unknown action' }
       }
-      if (!res.success) { setError(res.error ?? 'Action failed'); toast.error(res.error ?? 'Action failed'); return }
-      toast.success('Done'); onDone(); onClose()
-    } catch (e) { setError(e instanceof Error ? e.message : 'Action failed') }
-    finally { setBusy(false) }
+      if (!res.success) {
+        setError(res.error ?? 'Action failed')
+        toast.error(res.error ?? 'Action failed')
+        return
+      }
+      toast.success('Done')
+      onDone()
+      onClose()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Action failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const titles: Record<string, string> = {
+    takeup: 'Take up',
+    dispatch: 'Dispatch',
+    reached: 'Mark reached',
+    reject: 'Reject',
+    cancel: 'Cancel',
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
-      <div className="w-full max-w-md bg-[var(--color-bg-card)] rounded-xl border shadow-xl p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-        <h3 className="font-semibold">{type === 'takeup' ? 'Take up' : type === 'dispatch' ? 'Dispatch' : type === 'reached' ? 'Mark reached' : type === 'reject' ? 'Reject' : type === 'cancel' ? 'Cancel' : type === 'approveProduct' ? 'Approve (product)' : 'Approve (branch)'}</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="w-full max-w-md bg-[var(--color-bg-card)] rounded-xl border shadow-xl p-6 space-y-4" onClick={(event) => event.stopPropagation()}>
+        <h3 className="font-semibold">{titles[type] ?? 'Action'}</h3>
         {type === 'dispatch' && (
           <>
-            <div><label className="text-xs">Docket number</label><Input value={docket} onChange={(e) => setDocket(e.target.value)} /></div>
-            <div><label className="text-xs">Courier name</label><Input value={courier} onChange={(e) => setCourier(e.target.value)} /></div>
-            <div><label className="text-xs">Transport mode</label><Select value={mode} onValueChange={setMode}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="ROAD">Road</SelectItem><SelectItem value="AIR">Air</SelectItem><SelectItem value="RAIL">Rail</SelectItem><SelectItem value="SELF">Self delivery</SelectItem></SelectContent></Select></div>
-            <div><label className="text-xs">Dispatched date</label><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+            <div><label className="text-xs">Docket number</label><Input value={docket} onChange={(event) => setDocket(event.target.value)} /></div>
+            <div><label className="text-xs">Courier name</label><Input value={courier} onChange={(event) => setCourier(event.target.value)} /></div>
+            <div>
+              <label className="text-xs">Transport mode</label>
+              <Select value={mode} onValueChange={setMode}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ROAD">Road</SelectItem>
+                  <SelectItem value="AIR">Air</SelectItem>
+                  <SelectItem value="RAIL">Rail</SelectItem>
+                  <SelectItem value="SELF">Self delivery</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div><label className="text-xs">Dispatched date</label><Input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></div>
           </>
         )}
-        {(type === 'reject' || type === 'cancel' || type === 'approveProduct' || type === 'approveBranch') && (
-          <div><label className="text-xs">{type.startsWith('approve') ? 'Comment (optional)' : 'Reason *'}</label><textarea value={reason} onChange={(e) => setReason(e.target.value)} className="w-full border rounded p-2" rows={3} /></div>
+        {(type === 'reject' || type === 'cancel') && (
+          <div>
+            <label className="text-xs">Reason *</label>
+            <textarea value={reason} onChange={(event) => setReason(event.target.value)} className="w-full rounded-md border p-2" rows={3} />
+          </div>
         )}
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">

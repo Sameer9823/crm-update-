@@ -71,8 +71,6 @@ export const PERMISSIONS = {
   'samples.cancel': { name: 'samples.cancel', description: 'Cancel sample requests', category: 'Samples' },
   'samples.manage': { name: 'samples.manage', description: 'Manage sample requests (take up, dispatch, reach, reject)', category: 'Samples' },
   'samples.view_all': { name: 'samples.view_all', description: 'View all sample requests across the organization', category: 'Samples' },
-  'samples.approve_product': { name: 'samples.approve_product', description: 'Approve product step of sample requests', category: 'Samples' },
-  'samples.approve_branch': { name: 'samples.approve_branch', description: 'Approve branch step of sample requests', category: 'Samples' },
   'quotes.view': { name: 'quotes.view', description: 'View quotations', category: 'Quotes' },
   'quotes.create': { name: 'quotes.create', description: 'Create quotations', category: 'Quotes' },
   'quotes.update': { name: 'quotes.update', description: 'Update quotations', category: 'Quotes' },
@@ -123,7 +121,7 @@ export const ROLE_PERMISSIONS: Record<RoleName, PermissionKey[]> = {
     'ai.use', 'ai.analytics.view',
     'settings.view', 'settings.manage',
     'audit_logs.view',
-    'samples.view', 'samples.create', 'samples.update', 'samples.cancel', 'samples.manage', 'samples.view_all', 'samples.approve_product', 'samples.approve_branch',
+    'samples.view', 'samples.create', 'samples.update', 'samples.cancel', 'samples.manage', 'samples.view_all',
     'quotes.view', 'quotes.create', 'quotes.update', 'quotes.approve', 'quotes.view_all', 'quotes.export',
     'orders.view', 'orders.create', 'orders.update', 'orders.cancel', 'orders.view_all', 'orders.export',
   ],
@@ -223,10 +221,10 @@ export const ROLE_PERMISSIONS: Record<RoleName, PermissionKey[]> = {
   ],
   PRODUCT_HEAD: [
     'dashboard.view',
-    'samples.view', 'samples.view_all', 'samples.approve_product',
+    'samples.view', 'samples.view_all',
   ],
   BRANCH_HEAD: [
     'dashboard.view',
-    'samples.view', 'samples.view_all', 'samples.approve_branch',
+    'samples.view', 'samples.view_all',
   ],
 }

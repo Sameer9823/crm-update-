@@ -69801,6 +69801,14 @@ export namespace Prisma {
     dispatchedById: string | null
     reachedAt: Date | null
     teamNotifiedAt: Date | null
+    managerEmail: string | null
+    approvalTokenHash: string | null
+    approvalTokenExpiresAt: Date | null
+    approvalSentAt: Date | null
+    approvalContentUpdatedAt: Date | null
+    approvalDecisionAt: Date | null
+    approvedAt: Date | null
+    approvedByName: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -69846,6 +69854,14 @@ export namespace Prisma {
     dispatchedById: string | null
     reachedAt: Date | null
     teamNotifiedAt: Date | null
+    managerEmail: string | null
+    approvalTokenHash: string | null
+    approvalTokenExpiresAt: Date | null
+    approvalSentAt: Date | null
+    approvalContentUpdatedAt: Date | null
+    approvalDecisionAt: Date | null
+    approvedAt: Date | null
+    approvedByName: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -69891,6 +69907,15 @@ export namespace Prisma {
     dispatchedById: number
     reachedAt: number
     teamNotifiedAt: number
+    managerEmail: number
+    teamEmails: number
+    approvalTokenHash: number
+    approvalTokenExpiresAt: number
+    approvalSentAt: number
+    approvalContentUpdatedAt: number
+    approvalDecisionAt: number
+    approvedAt: number
+    approvedByName: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -69950,6 +69975,14 @@ export namespace Prisma {
     dispatchedById?: true
     reachedAt?: true
     teamNotifiedAt?: true
+    managerEmail?: true
+    approvalTokenHash?: true
+    approvalTokenExpiresAt?: true
+    approvalSentAt?: true
+    approvalContentUpdatedAt?: true
+    approvalDecisionAt?: true
+    approvedAt?: true
+    approvedByName?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -69995,6 +70028,14 @@ export namespace Prisma {
     dispatchedById?: true
     reachedAt?: true
     teamNotifiedAt?: true
+    managerEmail?: true
+    approvalTokenHash?: true
+    approvalTokenExpiresAt?: true
+    approvalSentAt?: true
+    approvalContentUpdatedAt?: true
+    approvalDecisionAt?: true
+    approvedAt?: true
+    approvedByName?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -70040,6 +70081,15 @@ export namespace Prisma {
     dispatchedById?: true
     reachedAt?: true
     teamNotifiedAt?: true
+    managerEmail?: true
+    teamEmails?: true
+    approvalTokenHash?: true
+    approvalTokenExpiresAt?: true
+    approvalSentAt?: true
+    approvalContentUpdatedAt?: true
+    approvalDecisionAt?: true
+    approvedAt?: true
+    approvedByName?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -70172,6 +70222,15 @@ export namespace Prisma {
     dispatchedById: string | null
     reachedAt: Date | null
     teamNotifiedAt: Date | null
+    managerEmail: string | null
+    teamEmails: string[]
+    approvalTokenHash: string | null
+    approvalTokenExpiresAt: Date | null
+    approvalSentAt: Date | null
+    approvalContentUpdatedAt: Date | null
+    approvalDecisionAt: Date | null
+    approvedAt: Date | null
+    approvedByName: string | null
     createdAt: Date
     updatedAt: Date
     _count: SampleRequestCountAggregateOutputType | null
@@ -70236,6 +70295,15 @@ export namespace Prisma {
     dispatchedById?: boolean
     reachedAt?: boolean
     teamNotifiedAt?: boolean
+    managerEmail?: boolean
+    teamEmails?: boolean
+    approvalTokenHash?: boolean
+    approvalTokenExpiresAt?: boolean
+    approvalSentAt?: boolean
+    approvalContentUpdatedAt?: boolean
+    approvalDecisionAt?: boolean
+    approvedAt?: boolean
+    approvedByName?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     items?: boolean | SampleRequest$itemsArgs<ExtArgs>
@@ -70290,6 +70358,15 @@ export namespace Prisma {
     dispatchedById?: boolean
     reachedAt?: boolean
     teamNotifiedAt?: boolean
+    managerEmail?: boolean
+    teamEmails?: boolean
+    approvalTokenHash?: boolean
+    approvalTokenExpiresAt?: boolean
+    approvalSentAt?: boolean
+    approvalContentUpdatedAt?: boolean
+    approvalDecisionAt?: boolean
+    approvedAt?: boolean
+    approvedByName?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | SampleRequest$companyArgs<ExtArgs>
@@ -70341,6 +70418,15 @@ export namespace Prisma {
     dispatchedById?: boolean
     reachedAt?: boolean
     teamNotifiedAt?: boolean
+    managerEmail?: boolean
+    teamEmails?: boolean
+    approvalTokenHash?: boolean
+    approvalTokenExpiresAt?: boolean
+    approvalSentAt?: boolean
+    approvalContentUpdatedAt?: boolean
+    approvalDecisionAt?: boolean
+    approvedAt?: boolean
+    approvedByName?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     company?: boolean | SampleRequest$companyArgs<ExtArgs>
@@ -70392,11 +70478,20 @@ export namespace Prisma {
     dispatchedById?: boolean
     reachedAt?: boolean
     teamNotifiedAt?: boolean
+    managerEmail?: boolean
+    teamEmails?: boolean
+    approvalTokenHash?: boolean
+    approvalTokenExpiresAt?: boolean
+    approvalSentAt?: boolean
+    approvalContentUpdatedAt?: boolean
+    approvalDecisionAt?: boolean
+    approvedAt?: boolean
+    approvedByName?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type SampleRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organizationId" | "dealId" | "companyId" | "contactId" | "requestedById" | "customerName" | "customerLocation" | "contactName" | "requestedDate" | "validityDate" | "expectedDeliveryDate" | "instructions" | "deliveryAddress" | "selfDelivery" | "projectQuantity" | "projectPrice" | "status" | "rejectedReason" | "rejectedById" | "rejectedByName" | "rejectedByRole" | "rejectedAt" | "productApprovedById" | "productApprovedByName" | "productApprovedAt" | "productApprovalComment" | "branchApprovedById" | "branchApprovedByName" | "branchApprovedAt" | "branchApprovalComment" | "cancelledReason" | "docketNo" | "courierName" | "transportMode" | "dispatchedAt" | "dispatchedById" | "reachedAt" | "teamNotifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sampleRequest"]>
+  export type SampleRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organizationId" | "dealId" | "companyId" | "contactId" | "requestedById" | "customerName" | "customerLocation" | "contactName" | "requestedDate" | "validityDate" | "expectedDeliveryDate" | "instructions" | "deliveryAddress" | "selfDelivery" | "projectQuantity" | "projectPrice" | "status" | "rejectedReason" | "rejectedById" | "rejectedByName" | "rejectedByRole" | "rejectedAt" | "productApprovedById" | "productApprovedByName" | "productApprovedAt" | "productApprovalComment" | "branchApprovedById" | "branchApprovedByName" | "branchApprovedAt" | "branchApprovalComment" | "cancelledReason" | "docketNo" | "courierName" | "transportMode" | "dispatchedAt" | "dispatchedById" | "reachedAt" | "teamNotifiedAt" | "managerEmail" | "teamEmails" | "approvalTokenHash" | "approvalTokenExpiresAt" | "approvalSentAt" | "approvalContentUpdatedAt" | "approvalDecisionAt" | "approvedAt" | "approvedByName" | "createdAt" | "updatedAt", ExtArgs["result"]["sampleRequest"]>
   export type SampleRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     items?: boolean | SampleRequest$itemsArgs<ExtArgs>
     company?: boolean | SampleRequest$companyArgs<ExtArgs>
@@ -70478,6 +70573,15 @@ export namespace Prisma {
       dispatchedById: string | null
       reachedAt: Date | null
       teamNotifiedAt: Date | null
+      managerEmail: string | null
+      teamEmails: string[]
+      approvalTokenHash: string | null
+      approvalTokenExpiresAt: Date | null
+      approvalSentAt: Date | null
+      approvalContentUpdatedAt: Date | null
+      approvalDecisionAt: Date | null
+      approvedAt: Date | null
+      approvedByName: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["sampleRequest"]>
@@ -70951,6 +71055,15 @@ export namespace Prisma {
     readonly dispatchedById: FieldRef<"SampleRequest", 'String'>
     readonly reachedAt: FieldRef<"SampleRequest", 'DateTime'>
     readonly teamNotifiedAt: FieldRef<"SampleRequest", 'DateTime'>
+    readonly managerEmail: FieldRef<"SampleRequest", 'String'>
+    readonly teamEmails: FieldRef<"SampleRequest", 'String[]'>
+    readonly approvalTokenHash: FieldRef<"SampleRequest", 'String'>
+    readonly approvalTokenExpiresAt: FieldRef<"SampleRequest", 'DateTime'>
+    readonly approvalSentAt: FieldRef<"SampleRequest", 'DateTime'>
+    readonly approvalContentUpdatedAt: FieldRef<"SampleRequest", 'DateTime'>
+    readonly approvalDecisionAt: FieldRef<"SampleRequest", 'DateTime'>
+    readonly approvedAt: FieldRef<"SampleRequest", 'DateTime'>
+    readonly approvedByName: FieldRef<"SampleRequest", 'String'>
     readonly createdAt: FieldRef<"SampleRequest", 'DateTime'>
     readonly updatedAt: FieldRef<"SampleRequest", 'DateTime'>
   }
@@ -74869,6 +74982,15 @@ export namespace Prisma {
     dispatchedById: 'dispatchedById',
     reachedAt: 'reachedAt',
     teamNotifiedAt: 'teamNotifiedAt',
+    managerEmail: 'managerEmail',
+    teamEmails: 'teamEmails',
+    approvalTokenHash: 'approvalTokenHash',
+    approvalTokenExpiresAt: 'approvalTokenExpiresAt',
+    approvalSentAt: 'approvalSentAt',
+    approvalContentUpdatedAt: 'approvalContentUpdatedAt',
+    approvalDecisionAt: 'approvalDecisionAt',
+    approvedAt: 'approvedAt',
+    approvedByName: 'approvedByName',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -80878,6 +81000,15 @@ export namespace Prisma {
     dispatchedById?: StringNullableFilter<"SampleRequest"> | string | null
     reachedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
     teamNotifiedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    managerEmail?: StringNullableFilter<"SampleRequest"> | string | null
+    teamEmails?: StringNullableListFilter<"SampleRequest">
+    approvalTokenHash?: StringNullableFilter<"SampleRequest"> | string | null
+    approvalTokenExpiresAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvalSentAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvalContentUpdatedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvalDecisionAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvedByName?: StringNullableFilter<"SampleRequest"> | string | null
     createdAt?: DateTimeFilter<"SampleRequest"> | Date | string
     updatedAt?: DateTimeFilter<"SampleRequest"> | Date | string
     items?: SampleItemListRelationFilter
@@ -80931,6 +81062,15 @@ export namespace Prisma {
     dispatchedById?: SortOrderInput | SortOrder
     reachedAt?: SortOrderInput | SortOrder
     teamNotifiedAt?: SortOrderInput | SortOrder
+    managerEmail?: SortOrderInput | SortOrder
+    teamEmails?: SortOrder
+    approvalTokenHash?: SortOrderInput | SortOrder
+    approvalTokenExpiresAt?: SortOrderInput | SortOrder
+    approvalSentAt?: SortOrderInput | SortOrder
+    approvalContentUpdatedAt?: SortOrderInput | SortOrder
+    approvalDecisionAt?: SortOrderInput | SortOrder
+    approvedAt?: SortOrderInput | SortOrder
+    approvedByName?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     items?: SampleItemOrderByRelationAggregateInput
@@ -80946,6 +81086,7 @@ export namespace Prisma {
   export type SampleRequestWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     number?: number
+    approvalTokenHash?: string
     AND?: SampleRequestWhereInput | SampleRequestWhereInput[]
     OR?: SampleRequestWhereInput[]
     NOT?: SampleRequestWhereInput | SampleRequestWhereInput[]
@@ -80987,6 +81128,14 @@ export namespace Prisma {
     dispatchedById?: StringNullableFilter<"SampleRequest"> | string | null
     reachedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
     teamNotifiedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    managerEmail?: StringNullableFilter<"SampleRequest"> | string | null
+    teamEmails?: StringNullableListFilter<"SampleRequest">
+    approvalTokenExpiresAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvalSentAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvalContentUpdatedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvalDecisionAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvedByName?: StringNullableFilter<"SampleRequest"> | string | null
     createdAt?: DateTimeFilter<"SampleRequest"> | Date | string
     updatedAt?: DateTimeFilter<"SampleRequest"> | Date | string
     items?: SampleItemListRelationFilter
@@ -80997,7 +81146,7 @@ export namespace Prisma {
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     requestedBy?: XOR<UserScalarRelationFilter, UserWhereInput>
     events?: SampleRequestEventListRelationFilter
-  }, "id" | "number">
+  }, "id" | "number" | "approvalTokenHash">
 
   export type SampleRequestOrderByWithAggregationInput = {
     id?: SortOrder
@@ -81040,6 +81189,15 @@ export namespace Prisma {
     dispatchedById?: SortOrderInput | SortOrder
     reachedAt?: SortOrderInput | SortOrder
     teamNotifiedAt?: SortOrderInput | SortOrder
+    managerEmail?: SortOrderInput | SortOrder
+    teamEmails?: SortOrder
+    approvalTokenHash?: SortOrderInput | SortOrder
+    approvalTokenExpiresAt?: SortOrderInput | SortOrder
+    approvalSentAt?: SortOrderInput | SortOrder
+    approvalContentUpdatedAt?: SortOrderInput | SortOrder
+    approvalDecisionAt?: SortOrderInput | SortOrder
+    approvedAt?: SortOrderInput | SortOrder
+    approvedByName?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: SampleRequestCountOrderByAggregateInput
@@ -81093,6 +81251,15 @@ export namespace Prisma {
     dispatchedById?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
     reachedAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
     teamNotifiedAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    managerEmail?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    teamEmails?: StringNullableListFilter<"SampleRequest">
+    approvalTokenHash?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    approvalTokenExpiresAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    approvalSentAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    approvalContentUpdatedAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    approvalDecisionAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    approvedAt?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    approvedByName?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"SampleRequest"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"SampleRequest"> | Date | string
   }
@@ -87538,6 +87705,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemCreateNestedManyWithoutSampleRequestInput
@@ -87591,6 +87767,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemUncheckedCreateNestedManyWithoutSampleRequestInput
@@ -87631,6 +87816,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUpdateManyWithoutSampleRequestNestedInput
@@ -87684,6 +87878,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUncheckedUpdateManyWithoutSampleRequestNestedInput
@@ -87731,6 +87934,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -87769,6 +87981,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -87814,6 +88035,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -92090,6 +92320,15 @@ export namespace Prisma {
     dispatchedById?: SortOrder
     reachedAt?: SortOrder
     teamNotifiedAt?: SortOrder
+    managerEmail?: SortOrder
+    teamEmails?: SortOrder
+    approvalTokenHash?: SortOrder
+    approvalTokenExpiresAt?: SortOrder
+    approvalSentAt?: SortOrder
+    approvalContentUpdatedAt?: SortOrder
+    approvalDecisionAt?: SortOrder
+    approvedAt?: SortOrder
+    approvedByName?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -92141,6 +92380,14 @@ export namespace Prisma {
     dispatchedById?: SortOrder
     reachedAt?: SortOrder
     teamNotifiedAt?: SortOrder
+    managerEmail?: SortOrder
+    approvalTokenHash?: SortOrder
+    approvalTokenExpiresAt?: SortOrder
+    approvalSentAt?: SortOrder
+    approvalContentUpdatedAt?: SortOrder
+    approvalDecisionAt?: SortOrder
+    approvedAt?: SortOrder
+    approvedByName?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -92186,6 +92433,14 @@ export namespace Prisma {
     dispatchedById?: SortOrder
     reachedAt?: SortOrder
     teamNotifiedAt?: SortOrder
+    managerEmail?: SortOrder
+    approvalTokenHash?: SortOrder
+    approvalTokenExpiresAt?: SortOrder
+    approvalSentAt?: SortOrder
+    approvalContentUpdatedAt?: SortOrder
+    approvalDecisionAt?: SortOrder
+    approvedAt?: SortOrder
+    approvedByName?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -99486,6 +99741,10 @@ export namespace Prisma {
     update?: XOR<XOR<QuotationUpdateToOneWithWhereWithoutItemsInput, QuotationUpdateWithoutItemsInput>, QuotationUncheckedUpdateWithoutItemsInput>
   }
 
+  export type SampleRequestCreateteamEmailsInput = {
+    set: string[]
+  }
+
   export type SampleItemCreateNestedManyWithoutSampleRequestInput = {
     create?: XOR<SampleItemCreateWithoutSampleRequestInput, SampleItemUncheckedCreateWithoutSampleRequestInput> | SampleItemCreateWithoutSampleRequestInput[] | SampleItemUncheckedCreateWithoutSampleRequestInput[]
     connectOrCreate?: SampleItemCreateOrConnectWithoutSampleRequestInput | SampleItemCreateOrConnectWithoutSampleRequestInput[]
@@ -99552,6 +99811,11 @@ export namespace Prisma {
 
   export type EnumSampleStatusFieldUpdateOperationsInput = {
     set?: $Enums.SampleStatus
+  }
+
+  export type SampleRequestUpdateteamEmailsInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type SampleItemUpdateManyWithoutSampleRequestNestedInput = {
@@ -101862,6 +102126,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemCreateNestedManyWithoutSampleRequestInput
@@ -101913,6 +102186,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemUncheckedCreateNestedManyWithoutSampleRequestInput
@@ -103396,6 +103678,15 @@ export namespace Prisma {
     dispatchedById?: StringNullableFilter<"SampleRequest"> | string | null
     reachedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
     teamNotifiedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    managerEmail?: StringNullableFilter<"SampleRequest"> | string | null
+    teamEmails?: StringNullableListFilter<"SampleRequest">
+    approvalTokenHash?: StringNullableFilter<"SampleRequest"> | string | null
+    approvalTokenExpiresAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvalSentAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvalContentUpdatedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvalDecisionAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvedAt?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    approvedByName?: StringNullableFilter<"SampleRequest"> | string | null
     createdAt?: DateTimeFilter<"SampleRequest"> | Date | string
     updatedAt?: DateTimeFilter<"SampleRequest"> | Date | string
   }
@@ -105298,6 +105589,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemCreateNestedManyWithoutSampleRequestInput
@@ -105349,6 +105649,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemUncheckedCreateNestedManyWithoutSampleRequestInput
@@ -105400,6 +105709,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemCreateNestedManyWithoutSampleRequestInput
@@ -105451,6 +105769,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemUncheckedCreateNestedManyWithoutSampleRequestInput
@@ -113463,6 +113790,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemCreateNestedManyWithoutSampleRequestInput
@@ -113514,6 +113850,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemUncheckedCreateNestedManyWithoutSampleRequestInput
@@ -114770,6 +115115,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemCreateNestedManyWithoutSampleRequestInput
@@ -114821,6 +115175,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemUncheckedCreateNestedManyWithoutSampleRequestInput
@@ -116230,6 +116593,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemCreateNestedManyWithoutSampleRequestInput
@@ -116281,6 +116653,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemUncheckedCreateNestedManyWithoutSampleRequestInput
@@ -136367,6 +136748,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     company?: CompanyCreateNestedOneWithoutSampleRequestsInput
@@ -136419,6 +136809,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     events?: SampleRequestEventUncheckedCreateNestedManyWithoutSampleRequestInput
@@ -136533,6 +136932,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     company?: CompanyUpdateOneWithoutSampleRequestsNestedInput
@@ -136585,6 +136993,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     events?: SampleRequestEventUncheckedUpdateManyWithoutSampleRequestNestedInput
@@ -136853,6 +137270,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemCreateNestedManyWithoutSampleRequestInput
@@ -136905,6 +137331,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     items?: SampleItemUncheckedCreateNestedManyWithoutSampleRequestInput
@@ -137200,6 +137635,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUpdateManyWithoutSampleRequestNestedInput
@@ -137252,6 +137696,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUncheckedUpdateManyWithoutSampleRequestNestedInput
@@ -137832,6 +138285,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -139653,6 +140115,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUpdateManyWithoutSampleRequestNestedInput
@@ -139704,6 +140175,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUncheckedUpdateManyWithoutSampleRequestNestedInput
@@ -139750,6 +140230,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -140778,6 +141267,15 @@ export namespace Prisma {
     dispatchedAt?: Date | string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -140822,6 +141320,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -142926,6 +143433,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUpdateManyWithoutSampleRequestNestedInput
@@ -142977,6 +143493,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUncheckedUpdateManyWithoutSampleRequestNestedInput
@@ -143023,6 +143548,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -143061,6 +143595,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUpdateManyWithoutSampleRequestNestedInput
@@ -143112,6 +143655,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUncheckedUpdateManyWithoutSampleRequestNestedInput
@@ -143158,6 +143710,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -144707,6 +145268,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -145617,6 +146187,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUpdateManyWithoutSampleRequestNestedInput
@@ -145668,6 +146247,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUncheckedUpdateManyWithoutSampleRequestNestedInput
@@ -145714,6 +146302,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -145965,6 +146562,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -146657,6 +147263,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUpdateManyWithoutSampleRequestNestedInput
@@ -146708,6 +147323,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUncheckedUpdateManyWithoutSampleRequestNestedInput
@@ -146754,6 +147378,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -146988,6 +147621,15 @@ export namespace Prisma {
     dispatchedById?: string | null
     reachedAt?: Date | string | null
     teamNotifiedAt?: Date | string | null
+    managerEmail?: string | null
+    teamEmails?: SampleRequestCreateteamEmailsInput | string[]
+    approvalTokenHash?: string | null
+    approvalTokenExpiresAt?: Date | string | null
+    approvalSentAt?: Date | string | null
+    approvalContentUpdatedAt?: Date | string | null
+    approvalDecisionAt?: Date | string | null
+    approvedAt?: Date | string | null
+    approvedByName?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -147605,6 +148247,15 @@ export namespace Prisma {
     dispatchedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUpdateManyWithoutSampleRequestNestedInput
@@ -147656,6 +148307,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     items?: SampleItemUncheckedUpdateManyWithoutSampleRequestNestedInput
@@ -147702,6 +148362,15 @@ export namespace Prisma {
     dispatchedById?: NullableStringFieldUpdateOperationsInput | string | null
     reachedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     teamNotifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    managerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    teamEmails?: SampleRequestUpdateteamEmailsInput | string[]
+    approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
+    approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalContentUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvalDecisionAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    approvedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

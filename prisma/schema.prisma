@@ -1406,6 +1406,15 @@ rejectedReason       String?
   dispatchedById       String?
   reachedAt            DateTime?
   teamNotifiedAt       DateTime?
+  managerEmail         String?
+  teamEmails           String[]              @default([])
+  approvalTokenHash    String?               @unique
+  approvalTokenExpiresAt DateTime?
+  approvalSentAt       DateTime?
+  approvalContentUpdatedAt DateTime?
+  approvalDecisionAt   DateTime?
+  approvedAt           DateTime?
+  approvedByName       String?
   createdAt            DateTime             @default(now())
   updatedAt            DateTime             @updatedAt
   items                SampleItem[]

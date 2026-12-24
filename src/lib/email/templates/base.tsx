@@ -13,6 +13,10 @@ export interface BaseTemplateProps {
     text: string
     url: string
   }
+  secondaryCta?: {
+    text: string
+    url: string
+  }
   footer?: string
 }
 
@@ -21,14 +25,20 @@ export function BaseTemplate({
   preheader,
   children,
   cta,
+  secondaryCta,
   footer,
 }: BaseTemplateProps): string {
-  const ctaHtml = cta
+  const buttons = [cta, secondaryCta].filter(Boolean) as Array<{ text: string; url: string }>
+  const ctaHtml = buttons.length
     ? `
       <p style="margin: 32px 0;">
-        <a href="${cta.url}" style="background: #7c3aed; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-block;">
-          ${cta.text}
-        </a>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          ${buttons.map((button) => `
+            <a href="${button.url}" style="background: #7c3aed; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-block;">
+              ${button.text}
+            </a>
+          `).join('')}
+        </div>
       </p>
     `
     : ''

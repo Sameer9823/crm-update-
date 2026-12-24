@@ -1366,56 +1366,65 @@ model QuotationItem {
 }
 
 model SampleRequest {
-  id                     String               @id @default(cuid())
-  number                 Int                  @unique @default(autoincrement())
-  organizationId         String
-  dealId                 String
-  companyId              String?
-  contactId              String?
-  requestedById          String
-  customerName           String
-  customerLocation       String?
-  contactName            String?
-  requestedDate          DateTime             @db.Date
-  validityDate           DateTime             @db.Date
-  expectedDeliveryDate   DateTime?            @db.Date
-  instructions           String?
-  deliveryAddress        String?
-  selfDelivery           Boolean              @default(false)
-  projectQuantity        Decimal?             @db.Decimal(15, 3)
-  projectPrice           Decimal?             @db.Decimal(15, 2)
-  status                 SampleStatus         @default(REQUESTED)
-  rejectedReason         String?
-  rejectedById           String?
-  rejectedByName         String?
-  rejectedByRole         String?
-  rejectedAt             DateTime?
-  productApprovedById    String?
-  productApprovedByName  String?
-  productApprovedAt      DateTime?
-  productApprovalComment String?
-  branchApprovedById     String?
-  branchApprovedByName   String?
-  branchApprovedAt       DateTime?
-  branchApprovalComment  String?
-  cancelledReason        String?
-  docketNo               String?
-  courierName            String?
-  transportMode          String?
-  dispatchedAt           DateTime?
-  dispatchedById         String?
-  reachedAt              DateTime?
-  teamNotifiedAt         DateTime?
-  createdAt              DateTime             @default(now())
-  updatedAt              DateTime             @updatedAt
-  items                  SampleItem[]
-  company                Company?             @relation("SampleRequestCompany", fields: [companyId], references: [id])
-  contact                Contact?             @relation("SampleRequestContact", fields: [contactId], references: [id])
-  deal                   Deal                 @relation("SampleRequestDeal", fields: [dealId], references: [id], onDelete: Cascade)
-  dispatchedBy           User?                @relation("SampleRequestDispatchedBy", fields: [dispatchedById], references: [id])
-  organization           Organization         @relation("SampleRequestOrganization", fields: [organizationId], references: [id], onDelete: Cascade)
-  requestedBy            User                 @relation("SampleRequestRequestedBy", fields: [requestedById], references: [id], onDelete: Cascade)
-  events                 SampleRequestEvent[]
+  id                       String               @id @default(cuid())
+  number                   Int                  @unique @default(autoincrement())
+  organizationId           String
+  dealId                   String
+  companyId                String?
+  contactId                String?
+  requestedById            String
+  customerName             String
+  customerLocation         String?
+  contactName              String?
+  requestedDate            DateTime             @db.Date
+  validityDate             DateTime             @db.Date
+  expectedDeliveryDate     DateTime?            @db.Date
+  instructions             String?
+  deliveryAddress          String?
+  selfDelivery             Boolean              @default(false)
+  projectQuantity          Decimal?             @db.Decimal(15, 3)
+  projectPrice             Decimal?             @db.Decimal(15, 2)
+  status                   SampleStatus         @default(REQUESTED)
+  rejectedReason           String?
+  rejectedById             String?
+  rejectedByName           String?
+  rejectedByRole           String?
+  rejectedAt               DateTime?
+  productApprovedById      String?
+  productApprovedByName    String?
+  productApprovedAt        DateTime?
+  productApprovalComment   String?
+  branchApprovedById       String?
+  branchApprovedByName     String?
+  branchApprovedAt         DateTime?
+  branchApprovalComment    String?
+  cancelledReason          String?
+  docketNo                 String?
+  courierName              String?
+  transportMode            String?
+  dispatchedAt             DateTime?
+  dispatchedById           String?
+  reachedAt                DateTime?
+  teamNotifiedAt           DateTime?
+  managerEmail             String?
+  teamEmails               String[]             @default([])
+  approvalTokenHash        String?              @unique
+  approvalTokenExpiresAt   DateTime?
+  approvalSentAt           DateTime?
+  approvalContentUpdatedAt DateTime?
+  approvalDecisionAt       DateTime?
+  approvedAt               DateTime?
+  approvedByName           String?
+  createdAt                DateTime             @default(now())
+  updatedAt                DateTime             @updatedAt
+  items                    SampleItem[]
+  company                  Company?             @relation("SampleRequestCompany", fields: [companyId], references: [id])
+  contact                  Contact?             @relation("SampleRequestContact", fields: [contactId], references: [id])
+  deal                     Deal                 @relation("SampleRequestDeal", fields: [dealId], references: [id], onDelete: Cascade)
+  dispatchedBy             User?                @relation("SampleRequestDispatchedBy", fields: [dispatchedById], references: [id])
+  organization             Organization         @relation("SampleRequestOrganization", fields: [organizationId], references: [id], onDelete: Cascade)
+  requestedBy              User                 @relation("SampleRequestRequestedBy", fields: [requestedById], references: [id], onDelete: Cascade)
+  events                   SampleRequestEvent[]
 
   @@index([organizationId])
   @@index([dealId])

@@ -6,6 +6,7 @@ import type { SampleStatus, SampleRequest, SampleItem, SampleRequestEvent, RoleT
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { getRecordScope } from '@/lib/record-scope'
 import { sendEmail } from '@/lib/email'
+import { SampleRequestDispatchedTemplate } from '@/lib/email/templates'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
 import { canTransition } from '@/lib/sample-request'
 import { isSampleApprovalRequired } from '@/lib/sample-request'
@@ -89,6 +90,7 @@ export interface SampleRequestPageResult {
 
 export interface SampleStatusCounts {
   REQUESTED: number
+  PENDING_APPROVAL: number
   TEAM_IN_PROCESS: number
   DISPATCHED: number
   REACHED: number
@@ -97,7 +99,7 @@ export interface SampleStatusCounts {
   total: number
 }
 
-async function getSampleTeamEmails(organizationId: string): Promise<string[]> {
+export async function getSampleTeamEmails(organizationId: string): Promise<string[]> {
   const users = await prisma.user.findMany({
     where: {
       organizationId,
@@ -125,6 +127,9 @@ async function sendSampleRequestNotification(
     return
   }
 
+  const actorUser = await prisma.user.findUnique({ where: { id: actor.id }, select: { email: true } })
+  const replyTo = actorUser?.email ? `${actor.name ?? 'Sample team'} <${actorUser.email}>` : undefined
+
   const html = `
     <h2>New Sample Request: ${getSampleRequestDisplayId(request.number)}</h2>
     <p><strong>Customer:</strong> ${escapeHtml(request.customerName)}</p>
@@ -142,7 +147,7 @@ async function sendSampleRequestNotification(
       to,
       subject: `New Sample Request: ${getSampleRequestDisplayId(request.number)}`,
       html,
-      replyTo: actor.name ? `${actor.name} <${actor.id}>` : undefined,
+      replyTo,
     })
   }
 }
@@ -215,13 +220,15 @@ export async function createSampleRequest(
     }
   }
 
+  const initialStatus: SampleStatus = isSampleApprovalRequired() ? 'PENDING_APPROVAL' : 'REQUESTED'
+
   const result = await prisma.$transaction(async (tx) => {
     const request = await tx.sampleRequest.create({
       data: {
         ...data,
         organizationId: actor.organizationId,
         requestedById: actor.id,
-        status: isSampleApprovalRequired() ? 'PENDING_APPROVAL' : undefined,
+        status: initialStatus,
         items: {
           create: items.map((item) => ({
             productId: item.productId,
@@ -243,10 +250,10 @@ export async function createSampleRequest(
         sampleRequestId: request.id,
         organizationId: actor.organizationId,
         fromStatus: null,
-        toStatus: 'REQUESTED',
+        toStatus: initialStatus,
         actorId: actor.id,
         actorName: actor.name ?? 'Unknown',
-        note: 'Sample request created',
+        note: isSampleApprovalRequired() ? 'Sample request created; pending manager approval' : 'Sample request created',
       },
     })
 
@@ -266,7 +273,7 @@ export async function createSampleRequest(
   // Send email notification (non-blocking)
   const dealUrl = `/deals/${data.dealId}`
   if (isSampleApprovalRequired()) {
-    console.log('[SAMPLE_REQUEST] Approval required; skipping sample team notification')
+    console.log('[SAMPLE_REQUEST] Approval required; no mail sent automatically')
   } else {
     try {
       await sendSampleRequestNotification(actor.organizationId, { ...result, items: result.items, events: [] }, actor, dealUrl)
@@ -314,9 +321,9 @@ export async function updateSampleRequest(
   if (existing.organizationId !== actor.organizationId) throw new Error('Sample request not found or not accessible')
   if (getRecordScope(actor as any) === 'OWN' && existing.requestedById !== actor.id) throw new Error('Sample request not found or not accessible')
 
-  // Only allow editing in REQUESTED status
-  if (existing.status !== 'REQUESTED') {
-    throw new Error('Sample request can only be edited in REQUESTED status')
+  // Only allow editing before the sample team takes over the request
+  if (existing.status !== 'REQUESTED' && existing.status !== 'PENDING_APPROVAL') {
+    throw new Error('Sample request can only be edited in REQUESTED or PENDING_APPROVAL status')
   }
 
   const { items, ...data } = input
@@ -463,7 +470,11 @@ export async function dispatchSampleAction(
       organizationId: actor.organizationId,
       ...ownerScopeWhere<Record<string, unknown>>(actor as any),
     },
-    include: { items: true },
+    include: {
+      items: true,
+      deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
+      requestedBy: { select: { id: true, name: true, email: true } },
+    },
   })
   if (!existing) throw new Error('Sample request not found or not accessible')
 
@@ -518,24 +529,56 @@ export async function dispatchSampleAction(
     return request
   })
 
-  // Notify requester
-  const requester = await prisma.user.findUnique({ where: { id: existing.requestedById } })
-  if (requester?.email) {
-    const html = `
-      <h2>Sample Request Dispatched: ${getSampleRequestDisplayId(existing.number)}</h2>
-      <p><strong>Customer:</strong> ${escapeHtml(existing.customerName)}</p>
-      <p><strong>Docket No:</strong> ${escapeHtml(dispatchData.docketNo)}</p>
-      <p><strong>Courier:</strong> ${escapeHtml(dispatchData.courierName)}</p>
-      <p><strong>Transport Mode:</strong> ${escapeHtml(dispatchData.transportMode)}</p>
-      <p><strong>Dispatched At:</strong> ${dispatchData.dispatchedAt.toLocaleString()}</p>
-    `
-    await sendEmail({
-      to: requester.email,
-      subject: `Sample Request Dispatched: ${getSampleRequestDisplayId(existing.number)}`,
-      html,
+  // Notify the deal owner (sales person), CC the requester when different.
+  const ownerEmail = existing.deal?.owner?.email
+  const requesterEmail = existing.requestedBy?.email
+  const to = ownerEmail || requesterEmail
+  const cc = ownerEmail && requesterEmail && ownerEmail !== requesterEmail ? requesterEmail : undefined
+
+  if (to) {
+    const template = SampleRequestDispatchedTemplate({
+      requestId: getSampleRequestDisplayId(existing.number),
+      customerName: existing.customerName,
+      customerLocation: existing.customerLocation,
+      contactName: existing.contactName,
+      salesPersonName: existing.deal?.owner?.name ?? existing.requestedBy?.name ?? '-',
+      requestedDate: existing.requestedDate,
+      validityDate: existing.validityDate,
+      expectedDeliveryDate: existing.expectedDeliveryDate,
+      items: existing.items.map((item) => ({
+        productName: item.productName,
+        quantity: Number(item.quantity),
+        uom: item.uom,
+        batchCount: item.batchCount,
+        price: item.price != null ? Number(item.price) : null,
+        amount: item.amount != null ? Number(item.amount) : null,
+      })),
+      instructions: existing.instructions,
+      deliveryAddress: existing.deliveryAddress,
+      projectQuantity: existing.projectQuantity != null ? Number(existing.projectQuantity) : null,
+      projectPrice: existing.projectPrice != null ? Number(existing.projectPrice) : null,
+      courierName: dispatchData.courierName,
+      docketNo: dispatchData.docketNo,
+      transportMode: dispatchData.transportMode,
+      dispatchedAt: dispatchData.dispatchedAt,
+      requestUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/samples/${existing.id}`,
     })
 
-    // In-app notification
+    const sent = await sendEmail({
+      to,
+      cc,
+      subject: `Sample dispatched: ${getSampleRequestDisplayId(existing.number)} - ${existing.customerName}`,
+      html: template.html,
+      text: template.text,
+    })
+
+    if (!sent.delivered) {
+      console.warn('[SAMPLE_REQUEST] Dispatch notification could not be sent; the dispatch was still recorded')
+    }
+  }
+
+  // In-app notification
+  if (existing.requestedBy?.email) {
     await createNotification({
       organizationId: actor.organizationId,
       userId: existing.requestedById,
@@ -796,7 +839,12 @@ export async function getSampleRequestsPage(
   const [requests, total] = await Promise.all([
     prisma.sampleRequest.findMany({
       where,
-      include: { items: true, events: true },
+      include: {
+        items: true,
+        events: true,
+        requestedBy: { select: { id: true, name: true, email: true } },
+        deal: { select: { id: true, name: true } },
+      },
       orderBy: { createdAt: 'desc' },
       skip: (pageNum - 1) * size,
       take: size,
@@ -852,6 +900,7 @@ export async function getSampleStatusCounts(
 
   const counts: SampleStatusCounts = {
     REQUESTED: 0,
+    PENDING_APPROVAL: 0,
     TEAM_IN_PROCESS: 0,
     DISPATCHED: 0,
     REACHED: 0,
