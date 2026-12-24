@@ -316,3 +316,116 @@ export async function getSampleRequestsForDealAction(dealId: string): Promise<an
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch sample requests for deal')
   }
 }
+
+export async function getSampleRequestAction(
+  requestId: string
+): Promise<{ success: boolean; data?: any; error?: string }> {
+  try {
+    const actor = await getActor()
+    const request = await prisma.sampleRequest.findFirst({
+      where: { id: requestId, organizationId: actor.organizationId, ...ownerScopeWhere<any>(actor as any) },
+      include: {
+        items: { orderBy: { createdAt: 'asc' } },
+        deal: { include: { company: true, contact: true, owner: true } },
+        company: true,
+        contact: true,
+        requestedBy: { select: { id: true, name: true, email: true } },
+        dispatchedBy: { select: { id: true, name: true, email: true } },
+        events: { orderBy: { createdAt: 'asc' } },
+      },
+    })
+    if (!request) return { success: false, error: 'Sample request not found.' }
+    return { success: true, data: request }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to load sample request' }
+  }
+}
+
+export async function getSampleRequestPrefillAction(
+  dealId: string
+): Promise<{ success: boolean; data?: any; error?: string }> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    if (!(session.user.permissions as string[]).includes(PERMISSIONS['samples.create'].name)) {
+      return { success: false, error: 'You do not have permission to create sample requests.' }
+    }
+    const organizationId = session.user.organizationId
+    const deal = (await prisma.deal.findFirst({
+      where: { id: dealId, organizationId },
+      select: {
+        id: true, name: true, stage: true, companyId: true, contactId: true, ownerId: true,
+        city: true,
+        company: { select: { id: true, name: true, country: true } },
+        contact: { select: { id: true, name: true, email: true, companyId: true } },
+        owner: { select: { id: true, name: true, email: true } },
+      },
+    })) as any
+
+    const dealItems = await prisma.dealItem.findMany({
+      where: { dealId, organizationId },
+      include: { product: { select: { id: true, name: true, variant: true, supplierGroup: true, unit: true, defaultUnitPrice: true } } },
+      orderBy: { createdAt: 'asc' },
+    })
+    if (!deal) return { success: false, error: 'Deal not found.' }
+
+    const contacts = await prisma.contact.findMany({
+      where: { organizationId, companyId: deal.companyId ?? undefined },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, email: true, companyId: true },
+    })
+    const companies = await prisma.company.findMany({
+      where: { organizationId },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    })
+    const users = await prisma.user.findMany({
+      where: { organizationId, status: 'ACTIVE' },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, email: true },
+    })
+    const products = await prisma.product.findMany({
+      where: { organizationId, isActive: true },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, variant: true, supplierGroup: true, unit: true, defaultUnitPrice: true },
+    })
+    const existing = await prisma.sampleRequest.findFirst({
+      where: { dealId, organizationId },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    })
+    return {
+      success: true,
+      data: {
+        dealId: deal.id,
+        dealName: deal.name,
+        dealStage: deal.stage,
+        companyId: deal.companyId ?? undefined,
+        contactId: deal.contactId ?? undefined,
+        customerName: deal.company?.name ?? '',
+        customerLocation: deal.city ?? undefined,
+        contactName: deal.contact?.name ?? undefined,
+        salesPersonId: deal.ownerId ?? undefined,
+        requestedDate: new Date().toISOString(),
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        expectedDeliveryDate: undefined,
+        items: (dealItems ?? []).map((it: any) => ({
+          productId: it.productId ?? undefined,
+          productName: it.product?.name ?? 'Product',
+          supplierGroup: it.product?.supplierGroup ?? it.supplierGroup ?? undefined,
+          quantity: Number(it.quantity ?? 1),
+          uom: it.product?.unit ?? 'kg',
+          batchCount: Number((it as any).batchCount ?? 1),
+          price: it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined,
+        })),
+        contacts,
+        companies,
+        users,
+        products,
+        existingRequestId: existing?.id,
+      },
+    }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to load sample request form' }
+  }
+}

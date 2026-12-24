@@ -16,6 +16,7 @@ import { DEAL_PIPELINE_STAGES } from '@/lib/deal-pipeline'
 import { useRouter } from 'next/navigation'
 import { startTransition } from 'react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { SampleRequestDialog } from '@/components/samples/sample-request-dialog'
 
 interface DealRowActionsProps {
   deal: {
@@ -130,7 +131,7 @@ export function DealRowActions({
         {!isClosedStage && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.push(`/samples/new?deal=${deal.id}`)} className="flex items-center gap-2 w-full">
+            <DropdownMenuItem onClick={() => setSampleDialogOpen(true)} className="flex items-center gap-2 w-full">
               <Package className="h-4 w-4" />
               Sample Request
               {(deal.sampleRequestCount ?? 0) > 0 && (
@@ -186,30 +187,13 @@ export function DealRowActions({
           </div>
         )}
 
-        {sampleDialogOpen && (
-          <div className="p-2 border-t border-[var(--color-border)]">
-            <p className="px-2 py-1.5 text-xs font-semibold text-[var(--color-text-muted)]">Sample Request</p>
-            <button
-              onClick={() => { router.push(`/samples/new?deal=${deal.id}`); setSampleDialogOpen(false); }}
-              className="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded-md hover:bg-[var(--color-bg-hover)] transition-colors"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Create New Request</span>
-            </button>
-            <a
-              href={`/samples?deal=${deal.id}`}
-              onClick={() => setSampleDialogOpen(false)}
-              className="flex items-center gap-2 px-2 py-1.5 text-sm rounded-md hover:bg-[var(--color-bg-hover)] transition-colors w-full"
-            >
-              <Package className="h-4 w-4" />
-              <span>View All Requests</span>
-              {(deal.sampleRequestCount ?? 0) > 0 && (
-                <Badge className="ml-auto h-5 w-5 rounded-full text-[10px] flex items-center justify-center bg-[var(--color-primary)] text-white">
-                  {deal.sampleRequestCount}
-                </Badge>
-              )}
-            </a>
-          </div>
+        {sampleDialogOpen && deal && !isClosedStage && (
+          <SampleRequestDialog
+            open={sampleDialogOpen}
+            onOpenChange={setSampleDialogOpen}
+            dealId={deal.id}
+            onSuccess={() => router.refresh()}
+          />
         )}
       </DropdownMenuContent>
     </DropdownMenu>

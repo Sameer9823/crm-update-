@@ -1,19 +1,18 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { useState } from 'react'
+import { useForm, useFieldArray } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { X, Plus, Trash2, Loader2, AlertCircle, CheckCircle } from 'lucide-react'
+import { X, Plus, Trash2, Loader2, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { format } from 'date-fns'
-import { getSampleRequestDisplayId } from '@/lib/sample-request'
-import type { Deal } from '@/types/crm'
+import { createSampleRequestAction, updateSampleRequestAction } from '@/app/samples/actions'
+import { toast } from 'sonner'
 
 const itemSchema = z.object({
   productId: z.string().optional(),
@@ -25,13 +24,14 @@ const itemSchema = z.object({
   price: z.coerce.number().min(0).optional(),
 })
 
-const createSampleRequestSchema = z.object({
-  dealId: z.string().min(1),
+const baseSchema = z.object({
+  dealId: z.string().min(1, 'Deal is required'),
   companyId: z.string().optional(),
   contactId: z.string().optional(),
   customerName: z.string().min(1, 'Customer name is required'),
   customerLocation: z.string().optional(),
   contactName: z.string().optional(),
+  salesPersonId: z.string().optional(),
   requestedDate: z.string().min(1, 'Requested date is required'),
   validityDate: z.string().min(1, 'Validity date is required'),
   expectedDeliveryDate: z.string().optional(),
@@ -41,451 +41,316 @@ const createSampleRequestSchema = z.object({
   projectQuantity: z.coerce.number().min(0).optional(),
   projectPrice: z.coerce.number().min(0).optional(),
   items: z.array(itemSchema).min(1, 'At least one item is required'),
-}).refine(
+})
+
+const formSchema = baseSchema.refine(
   (data) => new Date(data.validityDate) >= new Date(data.requestedDate),
   { message: 'Validity date must not be before requested date', path: ['validityDate'] }
 )
 
-type FormData = z.infer<typeof createSampleRequestSchema>
+export type SampleRequestFormValues = z.infer<typeof formSchema>
 
-interface ItemFormData {
-  id?: string
-  productId?: string
-  productName: string
-  supplierGroup?: string
-  quantity: number
-  uom: string
-  batchCount: number
-  price?: number
-}
-
-interface SampleRequestFormProps {
-  deal: Deal
+export interface SampleRequestFormProps {
+  mode: 'create' | 'edit'
+  prefill: any
+  request?: any
   onSuccess?: () => void
   onClose: () => void
 }
 
 const UOM_OPTIONS = ['kg', 'g', 'L', 'ml', 'pcs', 'm', 'm2', 'm3', 'ton', 'bag', 'drum', 'box']
 
-function formatDateForInput(date: Date): string {
-  return date.toISOString().split('T')[0]
+function toDateInput(value?: string | Date | null): string {
+  if (!value) return ''
+  const d = new Date(value)
+  return isNaN(d.getTime()) ? '' : d.toISOString().split('T')[0]
 }
 
-export function SampleRequestForm({ deal, onSuccess, onClose }: SampleRequestFormProps) {
-  const [items, setItems] = useState<ItemFormData[]>([])
+function defaultItems(prefill: any): any[] {
+  if (prefill?.items?.length) return prefill.items
+  return [{ productName: '', quantity: 1, uom: 'kg', batchCount: 1 }]
+}
+
+export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }: SampleRequestFormProps) {
+  const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     setValue,
-    control,
     formState: { errors },
-  } = useForm<FormData>({
-    resolver: zodResolver(createSampleRequestSchema) as any,
+  } = useForm<SampleRequestFormValues>({
+    resolver: zodResolver(formSchema) as any,
     defaultValues: {
-      dealId: deal.id,
-      companyId: undefined,
-      contactId: undefined,
-      customerName: deal.company,
-      customerLocation: deal.city ?? undefined,
-      contactName: deal.contactPerson ?? undefined,
-      requestedDate: formatDateForInput(new Date()),
-      validityDate: formatDateForInput(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
-      selfDelivery: false,
-      items: [],
+      dealId: prefill?.dealId ?? request?.dealId ?? '',
+      companyId: prefill?.companyId ?? request?.companyId ?? '',
+      contactId: prefill?.contactId ?? request?.contactId ?? '',
+      customerName: prefill?.customerName ?? request?.customerName ?? '',
+      customerLocation: prefill?.customerLocation ?? request?.customerLocation ?? '',
+      contactName: prefill?.contactName ?? request?.contactName ?? '',
+      salesPersonId: prefill?.salesPersonId ?? '',
+      requestedDate: toDateInput(prefill?.requestedDate ?? request?.requestedDate) || toDateInput(new Date()),
+      validityDate: toDateInput(prefill?.validityDate ?? request?.validityDate) || toDateInput(new Date(Date.now() + 30 * 86400000)),
+      expectedDeliveryDate: toDateInput(prefill?.expectedDeliveryDate ?? request?.expectedDeliveryDate),
+      instructions: prefill?.instructions ?? request?.instructions ?? '',
+      deliveryAddress: prefill?.deliveryAddress ?? request?.deliveryAddress ?? '',
+      selfDelivery: prefill?.selfDelivery ?? request?.selfDelivery ?? false,
+      projectQuantity: prefill?.projectQuantity ?? request?.projectQuantity ?? undefined,
+      projectPrice: prefill?.projectPrice ?? request?.projectPrice ?? undefined,
+      items: defaultItems(prefill),
     },
   })
 
-  // Note: Deal type doesn't include items directly, so we don't prefill from deal items
-  // Items would need to be fetched separately if needed
+  const { fields, append, remove } = useFieldArray({ control, name: 'items' })
+  const items = watch('items') ?? []
 
-  const addItem = () => {
-    setItems((prev) => [...prev, { productName: '', quantity: 1, uom: 'kg', batchCount: 1 }])
+  const setCustomer = (companyId: string) => {
+    setValue('companyId', companyId)
+    const contacts = (prefill?.contacts ?? []).filter((c: any) => c.companyId === companyId)
+    setValue('contactId', contacts[0]?.id ?? '')
+    setValue('contactName', contacts[0]?.name ?? '')
   }
 
-  const removeItem = (index: number) => {
-    setItems((prev) => prev.filter((_, i) => i !== index))
+  const computeAmount = (item: any) => {
+    const qty = Number(item?.quantity ?? 0)
+    const price = Number(item?.price ?? 0)
+    return (qty * price).toFixed(2)
   }
 
-  const updateItem = (index: number, field: keyof ItemFormData, value: any) => {
-    setItems((prev) => {
-      const next = [...prev]
-      next[index] = { ...next[index], [field]: value }
-      return next
-    })
-  }
-
-  const computeAmount = (item: ItemFormData): string => {
-    if (item.price === undefined || item.price === null) return '—'
-    return (item.quantity * item.price).toFixed(2)
-  }
-
-  const onSubmit = async (data: FormData): Promise<void> => {
+  const onSubmit = async (data: SampleRequestFormValues) => {
     setError(null)
-    setSuccess(null)
-    setIsSubmitting(true)
-
+    setSubmitting(true)
     try {
-      const response = await fetch('/api/samples', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...data,
-          items: items.map((item) => ({
-            productId: item.productId,
-            productName: item.productName,
-            supplierGroup: item.supplierGroup,
-            quantity: item.quantity,
-            uom: item.uom,
-            batchCount: item.batchCount,
-            price: item.price,
-          })),
-        }),
-      })
+      const items = data.items.map((item) => ({
+        productId: item.productId || undefined,
+        productName: item.productName,
+        supplierGroup: item.supplierGroup || undefined,
+        quantity: Number(item.quantity),
+        uom: item.uom,
+        batchCount: Number(item.batchCount),
+        price: item.price === undefined || item.price === null ? undefined : Number(item.price),
+      }))
 
-      const result = await response.json()
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.error ?? 'Failed to create sample request')
+      const payload = {
+        ...data,
+        items,
+        selfDelivery: !!data.selfDelivery,
+        projectQuantity: data.projectQuantity === undefined ? undefined : Number(data.projectQuantity),
+        projectPrice: data.projectPrice === undefined ? undefined : Number(data.projectPrice),
+        requestedDate: new Date(data.requestedDate),
+        validityDate: new Date(data.validityDate),
+        expectedDeliveryDate: data.expectedDeliveryDate ? new Date(data.expectedDeliveryDate) : undefined,
       }
 
-      setSuccess('Sample request created successfully!')
-      setItems([])
-      onSuccess?.()
+      const result =
+        mode === 'create'
+          ? await createSampleRequestAction(payload as any)
+          : await updateSampleRequestAction(request?.id, payload as any)
 
-      setTimeout(() => {
-        onClose()
-      }, 1500)
+      if (!result.success) {
+        setError(result.error ?? 'Failed to save sample request')
+        toast.error(result.error ?? 'Failed to save sample request')
+        return
+      }
+      toast.success(mode === 'create' ? 'Sample request created' : 'Sample request updated')
+      onSuccess?.()
+      onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create sample request')
+      const msg = err instanceof Error ? err.message : 'Failed to save sample request'
+      setError(msg)
+      toast.error(msg)
     } finally {
-      setIsSubmitting(false)
+      setSubmitting(false)
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-[var(--color-bg-card)] rounded-xl border border-[var(--color-border)] shadow-xl">
-        <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-6">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-xl">Create Sample Request</CardTitle>
-            <Button type="button" variant="ghost" size="icon" onClick={onClose}>
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
-
-          {error && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-[var(--color-danger)]/10 border border-[var(--color-danger)]/30 text-[var(--color-danger)]">
-              <AlertCircle className="h-4 w-4 flex-shrink-0" />
-              <span className="text-sm">{error}</span>
-            </div>
-          )}
-
-          {success && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-[var(--color-success)]/10 border border-[var(--color-success)]/30 text-[var(--color-success)]">
-              <CheckCircle className="h-4 w-4 flex-shrink-0" />
-              <span className="text-sm">{success}</span>
-            </div>
-          )}
-
-          {/* Deal Reference */}
-          <Card className="bg-[var(--color-bg-hover)]">
-            <CardContent className="pt-4">
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-[var(--color-text-muted)]">Deal</span>
-                  <p className="font-medium">{deal.name}</p>
-                </div>
-                <div>
-                  <span className="text-[var(--color-text-muted)]">Customer</span>
-                  <p className="font-medium">{deal.company}</p>
-                </div>
-                <div>
-                  <span className="text-[var(--color-text-muted)]">Contact</span>
-                  <p className="font-medium">{deal.contactPerson ?? '—'}</p>
-                </div>
-                <div>
-                  <span className="text-[var(--color-text-muted)]">Location</span>
-                  <p className="font-medium">{deal.city ?? '—'}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <hr className="border-[var(--color-border)]" />
-
-          {/* Customer & Contact Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <Label htmlFor="customerName">Customer Name *</Label>
-              <Input
-                id="customerName"
-                {...register('customerName')}
-                placeholder="Customer company name"
-                aria-invalid={errors.customerName ? 'true' : 'false'}
-                aria-describedby={errors.customerName ? 'customerName-error' : undefined}
-              />
-              {errors.customerName && (
-                <p id="customerName-error" className="text-sm text-[var(--color-danger)]" role="alert">
-                  {errors.customerName.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="customerLocation">Customer Location</Label>
-              <Input
-                id="customerLocation"
-                {...register('customerLocation')}
-                placeholder="City, State"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="contactName">Contact Person</Label>
-              <Input
-                id="contactName"
-                {...register('contactName')}
-                placeholder="Contact person name"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="deliveryAddress">Delivery Address</Label>
-              <Input
-                id="deliveryAddress"
-                {...register('deliveryAddress')}
-                placeholder="Full delivery address"
-              />
-            </div>
-          </div>
-
-          {/* Dates */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-1">
-              <Label htmlFor="requestedDate">Requested Date *</Label>
-              <Input
-                id="requestedDate"
-                type="date"
-                {...register('requestedDate')}
-                aria-invalid={errors.requestedDate ? 'true' : 'false'}
-                aria-describedby={errors.requestedDate ? 'requestedDate-error' : undefined}
-              />
-              {errors.requestedDate && (
-                <p id="requestedDate-error" className="text-sm text-[var(--color-danger)]" role="alert">
-                  {errors.requestedDate.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="validityDate">Validity Till *</Label>
-              <Input
-                id="validityDate"
-                type="date"
-                {...register('validityDate')}
-                aria-invalid={errors.validityDate ? 'true' : 'false'}
-                aria-describedby={errors.validityDate ? 'validityDate-error' : undefined}
-              />
-              {errors.validityDate && (
-                <p id="validityDate-error" className="text-sm text-[var(--color-danger)]" role="alert">
-                  {errors.validityDate.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="expectedDeliveryDate">Expected Delivery Date</Label>
-              <Input
-                id="expectedDeliveryDate"
-                type="date"
-                {...register('expectedDeliveryDate')}
-              />
-            </div>
-          </div>
-
-          {/* Self Delivery & Instructions */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <Label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  {...register('selfDelivery')}
-                  className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] text-[var(--color-primary)] focus:ring-[var(--color-primary)]"
-                />
-                <span>Self Delivery</span>
-              </Label>
-              <p className="text-xs text-[var(--color-text-muted)]">Skip docket number and courier name</p>
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="instructions">Instructions</Label>
-              <Textarea
-                id="instructions"
-                {...register('instructions')}
-                placeholder="Special instructions for sample team"
-                rows={2}
-              />
-            </div>
-          </div>
-
-          {/* Project Qty & Price */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1">
-              <Label htmlFor="projectQuantity">Project Quantity</Label>
-              <Input
-                id="projectQuantity"
-                type="number"
-                step="0.001"
-                {...register('projectQuantity', { valueAsNumber: true })}
-                placeholder="0.000"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="projectPrice">Project Price</Label>
-              <Input
-                id="projectPrice"
-                type="number"
-                step="0.01"
-                {...register('projectPrice', { valueAsNumber: true })}
-                placeholder="0.00"
-              />
-            </div>
-          </div>
-
-          <hr className="border-[var(--color-border)]" />
-
-          {/* Items Table */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-lg">Sample Items</CardTitle>
-              <Button type="button" variant="outline" size="sm" onClick={addItem}>
-                <Plus className="h-4 w-4 mr-1" /> Add Item
-              </Button>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-[var(--color-border)] text-left">
-                    <th className="pb-2 pr-4">Product</th>
-                    <th className="pb-2 pr-4">Supplier Group</th>
-                    <th className="pb-2 pr-4 text-right">Qty</th>
-                    <th className="pb-2 pr-4">UOM</th>
-                    <th className="pb-2 pr-4 text-right">Batches</th>
-                    <th className="pb-2 pr-4 text-right">Price</th>
-                    <th className="pb-2 pr-4 text-right">Amount</th>
-                    <th className="pb-2 w-10"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((item, index) => (
-                    <tr key={index} className="border-b border-[var(--color-border)]/50">
-                      <td className="py-2 pr-4">
-                        <Input
-                          value={item.productName}
-                          onChange={(e) => updateItem(index, 'productName', e.target.value)}
-                          placeholder="Product name"
-                          className="w-full"
-                        />
-                      </td>
-                      <td className="py-2 pr-4">
-                        <Input
-                          value={item.supplierGroup ?? ''}
-                          onChange={(e) => updateItem(index, 'supplierGroup', e.target.value)}
-                          placeholder="Supplier group"
-                          className="w-full"
-                        />
-                      </td>
-                      <td className="py-2 pr-4 text-right">
-                        <Input
-                          type="number"
-                          step="0.001"
-                          min="0.001"
-                          value={item.quantity}
-                          onChange={(e) => updateItem(index, 'quantity', Number(e.target.value))}
-                          className="w-20 text-right"
-                        />
-                      </td>
-                      <td className="py-2 pr-4">
-                        <Select value={item.uom} onValueChange={(v) => updateItem(index, 'uom', v)}>
-                          <SelectTrigger className="w-24">
-                            <SelectValue placeholder="UOM" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {UOM_OPTIONS.map((uom) => (
-                              <SelectItem key={uom} value={uom}>{uom}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </td>
-                      <td className="py-2 pr-4 text-right">
-                        <Input
-                          type="number"
-                          min="1"
-                          value={item.batchCount}
-                          onChange={(e) => updateItem(index, 'batchCount', Number(e.target.value))}
-                          className="w-20 text-right"
-                        />
-                      </td>
-                      <td className="py-2 pr-4 text-right">
-                        <Input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={item.price ?? ''}
-                          onChange={(e) => updateItem(index, 'price', e.target.value ? Number(e.target.value) : undefined)}
-                          placeholder="0.00"
-                          className="w-24 text-right"
-                        />
-                      </td>
-                      <td className="py-2 pr-4 text-right font-mono text-[var(--color-text-muted)]">
-                        {computeAmount(item)}
-                      </td>
-                      <td className="py-2">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => removeItem(index)}
-                          className="text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                  {items.length === 0 && (
-                    <tr>
-                      <td colSpan={8} className="py-8 text-center text-[var(--color-text-muted)]">
-                        No items added yet. Click "Add Item" to start.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {errors.items && (
-              <p className="text-sm text-[var(--color-danger)]" role="alert">{errors.items.message}</p>
-            )}
-          </div>
-
-          <div className="flex justify-end gap-3 pt-4 border-t border-[var(--color-border)]">
-            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Creating...
-                </>
-              ) : (
-                'Create Sample Request'
-              )}
-            </Button>
-          </div>
-        </form>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col max-h-[90vh]">
+      <div className="flex items-center justify-between p-6 pb-2">
+        <h2 className="text-xl font-semibold">{mode === 'create' ? 'Create Sample Request' : 'Edit Sample Request'}</h2>
+        <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+          <X className="h-5 w-5" />
+        </Button>
       </div>
-    </div>
+
+      <div className="flex-1 overflow-y-auto px-6 pb-4 space-y-6">
+        {error && (
+          <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 text-red-700 border border-red-200">
+            <AlertCircle className="h-4 w-4" />
+            <span className="text-sm">{error}</span>
+          </div>
+        )}
+
+        {prefill?.dealName && (
+          <div className="text-sm text-muted-foreground">
+            Project: <span className="font-medium">{prefill.dealName}</span>
+            {prefill.dealStage ? ` — ${prefill.dealStage}` : ''}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <Label>Customer name *</Label>
+            <Select value={watch('companyId') || ''} onValueChange={setCustomer}>
+              <SelectTrigger className="mt-1"><SelectValue placeholder="Select company" /></SelectTrigger>
+              <SelectContent>
+                {(prefill?.companies ?? []).map((c: any) => (
+                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {errors.customerName && <p className="text-xs text-red-600">{errors.customerName.message}</p>}
+          </div>
+          <div>
+            <Label>Customer location *</Label>
+            <Input {...register('customerLocation')} placeholder="Location" className="mt-1" />
+          </div>
+          <div>
+            <Label>Contact person *</Label>
+            <Select value={watch('contactId') || ''} onValueChange={(v) => {
+              const c = (prefill?.contacts ?? []).find((x: any) => x.id === v)
+              setValue('contactId', v)
+              setValue('contactName', c?.name ?? '')
+            }}>
+              <SelectTrigger className="mt-1"><SelectValue placeholder="Select contact" /></SelectTrigger>
+              <SelectContent>
+                {(prefill?.contacts ?? []).filter((c: any) => !watch('companyId') || c.companyId === watch('companyId'))
+                  .map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Sales person *</Label>
+            <Select value={watch('salesPersonId') || ''} onValueChange={(v) => setValue('salesPersonId', v)}>
+              <SelectTrigger className="mt-1"><SelectValue placeholder="Select sales person" /></SelectTrigger>
+              <SelectContent>
+                {(prefill?.users ?? []).map((u: any) => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>Sample requested date *</Label>
+            <Input type="date" {...register('requestedDate')} className="mt-1" />
+            {errors.requestedDate && <p className="text-xs text-red-600">{errors.requestedDate.message}</p>}
+          </div>
+          <div>
+            <Label>Validity till *</Label>
+            <Input type="date" {...register('validityDate')} className="mt-1" />
+            {errors.validityDate && <p className="text-xs text-red-600">{errors.validityDate.message}</p>}
+          </div>
+          <div>
+            <Label>Expected delivery date</Label>
+            <Input type="date" {...register('expectedDeliveryDate')} className="mt-1" />
+          </div>
+          <div>
+            <Label>Project quantity</Label>
+            <Input type="number" {...register('projectQuantity')} className="mt-1" />
+          </div>
+          <div>
+            <Label>Project price</Label>
+            <Input type="number" step="0.01" {...register('projectPrice')} className="mt-1" />
+          </div>
+        </div>
+
+        <Label>Instructions</Label>
+        <Textarea {...register('instructions')} rows={2} />
+
+        <Label>Delivery address</Label>
+        <Textarea {...register('deliveryAddress')} rows={2} />
+
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" {...register('selfDelivery')} />
+          Self delivery
+        </label>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-medium">Items</h3>
+            <Button type="button" variant="outline" size="sm" onClick={() => append({ productName: '', quantity: 1, uom: 'kg', batchCount: 1 })}>
+              <Plus className="h-4 w-4 mr-1" /> Add item
+            </Button>
+          </div>
+          {errors.items && <p className="text-xs text-red-600">{errors.items.message}</p>}
+          <div className="overflow-x-auto border rounded-lg">
+            <table className="w-full text-sm">
+              <thead className="bg-muted">
+                <tr>
+                  <th className="p-2 text-left">SNo</th>
+                  <th className="p-2 text-left">Product</th>
+                  <th className="p-2 text-left">Supplier group</th>
+                  <th className="p-2 text-left">Qty</th>
+                  <th className="p-2 text-left">UOM</th>
+                  <th className="p-2 text-left">No. of batch</th>
+                  <th className="p-2 text-left">Price</th>
+                  <th className="p-2 text-left">Amount</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {fields.map((field, index) => (
+                  <tr key={field.id} className="border-t">
+                    <td className="p-2">{index + 1}</td>
+                    <td className="p-2">
+                      <Select
+                        value={(watch(`items.${index}.productId`) as string) || (watch(`items.${index}.productName`) as string)}
+                        onValueChange={(v) => {
+                          setValue(`items.${index}.productId`, v)
+                          const p = (prefill?.products ?? []).find((x: any) => x.id === v)
+                          if (p) {
+                            setValue(`items.${index}.productName`, p.name + (p.variant ? ` (${p.variant})` : ''))
+                            setValue(`items.${index}.supplierGroup`, p.supplierGroup ?? '')
+                            setValue(`items.${index}.uom`, p.unit ?? 'kg')
+                            setValue(`items.${index}.price`, p.defaultUnitPrice != null ? Number(p.defaultUnitPrice) : undefined)
+                          }
+                        }}
+                      >
+                        <SelectTrigger className="w-40"><SelectValue placeholder="Product" /></SelectTrigger>
+                        <SelectContent>
+                          {(prefill?.products ?? []).map((p: any) => (
+                            <SelectItem key={p.id} value={p.id}>{p.name}{p.variant ? ` (${p.variant})` : ''}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {!watch(`items.${index}.productId`) && (
+                        <Input
+                          value={watch(`items.${index}.productName`) as string}
+                          onChange={(e) => setValue(`items.${index}.productName`, e.target.value)}
+                          className="mt-1"
+                          placeholder="Custom product"
+                        />
+                      )}
+                    </td>
+                    <td className="p-2">
+                      <Input value={watch(`items.${index}.supplierGroup`) as string} onChange={(e) => setValue(`items.${index}.supplierGroup`, e.target.value)} />
+                    </td>
+                    <td className="p-2"><Input type="number" {...register(`items.${index}.quantity`)} className="w-20" /></td>
+                    <td className="p-2">
+                      <Select value={watch(`items.${index}.uom`) as string} onValueChange={(v) => setValue(`items.${index}.uom`, v)}>
+                        <SelectTrigger className="w-20"><SelectValue /></SelectTrigger>
+                        <SelectContent>{UOM_OPTIONS.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
+                      </Select>
+                    </td>
+                    <td className="p-2"><Input type="number" {...register(`items.${index}.batchCount`)} className="w-20" /></td>
+                    <td className="p-2"><Input type="number" step="0.01" {...register(`items.${index}.price`)} className="w-24" /></td>
+                    <td className="p-2">{computeAmount(watch(`items.${index}`))}</td>
+                    <td className="p-2"><Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} aria-label="Remove item"><Trash2 className="h-4 w-4" /></Button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-end gap-2 p-6 pt-3 border-t">
+        <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>Cancel</Button>
+        <Button type="submit" disabled={submitting}>
+          {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Saving...</> : mode === 'create' ? 'Save' : 'Update'}
+        </Button>
+      </div>
+    </form>
   )
 }
