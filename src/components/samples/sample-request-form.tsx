@@ -200,6 +200,9 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
                 {(prefill?.companies ?? []).map((c: any) => (
                   <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                 ))}
+                {watch('companyId') && !(prefill?.companies ?? []).some((c: any) => c.id === watch('companyId')) && (
+                  <SelectItem value={watch('companyId')}>{prefill?.customerName || 'Selected company'}</SelectItem>
+                )}
               </SelectContent>
             </Select>
             {errors.customerName && <p className="text-xs text-red-600">{errors.customerName.message}</p>}
@@ -219,6 +222,9 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
               <SelectContent>
                 {(prefill?.contacts ?? []).filter((c: any) => !watch('companyId') || c.companyId === watch('companyId'))
                   .map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                {watch('contactId') && !(prefill?.contacts ?? []).some((c: any) => c.id === watch('contactId')) && (
+                  <SelectItem value={watch('contactId')}>{prefill?.contactName || 'Selected contact'}</SelectItem>
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -228,6 +234,9 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
               <SelectTrigger className="mt-1"><SelectValue placeholder="Select sales person" /></SelectTrigger>
               <SelectContent>
                 {(prefill?.users ?? []).map((u: any) => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}
+                {watch('salesPersonId') && !(prefill?.users ?? []).some((u: any) => u.id === watch('salesPersonId')) && (
+                  <SelectItem value={watch('salesPersonId')}>{prefill?.salesPersonName || 'Selected user'}</SelectItem>
+                )}
               </SelectContent>
             </Select>
           </div>
