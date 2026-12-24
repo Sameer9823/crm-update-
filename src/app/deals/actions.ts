@@ -173,7 +173,7 @@ async function replaceDealItems(dealId: string, organizationId: string, lineItem
 export async function getCompanyForDealForm(companyId: string): Promise<{
   city: string
   address: string
-  contacts: { id: string; name: string; email: string; phone: string; designation: string }[]
+  contacts: { id: string; name: string; email: string; phone: string; designation: string; department: string }[]
 } | null> {
   try {
     const session = await requireApiSession()
@@ -396,7 +396,7 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
     where: {
       id,
       organizationId: session.user.organizationId,
-      ...ownerScopeWhere<{ id: string; ownerId: string }>(session.user),
+      ...ownerScopeWhere<{ ownerId: string }>(session.user),
     },
   })
   if (!existing) return { error: 'Deal not found.' }
@@ -585,7 +585,7 @@ export async function updateDealStageAction(dealId: string, stage: (typeof STAGE
   let suggestIntroMail = false
   if (stage === 'INTRODUCTION') {
     const existingIntroEmail = await prisma.dealEmail.findFirst({
-      where: { dealId, type: 'INTRODUCTION', organizationId: session.user.organizationId },
+      where: { dealId, type: 'INTRODUCTION', Deal: { organizationId: session.user.organizationId } },
       select: { id: true },
     })
     if (!existingIntroEmail) {
@@ -640,6 +640,11 @@ export async function changeDealStageAction(
 
     if (!deal) return { success: false, error: 'Deal not found.' }
 
+    if (stage === 'PROJECT_OPPORTUNITY' && (deal.stage === 'WON' || deal.stage === 'LOST' || deal.stage === 'REJECTED')) {
+      const isAdmin = (session.user.roles as string[]).some((r) => r === 'ADMIN' || r === 'SUPER_ADMIN')
+      if (!isAdmin) return { success: false, error: 'Only ADMIN/SUPER_ADMIN can reopen a closed deal.' }
+    }
+
     const result = await changeDealStage({
       dealId,
       toStage: stage,
@@ -655,7 +660,7 @@ export async function changeDealStageAction(
     let suggestIntroMail = false
     if (stage === 'INTRODUCTION') {
       const existingIntroEmail = await prisma.dealEmail.findFirst({
-        where: { dealId, type: 'INTRODUCTION', organizationId: session.user.organizationId },
+        where: { dealId, type: 'INTRODUCTION', Deal: { organizationId: session.user.organizationId } },
         select: { id: true },
       })
       if (!existingIntroEmail) {
@@ -667,9 +672,12 @@ export async function changeDealStageAction(
     revalidatePath(`/deals/${dealId}`)
     revalidatePath('/dashboard')
     return { success: true, suggestIntroMail }
-  } catch {
-    return { success: false, error: 'Something went wrong. Please try again.' }
-  }
+   } catch (error) {
+     if (error instanceof Error && (error.message.includes('Not authenticated') || error.message.includes('session') || error.message.includes('No session'))) {
+       return { success: false, error: 'No active session.' }
+     }
+     return { success: false, error: 'Something went wrong. Please try again.' }
+   }
 }
 
 export async function deleteDealAction(id: string): Promise<{ success?: boolean; error?: string }> {
@@ -1235,5 +1243,28 @@ export async function getDealLineItemOptions(): Promise<DealProductOption[]> {
     unitPrice: r.unitPrice != null ? toMoney(r.unitPrice).toNumber() : null,
     unitCost: r.unitCost != null ? toMoney(r.unitCost).toNumber() : null,
   }))
+}
+
+export async function updateIntroductionEmailContent(dealId: string, content: string) {
+  const session = await requireApiSession()
+  const deal = await prisma.deal.findFirst({
+    where: { id: dealId, organizationId: session.user.organizationId },
+    select: { id: true, ownerId: true, stage: true },
+  })
+  if (!deal) {
+    return { error: 'Deal not found' }
+  }
+  if (deal.ownerId !== session.user.id) {
+    return { error: 'Only the deal owner can update introduction email content' }
+  }
+  if (deal.stage !== 'INTRODUCTION') {
+    return { error: 'Introduction email content can only be updated in INTRODUCTION stage' }
+  }
+  await prisma.deal.update({
+    where: { id: dealId },
+    data: { introductionEmailContent: content },
+  })
+  revalidatePath(`/deals/${dealId}`)
+  return { success: true }
 }
 

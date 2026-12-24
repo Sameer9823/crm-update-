@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useActionState, useTransition } from 'react'
+import React, { useCallback, useEffect, useRef, useState, useActionState, useTransition } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Search, ChevronLeft, ChevronRight, Eye, Edit, Download, Mail, Trash2, X, ChevronDown, ChevronUp } from 'lucide-react'
@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { Separator } from '@/components/ui/separator'
 import type { SalesDocumentWithItems, SalesDocumentPageResult, SalesDocumentStatusCounts, SalesDocumentFilters } from '@/services/sales-document.service'
-import { cancelSalesDocumentAction, sendSalesDocumentMailAction, getSalesDocumentAction } from '@/app/orders/actions'
+import { cancelSalesDocumentAction, sendSalesDocumentMailAction, getSalesDocumentAction, type CancelSalesDocumentInput, type CancelSalesDocumentResult, type MailInput, type SendSalesDocumentMailResult } from '@/app/orders/actions'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { toast } from 'sonner'
 
@@ -72,8 +72,18 @@ export function SalesDocumentsTable({ type, result, counts, filters, canCreate }
   const [mailHtml, setMailHtml] = useState('')
   const [mailText, setMailText] = useState('')
 
-  const [cancelState, cancelAction] = useActionState(cancelSalesDocumentAction, { success: false })
-  const [mailState, mailAction] = useActionState(sendSalesDocumentMailAction, { success: false })
+  const [cancelState, cancelAction] = useActionState(
+    async (_prevState: CancelSalesDocumentResult, payload: CancelSalesDocumentInput) => {
+      return cancelSalesDocumentAction(payload)
+    },
+    { success: false }
+  )
+  const [mailState, mailAction] = useActionState(
+    async (_prevState: SendSalesDocumentMailResult, payload: MailInput) => {
+      return sendSalesDocumentMailAction(payload)
+    },
+    { success: false }
+  )
 
   const basePath = type === 'SALES_ORDER' ? '/sales-orders' : '/proforma-invoices'
 
@@ -478,7 +488,7 @@ export function SalesDocumentsTable({ type, result, counts, filters, canCreate }
         title="Cancel Document"
         description={`Are you sure you want to cancel ${cancelDialogOpen?.number}? This action requires a reason and cannot be undone. Note: The deal will remain Won.`}
         confirmLabel="Cancel Document"
-        isLoading={cancelState.success === undefined || cancelState.error !== undefined}
+        loading={cancelState.success === undefined || cancelState.error !== undefined}
         onConfirm={confirmCancel}
       >
         <div className="mt-4">
@@ -498,7 +508,7 @@ export function SalesDocumentsTable({ type, result, counts, filters, canCreate }
         title="Send Email"
         description={`Send ${type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${mailDialogOpen?.number} via email`}
         confirmLabel="Send"
-        isLoading={mailState.success === undefined || mailState.error !== undefined}
+        loading={mailState.success === undefined || mailState.error !== undefined}
         onConfirm={confirmMail}
       >
         <div className="mt-4 space-y-4 max-h-[60vh] overflow-y-auto">

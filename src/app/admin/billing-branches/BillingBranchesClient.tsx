@@ -33,7 +33,7 @@ const billingBranchSchema = z.object({
   bankIfsc: z.string().optional().refine((val) => !val || ifscRegex.test(val), {
     message: 'Invalid IFSC format',
   }),
-  isActive: z.boolean().default(true),
+  isActive: z.boolean(),
 })
 
 type FormData = z.infer<typeof billingBranchSchema>
@@ -421,7 +421,7 @@ function BillingBranchDeleteButton({ branch, onSuccess }: { branch: { id: string
         description="This action cannot be undone."
         confirmLabel="Delete"
         onConfirm={handleDelete}
-        isLoading={isDeleting}
+        loading={isDeleting}
       />
     </>
   )

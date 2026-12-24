@@ -1,7 +1,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 
-export type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'neutral'
+export type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'secondary' | 'outline' | 'default'
 
 const VARIANT_STYLES: Record<BadgeVariant, string> = {
   success: 'bg-[var(--color-success-bg)] text-[var(--color-success)] border-[var(--color-success-border)]',
@@ -9,6 +9,9 @@ const VARIANT_STYLES: Record<BadgeVariant, string> = {
   danger: 'bg-[var(--color-danger-bg)] text-[var(--color-danger)] border-[var(--color-danger-border)]',
   info: 'bg-[var(--color-info-bg)] text-[var(--color-info)] border-[var(--color-info-border)]',
   neutral: 'bg-[var(--color-bg-hover)] text-[var(--color-text-muted)] border-[var(--color-border)]',
+  secondary: 'bg-[var(--color-bg-hover)] text-[var(--color-text-main)] border-[var(--color-border)]',
+  outline: 'bg-transparent text-[var(--color-text-main)] border-[var(--color-border)]',
+  default: 'bg-[var(--color-bg-hover)] text-[var(--color-text-main)] border-[var(--color-border)]',
 }
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {

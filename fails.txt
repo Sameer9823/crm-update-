@@ -1,0 +1,17 @@
+TOTAL FAILED: 16
+daily-report.service.test.ts :: daily-report.service getTodayReportDraft returns computed draft when no existing report
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 3-4: Deal Document API Routes DENIED: no session for upload
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 5: Introduction Mail / General Mail DENIED: no session for intro mail
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote Actions SELF-APPROVAL: creator cannot approve own quote
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote Actions ALLOWED: different user with quotes.approve can approve
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote Actions SUPER_ADMIN exempt from self-approval restriction
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote PDF DENIED: no session
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 6: Quote PDF DENIED: user without quotes.view permission
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF DENIED: no session for create sales document
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF DENIED: quote not approved
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF DENIED: quote from another organization
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF DENIED: deal is LOST
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF DENIED: deal is REJECTED
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Phase 7: Sales Document Actions and PDF ALLOWED: deal is WON
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Role Restrictions only ADMIN/SUPER_ADMIN can reopen closed deals (WON/LOST/REJECTED -> PROJECT_OPPORTUNITY)
+pipeline-authorization.test.ts :: Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7 Role Restrictions only samples.manage can dispatch samples

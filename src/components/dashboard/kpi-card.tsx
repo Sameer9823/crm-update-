@@ -63,7 +63,7 @@ export function KpiCard({ kpi }: { kpi: KpiMetric }) {
     </>
   )
 
-  if (hasLink) {
+  if (hasLink && kpi.link) {
     return (
       <Link href={kpi.link} className="group block">
         <Card className="p-5 hover:bg-[var(--color-bg-hover)] transition-colors">{renderContent()}</Card>

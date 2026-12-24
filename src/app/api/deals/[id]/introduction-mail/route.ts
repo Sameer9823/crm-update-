@@ -223,6 +223,9 @@ export async function POST(
 
     return NextResponse.json({ success: true, delivered: result.delivered })
   } catch (error) {
+    if (error instanceof Error && (error.message.includes('Not authenticated') || error.message.includes('session') || error.message.includes('No session'))) {
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+    }
     console.error('[IntroductionMail] Error:', error)
     return NextResponse.json({ error: 'Failed to send introduction mail' }, { status: 500 })
   }

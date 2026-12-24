@@ -9,10 +9,12 @@ export const metadata = { title: 'Terms Templates | Kawman ExAct' }
 
 async function getTermsTemplates() {
   const session = await getSession()
-  return prisma.termsTemplate.findMany({
+  if (!session?.user?.organizationId) return []
+  const templates = await prisma.termsTemplate.findMany({
     where: { organizationId: session.user.organizationId },
     orderBy: [{ isDefault: 'desc' }, { createdAt: 'desc' }],
   })
+  return templates.map(t => ({ ...t, lines: t.lines as string[] }))
 }
 
 export default async function TermsTemplatesPage() {

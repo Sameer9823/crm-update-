@@ -95,6 +95,9 @@ export async function POST(
     return NextResponse.json({ documents: result.success, errors: result.errors })
   } catch (error) {
     if (error instanceof Error) {
+      if (error.message.includes('Not authenticated') || error.message.includes('session') || error.message.includes('No session')) {
+        return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+      }
       if (error.message.includes('not found') || error.message.includes('access denied')) {
         return NextResponse.json({ error: 'Deal not found' }, { status: 404 })
       }

@@ -32,7 +32,7 @@ export function Select({ value, onValueChange, defaultValue, disabled, children 
   const [open, setOpen] = React.useState(false)
   const controlled = value !== undefined
   const currentValue = controlled ? value : uncontrolledValue
-  const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const triggerRef = React.useRef<HTMLDivElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
 
   const handleChange = (newValue: string) => {

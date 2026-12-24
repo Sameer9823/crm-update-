@@ -478,6 +478,7 @@ export interface DealItemDetail {
 }
 
 export interface DealDetail extends Deal {
+  organizationId: string
   ownerId: string
   companyId: string | null
   contactId: string
@@ -548,6 +549,7 @@ export async function getDealById(id: string): Promise<DealDetail | null> {
   if (!row) return null
   return {
     ...mapDeal(row),
+    organizationId: row.organizationId,
     ownerId: row.ownerId,
     companyId: row.companyId,
     contactId: row.contactId ?? '',

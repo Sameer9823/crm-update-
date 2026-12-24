@@ -14,11 +14,13 @@ export function CompanySelect({
   defaultValue = '',
   placeholder = 'Select a company or type a new one',
   onChange,
+  disabled = false,
 }: {
   companies: { id: string; name: string }[]
   defaultValue?: string
   placeholder?: string
   onChange?: (value: string) => void
+  disabled?: boolean
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const [otherInputValue, setOtherInputValue] = useState(defaultValue ?? '')
@@ -88,7 +90,8 @@ export function CompanySelect({
           ref={buttonRef}
           type="button"
           onClick={handleToggle}
-          className={`w-full min-h-9 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-1.5 text-sm text-left text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] transition-colors flex items-center justify-between gap-2 hover:border-[var(--color-border-strong)] hover:bg-[var(--color-bg-hover)]`}
+          disabled={disabled}
+          className={`w-full min-h-9 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-1.5 text-sm text-left text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] transition-colors flex items-center justify-between gap-2 hover:border-[var(--color-border-strong)] hover:bg-[var(--color-bg-hover)] ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
           {selectedValue ? (
             <div className="flex items-center gap-1.5 flex-wrap flex-1">
@@ -121,11 +124,12 @@ export function CompanySelect({
                     key={company.id}
                     type="button"
                     onClick={() => handleSelectStandard(company.name)}
+                    disabled={disabled}
                     className={`w-full px-3 py-2 text-sm text-left rounded transition-colors ${
                       selectedValue === company.name
                         ? 'bg-[var(--color-primary)/15] text-[var(--color-primary)]'
                         : 'text-[var(--color-text-main)] hover:bg-[var(--color-bg-hover)]'
-                    }`}
+                    } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <span className="flex items-center gap-2">
                       <Building2 className="h-4 w-4 text-[var(--color-text-muted)]" />
@@ -138,6 +142,7 @@ export function CompanySelect({
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
+                  disabled={disabled}
                   className="w-full px-3 py-2 text-sm text-left rounded transition-colors text-[var(--color-warning)] hover:bg-[var(--color-warning-bg)] flex items-center gap-2"
                 >
                   <Plus className="h-4 w-4" />
@@ -178,6 +183,7 @@ export function CompanySelect({
                   placeholder="Enter company name..."
                   maxLength={120}
                   autoFocus
+                  disabled={disabled}
                   className="flex-1 h-9 text-sm bg-[var(--color-bg-input)] border-[var(--color-border)]"
                 />
                 <button
@@ -191,6 +197,7 @@ export function CompanySelect({
                       onChange?.(trimmed)
                     }
                   }}
+                  disabled={disabled}
                   className="h-9 px-3 text-sm text-[var(--color-text-on-primary)] bg-[var(--color-primary)] rounded hover:bg-[var(--color-primary-hover)] transition-colors"
                 >
                   Add
@@ -201,6 +208,7 @@ export function CompanySelect({
                     setOtherInputValue('')
                     setIsOpen(false)
                   }}
+                  disabled={disabled}
                   className="h-9 px-3 text-sm text-[var(--color-text-muted)] bg-[var(--color-bg-hover)] border border-[var(--color-border)] rounded hover:bg-[var(--color-bg-active)] transition-colors"
                 >
                   Cancel

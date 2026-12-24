@@ -221,6 +221,10 @@ export default function DealForm({
 
   // Competitor file helpers (per-entry)
   const handleCoreCompetitorFilesSelected = async (entryId: string, list: FileList) => {
+    // Get the current entry synchronously before async operations
+    const currentEntry = coreEntries.find(e => e.id === entryId)
+    if (!currentEntry) return
+    
     setCoreEntries((prev) => prev.map((entry) => {
       if (entry.id !== entryId) return entry
       if (entry.competitorFiles.length + list.length > 3) {
@@ -231,9 +235,10 @@ export default function DealForm({
 
     // Upload each file through the file service so it is stored (Cloudinary)
     // and we persist the resulting file IDs/URLs on the deal record.
+    if (!currentEntry) return
     const uploaded: UploadedFileInfo[] = []
     for (const file of Array.from(list)) {
-      if (uploaded.length + entry.competitorFiles.length >= 3) break
+      if (uploaded.length + currentEntry.competitorFiles.length >= 3) break
       const form = new FormData()
       form.append('file', file)
       form.append('visibility', 'PRIVATE')
@@ -264,6 +269,13 @@ export default function DealForm({
         return { ...entry, competitorFiles: [...entry.competitorFiles, ...uploaded].slice(0, 3), competitorUploadError: null }
       }))
     }
+  }
+
+  const handleCoreCompetitorFileRemove = (entryId: string, index: number) => {
+    setCoreEntries((prev) => prev.map((entry) => {
+      if (entry.id !== entryId) return entry
+      return { ...entry, competitorFiles: entry.competitorFiles.filter((_, i) => i !== index) }
+    }))
   }
 
   const addContact = () => {
@@ -389,7 +401,7 @@ export default function DealForm({
             <select name="stage" defaultValue="NEW" className={inputClass}>
               {STAGES.map((s) => (
                 <option key={s} value={s} className={optionClass}>
-                  {s === 'APPROACH_ANALYSE' ? 'APPROACH & ANALYSE' : s}
+                  {s}
                 </option>
               ))}
             </select>
@@ -490,7 +502,7 @@ export default function DealForm({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Deal / Lead Name *" error={state.fieldErrors?.coreEntries?.[entry.id]?.name}>
+                  <Field label="Deal / Lead Name *" error={(state.fieldErrors?.coreEntries as Record<string, { name?: string }> | undefined)?.[entry.id]?.name}>
                     <Input name={`coreEntries.${entry.id}.name`} placeholder="Enter deal/lead name" required defaultValue={entry.name} />
                   </Field>
                 </div>
@@ -501,13 +513,13 @@ export default function DealForm({
                     defaultCustomProductNames={entry.customProductNames}
                     label="Products Discussed *"
                     required
-                    error={state.fieldErrors?.coreEntries?.[entry.id]?.productsDiscussed}
+                    error={(state.fieldErrors?.coreEntries as Record<string, { productsDiscussed?: string }> | undefined)?.[entry.id]?.productsDiscussed}
                     placeholder="Select products..."
                     onChange={(products) => handleProductChange(entry.id, products)}
                   />
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Generic Name" error={state.fieldErrors?.coreEntries?.[entry.id]?.genericName}>
+                  <Field label="Generic Name" error={(state.fieldErrors?.coreEntries as Record<string, { genericName?: string }> | undefined)?.[entry.id]?.genericName}>
                     <Input
                       name={`coreEntries.${entry.id}.genericName`}
                       placeholder="Generic name auto-filled from product"
@@ -517,7 +529,7 @@ export default function DealForm({
                   </Field>
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Segment" error={state.fieldErrors?.coreEntries?.[entry.id]?.segment}>
+                  <Field label="Segment" error={(state.fieldErrors?.coreEntries as Record<string, { segment?: string }> | undefined)?.[entry.id]?.segment}>
                     <select name={`coreEntries.${entry.id}.segment`} defaultValue={entry.segment} className={inputClass}>
                       <option value="" className={optionClass}>Select segment</option>
                       {SEGMENTS.map((s) => (
@@ -528,47 +540,47 @@ export default function DealForm({
                     </select>
                   </Field>
                 </div>
-                <Field label="Qty/YR" error={state.fieldErrors?.coreEntries?.[entry.id]?.qtyYr}>
+                <Field label="Qty/YR" error={(state.fieldErrors?.coreEntries as Record<string, { qtyYr?: string }> | undefined)?.[entry.id]?.qtyYr}>
                   <Input name={`coreEntries.${entry.id}.qtyYr`} type="number" step="0.01" min="0" placeholder="1000" defaultValue={entry.qtyYr} onChange={(e) => handleQtyChange(entry.id, e.target.value)} />
                 </Field>
-                <Field label="UOM" error={state.fieldErrors?.coreEntries?.[entry.id]?.uom}>
+                <Field label="UOM" error={(state.fieldErrors?.coreEntries as Record<string, { uom?: string }> | undefined)?.[entry.id]?.uom}>
                   <SelectWithOther name={`coreEntries.${entry.id}.uom`} options={UOM_OPTIONS} placeholder="Select UOM" defaultValue={entry.uom} />
                 </Field>
-                <Field label="Price/Qty (₹)" error={state.fieldErrors?.coreEntries?.[entry.id]?.pricePerQty}>
+                <Field label="Price/Qty (₹)" error={(state.fieldErrors?.coreEntries as Record<string, { pricePerQty?: string }> | undefined)?.[entry.id]?.pricePerQty}>
                   <Input name={`coreEntries.${entry.id}.pricePerQty`} type="number" step="0.01" min="0" placeholder="500" defaultValue={entry.pricePerQty} onChange={(e) => handlePriceChange(entry.id, e.target.value)} />
                 </Field>
-                <Field label="Priority" error={state.fieldErrors?.coreEntries?.[entry.id]?.priority}>
+                <Field label="Priority" error={(state.fieldErrors?.coreEntries as Record<string, { priority?: string }> | undefined)?.[entry.id]?.priority}>
                   <SelectWithOther name={`coreEntries.${entry.id}.priority`} options={PRIORITY_OPTIONS} placeholder="Select Priority" defaultValue={entry.priority} />
                 </Field>
-                <Field label="Project Type" error={state.fieldErrors?.coreEntries?.[entry.id]?.projectType}>
+                <Field label="Project Type" error={(state.fieldErrors?.coreEntries as Record<string, { projectType?: string }> | undefined)?.[entry.id]?.projectType}>
                   <SelectWithOther name={`coreEntries.${entry.id}.projectType`} options={PROJECT_TYPE_OPTIONS} placeholder="Select Project Type" defaultValue={entry.projectType} />
                 </Field>
-                <Field label="Purpose of Project" error={state.fieldErrors?.coreEntries?.[entry.id]?.purposeOfProject}>
+                <Field label="Purpose of Project" error={(state.fieldErrors?.coreEntries as Record<string, { purposeOfProject?: string }> | undefined)?.[entry.id]?.purposeOfProject}>
                   <SelectWithOther name={`coreEntries.${entry.id}.purposeOfProject`} options={PURPOSE_OPTIONS} placeholder="Select Purpose" defaultValue={entry.purposeOfProject} />
                 </Field>
-                <Field label="Application" error={state.fieldErrors?.coreEntries?.[entry.id]?.application}>
+                <Field label="Application" error={(state.fieldErrors?.coreEntries as Record<string, { application?: string }> | undefined)?.[entry.id]?.application}>
                   <SelectWithOther name={`coreEntries.${entry.id}.application`} options={APPLICATION_OPTIONS} placeholder="Select Application" defaultValue={entry.application} />
                 </Field>
                 <div className="sm:col-span-2">
-                  <Field label="Comments" error={state.fieldErrors?.coreEntries?.[entry.id]?.comments}>
+                  <Field label="Comments" error={(state.fieldErrors?.coreEntries as Record<string, { comments?: string }> | undefined)?.[entry.id]?.comments}>
                     <textarea name={`coreEntries.${entry.id}.comments`} rows={3} className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-2 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]" placeholder="Additional comments..." defaultValue={entry.comments} />
                   </Field>
                 </div>
-                <Field label="Amount (₹)" error={state.fieldErrors?.coreEntries?.[entry.id]?.amount}>
+                <Field label="Amount (₹)" error={(state.fieldErrors?.coreEntries as Record<string, { amount?: string }> | undefined)?.[entry.id]?.amount}>
                   <Input name={`coreEntries.${entry.id}.amount`} type="number" step="0.01" min="0" placeholder="100000" value={entry.amount} onChange={(e) => handleAmountChange(entry.id, e.target.value)} />
                 </Field>
                 <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Competitor Name" error={state.fieldErrors?.coreEntries?.[entry.id]?.competitorName}>
+                  <Field label="Competitor Name" error={(state.fieldErrors?.coreEntries as Record<string, { competitorName?: string }> | undefined)?.[entry.id]?.competitorName}>
                     <Input name={`coreEntries.${entry.id}.competitorName`} placeholder="e.g. Acme Nutraceuticals, BioGenix" defaultValue={entry.competitorName} />
                   </Field>
                 </div>
                 <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Competitor Product" error={state.fieldErrors?.coreEntries?.[entry.id]?.competitorProduct}>
+                  <Field label="Competitor Product" error={(state.fieldErrors?.coreEntries as Record<string, { competitorProduct?: string }> | undefined)?.[entry.id]?.competitorProduct}>
                     <Input name={`coreEntries.${entry.id}.competitorProduct`} placeholder="e.g. Vitamin C 1000mg, Ashwagandha Extract" defaultValue={entry.competitorProduct} />
                   </Field>
                 </div>
                 <div className="sm:col-span-2">
-                  <Field label="Competitor Details (File Upload)" error={state.fieldErrors?.coreEntries?.[entry.id]?.competitorFiles}>
+                  <Field label="Competitor Details (File Upload)" error={(state.fieldErrors?.coreEntries as Record<string, { competitorFiles?: string }> | undefined)?.[entry.id]?.competitorFiles}>
                     <AiUpload
                       files={entry.competitorFiles}
                       uploading={false}
@@ -580,7 +592,7 @@ export default function DealForm({
                   </Field>
                 </div>
                 <div className="sm:col-span-2">
-                  <Field label="Competitor Notes" error={state.fieldErrors?.coreEntries?.[entry.id]?.competitorNotes}>
+                  <Field label="Competitor Notes" error={(state.fieldErrors?.coreEntries as Record<string, { competitorNotes?: string }> | undefined)?.[entry.id]?.competitorNotes}>
                     <textarea name={`coreEntries.${entry.id}.competitorNotes`} rows={3} className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-2 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]" placeholder="Pricing, strengths, weaknesses, market positioning, key differentiators..." defaultValue={entry.competitorNotes} />
                   </Field>
                 </div>

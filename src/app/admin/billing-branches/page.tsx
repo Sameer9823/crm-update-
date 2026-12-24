@@ -9,6 +9,7 @@ export const metadata = { title: 'Billing Branches | Kawman ExAct' }
 
 async function getBillingBranches() {
   const session = await getSession()
+  if (!session?.user?.organizationId) return []
   return prisma.billingBranch.findMany({
     where: { organizationId: session.user.organizationId },
     orderBy: { createdAt: 'desc' },

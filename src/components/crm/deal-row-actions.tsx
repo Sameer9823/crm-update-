@@ -130,7 +130,7 @@ export function DealRowActions({
         {!isClosedStage && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setSampleDialogOpen(true)} className="flex items-center gap-2 w-full">
+            <DropdownMenuItem onClick={() => router.push(`/samples/new?deal=${deal.id}`)} className="flex items-center gap-2 w-full">
               <Package className="h-4 w-4" />
               Sample Request
               {(deal.sampleRequestCount ?? 0) > 0 && (

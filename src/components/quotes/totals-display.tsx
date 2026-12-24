@@ -1,9 +1,9 @@
 'use client'
 
-import { totals as TotalsType } from '@/lib/quote-calc'
+import type { QuoteTotals as TotalsType } from '@/lib/quote-calc'
 
 interface TotalsDisplayProps {
-  totals: TotalsType
+  totals: Omit<TotalsType, 'lines'>
 }
 
 export function TotalsDisplay({ totals }: TotalsDisplayProps) {

@@ -422,7 +422,7 @@ export async function getEmployeeProfile(userId: string, dateRange?: { from: Dat
 
   const totalReports = allReports.length
   const submittedReports = allReports.filter((r) => r.status === 'SUBMITTED').length
-  const missedReports = allReports.filter((r) => r.status === 'MISSED').length
+  const missedReports = allReports.filter((r) => r.status === 'MISSEED').length
   const avg = (arr: number[]) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0)
 
   const overview = {

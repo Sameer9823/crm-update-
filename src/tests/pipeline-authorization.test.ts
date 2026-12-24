@@ -124,7 +124,8 @@ vi.mock('@/lib/email', () => ({
   sendEmail: vi.fn().mockResolvedValue({ delivered: true }),
 }))
 
-vi.mock('@/services/quote.service', () => ({
+vi.mock('@/services/quote.service', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/quote.service')>()),
   sendQuotationMail: vi.fn().mockResolvedValue(undefined),
 }))
 
@@ -254,26 +255,26 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
 
     it('DENIED: no session', async () => {
       mockRequireApiSession.mockRejectedValue(new Error('No session'))
-      await expectDenied(() => changeDealStageAction('deal-1', 'WON'), 'session')
+      await expectDenied(() => changeDealStageAction({ dealId: 'deal-1', stage: 'WON' }), 'session')
     })
 
     it('DENIED: user without deals.update permission', async () => {
       mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['SALES_EXECUTIVE'], permissions: ['deals.view'] } })
-      await expectDenied(() => changeDealStageAction('deal-1', 'WON'), 'permission')
+      await expectDenied(() => changeDealStageAction({ dealId: 'deal-1', stage: 'WON' }), 'permission')
     })
 
     it('DENIED: user from another organization', async () => {
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
       mockPrisma.deal.findFirst.mockResolvedValue(null)
-      await expectDenied(() => changeDealStageAction('deal-1', 'WON'), 'not found')
+      await expectDenied(() => changeDealStageAction({ dealId: 'deal-1', stage: 'WON' }), 'not found')
     })
 
     it('DENIED: sales user outside record scope', async () => {
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
       mockPrisma.deal.findFirst.mockResolvedValue(null)
-      await expectDenied(() => changeDealStageAction('deal-1', 'WON'), 'not found')
+      await expectDenied(() => changeDealStageAction({ dealId: 'deal-1', stage: 'WON' }), 'not found')
     })
 
     it('ALLOWED: user with deals.update permission and within scope', async () => {
@@ -286,7 +287,7 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
         organizationId: BASE_ORG_ID,
         ownerId: BASE_USER_ID,
       })
-      const result = await changeDealStageAction('deal-1', 'WON')
+      const result = await changeDealStageAction({ dealId: 'deal-1', stage: 'WON' })
       expect(result.success).toBe(true)
     })
   })
@@ -532,6 +533,23 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
       createSalesDocumentAction = actions.createSalesDocumentAction
     })
 
+    beforeEach(() => {
+      mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['SALES_EXECUTIVE'], permissions: ['orders.create', 'orders.update', 'orders.view'] } })
+      mockPrisma.quotation.findFirst.mockResolvedValue({
+        id: 'quote-1',
+        organizationId: BASE_ORG_ID,
+        status: 'APPROVED',
+        dealId: 'deal-1',
+        createdById: 'user-1',
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        subtotal: 100000,
+        gstAmount: 18000,
+        totalAmount: 118000,
+        isInterState: false,
+        items: [],
+      })
+    })
+
     it('DENIED: no session for create sales document', async () => {
       const { requireApiSession } = await import('@/lib/session')
       const mockRequireApiSession = vi.mocked(requireApiSession)
@@ -634,12 +652,12 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
       mockPrisma.deal.findFirst.mockResolvedValue({ id: 'deal-1', stage: 'WON', organizationId: BASE_ORG_ID })
-      await expectDenied(() => changeDealStageAction('deal-1', 'PROJECT_OPPORTUNITY'), 'ADMIN')
+      await expectDenied(() => changeDealStageAction({ dealId: 'deal-1', stage: 'PROJECT_OPPORTUNITY' }), 'ADMIN')
 
       // Admin should be allowed
       mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['ADMIN'], permissions: ['deals.update'] } })
       mockPrisma.deal.findFirst.mockResolvedValue({ id: 'deal-1', stage: 'WON', organizationId: BASE_ORG_ID })
-      const result = await changeDealStageAction('deal-1', 'PROJECT_OPPORTUNITY')
+      const result = await changeDealStageAction({ dealId: 'deal-1', stage: 'PROJECT_OPPORTUNITY' })
       expect(result.success).toBe(true)
     })
 

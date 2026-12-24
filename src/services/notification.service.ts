@@ -359,7 +359,7 @@ export async function notifySampleRequested(args: {
   const sampleTeamUsers = await prisma.user.findMany({
     where: {
       organizationId,
-      roles: { hasSome: ['SAMPLE_TEAM', 'SAMPLE_MANAGER'] },
+      roles: { some: { role: { name: { in: ['SAMPLE_TEAM'] } } } },
     },
     select: { id: true },
   })
@@ -574,10 +574,7 @@ export async function notifyQuoteCreated(args: {
   const approverUsers = await prisma.user.findMany({
     where: {
       organizationId,
-      OR: [
-        { roles: { hasSome: ['MANAGER', 'SALES_MANAGER', 'ADMIN', 'SUPER_ADMIN'] } },
-        { permissions: { has: 'quotes.approve' } },
-      ],
+      roles: { some: { role: { name: { in: ['MANAGER', 'SALES_MANAGER', 'ADMIN', 'SUPER_ADMIN'] } } } },
     },
     select: { id: true },
   })
@@ -662,8 +659,9 @@ export async function notifySalesDocumentCreated(args: {
   createdByName: string
   documentUrl: string
   dealOwnerId: string
+  createdById: string
 }) {
-  const { organizationId, documentId, documentNumber, documentType, dealName, createdByName, documentUrl, dealOwnerId } = args
+  const { organizationId, documentId, documentNumber, documentType, dealName, createdByName, documentUrl, dealOwnerId, createdById } = args
 
   // Notify deal owner if someone else created it
   if (dealOwnerId !== createdById) {
@@ -717,7 +715,6 @@ export async function notifySalesDocumentCancelled(args: {
  */
 export async function runDailyReminders(): Promise<void> {
   const organizations = await prisma.organization.findMany({
-    where: { isActive: true },
     select: { id: true },
   })
 
@@ -770,15 +767,15 @@ export async function runDailyReminders(): Promise<void> {
         dispatchedAt: { lt: sevenDaysAgo },
         reachedAt: null,
       },
-      select: { id: true, sampleRequestNumber: true, dealId: true, createdById: true, deal: { select: { name: true } } },
+      select: { id: true, number: true, dealId: true, requestedById: true, deal: { select: { name: true } } },
     })
 
     for (const sample of staleSamples) {
-      if (sample.createdById) {
+      if (sample.requestedById) {
         const existingReminder = await prisma.notification.findFirst({
           where: {
             organizationId: org.id,
-            userId: sample.createdById,
+            userId: sample.requestedById,
             type: 'SAMPLE_UPDATE',
             data: { path: ['sampleRequestId'], equals: sample.id },
             createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
@@ -788,11 +785,11 @@ export async function runDailyReminders(): Promise<void> {
         if (!existingReminder) {
           await createNotification({
             organizationId: org.id,
-            userId: sample.createdById,
+            userId: sample.requestedById,
             type: 'SAMPLE_UPDATE',
             title: 'Sample Not Reached',
-            message: `Sample request ${sample.sampleRequestNumber} for "${sample.deal?.name}" dispatched over 7 days ago but not marked as reached`,
-            data: { sampleRequestId: sample.id, sampleRequestNumber: sample.sampleRequestNumber, dealName: sample.deal?.name, reminderType: 'NOT_REACHED_7D' },
+            message: `Sample request ${sample.number} for "${sample.deal?.name}" dispatched over 7 days ago but not marked as reached`,
+            data: { sampleRequestId: sample.id, sampleRequestNumber: sample.number, dealName: sample.deal?.name, reminderType: 'NOT_REACHED_7D' },
           })
         }
       }

@@ -22,7 +22,7 @@ export type { PermissionKey }
  * representable in this static map.
  */
 export function roleHasPermission(role: string, permission: string): boolean {
-  const granted = ROLE_PERMISSIONS[role]
+  const granted = (ROLE_PERMISSIONS as Record<string, PermissionKey[]>)[role]
   return granted ? (granted as string[]).includes(permission) : false
 }
 

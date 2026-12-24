@@ -18,8 +18,8 @@ import { Separator } from '@/components/ui/separator'
 const termsTemplateSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   lines: z.array(z.string()).min(1, 'At least one line is required'),
-  isActive: z.boolean().default(true),
-  isDefault: z.boolean().default(false),
+  isActive: z.boolean(),
+  isDefault: z.boolean(),
 })
 
 type FormData = z.infer<typeof termsTemplateSchema>
@@ -164,7 +164,7 @@ function TermsTemplateFormDialog({
     },
   })
 
-  const { fields, append, remove } = useFieldArray({ control, name: 'lines' })
+  const { fields, append, remove } = useFieldArray({ control: control as any, name: 'lines' })
 
   const isEditing = !!initialData
 
@@ -362,7 +362,7 @@ function TermsTemplateDeleteButton({ template, onSuccess }: { template: Template
         description="This action cannot be undone."
         confirmLabel="Delete"
         onConfirm={handleDelete}
-        isLoading={isDeleting}
+        loading={isDeleting}
       />
     </>
   )

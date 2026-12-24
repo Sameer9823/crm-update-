@@ -9,8 +9,9 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { PageHeader } from '@/components/crm/page-header'
 import { formatCurrency } from '@/lib/utils'
-import { updateSalesDocumentAction, cancelSalesDocumentAction, sendSalesDocumentMailAction } from '@/app/orders/actions'
+import { updateSalesDocumentAction, cancelSalesDocumentAction, sendSalesDocumentMailAction, type CancelSalesDocumentInput, type CancelSalesDocumentResult, type MailInput, type SendSalesDocumentMailResult } from '@/app/orders/actions'
 
 interface SalesDocumentViewClientProps {
   document: any
@@ -39,8 +40,18 @@ export function SalesDocumentViewClient({ document, deal, canUpdate, canCancel, 
   const [mailHtml, setMailHtml] = useState('')
   const [mailText, setMailText] = useState('')
 
-  const [cancelState, cancelAction] = useActionState(cancelSalesDocumentAction, { success: false })
-  const [mailState, mailAction] = useActionState(sendSalesDocumentMailAction, { success: false })
+  const [cancelState, cancelAction] = useActionState(
+    async (_prevState: CancelSalesDocumentResult, payload: CancelSalesDocumentInput) => {
+      return cancelSalesDocumentAction(payload)
+    },
+    { success: false }
+  )
+  const [mailState, mailAction] = useActionState(
+    async (_prevState: SendSalesDocumentMailResult, payload: MailInput) => {
+      return sendSalesDocumentMailAction(payload)
+    },
+    { success: false }
+  )
 
   const type = document.type
   const isIssued = document.status === 'ISSUED'
@@ -395,7 +406,7 @@ export function SalesDocumentViewClient({ document, deal, canUpdate, canCancel, 
         title="Cancel Document"
         description={`Are you sure you want to cancel ${cancelDialogOpen?.number}? This action requires a reason and cannot be undone. Note: The deal will remain Won.`}
         confirmLabel="Cancel Document"
-        isLoading={cancelState.success === undefined || cancelState.error !== undefined}
+        loading={cancelState.success === undefined || cancelState.error !== undefined}
         onConfirm={() => cancelDialogOpen && cancelAction({ id: cancelDialogOpen.id, cancelledReason: '' })}
       >
         <div className="mt-4">
@@ -415,7 +426,7 @@ export function SalesDocumentViewClient({ document, deal, canUpdate, canCancel, 
         title="Send Email"
         description={`Send ${type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${mailDialogOpen?.number} via email`}
         confirmLabel="Send"
-        isLoading={mailState.success === undefined || mailState.error !== undefined}
+        loading={mailState.success === undefined || mailState.error !== undefined}
         onConfirm={() => mailDialogOpen && mailAction({
           id: mailDialogOpen.id,
           to: mailTo.split(',').map(e => e.trim()).filter(Boolean),

@@ -230,22 +230,25 @@ export default function DemoDealFormPage() {
               </div>
               <div className="space-y-1.5">
                 <Field label="Competitor Details (File Upload)">
-                  <AiUpload
-                    files={competitorFiles}
-                    uploading={false}
-                    disabled={false}
-                    onFilesSelected={(files) => {
-                      const incoming: UploadedFileInfo[] = Array.from(files).map((f) => ({
-                        name: f.name,
-                        size: f.size,
-                        kind: f.type.includes('pdf') ? 'pdf' : f.type.includes('image') ? 'image' : 'sheet',
-                        url: URL.createObjectURL(f),
-                        totalRows: f.type.includes('sheet') ? 10 : undefined,
-                      }))
-                      setCompetitorFiles(prev => [...prev, ...incoming].slice(0, 3))
-                    }}
-                    onRemove={(idx) => setCompetitorFiles(prev => prev.filter((_, i) => i !== idx))}
-                  />
+                    <AiUpload
+                      files={competitorFiles}
+                      uploading={false}
+                      disabled={false}
+                      onFilesSelected={(files) => {
+                        const incoming: UploadedFileInfo[] = Array.from(files).map((f) => ({
+                          name: f.name,
+                          mimeType: f.type,
+                          size: f.size,
+                          kind: f.type.includes('pdf') ? 'pdf' : f.type.includes('image') ? 'image' : 'sheet',
+                          snippet: '',
+                          truncated: false,
+                          url: URL.createObjectURL(f),
+                          totalRows: f.type.includes('sheet') ? 10 : undefined,
+                        }))
+                        setCompetitorFiles(prev => [...prev, ...incoming].slice(0, 3))
+                      }}
+                      onRemove={(idx) => setCompetitorFiles(prev => prev.filter((_, i) => i !== idx))}
+                    />
                 </Field>
               </div>
               <div className="space-y-1.5">

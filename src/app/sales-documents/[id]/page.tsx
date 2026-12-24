@@ -9,6 +9,7 @@ import { PERMISSIONS } from '@/lib/permissions-data'
 import { formatCurrency } from '@/lib/utils'
 import { Plus, FileText, FileCode, ArrowRight, ExternalLink, Download, Mail, Edit, Trash2 } from 'lucide-react'
 import Link from 'next/link'
+import { prisma } from '@/lib/db'
 import { updateSalesDocumentAction, cancelSalesDocumentAction, sendSalesDocumentMailAction, getSalesDocumentAction } from '@/app/orders/actions'
 import { SalesDocumentViewClient } from './sales-document-view-client'
 
