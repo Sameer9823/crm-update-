@@ -64,6 +64,7 @@ export default async function SamplesPage({
           products={products}
           groups={groups}
           permissions={permissionList}
+          initialView={params.view as string ?? ''}
         />
     </MainLayout>
   )

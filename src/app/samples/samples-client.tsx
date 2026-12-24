@@ -68,10 +68,11 @@ interface SamplesClientProps {
   page: number
   pageSize: number
   permissions: string[]
+  initialView?: string
 }
 
 export function SamplesClient({
-  pageResult, owners, products, groups, statusCounts, canCreate, status, owner, period, year, month, product, search, page, pageSize, permissions,
+  pageResult, owners, products, groups, statusCounts, canCreate, status, owner, period, year, month, product, search, page, pageSize, permissions, initialView,
 }: SamplesClientProps) {
   const router = useRouter()
   const [viewId, setViewId] = useState<string | null>(null)
@@ -89,6 +90,11 @@ export function SamplesClient({
   useEffect(() => {
     try { const stored = localStorage.getItem('samples-columns'); if (stored) setColumns(JSON.parse(stored)) } catch {}
   }, [])
+
+  useEffect(() => {
+    if (initialView) openView(initialView)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialView])
 
   const buildUrl = (overrides: Record<string, string | number | undefined>) => {
     const next = new URLSearchParams()
@@ -118,6 +124,7 @@ export function SamplesClient({
   }
 
   const openView = async (id: string) => {
+    router.replace(buildUrl({ view: id }))
     setViewId(id)
     const res = await getSampleRequestAction(id)
     if (res.success) setDetail(res.data)
