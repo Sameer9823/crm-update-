@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { toast } from 'sonner'
 import { Eye, Edit, Mail, Plus, ArrowRight, UserPlus, Trash2, MoreHorizontal, Package, Badge, FileText, FileCode } from 'lucide-react'
 import {
   DropdownMenu,
@@ -12,13 +14,15 @@ import {
   DropdownMenuSub,
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
+  DropdownMenuPortal,
 } from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { updateDealStageAction, deleteDealAction } from '@/app/deals/actions'
 import { DEAL_PIPELINE_STAGES } from '@/lib/deal-pipeline'
-import { useRouter } from 'next/navigation'
 import { startTransition } from 'react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
 import { SampleRequestDialog } from '@/components/samples/sample-request-dialog'
 
 interface DealRowActionsProps {
@@ -35,8 +39,8 @@ interface DealRowActionsProps {
   canEdit?: boolean
   canDelete?: boolean
   canReassign?: boolean
-  onStageChange?: (dealId: string, stage: string) => Promise<void>
-  onDelete?: (dealId: string) => Promise<void>
+  onStageChange?: (dealId: string, stage: string, lostReason?: string, rejectedReason?: string) => Promise<{ success: boolean; error?: string } | void>
+  onDelete?: (dealId: string) => Promise<{ success: boolean; error?: string } | void>
 }
 
 export function DealRowActions({
@@ -49,27 +53,56 @@ export function DealRowActions({
 }: DealRowActionsProps) {
   const router = useRouter()
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [stageChangeOpen, setStageChangeOpen] = useState(false)
   const [sampleDialogOpen, setSampleDialogOpen] = useState(false)
+  const [reasonStage, setReasonStage] = useState<string | null>(null)
+  const [reason, setReason] = useState('')
 
   const handleDelete = async () => {
-    if (onDelete) {
-      await onDelete(deal.id)
-    } else {
-      await deleteDealAction(deal.id)
-      router.refresh()
+    try {
+      if (onDelete) {
+        await onDelete(deal.id)
+      } else {
+        await deleteDealAction(deal.id)
+        router.refresh()
+      }
+      setConfirmOpen(false)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete deal')
     }
-    setConfirmOpen(false)
   }
 
-  const handleStageChange = async (stage: string) => {
-    if (onStageChange) {
-      await onStageChange(deal.id, stage)
-    } else {
-      await updateDealStageAction(deal.id, stage as never)
-      router.refresh()
+  const applyStage = async (stage: string, lostReason?: string, rejectedReason?: string) => {
+    try {
+      if (onStageChange) {
+        const result = await onStageChange(deal.id, stage, lostReason, rejectedReason)
+        if (result && result.success === false) toast.error(result.error ?? 'Could not change stage')
+        else router.refresh()
+      } else {
+        const result = await updateDealStageAction(deal.id, stage as never, lostReason, rejectedReason)
+        if (!result.success) toast.error(result.error ?? 'Could not change stage')
+        else router.refresh()
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not change stage')
     }
-    setStageChangeOpen(false)
+  }
+
+  const handleStageChange = (stage: string) => {
+    if (stage === 'LOST' || stage === 'REJECTED') {
+      setReasonStage(stage)
+      setReason('')
+      return
+    }
+    applyStage(stage)
+  }
+
+  const confirmReason = () => {
+    if (!reasonStage) return
+    if (reasonStage === 'LOST' && !reason.trim()) { toast.error('Reason is required for LOST'); return }
+    if (reasonStage === 'REJECTED' && !reason.trim()) { toast.error('Reason is required for REJECTED'); return }
+    applyStage(reasonStage, reasonStage === 'LOST' ? reason : undefined, reasonStage === 'REJECTED' ? reason : undefined)
+    setReasonStage(null)
+    setReason('')
   }
 
   const isClosedStage = ['WON', 'LOST', 'REJECTED'].includes(deal.stage)
@@ -85,7 +118,7 @@ export function DealRowActions({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuItem asChild>
-          <Link href={`/deals/${deal.id}`} className="flex items-center gap-2 w-full" onClick={() => setStageChangeOpen(false)}>
+          <Link href={`/deals/${deal.id}`} className="flex items-center gap-2 w-full">
             <Eye className="h-4 w-4" />
             View
           </Link>
@@ -152,11 +185,15 @@ export function DealRowActions({
             Change Stage
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
-            {DEAL_PIPELINE_STAGES.map((stage) => (
-              <DropdownMenuItem key={stage.id} onClick={() => handleStageChange(stage.id)}>
-                <span className="text-[var(--color-text-main)]">{stage.label}</span>
-              </DropdownMenuItem>
-            ))}
+            <DropdownMenuPortal>
+              <div className="p-1">
+                {DEAL_PIPELINE_STAGES.map((stage) => (
+                  <DropdownMenuItem key={stage.id} onClick={() => handleStageChange(stage.id)}>
+                    <span className="text-[var(--color-text-main)]">{stage.label}</span>
+                  </DropdownMenuItem>
+                ))}
+              </div>
+            </DropdownMenuPortal>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         {canReassign && (
@@ -175,15 +212,6 @@ export function DealRowActions({
           </>
         )}
 
-        <ConfirmDialog
-          open={confirmOpen}
-          onOpenChange={setConfirmOpen}
-          title={`Delete "${deal.name}"?`}
-          description="This action cannot be undone. All related data will be permanently removed."
-          confirmLabel="Delete"
-          onConfirm={handleDelete}
-        />
-
         </DropdownMenuContent>
     </DropdownMenu>
 
@@ -195,6 +223,28 @@ export function DealRowActions({
         onSuccess={() => router.refresh()}
       />
     )}
+
+    <ConfirmDialog
+      open={confirmOpen}
+      onOpenChange={setConfirmOpen}
+      title={`Delete "${deal.name}"?`}
+      description="This action cannot be undone. All related data will be permanently removed."
+      confirmLabel="Delete"
+      onConfirm={handleDelete}
+    />
+
+    <Dialog open={!!reasonStage} onOpenChange={(open) => { if (!open) setReasonStage(null) }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{reasonStage === 'LOST' ? 'Lost reason' : 'Rejected reason'}</DialogTitle>
+        </DialogHeader>
+        <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder="Reason is required" />
+        <div className="flex justify-end gap-2 mt-2">
+          <button className="px-3 py-2 rounded border text-sm" onClick={() => setReasonStage(null)}>Cancel</button>
+          <button className="px-3 py-2 rounded bg-[var(--color-primary)] text-white text-sm" onClick={confirmReason}>Confirm</button>
+        </div>
+      </DialogContent>
+    </Dialog>
   </>
   )
 }

@@ -91,14 +91,18 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
 
     const dealId = draggedId
     const previousStage = deals.find((d) => d.id === dealId)?.stage as string
-    setDeals((prev) => prev.map((deal) => (deal.id === dealId ? { ...deal, stage: stage as DealStage } : deal)))
     setDraggedId(null)
     setDragOverStage(null)
 
     if (previousStage && previousStage !== stage) {
       startTransition(async () => {
         try {
-          await updateDealStageAction(dealId, stage as DealStage)
+          const result = await updateDealStageAction(dealId, stage as DealStage)
+          if (result.success) {
+            setDeals((prev) => prev.map((deal) => (deal.id === dealId ? { ...deal, stage: stage as DealStage } : deal)))
+          } else {
+            setDeals((prev) => prev.map((deal) => (deal.id === dealId ? { ...deal, stage: previousStage as DealStage } : deal)))
+          }
         } catch {
           setDeals((prev) =>
             prev.map((deal) => (deal.id === dealId ? { ...deal, stage: previousStage as DealStage } : deal))
@@ -112,18 +116,21 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
     if (!pendingDropStage) return
     const { dealId, stage } = pendingDropStage
     const previousStage = deals.find((d) => d.id === dealId)?.stage as string
-    setDeals((prev) =>
-      prev.map((deal) =>
-        deal.id === dealId ? { ...deal, stage: stage as DealStage }
-        : deal
-      )
-    )
     setLostReasonOpen(false)
     setPendingDropStage(null)
 
     startTransition(async () => {
       try {
-        await updateDealStageAction(dealId, stage as DealStage, lostReason)
+        const result = await updateDealStageAction(dealId, stage as DealStage, lostReason)
+        if (result.success) {
+          setDeals((prev) =>
+            prev.map((deal) => (deal.id === dealId ? { ...deal, stage: stage as DealStage } : deal))
+          )
+        } else {
+          setDeals((prev) =>
+            prev.map((deal) => (deal.id === dealId ? { ...deal, stage: previousStage as DealStage } : deal))
+          )
+        }
       } catch {
         setDeals((prev) =>
           prev.map((deal) => (deal.id === dealId ? { ...deal, stage: previousStage as DealStage } : deal))
@@ -261,13 +268,18 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                             canEdit
                             canDelete
                             canReassign
-                            onStageChange={async (dealId, stage) => {
-                              await updateDealStageAction(dealId, stage as never)
-                              setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, stage: stage as DealStage } : d)))
+                            onStageChange={async (dealId, stage, lostReason, rejectedReason) => {
+                              const result = await updateDealStageAction(dealId, stage as never, lostReason, rejectedReason)
+                              if (result.success) {
+                                setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, stage: stage as DealStage } : d)))
+                              }
+                              return result
                             }}
                             onDelete={async (dealId) => {
-                              await deleteDealAction(dealId)
-                              setDeals((prev) => prev.filter((d) => d.id !== dealId))
+                              const result = await deleteDealAction(dealId)
+                              if (result.success) {
+                                setDeals((prev) => prev.filter((d) => d.id !== dealId))
+                              }
                             }}
                           />
                         </div>
