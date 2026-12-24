@@ -114,6 +114,11 @@ export type Deal = $Result.DefaultSelection<Prisma.$DealPayload>
  */
 export type DealStageHistory = $Result.DefaultSelection<Prisma.$DealStageHistoryPayload>
 /**
+ * Model DealSubStatusHistory
+ * 
+ */
+export type DealSubStatusHistory = $Result.DefaultSelection<Prisma.$DealSubStatusHistoryPayload>
+/**
  * Model DealItem
  * One line item on a deal. Snapshot price/cost at creation time so later
  * catalogue edits never rewrite historic profit.
@@ -894,6 +899,16 @@ export class PrismaClient<
   get dealStageHistory(): Prisma.DealStageHistoryDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.dealSubStatusHistory`: Exposes CRUD operations for the **DealSubStatusHistory** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DealSubStatusHistories
+    * const dealSubStatusHistories = await prisma.dealSubStatusHistory.findMany()
+    * ```
+    */
+  get dealSubStatusHistory(): Prisma.DealSubStatusHistoryDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.dealItem`: Exposes CRUD operations for the **DealItem** model.
     * Example usage:
     * ```ts
@@ -1669,6 +1684,7 @@ export namespace Prisma {
     Contact: 'Contact',
     Deal: 'Deal',
     DealStageHistory: 'DealStageHistory',
+    DealSubStatusHistory: 'DealSubStatusHistory',
     DealItem: 'DealItem',
     Product: 'Product',
     SalesTransaction: 'SalesTransaction',
@@ -1715,7 +1731,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "organization" | "user" | "session" | "userLiveLocation" | "dutySession" | "account" | "verification" | "role" | "permission" | "rolePermission" | "userRole" | "resourceGrant" | "department" | "team" | "savedView" | "lead" | "company" | "contact" | "deal" | "dealStageHistory" | "dealItem" | "product" | "salesTransaction" | "activity" | "dailyReport" | "followUp" | "fieldVisit" | "checkIn" | "geoFence" | "visitReport" | "aIConversation" | "aIMessage" | "aIUsage" | "aIInsight" | "aIReport" | "notification" | "devicePushToken" | "auditLog" | "integration" | "webhookDelivery" | "dealDocument" | "dealEmail" | "billingBranch" | "termsTemplate" | "salesDocument" | "salesDocumentItem" | "quotation" | "quotationItem" | "sampleRequest" | "sampleItem" | "sampleRequestEvent"
+      modelProps: "organization" | "user" | "session" | "userLiveLocation" | "dutySession" | "account" | "verification" | "role" | "permission" | "rolePermission" | "userRole" | "resourceGrant" | "department" | "team" | "savedView" | "lead" | "company" | "contact" | "deal" | "dealStageHistory" | "dealSubStatusHistory" | "dealItem" | "product" | "salesTransaction" | "activity" | "dailyReport" | "followUp" | "fieldVisit" | "checkIn" | "geoFence" | "visitReport" | "aIConversation" | "aIMessage" | "aIUsage" | "aIInsight" | "aIReport" | "notification" | "devicePushToken" | "auditLog" | "integration" | "webhookDelivery" | "dealDocument" | "dealEmail" | "billingBranch" | "termsTemplate" | "salesDocument" | "salesDocumentItem" | "quotation" | "quotationItem" | "sampleRequest" | "sampleItem" | "sampleRequestEvent"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3196,6 +3212,80 @@ export namespace Prisma {
           count: {
             args: Prisma.DealStageHistoryCountArgs<ExtArgs>
             result: $Utils.Optional<DealStageHistoryCountAggregateOutputType> | number
+          }
+        }
+      }
+      DealSubStatusHistory: {
+        payload: Prisma.$DealSubStatusHistoryPayload<ExtArgs>
+        fields: Prisma.DealSubStatusHistoryFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DealSubStatusHistoryFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DealSubStatusHistoryFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload>
+          }
+          findFirst: {
+            args: Prisma.DealSubStatusHistoryFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DealSubStatusHistoryFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload>
+          }
+          findMany: {
+            args: Prisma.DealSubStatusHistoryFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload>[]
+          }
+          create: {
+            args: Prisma.DealSubStatusHistoryCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload>
+          }
+          createMany: {
+            args: Prisma.DealSubStatusHistoryCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DealSubStatusHistoryCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload>[]
+          }
+          delete: {
+            args: Prisma.DealSubStatusHistoryDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload>
+          }
+          update: {
+            args: Prisma.DealSubStatusHistoryUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload>
+          }
+          deleteMany: {
+            args: Prisma.DealSubStatusHistoryDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DealSubStatusHistoryUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DealSubStatusHistoryUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload>[]
+          }
+          upsert: {
+            args: Prisma.DealSubStatusHistoryUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DealSubStatusHistoryPayload>
+          }
+          aggregate: {
+            args: Prisma.DealSubStatusHistoryAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDealSubStatusHistory>
+          }
+          groupBy: {
+            args: Prisma.DealSubStatusHistoryGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DealSubStatusHistoryGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DealSubStatusHistoryCountArgs<ExtArgs>
+            result: $Utils.Optional<DealSubStatusHistoryCountAggregateOutputType> | number
           }
         }
       }
@@ -5636,6 +5726,7 @@ export namespace Prisma {
     contact?: ContactOmit
     deal?: DealOmit
     dealStageHistory?: DealStageHistoryOmit
+    dealSubStatusHistory?: DealSubStatusHistoryOmit
     dealItem?: DealItemOmit
     product?: ProductOmit
     salesTransaction?: SalesTransactionOmit
@@ -5760,6 +5851,7 @@ export namespace Prisma {
     dealDocuments: number
     dealItems: number
     dealStageHistory: number
+    dealSubStatusHistories: number
     departments: number
     devicePushTokens: number
     dutySessions: number
@@ -5798,6 +5890,7 @@ export namespace Prisma {
     dealDocuments?: boolean | OrganizationCountOutputTypeCountDealDocumentsArgs
     dealItems?: boolean | OrganizationCountOutputTypeCountDealItemsArgs
     dealStageHistory?: boolean | OrganizationCountOutputTypeCountDealStageHistoryArgs
+    dealSubStatusHistories?: boolean | OrganizationCountOutputTypeCountDealSubStatusHistoriesArgs
     departments?: boolean | OrganizationCountOutputTypeCountDepartmentsArgs
     devicePushTokens?: boolean | OrganizationCountOutputTypeCountDevicePushTokensArgs
     dutySessions?: boolean | OrganizationCountOutputTypeCountDutySessionsArgs
@@ -5922,6 +6015,13 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountDealStageHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DealStageHistoryWhereInput
+  }
+
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountDealSubStatusHistoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DealSubStatusHistoryWhereInput
   }
 
   /**
@@ -6841,6 +6941,7 @@ export namespace Prisma {
     DealEmail: number
     items: number
     stageHistory: number
+    subStatusHistories: number
     visits: number
     followUps: number
     quotations: number
@@ -6854,6 +6955,7 @@ export namespace Prisma {
     DealEmail?: boolean | DealCountOutputTypeCountDealEmailArgs
     items?: boolean | DealCountOutputTypeCountItemsArgs
     stageHistory?: boolean | DealCountOutputTypeCountStageHistoryArgs
+    subStatusHistories?: boolean | DealCountOutputTypeCountSubStatusHistoriesArgs
     visits?: boolean | DealCountOutputTypeCountVisitsArgs
     followUps?: boolean | DealCountOutputTypeCountFollowUpsArgs
     quotations?: boolean | DealCountOutputTypeCountQuotationsArgs
@@ -6905,6 +7007,13 @@ export namespace Prisma {
    */
   export type DealCountOutputTypeCountStageHistoryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DealStageHistoryWhereInput
+  }
+
+  /**
+   * DealCountOutputType without action
+   */
+  export type DealCountOutputTypeCountSubStatusHistoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DealSubStatusHistoryWhereInput
   }
 
   /**
@@ -7551,6 +7660,7 @@ export namespace Prisma {
     dealDocuments?: boolean | Organization$dealDocumentsArgs<ExtArgs>
     dealItems?: boolean | Organization$dealItemsArgs<ExtArgs>
     dealStageHistory?: boolean | Organization$dealStageHistoryArgs<ExtArgs>
+    dealSubStatusHistories?: boolean | Organization$dealSubStatusHistoriesArgs<ExtArgs>
     departments?: boolean | Organization$departmentsArgs<ExtArgs>
     devicePushTokens?: boolean | Organization$devicePushTokensArgs<ExtArgs>
     dutySessions?: boolean | Organization$dutySessionsArgs<ExtArgs>
@@ -7645,6 +7755,7 @@ export namespace Prisma {
     dealDocuments?: boolean | Organization$dealDocumentsArgs<ExtArgs>
     dealItems?: boolean | Organization$dealItemsArgs<ExtArgs>
     dealStageHistory?: boolean | Organization$dealStageHistoryArgs<ExtArgs>
+    dealSubStatusHistories?: boolean | Organization$dealSubStatusHistoriesArgs<ExtArgs>
     departments?: boolean | Organization$departmentsArgs<ExtArgs>
     devicePushTokens?: boolean | Organization$devicePushTokensArgs<ExtArgs>
     dutySessions?: boolean | Organization$dutySessionsArgs<ExtArgs>
@@ -7688,6 +7799,7 @@ export namespace Prisma {
       dealDocuments: Prisma.$DealDocumentPayload<ExtArgs>[]
       dealItems: Prisma.$DealItemPayload<ExtArgs>[]
       dealStageHistory: Prisma.$DealStageHistoryPayload<ExtArgs>[]
+      dealSubStatusHistories: Prisma.$DealSubStatusHistoryPayload<ExtArgs>[]
       departments: Prisma.$DepartmentPayload<ExtArgs>[]
       devicePushTokens: Prisma.$DevicePushTokenPayload<ExtArgs>[]
       dutySessions: Prisma.$DutySessionPayload<ExtArgs>[]
@@ -8134,6 +8246,7 @@ export namespace Prisma {
     dealDocuments<T extends Organization$dealDocumentsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$dealDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     dealItems<T extends Organization$dealItemsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$dealItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     dealStageHistory<T extends Organization$dealStageHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Organization$dealStageHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealStageHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    dealSubStatusHistories<T extends Organization$dealSubStatusHistoriesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$dealSubStatusHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     departments<T extends Organization$departmentsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$departmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DepartmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     devicePushTokens<T extends Organization$devicePushTokensArgs<ExtArgs> = {}>(args?: Subset<T, Organization$devicePushTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DevicePushTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     dutySessions<T extends Organization$dutySessionsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$dutySessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DutySessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -8902,6 +9015,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DealStageHistoryScalarFieldEnum | DealStageHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.dealSubStatusHistories
+   */
+  export type Organization$dealSubStatusHistoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    where?: DealSubStatusHistoryWhereInput
+    orderBy?: DealSubStatusHistoryOrderByWithRelationInput | DealSubStatusHistoryOrderByWithRelationInput[]
+    cursor?: DealSubStatusHistoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DealSubStatusHistoryScalarFieldEnum | DealSubStatusHistoryScalarFieldEnum[]
   }
 
   /**
@@ -31839,6 +31976,7 @@ export namespace Prisma {
     DealEmail?: boolean | Deal$DealEmailArgs<ExtArgs>
     items?: boolean | Deal$itemsArgs<ExtArgs>
     stageHistory?: boolean | Deal$stageHistoryArgs<ExtArgs>
+    subStatusHistories?: boolean | Deal$subStatusHistoriesArgs<ExtArgs>
     visits?: boolean | Deal$visitsArgs<ExtArgs>
     followUps?: boolean | Deal$followUpsArgs<ExtArgs>
     quotations?: boolean | Deal$quotationsArgs<ExtArgs>
@@ -32097,6 +32235,7 @@ export namespace Prisma {
     DealEmail?: boolean | Deal$DealEmailArgs<ExtArgs>
     items?: boolean | Deal$itemsArgs<ExtArgs>
     stageHistory?: boolean | Deal$stageHistoryArgs<ExtArgs>
+    subStatusHistories?: boolean | Deal$subStatusHistoriesArgs<ExtArgs>
     visits?: boolean | Deal$visitsArgs<ExtArgs>
     followUps?: boolean | Deal$followUpsArgs<ExtArgs>
     quotations?: boolean | Deal$quotationsArgs<ExtArgs>
@@ -32132,6 +32271,7 @@ export namespace Prisma {
       DealEmail: Prisma.$DealEmailPayload<ExtArgs>[]
       items: Prisma.$DealItemPayload<ExtArgs>[]
       stageHistory: Prisma.$DealStageHistoryPayload<ExtArgs>[]
+      subStatusHistories: Prisma.$DealSubStatusHistoryPayload<ExtArgs>[]
       visits: Prisma.$FieldVisitPayload<ExtArgs>[]
       followUps: Prisma.$FollowUpPayload<ExtArgs>[]
       quotations: Prisma.$QuotationPayload<ExtArgs>[]
@@ -32616,6 +32756,7 @@ export namespace Prisma {
     DealEmail<T extends Deal$DealEmailArgs<ExtArgs> = {}>(args?: Subset<T, Deal$DealEmailArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealEmailPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     items<T extends Deal$itemsArgs<ExtArgs> = {}>(args?: Subset<T, Deal$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     stageHistory<T extends Deal$stageHistoryArgs<ExtArgs> = {}>(args?: Subset<T, Deal$stageHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealStageHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    subStatusHistories<T extends Deal$subStatusHistoriesArgs<ExtArgs> = {}>(args?: Subset<T, Deal$subStatusHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     visits<T extends Deal$visitsArgs<ExtArgs> = {}>(args?: Subset<T, Deal$visitsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldVisitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     followUps<T extends Deal$followUpsArgs<ExtArgs> = {}>(args?: Subset<T, Deal$followUpsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FollowUpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     quotations<T extends Deal$quotationsArgs<ExtArgs> = {}>(args?: Subset<T, Deal$quotationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$QuotationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -33298,6 +33439,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DealStageHistoryScalarFieldEnum | DealStageHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * Deal.subStatusHistories
+   */
+  export type Deal$subStatusHistoriesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    where?: DealSubStatusHistoryWhereInput
+    orderBy?: DealSubStatusHistoryOrderByWithRelationInput | DealSubStatusHistoryOrderByWithRelationInput[]
+    cursor?: DealSubStatusHistoryWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DealSubStatusHistoryScalarFieldEnum | DealSubStatusHistoryScalarFieldEnum[]
   }
 
   /**
@@ -34659,6 +34824,1155 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: DealStageHistoryInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DealSubStatusHistory
+   */
+
+  export type AggregateDealSubStatusHistory = {
+    _count: DealSubStatusHistoryCountAggregateOutputType | null
+    _min: DealSubStatusHistoryMinAggregateOutputType | null
+    _max: DealSubStatusHistoryMaxAggregateOutputType | null
+  }
+
+  export type DealSubStatusHistoryMinAggregateOutputType = {
+    id: string | null
+    dealId: string | null
+    organizationId: string | null
+    subStatus: $Enums.InProcessSubStatus | null
+    remark: string | null
+    userId: string | null
+    userName: string | null
+    mailSentAt: Date | null
+    mailTo: string | null
+    mailCc: string | null
+    createdAt: Date | null
+  }
+
+  export type DealSubStatusHistoryMaxAggregateOutputType = {
+    id: string | null
+    dealId: string | null
+    organizationId: string | null
+    subStatus: $Enums.InProcessSubStatus | null
+    remark: string | null
+    userId: string | null
+    userName: string | null
+    mailSentAt: Date | null
+    mailTo: string | null
+    mailCc: string | null
+    createdAt: Date | null
+  }
+
+  export type DealSubStatusHistoryCountAggregateOutputType = {
+    id: number
+    dealId: number
+    organizationId: number
+    subStatus: number
+    remark: number
+    userId: number
+    userName: number
+    mailSentAt: number
+    mailTo: number
+    mailCc: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type DealSubStatusHistoryMinAggregateInputType = {
+    id?: true
+    dealId?: true
+    organizationId?: true
+    subStatus?: true
+    remark?: true
+    userId?: true
+    userName?: true
+    mailSentAt?: true
+    mailTo?: true
+    mailCc?: true
+    createdAt?: true
+  }
+
+  export type DealSubStatusHistoryMaxAggregateInputType = {
+    id?: true
+    dealId?: true
+    organizationId?: true
+    subStatus?: true
+    remark?: true
+    userId?: true
+    userName?: true
+    mailSentAt?: true
+    mailTo?: true
+    mailCc?: true
+    createdAt?: true
+  }
+
+  export type DealSubStatusHistoryCountAggregateInputType = {
+    id?: true
+    dealId?: true
+    organizationId?: true
+    subStatus?: true
+    remark?: true
+    userId?: true
+    userName?: true
+    mailSentAt?: true
+    mailTo?: true
+    mailCc?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type DealSubStatusHistoryAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DealSubStatusHistory to aggregate.
+     */
+    where?: DealSubStatusHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DealSubStatusHistories to fetch.
+     */
+    orderBy?: DealSubStatusHistoryOrderByWithRelationInput | DealSubStatusHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DealSubStatusHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DealSubStatusHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DealSubStatusHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DealSubStatusHistories
+    **/
+    _count?: true | DealSubStatusHistoryCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DealSubStatusHistoryMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DealSubStatusHistoryMaxAggregateInputType
+  }
+
+  export type GetDealSubStatusHistoryAggregateType<T extends DealSubStatusHistoryAggregateArgs> = {
+        [P in keyof T & keyof AggregateDealSubStatusHistory]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDealSubStatusHistory[P]>
+      : GetScalarType<T[P], AggregateDealSubStatusHistory[P]>
+  }
+
+
+
+
+  export type DealSubStatusHistoryGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DealSubStatusHistoryWhereInput
+    orderBy?: DealSubStatusHistoryOrderByWithAggregationInput | DealSubStatusHistoryOrderByWithAggregationInput[]
+    by: DealSubStatusHistoryScalarFieldEnum[] | DealSubStatusHistoryScalarFieldEnum
+    having?: DealSubStatusHistoryScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DealSubStatusHistoryCountAggregateInputType | true
+    _min?: DealSubStatusHistoryMinAggregateInputType
+    _max?: DealSubStatusHistoryMaxAggregateInputType
+  }
+
+  export type DealSubStatusHistoryGroupByOutputType = {
+    id: string
+    dealId: string
+    organizationId: string
+    subStatus: $Enums.InProcessSubStatus
+    remark: string | null
+    userId: string | null
+    userName: string | null
+    mailSentAt: Date | null
+    mailTo: string | null
+    mailCc: string | null
+    createdAt: Date
+    _count: DealSubStatusHistoryCountAggregateOutputType | null
+    _min: DealSubStatusHistoryMinAggregateOutputType | null
+    _max: DealSubStatusHistoryMaxAggregateOutputType | null
+  }
+
+  type GetDealSubStatusHistoryGroupByPayload<T extends DealSubStatusHistoryGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DealSubStatusHistoryGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DealSubStatusHistoryGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DealSubStatusHistoryGroupByOutputType[P]>
+            : GetScalarType<T[P], DealSubStatusHistoryGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DealSubStatusHistorySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    dealId?: boolean
+    organizationId?: boolean
+    subStatus?: boolean
+    remark?: boolean
+    userId?: boolean
+    userName?: boolean
+    mailSentAt?: boolean
+    mailTo?: boolean
+    mailCc?: boolean
+    createdAt?: boolean
+    deal?: boolean | DealDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["dealSubStatusHistory"]>
+
+  export type DealSubStatusHistorySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    dealId?: boolean
+    organizationId?: boolean
+    subStatus?: boolean
+    remark?: boolean
+    userId?: boolean
+    userName?: boolean
+    mailSentAt?: boolean
+    mailTo?: boolean
+    mailCc?: boolean
+    createdAt?: boolean
+    deal?: boolean | DealDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["dealSubStatusHistory"]>
+
+  export type DealSubStatusHistorySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    dealId?: boolean
+    organizationId?: boolean
+    subStatus?: boolean
+    remark?: boolean
+    userId?: boolean
+    userName?: boolean
+    mailSentAt?: boolean
+    mailTo?: boolean
+    mailCc?: boolean
+    createdAt?: boolean
+    deal?: boolean | DealDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["dealSubStatusHistory"]>
+
+  export type DealSubStatusHistorySelectScalar = {
+    id?: boolean
+    dealId?: boolean
+    organizationId?: boolean
+    subStatus?: boolean
+    remark?: boolean
+    userId?: boolean
+    userName?: boolean
+    mailSentAt?: boolean
+    mailTo?: boolean
+    mailCc?: boolean
+    createdAt?: boolean
+  }
+
+  export type DealSubStatusHistoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "dealId" | "organizationId" | "subStatus" | "remark" | "userId" | "userName" | "mailSentAt" | "mailTo" | "mailCc" | "createdAt", ExtArgs["result"]["dealSubStatusHistory"]>
+  export type DealSubStatusHistoryInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    deal?: boolean | DealDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+  export type DealSubStatusHistoryIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    deal?: boolean | DealDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+  export type DealSubStatusHistoryIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    deal?: boolean | DealDefaultArgs<ExtArgs>
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+  }
+
+  export type $DealSubStatusHistoryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DealSubStatusHistory"
+    objects: {
+      deal: Prisma.$DealPayload<ExtArgs>
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      dealId: string
+      organizationId: string
+      subStatus: $Enums.InProcessSubStatus
+      remark: string | null
+      userId: string | null
+      userName: string | null
+      mailSentAt: Date | null
+      mailTo: string | null
+      mailCc: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["dealSubStatusHistory"]>
+    composites: {}
+  }
+
+  type DealSubStatusHistoryGetPayload<S extends boolean | null | undefined | DealSubStatusHistoryDefaultArgs> = $Result.GetResult<Prisma.$DealSubStatusHistoryPayload, S>
+
+  type DealSubStatusHistoryCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DealSubStatusHistoryFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DealSubStatusHistoryCountAggregateInputType | true
+    }
+
+  export interface DealSubStatusHistoryDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DealSubStatusHistory'], meta: { name: 'DealSubStatusHistory' } }
+    /**
+     * Find zero or one DealSubStatusHistory that matches the filter.
+     * @param {DealSubStatusHistoryFindUniqueArgs} args - Arguments to find a DealSubStatusHistory
+     * @example
+     * // Get one DealSubStatusHistory
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DealSubStatusHistoryFindUniqueArgs>(args: SelectSubset<T, DealSubStatusHistoryFindUniqueArgs<ExtArgs>>): Prisma__DealSubStatusHistoryClient<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DealSubStatusHistory that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DealSubStatusHistoryFindUniqueOrThrowArgs} args - Arguments to find a DealSubStatusHistory
+     * @example
+     * // Get one DealSubStatusHistory
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DealSubStatusHistoryFindUniqueOrThrowArgs>(args: SelectSubset<T, DealSubStatusHistoryFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DealSubStatusHistoryClient<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DealSubStatusHistory that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DealSubStatusHistoryFindFirstArgs} args - Arguments to find a DealSubStatusHistory
+     * @example
+     * // Get one DealSubStatusHistory
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DealSubStatusHistoryFindFirstArgs>(args?: SelectSubset<T, DealSubStatusHistoryFindFirstArgs<ExtArgs>>): Prisma__DealSubStatusHistoryClient<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DealSubStatusHistory that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DealSubStatusHistoryFindFirstOrThrowArgs} args - Arguments to find a DealSubStatusHistory
+     * @example
+     * // Get one DealSubStatusHistory
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DealSubStatusHistoryFindFirstOrThrowArgs>(args?: SelectSubset<T, DealSubStatusHistoryFindFirstOrThrowArgs<ExtArgs>>): Prisma__DealSubStatusHistoryClient<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DealSubStatusHistories that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DealSubStatusHistoryFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DealSubStatusHistories
+     * const dealSubStatusHistories = await prisma.dealSubStatusHistory.findMany()
+     * 
+     * // Get first 10 DealSubStatusHistories
+     * const dealSubStatusHistories = await prisma.dealSubStatusHistory.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const dealSubStatusHistoryWithIdOnly = await prisma.dealSubStatusHistory.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DealSubStatusHistoryFindManyArgs>(args?: SelectSubset<T, DealSubStatusHistoryFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DealSubStatusHistory.
+     * @param {DealSubStatusHistoryCreateArgs} args - Arguments to create a DealSubStatusHistory.
+     * @example
+     * // Create one DealSubStatusHistory
+     * const DealSubStatusHistory = await prisma.dealSubStatusHistory.create({
+     *   data: {
+     *     // ... data to create a DealSubStatusHistory
+     *   }
+     * })
+     * 
+     */
+    create<T extends DealSubStatusHistoryCreateArgs>(args: SelectSubset<T, DealSubStatusHistoryCreateArgs<ExtArgs>>): Prisma__DealSubStatusHistoryClient<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DealSubStatusHistories.
+     * @param {DealSubStatusHistoryCreateManyArgs} args - Arguments to create many DealSubStatusHistories.
+     * @example
+     * // Create many DealSubStatusHistories
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DealSubStatusHistoryCreateManyArgs>(args?: SelectSubset<T, DealSubStatusHistoryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DealSubStatusHistories and returns the data saved in the database.
+     * @param {DealSubStatusHistoryCreateManyAndReturnArgs} args - Arguments to create many DealSubStatusHistories.
+     * @example
+     * // Create many DealSubStatusHistories
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DealSubStatusHistories and only return the `id`
+     * const dealSubStatusHistoryWithIdOnly = await prisma.dealSubStatusHistory.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DealSubStatusHistoryCreateManyAndReturnArgs>(args?: SelectSubset<T, DealSubStatusHistoryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DealSubStatusHistory.
+     * @param {DealSubStatusHistoryDeleteArgs} args - Arguments to delete one DealSubStatusHistory.
+     * @example
+     * // Delete one DealSubStatusHistory
+     * const DealSubStatusHistory = await prisma.dealSubStatusHistory.delete({
+     *   where: {
+     *     // ... filter to delete one DealSubStatusHistory
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DealSubStatusHistoryDeleteArgs>(args: SelectSubset<T, DealSubStatusHistoryDeleteArgs<ExtArgs>>): Prisma__DealSubStatusHistoryClient<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DealSubStatusHistory.
+     * @param {DealSubStatusHistoryUpdateArgs} args - Arguments to update one DealSubStatusHistory.
+     * @example
+     * // Update one DealSubStatusHistory
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DealSubStatusHistoryUpdateArgs>(args: SelectSubset<T, DealSubStatusHistoryUpdateArgs<ExtArgs>>): Prisma__DealSubStatusHistoryClient<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DealSubStatusHistories.
+     * @param {DealSubStatusHistoryDeleteManyArgs} args - Arguments to filter DealSubStatusHistories to delete.
+     * @example
+     * // Delete a few DealSubStatusHistories
+     * const { count } = await prisma.dealSubStatusHistory.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DealSubStatusHistoryDeleteManyArgs>(args?: SelectSubset<T, DealSubStatusHistoryDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DealSubStatusHistories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DealSubStatusHistoryUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DealSubStatusHistories
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DealSubStatusHistoryUpdateManyArgs>(args: SelectSubset<T, DealSubStatusHistoryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DealSubStatusHistories and returns the data updated in the database.
+     * @param {DealSubStatusHistoryUpdateManyAndReturnArgs} args - Arguments to update many DealSubStatusHistories.
+     * @example
+     * // Update many DealSubStatusHistories
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DealSubStatusHistories and only return the `id`
+     * const dealSubStatusHistoryWithIdOnly = await prisma.dealSubStatusHistory.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DealSubStatusHistoryUpdateManyAndReturnArgs>(args: SelectSubset<T, DealSubStatusHistoryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DealSubStatusHistory.
+     * @param {DealSubStatusHistoryUpsertArgs} args - Arguments to update or create a DealSubStatusHistory.
+     * @example
+     * // Update or create a DealSubStatusHistory
+     * const dealSubStatusHistory = await prisma.dealSubStatusHistory.upsert({
+     *   create: {
+     *     // ... data to create a DealSubStatusHistory
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DealSubStatusHistory we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DealSubStatusHistoryUpsertArgs>(args: SelectSubset<T, DealSubStatusHistoryUpsertArgs<ExtArgs>>): Prisma__DealSubStatusHistoryClient<$Result.GetResult<Prisma.$DealSubStatusHistoryPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DealSubStatusHistories.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DealSubStatusHistoryCountArgs} args - Arguments to filter DealSubStatusHistories to count.
+     * @example
+     * // Count the number of DealSubStatusHistories
+     * const count = await prisma.dealSubStatusHistory.count({
+     *   where: {
+     *     // ... the filter for the DealSubStatusHistories we want to count
+     *   }
+     * })
+    **/
+    count<T extends DealSubStatusHistoryCountArgs>(
+      args?: Subset<T, DealSubStatusHistoryCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DealSubStatusHistoryCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DealSubStatusHistory.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DealSubStatusHistoryAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DealSubStatusHistoryAggregateArgs>(args: Subset<T, DealSubStatusHistoryAggregateArgs>): Prisma.PrismaPromise<GetDealSubStatusHistoryAggregateType<T>>
+
+    /**
+     * Group by DealSubStatusHistory.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DealSubStatusHistoryGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DealSubStatusHistoryGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DealSubStatusHistoryGroupByArgs['orderBy'] }
+        : { orderBy?: DealSubStatusHistoryGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DealSubStatusHistoryGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDealSubStatusHistoryGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DealSubStatusHistory model
+   */
+  readonly fields: DealSubStatusHistoryFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DealSubStatusHistory.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DealSubStatusHistoryClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    deal<T extends DealDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DealDefaultArgs<ExtArgs>>): Prisma__DealClient<$Result.GetResult<Prisma.$DealPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DealSubStatusHistory model
+   */
+  interface DealSubStatusHistoryFieldRefs {
+    readonly id: FieldRef<"DealSubStatusHistory", 'String'>
+    readonly dealId: FieldRef<"DealSubStatusHistory", 'String'>
+    readonly organizationId: FieldRef<"DealSubStatusHistory", 'String'>
+    readonly subStatus: FieldRef<"DealSubStatusHistory", 'InProcessSubStatus'>
+    readonly remark: FieldRef<"DealSubStatusHistory", 'String'>
+    readonly userId: FieldRef<"DealSubStatusHistory", 'String'>
+    readonly userName: FieldRef<"DealSubStatusHistory", 'String'>
+    readonly mailSentAt: FieldRef<"DealSubStatusHistory", 'DateTime'>
+    readonly mailTo: FieldRef<"DealSubStatusHistory", 'String'>
+    readonly mailCc: FieldRef<"DealSubStatusHistory", 'String'>
+    readonly createdAt: FieldRef<"DealSubStatusHistory", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DealSubStatusHistory findUnique
+   */
+  export type DealSubStatusHistoryFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which DealSubStatusHistory to fetch.
+     */
+    where: DealSubStatusHistoryWhereUniqueInput
+  }
+
+  /**
+   * DealSubStatusHistory findUniqueOrThrow
+   */
+  export type DealSubStatusHistoryFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which DealSubStatusHistory to fetch.
+     */
+    where: DealSubStatusHistoryWhereUniqueInput
+  }
+
+  /**
+   * DealSubStatusHistory findFirst
+   */
+  export type DealSubStatusHistoryFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which DealSubStatusHistory to fetch.
+     */
+    where?: DealSubStatusHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DealSubStatusHistories to fetch.
+     */
+    orderBy?: DealSubStatusHistoryOrderByWithRelationInput | DealSubStatusHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DealSubStatusHistories.
+     */
+    cursor?: DealSubStatusHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DealSubStatusHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DealSubStatusHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DealSubStatusHistories.
+     */
+    distinct?: DealSubStatusHistoryScalarFieldEnum | DealSubStatusHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * DealSubStatusHistory findFirstOrThrow
+   */
+  export type DealSubStatusHistoryFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which DealSubStatusHistory to fetch.
+     */
+    where?: DealSubStatusHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DealSubStatusHistories to fetch.
+     */
+    orderBy?: DealSubStatusHistoryOrderByWithRelationInput | DealSubStatusHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DealSubStatusHistories.
+     */
+    cursor?: DealSubStatusHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DealSubStatusHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DealSubStatusHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DealSubStatusHistories.
+     */
+    distinct?: DealSubStatusHistoryScalarFieldEnum | DealSubStatusHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * DealSubStatusHistory findMany
+   */
+  export type DealSubStatusHistoryFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    /**
+     * Filter, which DealSubStatusHistories to fetch.
+     */
+    where?: DealSubStatusHistoryWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DealSubStatusHistories to fetch.
+     */
+    orderBy?: DealSubStatusHistoryOrderByWithRelationInput | DealSubStatusHistoryOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DealSubStatusHistories.
+     */
+    cursor?: DealSubStatusHistoryWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DealSubStatusHistories from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DealSubStatusHistories.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DealSubStatusHistories.
+     */
+    distinct?: DealSubStatusHistoryScalarFieldEnum | DealSubStatusHistoryScalarFieldEnum[]
+  }
+
+  /**
+   * DealSubStatusHistory create
+   */
+  export type DealSubStatusHistoryCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DealSubStatusHistory.
+     */
+    data: XOR<DealSubStatusHistoryCreateInput, DealSubStatusHistoryUncheckedCreateInput>
+  }
+
+  /**
+   * DealSubStatusHistory createMany
+   */
+  export type DealSubStatusHistoryCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DealSubStatusHistories.
+     */
+    data: DealSubStatusHistoryCreateManyInput | DealSubStatusHistoryCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DealSubStatusHistory createManyAndReturn
+   */
+  export type DealSubStatusHistoryCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * The data used to create many DealSubStatusHistories.
+     */
+    data: DealSubStatusHistoryCreateManyInput | DealSubStatusHistoryCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DealSubStatusHistory update
+   */
+  export type DealSubStatusHistoryUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DealSubStatusHistory.
+     */
+    data: XOR<DealSubStatusHistoryUpdateInput, DealSubStatusHistoryUncheckedUpdateInput>
+    /**
+     * Choose, which DealSubStatusHistory to update.
+     */
+    where: DealSubStatusHistoryWhereUniqueInput
+  }
+
+  /**
+   * DealSubStatusHistory updateMany
+   */
+  export type DealSubStatusHistoryUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DealSubStatusHistories.
+     */
+    data: XOR<DealSubStatusHistoryUpdateManyMutationInput, DealSubStatusHistoryUncheckedUpdateManyInput>
+    /**
+     * Filter which DealSubStatusHistories to update
+     */
+    where?: DealSubStatusHistoryWhereInput
+    /**
+     * Limit how many DealSubStatusHistories to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DealSubStatusHistory updateManyAndReturn
+   */
+  export type DealSubStatusHistoryUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * The data used to update DealSubStatusHistories.
+     */
+    data: XOR<DealSubStatusHistoryUpdateManyMutationInput, DealSubStatusHistoryUncheckedUpdateManyInput>
+    /**
+     * Filter which DealSubStatusHistories to update
+     */
+    where?: DealSubStatusHistoryWhereInput
+    /**
+     * Limit how many DealSubStatusHistories to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DealSubStatusHistory upsert
+   */
+  export type DealSubStatusHistoryUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DealSubStatusHistory to update in case it exists.
+     */
+    where: DealSubStatusHistoryWhereUniqueInput
+    /**
+     * In case the DealSubStatusHistory found by the `where` argument doesn't exist, create a new DealSubStatusHistory with this data.
+     */
+    create: XOR<DealSubStatusHistoryCreateInput, DealSubStatusHistoryUncheckedCreateInput>
+    /**
+     * In case the DealSubStatusHistory was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DealSubStatusHistoryUpdateInput, DealSubStatusHistoryUncheckedUpdateInput>
+  }
+
+  /**
+   * DealSubStatusHistory delete
+   */
+  export type DealSubStatusHistoryDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
+    /**
+     * Filter which DealSubStatusHistory to delete.
+     */
+    where: DealSubStatusHistoryWhereUniqueInput
+  }
+
+  /**
+   * DealSubStatusHistory deleteMany
+   */
+  export type DealSubStatusHistoryDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DealSubStatusHistories to delete
+     */
+    where?: DealSubStatusHistoryWhereInput
+    /**
+     * Limit how many DealSubStatusHistories to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DealSubStatusHistory without action
+   */
+  export type DealSubStatusHistoryDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DealSubStatusHistory
+     */
+    select?: DealSubStatusHistorySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DealSubStatusHistory
+     */
+    omit?: DealSubStatusHistoryOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DealSubStatusHistoryInclude<ExtArgs> | null
   }
 
 
@@ -74377,6 +75691,23 @@ export namespace Prisma {
   export type DealStageHistoryScalarFieldEnum = (typeof DealStageHistoryScalarFieldEnum)[keyof typeof DealStageHistoryScalarFieldEnum]
 
 
+  export const DealSubStatusHistoryScalarFieldEnum: {
+    id: 'id',
+    dealId: 'dealId',
+    organizationId: 'organizationId',
+    subStatus: 'subStatus',
+    remark: 'remark',
+    userId: 'userId',
+    userName: 'userName',
+    mailSentAt: 'mailSentAt',
+    mailTo: 'mailTo',
+    mailCc: 'mailCc',
+    createdAt: 'createdAt'
+  };
+
+  export type DealSubStatusHistoryScalarFieldEnum = (typeof DealSubStatusHistoryScalarFieldEnum)[keyof typeof DealSubStatusHistoryScalarFieldEnum]
+
+
   export const DealItemScalarFieldEnum: {
     id: 'id',
     dealId: 'dealId',
@@ -75462,6 +76793,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentListRelationFilter
     dealItems?: DealItemListRelationFilter
     dealStageHistory?: DealStageHistoryListRelationFilter
+    dealSubStatusHistories?: DealSubStatusHistoryListRelationFilter
     departments?: DepartmentListRelationFilter
     devicePushTokens?: DevicePushTokenListRelationFilter
     dutySessions?: DutySessionListRelationFilter
@@ -75515,6 +76847,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentOrderByRelationAggregateInput
     dealItems?: DealItemOrderByRelationAggregateInput
     dealStageHistory?: DealStageHistoryOrderByRelationAggregateInput
+    dealSubStatusHistories?: DealSubStatusHistoryOrderByRelationAggregateInput
     departments?: DepartmentOrderByRelationAggregateInput
     devicePushTokens?: DevicePushTokenOrderByRelationAggregateInput
     dutySessions?: DutySessionOrderByRelationAggregateInput
@@ -75571,6 +76904,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentListRelationFilter
     dealItems?: DealItemListRelationFilter
     dealStageHistory?: DealStageHistoryListRelationFilter
+    dealSubStatusHistories?: DealSubStatusHistoryListRelationFilter
     departments?: DepartmentListRelationFilter
     devicePushTokens?: DevicePushTokenListRelationFilter
     dutySessions?: DutySessionListRelationFilter
@@ -77462,6 +78796,7 @@ export namespace Prisma {
     DealEmail?: DealEmailListRelationFilter
     items?: DealItemListRelationFilter
     stageHistory?: DealStageHistoryListRelationFilter
+    subStatusHistories?: DealSubStatusHistoryListRelationFilter
     visits?: FieldVisitListRelationFilter
     followUps?: FollowUpListRelationFilter
     quotations?: QuotationListRelationFilter
@@ -77553,6 +78888,7 @@ export namespace Prisma {
     DealEmail?: DealEmailOrderByRelationAggregateInput
     items?: DealItemOrderByRelationAggregateInput
     stageHistory?: DealStageHistoryOrderByRelationAggregateInput
+    subStatusHistories?: DealSubStatusHistoryOrderByRelationAggregateInput
     visits?: FieldVisitOrderByRelationAggregateInput
     followUps?: FollowUpOrderByRelationAggregateInput
     quotations?: QuotationOrderByRelationAggregateInput
@@ -77647,6 +78983,7 @@ export namespace Prisma {
     DealEmail?: DealEmailListRelationFilter
     items?: DealItemListRelationFilter
     stageHistory?: DealStageHistoryListRelationFilter
+    subStatusHistories?: DealSubStatusHistoryListRelationFilter
     visits?: FieldVisitListRelationFilter
     followUps?: FollowUpListRelationFilter
     quotations?: QuotationListRelationFilter
@@ -77910,6 +79247,94 @@ export namespace Prisma {
     organizationId?: StringWithAggregatesFilter<"DealStageHistory"> | string
     inProcessSubStatus?: EnumInProcessSubStatusNullableWithAggregatesFilter<"DealStageHistory"> | $Enums.InProcessSubStatus | null
     previousInProcessSubStatus?: EnumInProcessSubStatusNullableWithAggregatesFilter<"DealStageHistory"> | $Enums.InProcessSubStatus | null
+  }
+
+  export type DealSubStatusHistoryWhereInput = {
+    AND?: DealSubStatusHistoryWhereInput | DealSubStatusHistoryWhereInput[]
+    OR?: DealSubStatusHistoryWhereInput[]
+    NOT?: DealSubStatusHistoryWhereInput | DealSubStatusHistoryWhereInput[]
+    id?: StringFilter<"DealSubStatusHistory"> | string
+    dealId?: StringFilter<"DealSubStatusHistory"> | string
+    organizationId?: StringFilter<"DealSubStatusHistory"> | string
+    subStatus?: EnumInProcessSubStatusFilter<"DealSubStatusHistory"> | $Enums.InProcessSubStatus
+    remark?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    userId?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    userName?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    mailSentAt?: DateTimeNullableFilter<"DealSubStatusHistory"> | Date | string | null
+    mailTo?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    mailCc?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    createdAt?: DateTimeFilter<"DealSubStatusHistory"> | Date | string
+    deal?: XOR<DealScalarRelationFilter, DealWhereInput>
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+  }
+
+  export type DealSubStatusHistoryOrderByWithRelationInput = {
+    id?: SortOrder
+    dealId?: SortOrder
+    organizationId?: SortOrder
+    subStatus?: SortOrder
+    remark?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    userName?: SortOrderInput | SortOrder
+    mailSentAt?: SortOrderInput | SortOrder
+    mailTo?: SortOrderInput | SortOrder
+    mailCc?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    deal?: DealOrderByWithRelationInput
+    organization?: OrganizationOrderByWithRelationInput
+  }
+
+  export type DealSubStatusHistoryWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: DealSubStatusHistoryWhereInput | DealSubStatusHistoryWhereInput[]
+    OR?: DealSubStatusHistoryWhereInput[]
+    NOT?: DealSubStatusHistoryWhereInput | DealSubStatusHistoryWhereInput[]
+    dealId?: StringFilter<"DealSubStatusHistory"> | string
+    organizationId?: StringFilter<"DealSubStatusHistory"> | string
+    subStatus?: EnumInProcessSubStatusFilter<"DealSubStatusHistory"> | $Enums.InProcessSubStatus
+    remark?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    userId?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    userName?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    mailSentAt?: DateTimeNullableFilter<"DealSubStatusHistory"> | Date | string | null
+    mailTo?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    mailCc?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    createdAt?: DateTimeFilter<"DealSubStatusHistory"> | Date | string
+    deal?: XOR<DealScalarRelationFilter, DealWhereInput>
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+  }, "id">
+
+  export type DealSubStatusHistoryOrderByWithAggregationInput = {
+    id?: SortOrder
+    dealId?: SortOrder
+    organizationId?: SortOrder
+    subStatus?: SortOrder
+    remark?: SortOrderInput | SortOrder
+    userId?: SortOrderInput | SortOrder
+    userName?: SortOrderInput | SortOrder
+    mailSentAt?: SortOrderInput | SortOrder
+    mailTo?: SortOrderInput | SortOrder
+    mailCc?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: DealSubStatusHistoryCountOrderByAggregateInput
+    _max?: DealSubStatusHistoryMaxOrderByAggregateInput
+    _min?: DealSubStatusHistoryMinOrderByAggregateInput
+  }
+
+  export type DealSubStatusHistoryScalarWhereWithAggregatesInput = {
+    AND?: DealSubStatusHistoryScalarWhereWithAggregatesInput | DealSubStatusHistoryScalarWhereWithAggregatesInput[]
+    OR?: DealSubStatusHistoryScalarWhereWithAggregatesInput[]
+    NOT?: DealSubStatusHistoryScalarWhereWithAggregatesInput | DealSubStatusHistoryScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DealSubStatusHistory"> | string
+    dealId?: StringWithAggregatesFilter<"DealSubStatusHistory"> | string
+    organizationId?: StringWithAggregatesFilter<"DealSubStatusHistory"> | string
+    subStatus?: EnumInProcessSubStatusWithAggregatesFilter<"DealSubStatusHistory"> | $Enums.InProcessSubStatus
+    remark?: StringNullableWithAggregatesFilter<"DealSubStatusHistory"> | string | null
+    userId?: StringNullableWithAggregatesFilter<"DealSubStatusHistory"> | string | null
+    userName?: StringNullableWithAggregatesFilter<"DealSubStatusHistory"> | string | null
+    mailSentAt?: DateTimeNullableWithAggregatesFilter<"DealSubStatusHistory"> | Date | string | null
+    mailTo?: StringNullableWithAggregatesFilter<"DealSubStatusHistory"> | string | null
+    mailCc?: StringNullableWithAggregatesFilter<"DealSubStatusHistory"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"DealSubStatusHistory"> | Date | string
   }
 
   export type DealItemWhereInput = {
@@ -81469,6 +82894,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -81522,6 +82948,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -81575,6 +83002,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -81628,6 +83056,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -83734,6 +85163,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -83820,6 +85250,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -83906,6 +85337,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -83992,6 +85424,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -84322,6 +85755,102 @@ export namespace Prisma {
     organizationId?: StringFieldUpdateOperationsInput | string
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     previousInProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
+  }
+
+  export type DealSubStatusHistoryCreateInput = {
+    id?: string
+    subStatus: $Enums.InProcessSubStatus
+    remark?: string | null
+    userId?: string | null
+    userName?: string | null
+    mailSentAt?: Date | string | null
+    mailTo?: string | null
+    mailCc?: string | null
+    createdAt?: Date | string
+    deal: DealCreateNestedOneWithoutSubStatusHistoriesInput
+    organization: OrganizationCreateNestedOneWithoutDealSubStatusHistoriesInput
+  }
+
+  export type DealSubStatusHistoryUncheckedCreateInput = {
+    id?: string
+    dealId: string
+    organizationId: string
+    subStatus: $Enums.InProcessSubStatus
+    remark?: string | null
+    userId?: string | null
+    userName?: string | null
+    mailSentAt?: Date | string | null
+    mailTo?: string | null
+    mailCc?: string | null
+    createdAt?: Date | string
+  }
+
+  export type DealSubStatusHistoryUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deal?: DealUpdateOneRequiredWithoutSubStatusHistoriesNestedInput
+    organization?: OrganizationUpdateOneRequiredWithoutDealSubStatusHistoriesNestedInput
+  }
+
+  export type DealSubStatusHistoryUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dealId?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DealSubStatusHistoryCreateManyInput = {
+    id?: string
+    dealId: string
+    organizationId: string
+    subStatus: $Enums.InProcessSubStatus
+    remark?: string | null
+    userId?: string | null
+    userName?: string | null
+    mailSentAt?: Date | string | null
+    mailTo?: string | null
+    mailCc?: string | null
+    createdAt?: Date | string
+  }
+
+  export type DealSubStatusHistoryUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DealSubStatusHistoryUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dealId?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type DealItemCreateInput = {
@@ -88374,6 +89903,12 @@ export namespace Prisma {
     none?: DealStageHistoryWhereInput
   }
 
+  export type DealSubStatusHistoryListRelationFilter = {
+    every?: DealSubStatusHistoryWhereInput
+    some?: DealSubStatusHistoryWhereInput
+    none?: DealSubStatusHistoryWhereInput
+  }
+
   export type DepartmentListRelationFilter = {
     every?: DepartmentWhereInput
     some?: DepartmentWhereInput
@@ -88560,6 +90095,10 @@ export namespace Prisma {
   }
 
   export type DealStageHistoryOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type DealSubStatusHistoryOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -90308,6 +91847,65 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumDealStageNullableFilter<$PrismaModel>
     _max?: NestedEnumDealStageNullableFilter<$PrismaModel>
+  }
+
+  export type EnumInProcessSubStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.InProcessSubStatus | EnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InProcessSubStatus[] | ListEnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InProcessSubStatus[] | ListEnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInProcessSubStatusFilter<$PrismaModel> | $Enums.InProcessSubStatus
+  }
+
+  export type DealSubStatusHistoryCountOrderByAggregateInput = {
+    id?: SortOrder
+    dealId?: SortOrder
+    organizationId?: SortOrder
+    subStatus?: SortOrder
+    remark?: SortOrder
+    userId?: SortOrder
+    userName?: SortOrder
+    mailSentAt?: SortOrder
+    mailTo?: SortOrder
+    mailCc?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DealSubStatusHistoryMaxOrderByAggregateInput = {
+    id?: SortOrder
+    dealId?: SortOrder
+    organizationId?: SortOrder
+    subStatus?: SortOrder
+    remark?: SortOrder
+    userId?: SortOrder
+    userName?: SortOrder
+    mailSentAt?: SortOrder
+    mailTo?: SortOrder
+    mailCc?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DealSubStatusHistoryMinOrderByAggregateInput = {
+    id?: SortOrder
+    dealId?: SortOrder
+    organizationId?: SortOrder
+    subStatus?: SortOrder
+    remark?: SortOrder
+    userId?: SortOrder
+    userName?: SortOrder
+    mailSentAt?: SortOrder
+    mailTo?: SortOrder
+    mailCc?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EnumInProcessSubStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.InProcessSubStatus | EnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InProcessSubStatus[] | ListEnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InProcessSubStatus[] | ListEnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInProcessSubStatusWithAggregatesFilter<$PrismaModel> | $Enums.InProcessSubStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumInProcessSubStatusFilter<$PrismaModel>
+    _max?: NestedEnumInProcessSubStatusFilter<$PrismaModel>
   }
 
   export type ProductNullableScalarRelationFilter = {
@@ -92669,6 +94267,13 @@ export namespace Prisma {
     connect?: DealStageHistoryWhereUniqueInput | DealStageHistoryWhereUniqueInput[]
   }
 
+  export type DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<DealSubStatusHistoryCreateWithoutOrganizationInput, DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput> | DealSubStatusHistoryCreateWithoutOrganizationInput[] | DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DealSubStatusHistoryCreateOrConnectWithoutOrganizationInput | DealSubStatusHistoryCreateOrConnectWithoutOrganizationInput[]
+    createMany?: DealSubStatusHistoryCreateManyOrganizationInputEnvelope
+    connect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+  }
+
   export type DepartmentCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<DepartmentCreateWithoutOrganizationInput, DepartmentUncheckedCreateWithoutOrganizationInput> | DepartmentCreateWithoutOrganizationInput[] | DepartmentUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: DepartmentCreateOrConnectWithoutOrganizationInput | DepartmentCreateOrConnectWithoutOrganizationInput[]
@@ -92912,6 +94517,13 @@ export namespace Prisma {
     connectOrCreate?: DealStageHistoryCreateOrConnectWithoutOrganizationInput | DealStageHistoryCreateOrConnectWithoutOrganizationInput[]
     createMany?: DealStageHistoryCreateManyOrganizationInputEnvelope
     connect?: DealStageHistoryWhereUniqueInput | DealStageHistoryWhereUniqueInput[]
+  }
+
+  export type DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<DealSubStatusHistoryCreateWithoutOrganizationInput, DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput> | DealSubStatusHistoryCreateWithoutOrganizationInput[] | DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DealSubStatusHistoryCreateOrConnectWithoutOrganizationInput | DealSubStatusHistoryCreateOrConnectWithoutOrganizationInput[]
+    createMany?: DealSubStatusHistoryCreateManyOrganizationInputEnvelope
+    connect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
   }
 
   export type DepartmentUncheckedCreateNestedManyWithoutOrganizationInput = {
@@ -93260,6 +94872,20 @@ export namespace Prisma {
     update?: DealStageHistoryUpdateWithWhereUniqueWithoutOrganizationInput | DealStageHistoryUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: DealStageHistoryUpdateManyWithWhereWithoutOrganizationInput | DealStageHistoryUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: DealStageHistoryScalarWhereInput | DealStageHistoryScalarWhereInput[]
+  }
+
+  export type DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<DealSubStatusHistoryCreateWithoutOrganizationInput, DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput> | DealSubStatusHistoryCreateWithoutOrganizationInput[] | DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DealSubStatusHistoryCreateOrConnectWithoutOrganizationInput | DealSubStatusHistoryCreateOrConnectWithoutOrganizationInput[]
+    upsert?: DealSubStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput | DealSubStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: DealSubStatusHistoryCreateManyOrganizationInputEnvelope
+    set?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    disconnect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    delete?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    connect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    update?: DealSubStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput | DealSubStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: DealSubStatusHistoryUpdateManyWithWhereWithoutOrganizationInput | DealSubStatusHistoryUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: DealSubStatusHistoryScalarWhereInput | DealSubStatusHistoryScalarWhereInput[]
   }
 
   export type DepartmentUpdateManyWithoutOrganizationNestedInput = {
@@ -93750,6 +95376,20 @@ export namespace Prisma {
     update?: DealStageHistoryUpdateWithWhereUniqueWithoutOrganizationInput | DealStageHistoryUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: DealStageHistoryUpdateManyWithWhereWithoutOrganizationInput | DealStageHistoryUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: DealStageHistoryScalarWhereInput | DealStageHistoryScalarWhereInput[]
+  }
+
+  export type DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<DealSubStatusHistoryCreateWithoutOrganizationInput, DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput> | DealSubStatusHistoryCreateWithoutOrganizationInput[] | DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DealSubStatusHistoryCreateOrConnectWithoutOrganizationInput | DealSubStatusHistoryCreateOrConnectWithoutOrganizationInput[]
+    upsert?: DealSubStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput | DealSubStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: DealSubStatusHistoryCreateManyOrganizationInputEnvelope
+    set?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    disconnect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    delete?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    connect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    update?: DealSubStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput | DealSubStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: DealSubStatusHistoryUpdateManyWithWhereWithoutOrganizationInput | DealSubStatusHistoryUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: DealSubStatusHistoryScalarWhereInput | DealSubStatusHistoryScalarWhereInput[]
   }
 
   export type DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput = {
@@ -97395,6 +99035,13 @@ export namespace Prisma {
     connect?: DealStageHistoryWhereUniqueInput | DealStageHistoryWhereUniqueInput[]
   }
 
+  export type DealSubStatusHistoryCreateNestedManyWithoutDealInput = {
+    create?: XOR<DealSubStatusHistoryCreateWithoutDealInput, DealSubStatusHistoryUncheckedCreateWithoutDealInput> | DealSubStatusHistoryCreateWithoutDealInput[] | DealSubStatusHistoryUncheckedCreateWithoutDealInput[]
+    connectOrCreate?: DealSubStatusHistoryCreateOrConnectWithoutDealInput | DealSubStatusHistoryCreateOrConnectWithoutDealInput[]
+    createMany?: DealSubStatusHistoryCreateManyDealInputEnvelope
+    connect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+  }
+
   export type FieldVisitCreateNestedManyWithoutDealInput = {
     create?: XOR<FieldVisitCreateWithoutDealInput, FieldVisitUncheckedCreateWithoutDealInput> | FieldVisitCreateWithoutDealInput[] | FieldVisitUncheckedCreateWithoutDealInput[]
     connectOrCreate?: FieldVisitCreateOrConnectWithoutDealInput | FieldVisitCreateOrConnectWithoutDealInput[]
@@ -97463,6 +99110,13 @@ export namespace Prisma {
     connectOrCreate?: DealStageHistoryCreateOrConnectWithoutDealInput | DealStageHistoryCreateOrConnectWithoutDealInput[]
     createMany?: DealStageHistoryCreateManyDealInputEnvelope
     connect?: DealStageHistoryWhereUniqueInput | DealStageHistoryWhereUniqueInput[]
+  }
+
+  export type DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput = {
+    create?: XOR<DealSubStatusHistoryCreateWithoutDealInput, DealSubStatusHistoryUncheckedCreateWithoutDealInput> | DealSubStatusHistoryCreateWithoutDealInput[] | DealSubStatusHistoryUncheckedCreateWithoutDealInput[]
+    connectOrCreate?: DealSubStatusHistoryCreateOrConnectWithoutDealInput | DealSubStatusHistoryCreateOrConnectWithoutDealInput[]
+    createMany?: DealSubStatusHistoryCreateManyDealInputEnvelope
+    connect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
   }
 
   export type FieldVisitUncheckedCreateNestedManyWithoutDealInput = {
@@ -97646,6 +99300,20 @@ export namespace Prisma {
     deleteMany?: DealStageHistoryScalarWhereInput | DealStageHistoryScalarWhereInput[]
   }
 
+  export type DealSubStatusHistoryUpdateManyWithoutDealNestedInput = {
+    create?: XOR<DealSubStatusHistoryCreateWithoutDealInput, DealSubStatusHistoryUncheckedCreateWithoutDealInput> | DealSubStatusHistoryCreateWithoutDealInput[] | DealSubStatusHistoryUncheckedCreateWithoutDealInput[]
+    connectOrCreate?: DealSubStatusHistoryCreateOrConnectWithoutDealInput | DealSubStatusHistoryCreateOrConnectWithoutDealInput[]
+    upsert?: DealSubStatusHistoryUpsertWithWhereUniqueWithoutDealInput | DealSubStatusHistoryUpsertWithWhereUniqueWithoutDealInput[]
+    createMany?: DealSubStatusHistoryCreateManyDealInputEnvelope
+    set?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    disconnect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    delete?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    connect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    update?: DealSubStatusHistoryUpdateWithWhereUniqueWithoutDealInput | DealSubStatusHistoryUpdateWithWhereUniqueWithoutDealInput[]
+    updateMany?: DealSubStatusHistoryUpdateManyWithWhereWithoutDealInput | DealSubStatusHistoryUpdateManyWithWhereWithoutDealInput[]
+    deleteMany?: DealSubStatusHistoryScalarWhereInput | DealSubStatusHistoryScalarWhereInput[]
+  }
+
   export type FieldVisitUpdateManyWithoutDealNestedInput = {
     create?: XOR<FieldVisitCreateWithoutDealInput, FieldVisitUncheckedCreateWithoutDealInput> | FieldVisitCreateWithoutDealInput[] | FieldVisitUncheckedCreateWithoutDealInput[]
     connectOrCreate?: FieldVisitCreateOrConnectWithoutDealInput | FieldVisitCreateOrConnectWithoutDealInput[]
@@ -97786,6 +99454,20 @@ export namespace Prisma {
     deleteMany?: DealStageHistoryScalarWhereInput | DealStageHistoryScalarWhereInput[]
   }
 
+  export type DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput = {
+    create?: XOR<DealSubStatusHistoryCreateWithoutDealInput, DealSubStatusHistoryUncheckedCreateWithoutDealInput> | DealSubStatusHistoryCreateWithoutDealInput[] | DealSubStatusHistoryUncheckedCreateWithoutDealInput[]
+    connectOrCreate?: DealSubStatusHistoryCreateOrConnectWithoutDealInput | DealSubStatusHistoryCreateOrConnectWithoutDealInput[]
+    upsert?: DealSubStatusHistoryUpsertWithWhereUniqueWithoutDealInput | DealSubStatusHistoryUpsertWithWhereUniqueWithoutDealInput[]
+    createMany?: DealSubStatusHistoryCreateManyDealInputEnvelope
+    set?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    disconnect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    delete?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    connect?: DealSubStatusHistoryWhereUniqueInput | DealSubStatusHistoryWhereUniqueInput[]
+    update?: DealSubStatusHistoryUpdateWithWhereUniqueWithoutDealInput | DealSubStatusHistoryUpdateWithWhereUniqueWithoutDealInput[]
+    updateMany?: DealSubStatusHistoryUpdateManyWithWhereWithoutDealInput | DealSubStatusHistoryUpdateManyWithWhereWithoutDealInput[]
+    deleteMany?: DealSubStatusHistoryScalarWhereInput | DealSubStatusHistoryScalarWhereInput[]
+  }
+
   export type FieldVisitUncheckedUpdateManyWithoutDealNestedInput = {
     create?: XOR<FieldVisitCreateWithoutDealInput, FieldVisitUncheckedCreateWithoutDealInput> | FieldVisitCreateWithoutDealInput[] | FieldVisitUncheckedCreateWithoutDealInput[]
     connectOrCreate?: FieldVisitCreateOrConnectWithoutDealInput | FieldVisitCreateOrConnectWithoutDealInput[]
@@ -97902,6 +99584,38 @@ export namespace Prisma {
     upsert?: OrganizationUpsertWithoutDealStageHistoryInput
     connect?: OrganizationWhereUniqueInput
     update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutDealStageHistoryInput, OrganizationUpdateWithoutDealStageHistoryInput>, OrganizationUncheckedUpdateWithoutDealStageHistoryInput>
+  }
+
+  export type DealCreateNestedOneWithoutSubStatusHistoriesInput = {
+    create?: XOR<DealCreateWithoutSubStatusHistoriesInput, DealUncheckedCreateWithoutSubStatusHistoriesInput>
+    connectOrCreate?: DealCreateOrConnectWithoutSubStatusHistoriesInput
+    connect?: DealWhereUniqueInput
+  }
+
+  export type OrganizationCreateNestedOneWithoutDealSubStatusHistoriesInput = {
+    create?: XOR<OrganizationCreateWithoutDealSubStatusHistoriesInput, OrganizationUncheckedCreateWithoutDealSubStatusHistoriesInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutDealSubStatusHistoriesInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type EnumInProcessSubStatusFieldUpdateOperationsInput = {
+    set?: $Enums.InProcessSubStatus
+  }
+
+  export type DealUpdateOneRequiredWithoutSubStatusHistoriesNestedInput = {
+    create?: XOR<DealCreateWithoutSubStatusHistoriesInput, DealUncheckedCreateWithoutSubStatusHistoriesInput>
+    connectOrCreate?: DealCreateOrConnectWithoutSubStatusHistoriesInput
+    upsert?: DealUpsertWithoutSubStatusHistoriesInput
+    connect?: DealWhereUniqueInput
+    update?: XOR<XOR<DealUpdateToOneWithWhereWithoutSubStatusHistoriesInput, DealUpdateWithoutSubStatusHistoriesInput>, DealUncheckedUpdateWithoutSubStatusHistoriesInput>
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutDealSubStatusHistoriesNestedInput = {
+    create?: XOR<OrganizationCreateWithoutDealSubStatusHistoriesInput, OrganizationUncheckedCreateWithoutDealSubStatusHistoriesInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutDealSubStatusHistoriesInput
+    upsert?: OrganizationUpsertWithoutDealSubStatusHistoriesInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutDealSubStatusHistoriesInput, OrganizationUpdateWithoutDealSubStatusHistoriesInput>, OrganizationUncheckedUpdateWithoutDealSubStatusHistoriesInput>
   }
 
   export type DealCreateNestedOneWithoutItemsInput = {
@@ -100424,6 +102138,23 @@ export namespace Prisma {
     _max?: NestedEnumDealStageNullableFilter<$PrismaModel>
   }
 
+  export type NestedEnumInProcessSubStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.InProcessSubStatus | EnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InProcessSubStatus[] | ListEnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InProcessSubStatus[] | ListEnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInProcessSubStatusFilter<$PrismaModel> | $Enums.InProcessSubStatus
+  }
+
+  export type NestedEnumInProcessSubStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.InProcessSubStatus | EnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.InProcessSubStatus[] | ListEnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.InProcessSubStatus[] | ListEnumInProcessSubStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumInProcessSubStatusWithAggregatesFilter<$PrismaModel> | $Enums.InProcessSubStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumInProcessSubStatusFilter<$PrismaModel>
+    _max?: NestedEnumInProcessSubStatusFilter<$PrismaModel>
+  }
+
   export type NestedEnumDailyReportStatusFilter<$PrismaModel = never> = {
     equals?: $Enums.DailyReportStatus | EnumDailyReportStatusFieldRefInput<$PrismaModel>
     in?: $Enums.DailyReportStatus[] | ListEnumDailyReportStatusFieldRefInput<$PrismaModel>
@@ -101127,6 +102858,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -101212,6 +102944,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -101350,6 +103083,42 @@ export namespace Prisma {
 
   export type DealStageHistoryCreateManyOrganizationInputEnvelope = {
     data: DealStageHistoryCreateManyOrganizationInput | DealStageHistoryCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DealSubStatusHistoryCreateWithoutOrganizationInput = {
+    id?: string
+    subStatus: $Enums.InProcessSubStatus
+    remark?: string | null
+    userId?: string | null
+    userName?: string | null
+    mailSentAt?: Date | string | null
+    mailTo?: string | null
+    mailCc?: string | null
+    createdAt?: Date | string
+    deal: DealCreateNestedOneWithoutSubStatusHistoriesInput
+  }
+
+  export type DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    dealId: string
+    subStatus: $Enums.InProcessSubStatus
+    remark?: string | null
+    userId?: string | null
+    userName?: string | null
+    mailSentAt?: Date | string | null
+    mailTo?: string | null
+    mailCc?: string | null
+    createdAt?: Date | string
+  }
+
+  export type DealSubStatusHistoryCreateOrConnectWithoutOrganizationInput = {
+    where: DealSubStatusHistoryWhereUniqueInput
+    create: XOR<DealSubStatusHistoryCreateWithoutOrganizationInput, DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type DealSubStatusHistoryCreateManyOrganizationInputEnvelope = {
+    data: DealSubStatusHistoryCreateManyOrganizationInput | DealSubStatusHistoryCreateManyOrganizationInput[]
     skipDuplicates?: boolean
   }
 
@@ -103055,6 +104824,39 @@ export namespace Prisma {
     previousInProcessSubStatus?: EnumInProcessSubStatusNullableFilter<"DealStageHistory"> | $Enums.InProcessSubStatus | null
   }
 
+  export type DealSubStatusHistoryUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: DealSubStatusHistoryWhereUniqueInput
+    update: XOR<DealSubStatusHistoryUpdateWithoutOrganizationInput, DealSubStatusHistoryUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<DealSubStatusHistoryCreateWithoutOrganizationInput, DealSubStatusHistoryUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type DealSubStatusHistoryUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: DealSubStatusHistoryWhereUniqueInput
+    data: XOR<DealSubStatusHistoryUpdateWithoutOrganizationInput, DealSubStatusHistoryUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type DealSubStatusHistoryUpdateManyWithWhereWithoutOrganizationInput = {
+    where: DealSubStatusHistoryScalarWhereInput
+    data: XOR<DealSubStatusHistoryUpdateManyMutationInput, DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
+  export type DealSubStatusHistoryScalarWhereInput = {
+    AND?: DealSubStatusHistoryScalarWhereInput | DealSubStatusHistoryScalarWhereInput[]
+    OR?: DealSubStatusHistoryScalarWhereInput[]
+    NOT?: DealSubStatusHistoryScalarWhereInput | DealSubStatusHistoryScalarWhereInput[]
+    id?: StringFilter<"DealSubStatusHistory"> | string
+    dealId?: StringFilter<"DealSubStatusHistory"> | string
+    organizationId?: StringFilter<"DealSubStatusHistory"> | string
+    subStatus?: EnumInProcessSubStatusFilter<"DealSubStatusHistory"> | $Enums.InProcessSubStatus
+    remark?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    userId?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    userName?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    mailSentAt?: DateTimeNullableFilter<"DealSubStatusHistory"> | Date | string | null
+    mailTo?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    mailCc?: StringNullableFilter<"DealSubStatusHistory"> | string | null
+    createdAt?: DateTimeFilter<"DealSubStatusHistory"> | Date | string
+  }
+
   export type DepartmentUpsertWithWhereUniqueWithoutOrganizationInput = {
     where: DepartmentWhereUniqueInput
     update: XOR<DepartmentUpdateWithoutOrganizationInput, DepartmentUncheckedUpdateWithoutOrganizationInput>
@@ -104432,6 +106234,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -104517,6 +106320,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -106221,6 +108025,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -106273,6 +108078,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -107250,6 +109056,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -107302,6 +109109,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -107730,6 +109538,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -107782,6 +109591,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -107969,6 +109779,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -108021,6 +109832,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -108198,6 +110010,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     visits?: FieldVisitCreateNestedManyWithoutOrganizationInput
@@ -108250,6 +110063,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutOrganizationInput
@@ -108437,6 +110251,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     visits?: FieldVisitUpdateManyWithoutOrganizationNestedInput
@@ -108489,6 +110304,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -109613,6 +111429,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -109665,6 +111482,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -109885,6 +111703,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -109937,6 +111756,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -110141,6 +111961,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
     visits?: FieldVisitCreateNestedManyWithoutOrganizationInput
@@ -110193,6 +112014,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutOrganizationInput
@@ -110544,6 +112366,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
     visits?: FieldVisitUpdateManyWithoutOrganizationNestedInput
@@ -110596,6 +112419,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -110826,6 +112650,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -110878,6 +112703,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -111228,6 +113054,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -111280,6 +113107,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -111348,6 +113176,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -111400,6 +113229,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -111587,6 +113417,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -111639,6 +113470,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -111901,6 +113733,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -111986,6 +113819,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -112208,6 +114042,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -112260,6 +114095,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -112639,6 +114475,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -112691,6 +114528,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -112903,6 +114741,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -112955,6 +114794,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -113249,6 +115089,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -113334,6 +115175,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -113930,6 +115772,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -113982,6 +115825,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -114408,6 +116252,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -114460,6 +116305,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -114686,6 +116532,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -114771,6 +116618,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -115330,6 +117178,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -115382,6 +117231,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -115914,6 +117764,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -115966,6 +117817,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -116273,6 +118125,42 @@ export namespace Prisma {
 
   export type DealStageHistoryCreateManyDealInputEnvelope = {
     data: DealStageHistoryCreateManyDealInput | DealStageHistoryCreateManyDealInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DealSubStatusHistoryCreateWithoutDealInput = {
+    id?: string
+    subStatus: $Enums.InProcessSubStatus
+    remark?: string | null
+    userId?: string | null
+    userName?: string | null
+    mailSentAt?: Date | string | null
+    mailTo?: string | null
+    mailCc?: string | null
+    createdAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutDealSubStatusHistoriesInput
+  }
+
+  export type DealSubStatusHistoryUncheckedCreateWithoutDealInput = {
+    id?: string
+    organizationId: string
+    subStatus: $Enums.InProcessSubStatus
+    remark?: string | null
+    userId?: string | null
+    userName?: string | null
+    mailSentAt?: Date | string | null
+    mailTo?: string | null
+    mailCc?: string | null
+    createdAt?: Date | string
+  }
+
+  export type DealSubStatusHistoryCreateOrConnectWithoutDealInput = {
+    where: DealSubStatusHistoryWhereUniqueInput
+    create: XOR<DealSubStatusHistoryCreateWithoutDealInput, DealSubStatusHistoryUncheckedCreateWithoutDealInput>
+  }
+
+  export type DealSubStatusHistoryCreateManyDealInputEnvelope = {
+    data: DealSubStatusHistoryCreateManyDealInput | DealSubStatusHistoryCreateManyDealInput[]
     skipDuplicates?: boolean
   }
 
@@ -116974,6 +118862,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -117026,6 +118915,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -117239,6 +119129,22 @@ export namespace Prisma {
     data: XOR<DealStageHistoryUpdateManyMutationInput, DealStageHistoryUncheckedUpdateManyWithoutDealInput>
   }
 
+  export type DealSubStatusHistoryUpsertWithWhereUniqueWithoutDealInput = {
+    where: DealSubStatusHistoryWhereUniqueInput
+    update: XOR<DealSubStatusHistoryUpdateWithoutDealInput, DealSubStatusHistoryUncheckedUpdateWithoutDealInput>
+    create: XOR<DealSubStatusHistoryCreateWithoutDealInput, DealSubStatusHistoryUncheckedCreateWithoutDealInput>
+  }
+
+  export type DealSubStatusHistoryUpdateWithWhereUniqueWithoutDealInput = {
+    where: DealSubStatusHistoryWhereUniqueInput
+    data: XOR<DealSubStatusHistoryUpdateWithoutDealInput, DealSubStatusHistoryUncheckedUpdateWithoutDealInput>
+  }
+
+  export type DealSubStatusHistoryUpdateManyWithWhereWithoutDealInput = {
+    where: DealSubStatusHistoryScalarWhereInput
+    data: XOR<DealSubStatusHistoryUpdateManyMutationInput, DealSubStatusHistoryUncheckedUpdateManyWithoutDealInput>
+  }
+
   export type FieldVisitUpsertWithWhereUniqueWithoutDealInput = {
     where: FieldVisitWhereUniqueInput
     update: XOR<FieldVisitUpdateWithoutDealInput, FieldVisitUncheckedUpdateWithoutDealInput>
@@ -117397,6 +119303,7 @@ export namespace Prisma {
     documents?: DealDocumentCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -117482,6 +119389,7 @@ export namespace Prisma {
     documents?: DealDocumentUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -117641,6 +119549,7 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutOrganizationInput
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -117693,6 +119602,7 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutOrganizationInput
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -117811,6 +119721,7 @@ export namespace Prisma {
     documents?: DealDocumentUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -117896,6 +119807,7 @@ export namespace Prisma {
     documents?: DealDocumentUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -118067,6 +119979,7 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutOrganizationNestedInput
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -118119,6 +120032,595 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutOrganizationNestedInput
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
+    devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
+    dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
+    visits?: FieldVisitUncheckedUpdateManyWithoutOrganizationNestedInput
+    followUps?: FollowUpUncheckedUpdateManyWithoutOrganizationNestedInput
+    geoFences?: GeoFenceUncheckedUpdateManyWithoutOrganizationNestedInput
+    integrations?: IntegrationUncheckedUpdateManyWithoutOrganizationNestedInput
+    leads?: LeadUncheckedUpdateManyWithoutOrganizationNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutOrganizationNestedInput
+    products?: ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutOrganizationNestedInput
+    resourceGrants?: ResourceGrantUncheckedUpdateManyWithoutOrganizationNestedInput
+    salesDocuments?: SalesDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+    salesTransactions?: SalesTransactionUncheckedUpdateManyWithoutOrganizationNestedInput
+    sampleRequests?: SampleRequestUncheckedUpdateManyWithoutOrganizationNestedInput
+    sampleRequestEvents?: SampleRequestEventUncheckedUpdateManyWithoutOrganizationNestedInput
+    savedViews?: SavedViewUncheckedUpdateManyWithoutOrganizationNestedInput
+    teams?: TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+    users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
+    liveLocations?: UserLiveLocationUncheckedUpdateManyWithoutOrganizationNestedInput
+    billingBranches?: BillingBranchUncheckedUpdateManyWithoutOrganizationNestedInput
+    termsTemplates?: TermsTemplateUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type DealCreateWithoutSubStatusHistoriesInput = {
+    id?: string
+    name: string
+    value: Decimal | DecimalJsLike | number | string
+    probability?: number
+    stage?: $Enums.DealStage
+    expectedClose?: Date | string | null
+    priority?: string
+    notes?: string | null
+    introductionEmailContent?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    closedAt?: Date | string | null
+    segment?: string | null
+    paymentStatus?: $Enums.PaymentStatus
+    lostReason?: string | null
+    lostAt?: Date | string | null
+    cdaStatus?: string | null
+    contactPerson?: string | null
+    customProductNames?: DealCreatecustomProductNamesInput | string[]
+    customerRequirement?: string | null
+    designation?: string | null
+    department?: string | null
+    email?: string | null
+    genericName?: string | null
+    grade?: string | null
+    keyDiscussionPoints?: string | null
+    lastActivityAt?: Date | string | null
+    loaStatus?: string | null
+    meetingAt?: string | null
+    meetingDate?: Date | string | null
+    meetingMode?: string | null
+    nextFollowUp?: Date | string | null
+    phone?: string | null
+    productsDiscussed?: DealCreateproductsDiscussedInput | string[]
+    purposeOfVisit?: string | null
+    remark?: string | null
+    rndFeedback?: string | null
+    samplingStatus?: string | null
+    score?: number
+    source?: string | null
+    application?: string | null
+    applicationOther?: string | null
+    city?: string | null
+    country?: string | null
+    pinCode?: string | null
+    phone2?: string | null
+    email2?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
+    branch?: string | null
+    competitorDetails?: string | null
+    competitorPdfUrl?: string | null
+    customApplication?: string | null
+    customProjectType?: string | null
+    customPurpose?: string | null
+    inProcessSubStatus?: $Enums.InProcessSubStatus | null
+    location?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    purposeOfProject?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    specsUrl?: string | null
+    subStatus?: $Enums.DealSubStatus | null
+    uom?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
+    activities?: ActivityCreateNestedManyWithoutDealInput
+    company?: CompanyCreateNestedOneWithoutDealsInput
+    contact?: ContactCreateNestedOneWithoutDealsInput
+    lead?: LeadCreateNestedOneWithoutDealsInput
+    organization: OrganizationCreateNestedOneWithoutDealsInput
+    owner: UserCreateNestedOneWithoutOwnedDealsInput
+    documents?: DealDocumentCreateNestedManyWithoutDealInput
+    DealEmail?: DealEmailCreateNestedManyWithoutDealInput
+    items?: DealItemCreateNestedManyWithoutDealInput
+    stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    visits?: FieldVisitCreateNestedManyWithoutDealInput
+    followUps?: FollowUpCreateNestedManyWithoutDealInput
+    quotations?: QuotationCreateNestedManyWithoutDealInput
+    salesDocuments?: SalesDocumentCreateNestedManyWithoutDealInput
+    sampleRequests?: SampleRequestCreateNestedManyWithoutDealInput
+  }
+
+  export type DealUncheckedCreateWithoutSubStatusHistoriesInput = {
+    id?: string
+    name: string
+    value: Decimal | DecimalJsLike | number | string
+    probability?: number
+    stage?: $Enums.DealStage
+    expectedClose?: Date | string | null
+    priority?: string
+    notes?: string | null
+    introductionEmailContent?: string | null
+    organizationId: string
+    ownerId: string
+    companyId?: string | null
+    contactId?: string | null
+    leadId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    closedAt?: Date | string | null
+    segment?: string | null
+    paymentStatus?: $Enums.PaymentStatus
+    lostReason?: string | null
+    lostAt?: Date | string | null
+    cdaStatus?: string | null
+    contactPerson?: string | null
+    customProductNames?: DealCreatecustomProductNamesInput | string[]
+    customerRequirement?: string | null
+    designation?: string | null
+    department?: string | null
+    email?: string | null
+    genericName?: string | null
+    grade?: string | null
+    keyDiscussionPoints?: string | null
+    lastActivityAt?: Date | string | null
+    loaStatus?: string | null
+    meetingAt?: string | null
+    meetingDate?: Date | string | null
+    meetingMode?: string | null
+    nextFollowUp?: Date | string | null
+    phone?: string | null
+    productsDiscussed?: DealCreateproductsDiscussedInput | string[]
+    purposeOfVisit?: string | null
+    remark?: string | null
+    rndFeedback?: string | null
+    samplingStatus?: string | null
+    score?: number
+    source?: string | null
+    application?: string | null
+    applicationOther?: string | null
+    city?: string | null
+    country?: string | null
+    pinCode?: string | null
+    phone2?: string | null
+    email2?: string | null
+    competitorName?: string | null
+    competitorProduct?: string | null
+    competitorNotes?: string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
+    branch?: string | null
+    competitorDetails?: string | null
+    competitorPdfUrl?: string | null
+    customApplication?: string | null
+    customProjectType?: string | null
+    customPurpose?: string | null
+    inProcessSubStatus?: $Enums.InProcessSubStatus | null
+    location?: string | null
+    pricePerQty?: Decimal | DecimalJsLike | number | string | null
+    projectType?: string | null
+    purposeOfProject?: string | null
+    qtyYr?: Decimal | DecimalJsLike | number | string | null
+    specsUrl?: string | null
+    subStatus?: $Enums.DealSubStatus | null
+    uom?: string | null
+    rejectedReason?: string | null
+    rejectedAt?: Date | string | null
+    activities?: ActivityUncheckedCreateNestedManyWithoutDealInput
+    documents?: DealDocumentUncheckedCreateNestedManyWithoutDealInput
+    DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
+    items?: DealItemUncheckedCreateNestedManyWithoutDealInput
+    stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
+    followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
+    salesDocuments?: SalesDocumentUncheckedCreateNestedManyWithoutDealInput
+    sampleRequests?: SampleRequestUncheckedCreateNestedManyWithoutDealInput
+  }
+
+  export type DealCreateOrConnectWithoutSubStatusHistoriesInput = {
+    where: DealWhereUniqueInput
+    create: XOR<DealCreateWithoutSubStatusHistoriesInput, DealUncheckedCreateWithoutSubStatusHistoriesInput>
+  }
+
+  export type OrganizationCreateWithoutDealSubStatusHistoriesInput = {
+    id?: string
+    name: string
+    slug: string
+    logo?: string | null
+    website?: string | null
+    industry?: string | null
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    timezone?: string
+    currency?: string
+    dateFormat?: string
+    settings?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    aiConversations?: AIConversationCreateNestedManyWithoutOrganizationInput
+    aiInsights?: AIInsightCreateNestedManyWithoutOrganizationInput
+    aiReports?: AIReportCreateNestedManyWithoutOrganizationInput
+    aiUsages?: AIUsageCreateNestedManyWithoutOrganizationInput
+    activities?: ActivityCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogCreateNestedManyWithoutOrganizationInput
+    companies?: CompanyCreateNestedManyWithoutOrganizationInput
+    contacts?: ContactCreateNestedManyWithoutOrganizationInput
+    dailyReports?: DailyReportCreateNestedManyWithoutOrganizationInput
+    deals?: DealCreateNestedManyWithoutOrganizationInput
+    dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
+    dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
+    dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    departments?: DepartmentCreateNestedManyWithoutOrganizationInput
+    devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
+    dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
+    visits?: FieldVisitCreateNestedManyWithoutOrganizationInput
+    followUps?: FollowUpCreateNestedManyWithoutOrganizationInput
+    geoFences?: GeoFenceCreateNestedManyWithoutOrganizationInput
+    integrations?: IntegrationCreateNestedManyWithoutOrganizationInput
+    leads?: LeadCreateNestedManyWithoutOrganizationInput
+    notifications?: NotificationCreateNestedManyWithoutOrganizationInput
+    products?: ProductCreateNestedManyWithoutOrganizationInput
+    quotations?: QuotationCreateNestedManyWithoutOrganizationInput
+    resourceGrants?: ResourceGrantCreateNestedManyWithoutOrganizationInput
+    salesDocuments?: SalesDocumentCreateNestedManyWithoutOrganizationInput
+    salesTransactions?: SalesTransactionCreateNestedManyWithoutOrganizationInput
+    sampleRequests?: SampleRequestCreateNestedManyWithoutOrganizationInput
+    sampleRequestEvents?: SampleRequestEventCreateNestedManyWithoutOrganizationInput
+    savedViews?: SavedViewCreateNestedManyWithoutOrganizationInput
+    teams?: TeamCreateNestedManyWithoutOrganizationInput
+    users?: UserCreateNestedManyWithoutOrganizationInput
+    liveLocations?: UserLiveLocationCreateNestedManyWithoutOrganizationInput
+    billingBranches?: BillingBranchCreateNestedManyWithoutOrganizationInput
+    termsTemplates?: TermsTemplateCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutDealSubStatusHistoriesInput = {
+    id?: string
+    name: string
+    slug: string
+    logo?: string | null
+    website?: string | null
+    industry?: string | null
+    address?: string | null
+    phone?: string | null
+    email?: string | null
+    timezone?: string
+    currency?: string
+    dateFormat?: string
+    settings?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    aiConversations?: AIConversationUncheckedCreateNestedManyWithoutOrganizationInput
+    aiInsights?: AIInsightUncheckedCreateNestedManyWithoutOrganizationInput
+    aiReports?: AIReportUncheckedCreateNestedManyWithoutOrganizationInput
+    aiUsages?: AIUsageUncheckedCreateNestedManyWithoutOrganizationInput
+    activities?: ActivityUncheckedCreateNestedManyWithoutOrganizationInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+    companies?: CompanyUncheckedCreateNestedManyWithoutOrganizationInput
+    contacts?: ContactUncheckedCreateNestedManyWithoutOrganizationInput
+    dailyReports?: DailyReportUncheckedCreateNestedManyWithoutOrganizationInput
+    deals?: DealUncheckedCreateNestedManyWithoutOrganizationInput
+    dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+    dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
+    dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
+    devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
+    dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
+    visits?: FieldVisitUncheckedCreateNestedManyWithoutOrganizationInput
+    followUps?: FollowUpUncheckedCreateNestedManyWithoutOrganizationInput
+    geoFences?: GeoFenceUncheckedCreateNestedManyWithoutOrganizationInput
+    integrations?: IntegrationUncheckedCreateNestedManyWithoutOrganizationInput
+    leads?: LeadUncheckedCreateNestedManyWithoutOrganizationInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutOrganizationInput
+    products?: ProductUncheckedCreateNestedManyWithoutOrganizationInput
+    quotations?: QuotationUncheckedCreateNestedManyWithoutOrganizationInput
+    resourceGrants?: ResourceGrantUncheckedCreateNestedManyWithoutOrganizationInput
+    salesDocuments?: SalesDocumentUncheckedCreateNestedManyWithoutOrganizationInput
+    salesTransactions?: SalesTransactionUncheckedCreateNestedManyWithoutOrganizationInput
+    sampleRequests?: SampleRequestUncheckedCreateNestedManyWithoutOrganizationInput
+    sampleRequestEvents?: SampleRequestEventUncheckedCreateNestedManyWithoutOrganizationInput
+    savedViews?: SavedViewUncheckedCreateNestedManyWithoutOrganizationInput
+    teams?: TeamUncheckedCreateNestedManyWithoutOrganizationInput
+    users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
+    liveLocations?: UserLiveLocationUncheckedCreateNestedManyWithoutOrganizationInput
+    billingBranches?: BillingBranchUncheckedCreateNestedManyWithoutOrganizationInput
+    termsTemplates?: TermsTemplateUncheckedCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutDealSubStatusHistoriesInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutDealSubStatusHistoriesInput, OrganizationUncheckedCreateWithoutDealSubStatusHistoriesInput>
+  }
+
+  export type DealUpsertWithoutSubStatusHistoriesInput = {
+    update: XOR<DealUpdateWithoutSubStatusHistoriesInput, DealUncheckedUpdateWithoutSubStatusHistoriesInput>
+    create: XOR<DealCreateWithoutSubStatusHistoriesInput, DealUncheckedCreateWithoutSubStatusHistoriesInput>
+    where?: DealWhereInput
+  }
+
+  export type DealUpdateToOneWithWhereWithoutSubStatusHistoriesInput = {
+    where?: DealWhereInput
+    data: XOR<DealUpdateWithoutSubStatusHistoriesInput, DealUncheckedUpdateWithoutSubStatusHistoriesInput>
+  }
+
+  export type DealUpdateWithoutSubStatusHistoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    probability?: IntFieldUpdateOperationsInput | number
+    stage?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
+    expectedClose?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    introductionEmailContent?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    segment?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentStatus?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    lostReason?: NullableStringFieldUpdateOperationsInput | string | null
+    lostAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cdaStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPerson?: NullableStringFieldUpdateOperationsInput | string | null
+    customProductNames?: DealUpdatecustomProductNamesInput | string[]
+    customerRequirement?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    grade?: NullableStringFieldUpdateOperationsInput | string | null
+    keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
+    lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loaStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    meetingAt?: NullableStringFieldUpdateOperationsInput | string | null
+    meetingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    meetingMode?: NullableStringFieldUpdateOperationsInput | string | null
+    nextFollowUp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    productsDiscussed?: DealUpdateproductsDiscussedInput | string[]
+    purposeOfVisit?: NullableStringFieldUpdateOperationsInput | string | null
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    rndFeedback?: NullableStringFieldUpdateOperationsInput | string | null
+    samplingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    score?: IntFieldUpdateOperationsInput | number
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    application?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationOther?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phone2?: NullableStringFieldUpdateOperationsInput | string | null
+    email2?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    activities?: ActivityUpdateManyWithoutDealNestedInput
+    company?: CompanyUpdateOneWithoutDealsNestedInput
+    contact?: ContactUpdateOneWithoutDealsNestedInput
+    lead?: LeadUpdateOneWithoutDealsNestedInput
+    organization?: OrganizationUpdateOneRequiredWithoutDealsNestedInput
+    owner?: UserUpdateOneRequiredWithoutOwnedDealsNestedInput
+    documents?: DealDocumentUpdateManyWithoutDealNestedInput
+    DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
+    items?: DealItemUpdateManyWithoutDealNestedInput
+    stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    visits?: FieldVisitUpdateManyWithoutDealNestedInput
+    followUps?: FollowUpUpdateManyWithoutDealNestedInput
+    quotations?: QuotationUpdateManyWithoutDealNestedInput
+    salesDocuments?: SalesDocumentUpdateManyWithoutDealNestedInput
+    sampleRequests?: SampleRequestUpdateManyWithoutDealNestedInput
+  }
+
+  export type DealUncheckedUpdateWithoutSubStatusHistoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    probability?: IntFieldUpdateOperationsInput | number
+    stage?: EnumDealStageFieldUpdateOperationsInput | $Enums.DealStage
+    expectedClose?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    priority?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    introductionEmailContent?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: StringFieldUpdateOperationsInput | string
+    ownerId?: StringFieldUpdateOperationsInput | string
+    companyId?: NullableStringFieldUpdateOperationsInput | string | null
+    contactId?: NullableStringFieldUpdateOperationsInput | string | null
+    leadId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    segment?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentStatus?: EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+    lostReason?: NullableStringFieldUpdateOperationsInput | string | null
+    lostAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cdaStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPerson?: NullableStringFieldUpdateOperationsInput | string | null
+    customProductNames?: DealUpdatecustomProductNamesInput | string[]
+    customerRequirement?: NullableStringFieldUpdateOperationsInput | string | null
+    designation?: NullableStringFieldUpdateOperationsInput | string | null
+    department?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    grade?: NullableStringFieldUpdateOperationsInput | string | null
+    keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
+    lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    loaStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    meetingAt?: NullableStringFieldUpdateOperationsInput | string | null
+    meetingDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    meetingMode?: NullableStringFieldUpdateOperationsInput | string | null
+    nextFollowUp?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    productsDiscussed?: DealUpdateproductsDiscussedInput | string[]
+    purposeOfVisit?: NullableStringFieldUpdateOperationsInput | string | null
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    rndFeedback?: NullableStringFieldUpdateOperationsInput | string | null
+    samplingStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    score?: IntFieldUpdateOperationsInput | number
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    application?: NullableStringFieldUpdateOperationsInput | string | null
+    applicationOther?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    phone2?: NullableStringFieldUpdateOperationsInput | string | null
+    email2?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorName?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorProduct?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorFiles?: NullableJsonNullValueInput | InputJsonValue
+    branch?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorDetails?: NullableStringFieldUpdateOperationsInput | string | null
+    competitorPdfUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    customApplication?: NullableStringFieldUpdateOperationsInput | string | null
+    customProjectType?: NullableStringFieldUpdateOperationsInput | string | null
+    customPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    pricePerQty?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    projectType?: NullableStringFieldUpdateOperationsInput | string | null
+    purposeOfProject?: NullableStringFieldUpdateOperationsInput | string | null
+    qtyYr?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    specsUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    subStatus?: NullableEnumDealSubStatusFieldUpdateOperationsInput | $Enums.DealSubStatus | null
+    uom?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    activities?: ActivityUncheckedUpdateManyWithoutDealNestedInput
+    documents?: DealDocumentUncheckedUpdateManyWithoutDealNestedInput
+    DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
+    items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
+    stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
+    followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
+    quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
+    salesDocuments?: SalesDocumentUncheckedUpdateManyWithoutDealNestedInput
+    sampleRequests?: SampleRequestUncheckedUpdateManyWithoutDealNestedInput
+  }
+
+  export type OrganizationUpsertWithoutDealSubStatusHistoriesInput = {
+    update: XOR<OrganizationUpdateWithoutDealSubStatusHistoriesInput, OrganizationUncheckedUpdateWithoutDealSubStatusHistoriesInput>
+    create: XOR<OrganizationCreateWithoutDealSubStatusHistoriesInput, OrganizationUncheckedCreateWithoutDealSubStatusHistoriesInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutDealSubStatusHistoriesInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutDealSubStatusHistoriesInput, OrganizationUncheckedUpdateWithoutDealSubStatusHistoriesInput>
+  }
+
+  export type OrganizationUpdateWithoutDealSubStatusHistoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    logo?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    industry?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    currency?: StringFieldUpdateOperationsInput | string
+    dateFormat?: StringFieldUpdateOperationsInput | string
+    settings?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    aiConversations?: AIConversationUpdateManyWithoutOrganizationNestedInput
+    aiInsights?: AIInsightUpdateManyWithoutOrganizationNestedInput
+    aiReports?: AIReportUpdateManyWithoutOrganizationNestedInput
+    aiUsages?: AIUsageUpdateManyWithoutOrganizationNestedInput
+    activities?: ActivityUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutOrganizationNestedInput
+    companies?: CompanyUpdateManyWithoutOrganizationNestedInput
+    contacts?: ContactUpdateManyWithoutOrganizationNestedInput
+    dailyReports?: DailyReportUpdateManyWithoutOrganizationNestedInput
+    deals?: DealUpdateManyWithoutOrganizationNestedInput
+    dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
+    dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
+    dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
+    devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
+    dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
+    visits?: FieldVisitUpdateManyWithoutOrganizationNestedInput
+    followUps?: FollowUpUpdateManyWithoutOrganizationNestedInput
+    geoFences?: GeoFenceUpdateManyWithoutOrganizationNestedInput
+    integrations?: IntegrationUpdateManyWithoutOrganizationNestedInput
+    leads?: LeadUpdateManyWithoutOrganizationNestedInput
+    notifications?: NotificationUpdateManyWithoutOrganizationNestedInput
+    products?: ProductUpdateManyWithoutOrganizationNestedInput
+    quotations?: QuotationUpdateManyWithoutOrganizationNestedInput
+    resourceGrants?: ResourceGrantUpdateManyWithoutOrganizationNestedInput
+    salesDocuments?: SalesDocumentUpdateManyWithoutOrganizationNestedInput
+    salesTransactions?: SalesTransactionUpdateManyWithoutOrganizationNestedInput
+    sampleRequests?: SampleRequestUpdateManyWithoutOrganizationNestedInput
+    sampleRequestEvents?: SampleRequestEventUpdateManyWithoutOrganizationNestedInput
+    savedViews?: SavedViewUpdateManyWithoutOrganizationNestedInput
+    teams?: TeamUpdateManyWithoutOrganizationNestedInput
+    users?: UserUpdateManyWithoutOrganizationNestedInput
+    liveLocations?: UserLiveLocationUpdateManyWithoutOrganizationNestedInput
+    billingBranches?: BillingBranchUpdateManyWithoutOrganizationNestedInput
+    termsTemplates?: TermsTemplateUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutDealSubStatusHistoriesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    logo?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    industry?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    timezone?: StringFieldUpdateOperationsInput | string
+    currency?: StringFieldUpdateOperationsInput | string
+    dateFormat?: StringFieldUpdateOperationsInput | string
+    settings?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    aiConversations?: AIConversationUncheckedUpdateManyWithoutOrganizationNestedInput
+    aiInsights?: AIInsightUncheckedUpdateManyWithoutOrganizationNestedInput
+    aiReports?: AIReportUncheckedUpdateManyWithoutOrganizationNestedInput
+    aiUsages?: AIUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+    activities?: ActivityUncheckedUpdateManyWithoutOrganizationNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+    companies?: CompanyUncheckedUpdateManyWithoutOrganizationNestedInput
+    contacts?: ContactUncheckedUpdateManyWithoutOrganizationNestedInput
+    dailyReports?: DailyReportUncheckedUpdateManyWithoutOrganizationNestedInput
+    deals?: DealUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -118221,6 +120723,7 @@ export namespace Prisma {
     documents?: DealDocumentCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -118306,6 +120809,7 @@ export namespace Prisma {
     documents?: DealDocumentUncheckedCreateNestedManyWithoutDealInput
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -118346,6 +120850,7 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutOrganizationInput
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -118398,6 +120903,7 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutOrganizationInput
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -118569,6 +121075,7 @@ export namespace Prisma {
     documents?: DealDocumentUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -118654,6 +121161,7 @@ export namespace Prisma {
     documents?: DealDocumentUncheckedUpdateManyWithoutDealNestedInput
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -118700,6 +121208,7 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutOrganizationNestedInput
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -118752,6 +121261,7 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutOrganizationNestedInput
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -118906,6 +121416,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -118958,6 +121469,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -119242,6 +121754,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -119294,6 +121807,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -119537,6 +122051,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -119589,6 +122104,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -119904,6 +122420,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -119956,6 +122473,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -120492,6 +123010,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -120577,6 +123096,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -120708,6 +123228,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -120760,6 +123281,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -121147,6 +123669,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -121232,6 +123755,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -121375,6 +123899,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -121427,6 +123952,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -121506,6 +124032,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -121558,6 +124085,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -121778,6 +124306,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -121830,6 +124359,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -122190,6 +124720,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
     salesDocuments?: SalesDocumentCreateNestedManyWithoutDealInput
@@ -122275,6 +124806,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
     salesDocuments?: SalesDocumentUncheckedCreateNestedManyWithoutDealInput
@@ -122406,6 +124938,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -122458,6 +124991,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -122839,6 +125373,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
     salesDocuments?: SalesDocumentUpdateManyWithoutDealNestedInput
@@ -122924,6 +125459,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
     salesDocuments?: SalesDocumentUncheckedUpdateManyWithoutDealNestedInput
@@ -123067,6 +125603,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -123119,6 +125656,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -123633,6 +126171,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
     salesDocuments?: SalesDocumentCreateNestedManyWithoutDealInput
@@ -123718,6 +126257,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
     salesDocuments?: SalesDocumentUncheckedCreateNestedManyWithoutDealInput
@@ -123758,6 +126298,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -123810,6 +126351,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -124251,6 +126793,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
     salesDocuments?: SalesDocumentUpdateManyWithoutDealNestedInput
@@ -124336,6 +126879,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
     salesDocuments?: SalesDocumentUncheckedUpdateManyWithoutDealNestedInput
@@ -124382,6 +126926,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -124434,6 +126979,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -124915,6 +127461,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -124967,6 +127514,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -125110,6 +127658,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -125162,6 +127711,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -125557,6 +128107,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -125609,6 +128160,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -125822,6 +128374,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -125874,6 +128427,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -126131,6 +128685,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -126183,6 +128738,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -126370,6 +128926,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -126422,6 +128979,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -126599,6 +129157,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -126651,6 +129210,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -126719,6 +129279,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -126771,6 +129332,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -126987,6 +129549,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -127039,6 +129602,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -127283,6 +129847,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -127335,6 +129900,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -127388,6 +129954,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -127440,6 +130007,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -127627,6 +130195,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -127679,6 +130248,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -127856,6 +130426,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
     visits?: FieldVisitCreateNestedManyWithoutOrganizationInput
@@ -127908,6 +130479,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutOrganizationInput
@@ -128095,6 +130667,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
     visits?: FieldVisitUpdateManyWithoutOrganizationNestedInput
@@ -128147,6 +130720,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -128442,6 +131016,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -128494,6 +131069,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -128687,6 +131263,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -128739,6 +131316,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -128792,6 +131370,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -128844,6 +131423,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -128948,6 +131528,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -129000,6 +131581,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -129194,6 +131776,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -129279,6 +131862,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -129319,6 +131903,7 @@ export namespace Prisma {
     deals?: DealCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -129371,6 +131956,7 @@ export namespace Prisma {
     deals?: DealUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -129608,6 +132194,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -129693,6 +132280,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -129739,6 +132327,7 @@ export namespace Prisma {
     deals?: DealUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -129791,6 +132380,7 @@ export namespace Prisma {
     deals?: DealUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -130018,6 +132608,7 @@ export namespace Prisma {
     documents?: DealDocumentCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -130103,6 +132694,7 @@ export namespace Prisma {
     documents?: DealDocumentUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -130323,6 +132915,7 @@ export namespace Prisma {
     documents?: DealDocumentUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -130408,6 +133001,7 @@ export namespace Prisma {
     documents?: DealDocumentUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -130569,6 +133163,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -130621,6 +133216,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -130875,6 +133471,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -130927,6 +133524,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -131011,6 +133609,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -131063,6 +133662,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -131231,6 +133831,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -131283,6 +133884,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -131639,6 +134241,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -131724,6 +134327,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -131764,6 +134368,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -131816,6 +134421,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -132362,6 +134968,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -132447,6 +135054,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -132493,6 +135101,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -132545,6 +135154,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -133341,6 +135951,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     salesDocuments?: SalesDocumentCreateNestedManyWithoutDealInput
@@ -133426,6 +136037,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     salesDocuments?: SalesDocumentUncheckedCreateNestedManyWithoutDealInput
@@ -133466,6 +136078,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -133518,6 +136131,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -134339,6 +136953,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     salesDocuments?: SalesDocumentUpdateManyWithoutDealNestedInput
@@ -134424,6 +137039,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     salesDocuments?: SalesDocumentUncheckedUpdateManyWithoutDealNestedInput
@@ -134470,6 +137086,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -134522,6 +137139,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -135463,6 +138081,7 @@ export namespace Prisma {
     DealEmail?: DealEmailCreateNestedManyWithoutDealInput
     items?: DealItemCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutDealInput
     visits?: FieldVisitCreateNestedManyWithoutDealInput
     followUps?: FollowUpCreateNestedManyWithoutDealInput
     quotations?: QuotationCreateNestedManyWithoutDealInput
@@ -135548,6 +138167,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedCreateNestedManyWithoutDealInput
     items?: DealItemUncheckedCreateNestedManyWithoutDealInput
     stageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutDealInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutDealInput
     visits?: FieldVisitUncheckedCreateNestedManyWithoutDealInput
     followUps?: FollowUpUncheckedCreateNestedManyWithoutDealInput
     quotations?: QuotationUncheckedCreateNestedManyWithoutDealInput
@@ -135707,6 +138327,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -135759,6 +138380,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -136188,6 +138810,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -136273,6 +138896,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -136444,6 +139068,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -136496,6 +139121,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -137155,6 +139781,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionCreateNestedManyWithoutOrganizationInput
@@ -137207,6 +139834,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedCreateNestedManyWithoutOrganizationInput
     dealItems?: DealItemUncheckedCreateNestedManyWithoutOrganizationInput
     dealStageHistory?: DealStageHistoryUncheckedCreateNestedManyWithoutOrganizationInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedCreateNestedManyWithoutOrganizationInput
     departments?: DepartmentUncheckedCreateNestedManyWithoutOrganizationInput
     devicePushTokens?: DevicePushTokenUncheckedCreateNestedManyWithoutOrganizationInput
     dutySessions?: DutySessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -137515,6 +140143,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUpdateManyWithoutOrganizationNestedInput
@@ -137567,6 +140196,7 @@ export namespace Prisma {
     dealDocuments?: DealDocumentUncheckedUpdateManyWithoutOrganizationNestedInput
     dealItems?: DealItemUncheckedUpdateManyWithoutOrganizationNestedInput
     dealStageHistory?: DealStageHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
+    dealSubStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationNestedInput
     departments?: DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput
     devicePushTokens?: DevicePushTokenUncheckedUpdateManyWithoutOrganizationNestedInput
     dutySessions?: DutySessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -137960,6 +140590,19 @@ export namespace Prisma {
     createdAt?: Date | string
     inProcessSubStatus?: $Enums.InProcessSubStatus | null
     previousInProcessSubStatus?: $Enums.InProcessSubStatus | null
+  }
+
+  export type DealSubStatusHistoryCreateManyOrganizationInput = {
+    id?: string
+    dealId: string
+    subStatus: $Enums.InProcessSubStatus
+    remark?: string | null
+    userId?: string | null
+    userName?: string | null
+    mailSentAt?: Date | string | null
+    mailTo?: string | null
+    mailCc?: string | null
+    createdAt?: Date | string
   }
 
   export type DepartmentCreateManyOrganizationInput = {
@@ -138893,6 +141536,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -138978,6 +141622,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -139199,6 +141844,45 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     previousInProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
+  }
+
+  export type DealSubStatusHistoryUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deal?: DealUpdateOneRequiredWithoutSubStatusHistoriesNestedInput
+  }
+
+  export type DealSubStatusHistoryUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dealId?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DealSubStatusHistoryUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    dealId?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type DepartmentUpdateWithoutOrganizationInput = {
@@ -141975,6 +144659,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -142060,6 +144745,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -144735,6 +147421,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -144820,6 +147507,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -145478,6 +148166,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -145563,6 +148252,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -146692,6 +149382,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUpdateManyWithoutDealNestedInput
     items?: DealItemUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUpdateManyWithoutDealNestedInput
     quotations?: QuotationUpdateManyWithoutDealNestedInput
@@ -146777,6 +149468,7 @@ export namespace Prisma {
     DealEmail?: DealEmailUncheckedUpdateManyWithoutDealNestedInput
     items?: DealItemUncheckedUpdateManyWithoutDealNestedInput
     stageHistory?: DealStageHistoryUncheckedUpdateManyWithoutDealNestedInput
+    subStatusHistories?: DealSubStatusHistoryUncheckedUpdateManyWithoutDealNestedInput
     visits?: FieldVisitUncheckedUpdateManyWithoutDealNestedInput
     followUps?: FollowUpUncheckedUpdateManyWithoutDealNestedInput
     quotations?: QuotationUncheckedUpdateManyWithoutDealNestedInput
@@ -147465,6 +150157,19 @@ export namespace Prisma {
     previousInProcessSubStatus?: $Enums.InProcessSubStatus | null
   }
 
+  export type DealSubStatusHistoryCreateManyDealInput = {
+    id?: string
+    organizationId: string
+    subStatus: $Enums.InProcessSubStatus
+    remark?: string | null
+    userId?: string | null
+    userName?: string | null
+    mailSentAt?: Date | string | null
+    mailTo?: string | null
+    mailCc?: string | null
+    createdAt?: Date | string
+  }
+
   export type FieldVisitCreateManyDealInput = {
     id?: string
     title: string
@@ -147854,6 +150559,45 @@ export namespace Prisma {
     organizationId?: StringFieldUpdateOperationsInput | string
     inProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
     previousInProcessSubStatus?: NullableEnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus | null
+  }
+
+  export type DealSubStatusHistoryUpdateWithoutDealInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutDealSubStatusHistoriesNestedInput
+  }
+
+  export type DealSubStatusHistoryUncheckedUpdateWithoutDealInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DealSubStatusHistoryUncheckedUpdateManyWithoutDealInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    subStatus?: EnumInProcessSubStatusFieldUpdateOperationsInput | $Enums.InProcessSubStatus
+    remark?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    userName?: NullableStringFieldUpdateOperationsInput | string | null
+    mailSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mailTo?: NullableStringFieldUpdateOperationsInput | string | null
+    mailCc?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FieldVisitUpdateWithoutDealInput = {

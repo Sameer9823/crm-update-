@@ -29,7 +29,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const result = await decideApproval(token, decision, reason)
   if (!result.success) {
     return page(
-      `<h1 style="font-size:20px">We could not record that decision</h1><p style="color:#b91c1c">${escapeHtml(result.error)}</p><p><a href="/approval/${encodeURIComponent(token)}">Return to the approval page</a></p>`
+      `<h1 style="font-size:20px">We could not record that decision</h1><p style="color:#b91c1c">${escapeHtml(result.error)}</p><p><a href="/approval/${encodeURIComponent(token)}">Return to the approval page</a></p>`,
+      400
     )
   }
 

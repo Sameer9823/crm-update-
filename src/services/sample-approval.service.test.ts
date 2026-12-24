@@ -1,17 +1,18 @@
 import { createHash } from 'crypto'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   sendEmail: vi.fn(),
   findFirst: vi.fn(),
   update: vi.fn(),
+  updateMany: vi.fn(),
   createEvent: vi.fn(),
   transaction: vi.fn(),
 }))
 
 vi.mock('@/lib/db', () => ({
   prisma: {
-    sampleRequest: { findFirst: mocks.findFirst, update: mocks.update },
+    sampleRequest: { findFirst: mocks.findFirst, update: mocks.update, updateMany: mocks.updateMany },
     sampleRequestEvent: { create: mocks.createEvent },
     $transaction: mocks.transaction,
   },
@@ -23,7 +24,7 @@ vi.mock('@/services/sample-request.service', () => ({
   getSampleTeamEmails: vi.fn().mockResolvedValue([]),
 }))
 
-import { decideApproval, sendForApproval } from '@/services/sample-approval.service'
+import { decideApproval, getAppUrl, sendForApproval } from '@/services/sample-approval.service'
 
 const baseTime = new Date('2026-12-24T10:00:00.000Z')
 
@@ -83,14 +84,16 @@ describe('sample approval mail flow', () => {
   beforeEach(() => {
     mocks.findFirst.mockReset()
     mocks.update.mockReset()
+    mocks.updateMany.mockReset()
     mocks.createEvent.mockReset()
     mocks.transaction.mockReset()
     mocks.sendEmail.mockReset()
 
     mocks.update.mockImplementation(async ({ data }: any) => data)
+    mocks.updateMany.mockResolvedValue({ count: 1 })
     mocks.createEvent.mockResolvedValue({})
     mocks.transaction.mockImplementation(async (callback: any) => callback({
-      sampleRequest: { update: mocks.update },
+      sampleRequest: { update: mocks.update, updateMany: mocks.updateMany },
       sampleRequestEvent: { create: mocks.createEvent },
     }))
     mocks.sendEmail.mockResolvedValue({ delivered: true })
@@ -102,7 +105,12 @@ describe('sample approval mail flow', () => {
     const result = await decideApproval('token-1', 'approve')
 
     expect(result).toMatchObject({ success: true, status: 'REQUESTED' })
-    const update = mocks.update.mock.calls[0][0]
+    const update = mocks.updateMany.mock.calls[0][0]
+    expect(update.where).toEqual(expect.objectContaining({
+      id: 'req-1',
+      approvalTokenHash: createHash('sha256').update('token-1').digest('hex'),
+      status: 'PENDING_APPROVAL',
+    }))
     expect(update.data.status).toBe('REQUESTED')
     expect(update.data.approvalTokenHash).toBeNull()
     expect(update.data.approvalTokenExpiresAt).toBeNull()
@@ -134,7 +142,7 @@ describe('sample approval mail flow', () => {
 
     expect(result.success).toBe(false)
     expect(result.error).toContain('reason')
-    expect(mocks.update).not.toHaveBeenCalled()
+    expect(mocks.updateMany).not.toHaveBeenCalled()
     expect(mocks.sendEmail).not.toHaveBeenCalled()
   })
 
@@ -144,7 +152,12 @@ describe('sample approval mail flow', () => {
     const result = await decideApproval('token-1', 'reject', 'Too expensive')
 
     expect(result).toMatchObject({ success: true, status: 'REJECTED' })
-    const update = mocks.update.mock.calls[0][0]
+    const update = mocks.updateMany.mock.calls[0][0]
+    expect(update.where).toEqual(expect.objectContaining({
+      id: 'req-1',
+      approvalTokenHash: createHash('sha256').update('token-1').digest('hex'),
+      status: 'PENDING_APPROVAL',
+    }))
     expect(update.data.status).toBe('REJECTED')
     expect(update.data.rejectedReason).toBe('Too expensive')
     expect(update.data.rejectedByName).toBe('Manager manager@example.com')
@@ -168,7 +181,7 @@ describe('sample approval mail flow', () => {
 
     expect(result.success).toBe(false)
     expect(result.error).toContain('expired')
-    expect(mocks.update).not.toHaveBeenCalled()
+    expect(mocks.updateMany).not.toHaveBeenCalled()
     expect(mocks.sendEmail).not.toHaveBeenCalled()
   })
 
@@ -199,7 +212,7 @@ describe('sample approval mail flow', () => {
 
     expect(result.success).toBe(false)
     expect(result.error).toContain('resend')
-    expect(mocks.update).not.toHaveBeenCalled()
+    expect(mocks.updateMany).not.toHaveBeenCalled()
   })
 
   it('blocks a cancelled request', async () => {
@@ -258,6 +271,18 @@ describe('sample approval mail flow', () => {
     expect(decision.status).toBe('REQUESTED')
   })
 
+  it('does not mail when the conditional update changes no rows', async () => {
+    mocks.findFirst.mockResolvedValue(makeRequest())
+    mocks.updateMany.mockResolvedValue({ count: 0 })
+
+    const result = await decideApproval('token-1', 'approve')
+
+    expect(result.success).toBe(false)
+    expect(result.error).toContain('no longer valid')
+    expect(mocks.createEvent).not.toHaveBeenCalled()
+    expect(mocks.sendEmail).not.toHaveBeenCalled()
+  })
+
   it('does not persist a token when the approval mail fails to send', async () => {
     mocks.findFirst.mockResolvedValue(makeRequest({
       status: 'PENDING_APPROVAL',
@@ -278,5 +303,48 @@ describe('sample approval mail flow', () => {
     expect(result.error).toContain('could not be sent')
     expect(mocks.update).not.toHaveBeenCalled()
     expect(mocks.createEvent).not.toHaveBeenCalled()
+  })
+})
+
+describe('app url in production', () => {
+  beforeEach(() => {
+    mocks.findFirst.mockReset()
+    mocks.updateMany.mockReset()
+    mocks.sendEmail.mockReset()
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('fails when NEXT_PUBLIC_APP_URL is missing', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', '')
+    expect(() => getAppUrl()).toThrow('NEXT_PUBLIC_APP_URL is required in production.')
+  })
+
+  it('fails when NEXT_PUBLIC_APP_URL points to localhost', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'http://localhost:3000')
+    expect(() => getAppUrl()).toThrow('must not point to localhost in production.')
+  })
+
+  it('accepts a public production URL and trims trailing slash', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://crm.example.com/')
+    expect(getAppUrl()).toBe('https://crm.example.com')
+  })
+
+  it('refuses to decide when the app URL is localhost in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'http://localhost:3000')
+    mocks.findFirst.mockResolvedValue(makeRequest())
+
+    const result = await decideApproval('token-1', 'approve')
+
+    expect(result.success).toBe(false)
+    expect(result.error).toContain('localhost')
+    expect(mocks.updateMany).not.toHaveBeenCalled()
+    expect(mocks.sendEmail).not.toHaveBeenCalled()
   })
 })

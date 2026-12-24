@@ -144,6 +144,24 @@ export function SamplesClient({
   }, [])
 
   useEffect(() => {
+    const refresh = () => router.refresh()
+    const onFocus = () => refresh()
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    const interval = window.setInterval(refresh, 30_000)
+
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.clearInterval(interval)
+    }
+  }, [router])
+
+  useEffect(() => {
     if (initialView) openView(initialView)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialView])

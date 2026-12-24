@@ -12,6 +12,8 @@ import { PERMISSIONS } from '@/lib/permissions-data'
 import { logAudit } from '@/lib/audit-log'
 import { canManageAssignments } from '@/lib/record-scope'
 import { findOrCreateCompanyByName } from '@/services/company.service'
+import { getDealSubStatusHistory } from '@/services/deal.service'
+import type { DealSubStatusHistoryEntry } from '@/lib/deal-sub-status'
 import { findOrCreateContactByName } from '@/services/contact.service'
 import { recomputeDealNextFollowUp } from '@/app/follow-ups/actions'
 import { toMoney, computeLineTotal, sumMoney, toQuantity } from '@/lib/sales-money'
@@ -22,6 +24,7 @@ import {
   type ChangeDealStageActor,
 } from '@/services/deal-stage.service'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { DEAL_SUB_STATUSES, requiresRemark, type DealSubStatus } from '@/lib/deal-sub-status'
 import {
   dealCaptureSchema,
   buildDealCaptureData,
@@ -678,6 +681,143 @@ export async function changeDealStageAction(
      }
      return { success: false, error: 'Something went wrong. Please try again.' }
    }
+}
+
+const dealSubStatusSchema = z.object({
+  dealId: z.string().min(1, 'Deal is required'),
+  subStatus: z.enum(DEAL_SUB_STATUSES),
+  remark: z.string().trim().optional(),
+})
+
+export interface ChangeDealSubStatusResult {
+  success: boolean
+  error?: string
+  history?: { id: string; subStatus: string; remark: string | null; createdAt: string }
+}
+
+type DealSubStatusTransactionResult =
+  | { ok: true; history: { id: string; subStatus: string; remark: string | null; createdAt: Date } }
+  | { ok: false }
+
+export async function changeDealSubStatusAction(input: {
+  dealId: string
+  subStatus: DealSubStatus
+  remark?: string
+}): Promise<ChangeDealSubStatusResult> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    if (!(session.user.permissions as string[]).includes(PERMISSIONS['deals.update'].name)) {
+      return { success: false, error: 'You do not have permission to do this.' }
+    }
+
+    const parsed = dealSubStatusSchema.safeParse(input)
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input.' }
+    }
+    const { dealId, subStatus, remark } = parsed.data
+
+    if (requiresRemark(subStatus) && !remark?.trim()) {
+      return { success: false, error: 'A remark is required for this sub-status.' }
+    }
+
+    const deal = await prisma.deal.findFirst({
+      where: {
+        id: dealId,
+        organizationId: session.user.organizationId,
+        ...ownerScopeWhere<Prisma.DealWhereInput>(session.user),
+      },
+      select: { id: true, stage: true, organizationId: true },
+    })
+
+    if (!deal) return { success: false, error: 'Deal not found.' }
+    if (deal.stage !== 'IN_PROCESS') {
+      return { success: false, error: 'Sub-status can only be changed while the deal is In Process.' }
+    }
+
+    const result = await prisma.$transaction(async (tx): Promise<DealSubStatusTransactionResult> => {
+      const updated = await tx.deal.updateMany({
+        where: {
+          id: dealId,
+          organizationId: deal.organizationId,
+          stage: 'IN_PROCESS',
+        },
+        data: { inProcessSubStatus: subStatus },
+      })
+
+      if (updated.count !== 1) return { ok: false }
+
+      const history = await tx.dealSubStatusHistory.create({
+        data: {
+          dealId,
+          organizationId: deal.organizationId,
+          subStatus,
+          remark: remark?.trim() || null,
+          userId: session.user.id,
+          userName: session.user.name ?? 'Unknown',
+        },
+        select: { id: true, subStatus: true, remark: true, createdAt: true },
+      })
+
+      return { ok: true, history }
+    })
+
+    if (!result.ok) {
+      return { success: false, error: 'Deal is not In Process or no longer available.' }
+    }
+
+    revalidatePath('/deals')
+    revalidatePath(`/deals/${dealId}`)
+    revalidatePath('/dashboard')
+    return {
+      success: true,
+      history: {
+        id: result.history.id,
+        subStatus: result.history.subStatus,
+        remark: result.history.remark,
+        createdAt: result.history.createdAt.toISOString(),
+      },
+    }
+  } catch (error) {
+    if (error instanceof Error && (error.message.includes('Not authenticated') || error.message.includes('session') || error.message.includes('No session'))) {
+      return { success: false, error: 'No active session.' }
+    }
+    return { success: false, error: 'Something went wrong. Please try again.' }
+  }
+}
+
+export async function getDealSubStatusHistoryAction(dealId: string): Promise<{ success: boolean; history?: DealSubStatusHistoryEntry[]; error?: string }> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    if (!(session.user.permissions as string[]).includes(PERMISSIONS['deals.view'].name)) {
+      return { success: false, error: 'You do not have permission to do this.' }
+    }
+    const history = await getDealSubStatusHistory(dealId)
+    return { success: true, history }
+  } catch (error) {
+    if (error instanceof Error && (error.message.includes('Not authenticated') || error.message.includes('session') || error.message.includes('No session'))) {
+      return { success: false, error: 'No active session.' }
+    }
+    return { success: false, error: 'Something went wrong. Please try again.' }
+  }
+}
+
+export async function getLatestDealSubStatusRemarkAction(dealId: string): Promise<{ success: boolean; remark?: string | null; error?: string }> {
+  try {
+    await validateCsrf()
+    const session = await requireApiSession()
+    if (!(session.user.permissions as string[]).includes(PERMISSIONS['deals.view'].name)) {
+      return { success: false, error: 'You do not have permission to do this.' }
+    }
+    const history = await getDealSubStatusHistory(dealId)
+    return { success: true, remark: history[0]?.remark ?? null }
+  } catch (error) {
+    if (error instanceof Error && (error.message.includes('Not authenticated') || error.message.includes('session') || error.message.includes('No session'))) {
+      return { success: false, error: 'No active session.' }
+    }
+    return { success: false, error: 'Something went wrong. Please try again.' }
+  }
 }
 
 export async function deleteDealAction(id: string): Promise<{ success?: boolean; error?: string }> {
