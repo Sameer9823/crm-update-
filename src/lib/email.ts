@@ -24,6 +24,7 @@ export interface SendEmailInput {
   from?: string
   replyTo?: string
   attachments?: Array<{ filename: string; path?: string; content?: string | Buffer; contentType?: string }>
+  inlineAttachments?: Array<{ filename: string; path?: string; content?: string | Buffer; contentType?: string; cid?: string }>
   subject: string
   html: string
   /** Plain-text fallback; auto-derived from html (very roughly) if omitted. */
@@ -81,12 +82,27 @@ export async function sendEmail(input: SendEmailInput): Promise<{ delivered: boo
   }
 
   try {
+    // Auto-inject the Kawman ExAct logo when a template references it via cid.
+    const attachments = [...(input.attachments ?? [])]
+    const inlineAttachments = [...(input.inlineAttachments ?? [])]
+    if (input.html.includes('cid:kawman-logo') && !inlineAttachments.some((a) => a.cid === 'kawman-logo')) {
+      const logo = getKawmanLogo()
+      if (logo) {
+        inlineAttachments.push({
+          filename: 'kawman-logo.png',
+          content: logo,
+          contentType: 'image/png',
+          cid: 'kawman-logo',
+        })
+      }
+    }
+
     await transporter.sendMail({
       from,
       to: input.to,
       cc: input.cc,
       replyTo: input.replyTo,
-      attachments: input.attachments,
+      attachments: [...attachments, ...inlineAttachments],
       subject: input.subject,
       html: input.html,
       text: input.text ?? stripHtml(input.html),
@@ -144,6 +160,57 @@ export type {
   SampleRequestDispatchedTemplateProps,
 } from './email/templates'
 
+/**
+ * Merge the Kawman ExAct logo into an email's inline attachments so every
+ * template header image (`cid:kawman-logo`) resolves. Reads the logo once
+ * per process and caches the Buffer.
+ */
+let cachedKawmanLogo: Buffer | null = null
+
+function getKawmanLogo(): Buffer | null {
+  if (cachedKawmanLogo) return cachedKawmanLogo
+  try {
+    // public/KAWMANLOGO.png is static; require it at build/runtime. We read it
+    // via the fs shim so this works in the Next.js server runtime.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const fs = require('node:fs') as typeof import('node:fs')
+    const path = require('node:path') as typeof import('node:path')
+    const candidates = [
+      path.join(process.cwd(), 'public', 'KAWMANLOGO.png'),
+      path.join(process.cwd(), 'public', 'logo.png'),
+    ]
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) {
+        cachedKawmanLogo = fs.readFileSync(candidate)
+        return cachedKawmanLogo
+      }
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+export function withKawmanLogo<T extends SendEmailInput>(input: T): T {
+  const logo = getKawmanLogo()
+  if (!logo) return input
+  const inline = input.inlineAttachments ?? []
+  const already = inline.some((a) => a.cid === 'kawman-logo')
+  if (already) return input
+  return {
+    ...input,
+    inlineAttachments: [
+      ...inline,
+      {
+        filename: 'kawman-logo.png',
+        content: logo,
+        contentType: 'image/png',
+        cid: 'kawman-logo',
+      },
+    ],
+  }
+}
+
 // ============================================================
 // High-level email functions (use templates + sendEmail)
 // ============================================================
@@ -154,7 +221,7 @@ import { IntroductionMailTemplate } from './email/templates/introduction-mail'
 
 export async function sendPasswordResetEmail(to: string, resetUrl: string, userName?: string) {
   const { html, text } = PasswordResetTemplate({ resetUrl, userName })
-  return sendEmail({ to, subject: 'Reset your Kawman ExAct password', html, text })
+  return sendEmail(withKawmanLogo({ to, subject: 'Reset your Kawman ExAct password', html, text }))
 }
 
 export async function sendUserInviteEmail(
@@ -172,7 +239,7 @@ export async function sendUserInviteEmail(
     organizationName,
     invitedByName,
   })
-  return sendEmail({ to, subject: `Welcome to ${organizationName}`, html, text })
+  return sendEmail(withKawmanLogo({ to, subject: `Welcome to ${organizationName}`, html, text }))
 }
 
 export interface SendIntroductionMailInput {
@@ -207,14 +274,16 @@ export async function sendIntroductionMail(input: SendIntroductionMailInput): Pr
     dealUrl,
   })
 
-  return sendEmail({
-    to,
-    cc: cc?.join(','),
-    from,
-    replyTo,
-    attachments,
-    subject: `Introduction: ${input.opportunityName} - ${input.productName}`,
-    html,
-    text,
-  })
+  return sendEmail(
+    withKawmanLogo({
+      to,
+      cc: cc?.join(','),
+      from,
+      replyTo,
+      attachments,
+      subject: `Introduction: ${input.opportunityName} - ${input.productName}`,
+      html,
+      text,
+    })
+  )
 }

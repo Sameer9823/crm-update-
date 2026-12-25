@@ -32,12 +32,12 @@ export function IntroductionMailTemplate({
       
       <p>Thank you for your interest in our products. <strong>${salespersonName}</strong> from <strong>${organizationName}</strong> is introducing our product range to <strong>${customerName}</strong>.</p>
       
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 24px 0;">
+      <div style="background: #F5F1EA; border: 1px solid #E7DED2; border-radius: 8px; padding: 20px; margin: 24px 0;">
         <p style="margin: 0 0 12px; font-size: 16px;"><strong>Opportunity:</strong> ${opportunityName}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Product of Interest:</strong> ${productName}</p>
         ${customMessage ? `
         <p style="margin: 0 0 16px; font-size: 14px;"><strong>Additional Notes:</strong></p>
-        <p style="margin: 0; font-size: 14px; color: #475569;">${customMessage}</p>
+        <p style="margin: 0; font-size: 14px; color: #6B5D50;">${customMessage}</p>
         ` : ''}
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Company:</strong> ${organizationName}</p>
         <p style="margin: 0; font-size: 14px;"><strong>Contact:</strong> ${salespersonName} (${salespersonEmail})</p>

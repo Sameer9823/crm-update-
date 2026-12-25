@@ -34,9 +34,9 @@ export function MentionNotificationTemplate({
       <p>Hi there,</p>
       <p><strong>${mentionedByName}</strong> mentioned you in a <strong>${typeLabel}</strong> in <strong>${organizationName}</strong>.</p>
       
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 24px 0;">
+      <div style="background: #F5F1EA; border: 1px solid #E7DED2; border-radius: 8px; padding: 20px; margin: 24px 0;">
         <p style="margin: 0 0 8px; font-size: 15px;"><strong>${typeLabel.charAt(0).toUpperCase() + typeLabel.slice(1)}:</strong> ${contextTitle}</p>
-        <p style="margin: 0; font-size: 14px; color: #64748b;">${contextPreview}</p>
+        <p style="margin: 0; font-size: 14px; color: #6B5D50;">${contextPreview}</p>
       </div>
       
       <p>Click below to view the full context and respond.</p>

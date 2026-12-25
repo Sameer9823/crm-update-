@@ -16,7 +16,7 @@ vi.mock('@/lib/permissions-data', () => ({
 }))
 
 vi.mock('@/lib/quote-pdf', () => ({
-  generateQuotePDF: vi.fn(() => new Uint8Array([37, 80, 68, 70])),
+  generateQuotePDF: vi.fn(async () => new Uint8Array([37, 80, 68, 70])),
 }))
 
 import { prisma } from '@/lib/db'

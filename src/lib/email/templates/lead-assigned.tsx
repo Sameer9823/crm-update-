@@ -25,9 +25,9 @@ export function LeadAssignedTemplate({
       <p>Hi there,</p>
       <p><strong>${assignedByName}</strong> has assigned you a new lead in <strong>${organizationName}</strong>.</p>
       
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 24px 0;">
+      <div style="background: #F5F1EA; border: 1px solid #E7DED2; border-radius: 8px; padding: 20px; margin: 24px 0;">
         <p style="margin: 0 0 8px; font-size: 15px;"><strong>Lead:</strong> ${leadName}${companyText}</p>
-        <p style="margin: 0; font-size: 14px; color: #64748b;">Assigned by: ${assignedByName}</p>
+        <p style="margin: 0; font-size: 14px; color: #6B5D50;">Assigned by: ${assignedByName}</p>
       </div>
       
       <p>Review the lead details and start engaging with the prospect.</p>

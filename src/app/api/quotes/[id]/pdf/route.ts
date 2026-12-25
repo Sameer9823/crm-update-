@@ -27,7 +27,7 @@ export async function GET(
 
     const seller = quotation.sellerSnapshot ?? (quotation as any).organization ?? {}
 
-    const pdfBuffer = generateQuotePDF({
+    const pdfBuffer = await generateQuotePDF({
       quotation,
       organization: {
         name: seller.name ?? null,

@@ -3,6 +3,7 @@ import 'server-only'
 import { createHash, randomBytes } from 'crypto'
 import { prisma } from '@/lib/db'
 import { sendEmail } from '@/lib/email'
+import { QuotationApprovalTemplate } from '@/lib/email/templates/quotation-approval'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
@@ -263,138 +264,27 @@ export async function sendForApproval(
     const appUrl = getAppUrl()
     const logoUrl = seller.logo ? `${appUrl}${seller.logo.startsWith('/') ? seller.logo : '/' + seller.logo}` : `${appUrl}/KAWMANLOGO.png`
 
-    const html = `
-      <!DOCTYPE html>
-      <html>
-      <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-      <body style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;background:#F5F1EA;color:#0f172a">
-      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;margin:24px auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden">
-        <tr>
-          <td style="padding:24px 32px">
-            <table width="100%" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td style="vertical-align:top;width:auto;padding-right:16px">
-                  <img src="${escapeHtml(logoUrl)}" alt="Organisation logo" style="width:48px;height:auto;display:block;border-radius:4px">
-                </td>
-                <td style="vertical-align:top">
-                  <div style="font-size:20px;font-weight:bold;color:#5A3420;line-height:1.2">${escapeHtml(sellerName)}</div>
-                  ${sellerAddress ? `<div style="font-size:13px;color:#475569">${escapeHtml(sellerAddress)}</div>` : ''}
-                  <div style="font-size:13px;color:#475569;display:flex;align-items:center;gap:8px">
-                    ${sellerPhone ? `<span>${escapeHtml(sellerPhone)}</span>` : ''}
-                    ${sellerPhone && sellerEmail ? `<span style="color:#64748b">·</span>` : ''}
-                    ${sellerEmail ? `<span>${escapeHtml(sellerEmail)}</span>` : ''}
-                  </div>
-                  ${sellerGstin ? `<div style="font-size:12px;font-family:monospace;color:#475569">GSTIN: ${escapeHtml(sellerGstin)}</div>` : ''}
-                </td>
-                <td style="vertical-align:top;text-align:right;width:40%">
-                  <div style="font-size:20px;font-weight:bold;color:#5A3420">QUOTATION</div>
-                  <div style="font-size:13px;color:#0f172a;font-weight:bold"># QN: ${escapeHtml(details.quotationId)}</div>
-                  <div style="font-size:13px;color:#475569"><span style="color:#64748b">Date:</span> ${escapeHtml(fmtDate(details.quotationDate))}</div>
-                  <div style="font-size:13px;color:#475569"><span style="color:#64748b">Validity:</span> ${escapeHtml(fmtDate(details.validityDate))}</div>
-                </td>
-              </tr>
-            </table>
-            <hr style="border:none;border-top:2px solid #5A3420;margin:20px 0">
-
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:0">
-              <tr>
-                <td width="50%" style="vertical-align:top;padding-right:16px">
-                  <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:#64748b">Quote To</div>
-                  <div style="font-size:15px;font-weight:600;color:#0f172a">${escapeHtml(details.customerName)}</div>
-                  ${details.customerLocation ? `<div style="font-size:13px;color:#475569">${escapeHtml(details.customerLocation)}</div>` : ''}
-                </td>
-                <td width="50%" style="vertical-align:top;text-align:right">
-                  ${details.salespersonName ? `<div style="font-size:13px;color:#475569"><span style="color:#64748b">Salesperson:</span> ${escapeHtml(details.salespersonName)}</div>` : ''}
-                  ${details.customerState ? `<div style="font-size:13px;color:#475569"><span style="color:#64748b">State:</span> ${escapeHtml(details.customerState)}</div>` : ''}
-                </td>
-              </tr>
-            </table>
-
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden">
-              <thead>
-                <tr style="background:#5A3420">
-                  <th style="padding:8px 6px;text-align:left;font-size:11px;font-weight:bold;color:#ffffff;text-transform:uppercase">S.No</th>
-                  <th style="padding:8px 6px;text-align:left;font-size:11px;font-weight:bold;color:#ffffff;text-transform:uppercase">Product</th>
-                  <th style="padding:8px 6px;text-align:center;font-size:11px;font-weight:bold;color:#ffffff;text-transform:uppercase">HSN/SAC</th>
-                  <th style="padding:8px 6px;text-align:center;font-size:11px;font-weight:bold;color:#ffffff;text-transform:uppercase">Quantity</th>
-                  <th style="padding:8px 6px;text-align:center;font-size:11px;font-weight:bold;color:#ffffff;text-transform:uppercase">UOM</th>
-                  <th style="padding:8px 6px;text-align:right;font-size:11px;font-weight:bold;color:#ffffff;text-transform:uppercase">Rate</th>
-                  <th style="padding:8px 6px;text-align:center;font-size:11px;font-weight:bold;color:#ffffff;text-transform:uppercase">GST %</th>
-                  <th style="padding:8px 6px;text-align:right;font-size:11px;font-weight:bold;color:#ffffff;text-transform:uppercase">GST Amount</th>
-                  <th style="padding:8px 6px;text-align:right;font-size:11px;font-weight:bold;color:#ffffff;text-transform:uppercase">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${details.items.map((item, index) => `
-                  <tr style="border-bottom:1px solid #cbd5e1">
-                    <td style="padding:8px 6px;font-size:13px;text-align:center">${index + 1}</td>
-                    <td style="padding:8px 6px;font-size:13px">${escapeHtml(item.productName)}</td>
-                    <td style="padding:8px 6px;font-size:13px;text-align:center">${escapeHtml(item.hsnCode ?? '—')}</td>
-                    <td style="padding:8px 6px;font-size:13px;text-align:center">${item.quantity}</td>
-                    <td style="padding:8px 6px;font-size:13px;text-align:center">${escapeHtml(item.unit)}</td>
-                    <td style="padding:8px 6px;font-size:13px;text-align:right">${money(item.unitPrice)}</td>
-                    <td style="padding:8px 6px;font-size:13px;text-align:center">${item.gstRate != null ? Number(item.gstRate) : '-'}%</td>
-                    <td style="padding:8px 6px;font-size:13px;text-align:right">${money(item.gstAmount)}</td>
-                    <td style="padding:8px 6px;font-size:13px;text-align:right">${money(item.totalAmount)}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px">
-              <tr>
-                <td width="70%"></td>
-                <td width="30%" style="text-align:right">
-                  <table cellpadding="0" cellspacing="0" border="0">
-                    <tr>
-                      <td style="padding:4px 0;font-size:13px;color:#475569">Subtotal</td>
-                      <td style="padding:4px 0;font-size:13px;text-align:right">${money(details.subtotal)}</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:4px 0;font-size:13px;color:#475569">CGST</td>
-                      <td style="padding:4px 0;font-size:13px;text-align:right">${(Number(details.gstAmount ?? 0) / 2).toFixed(2)}</td>
-                    </tr>
-                    <tr>
-                      <td style="padding:4px 0;font-size:13px;color:#475569">SGST</td>
-                      <td style="padding:4px 0;font-size:13px;text-align:right">${(Number(details.gstAmount ?? 0) / 2).toFixed(2)}</td>
-                    </tr>
-                    <tr style="border-top:1px solid #5A3420;font-weight:bold">
-                      <td style="padding:4px 0;font-size:14px;color:#0f172a">Grand Total</td>
-                      <td style="padding:4px 0;font-size:14px;text-align:right;color:#5A3420;font-weight:bold">${money(details.total)}</td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
-
-            ${details.termsSnapshot ? `
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px;border:1px solid #cbd5e1;border-radius:6px">
-              <tr>
-                <td style="padding:16px">
-                  <div style="font-size:13px;font-weight:bold;color:#5A3420">Terms and Conditions</div>
-                  <div style="font-size:13px;color:#475569;margin-top:8px">${escapeHtml(details.termsSnapshot)}</div>
-                </td>
-              </tr>
-            </table>
-            ` : ''}
-
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px">
-              <tr>
-                <td style="text-align:center">
-                  <a href="${escapeHtml(approveUrl)}" style="display:inline-block;padding:12px 24px;background:#5A3420;color:#ffffff;text-decoration:none;border-radius:6px;font-size:14px;font-weight:600">Approve</a>
-                  &nbsp;
-                  <a href="${escapeHtml(rejectUrl)}" style="display:inline-block;padding:12px 24px;background:#dc2626;color:#ffffff;text-decoration:none;border-radius:6px;font-size:14px;font-weight:600">Reject</a>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-      </body>
-      </html>
-    `
-
-    const text = `Approval needed: Quotation ${details.quotationId} - ${details.customerName}\n\nOpen the secure link to approve or reject.`
+    const { html, text } = QuotationApprovalTemplate({
+      sellerName,
+      sellerAddress: sellerAddress || undefined,
+      sellerPhone: sellerPhone || undefined,
+      sellerEmail: sellerEmail || undefined,
+      sellerGstin: sellerGstin || undefined,
+      quotationId: details.quotationId,
+      quotationDate: details.quotationDate,
+      validityDate: details.validityDate,
+      customerName: details.customerName,
+      customerLocation: details.customerLocation,
+      customerState: details.customerState,
+      salespersonName: details.salespersonName,
+      items: details.items,
+      subtotal: details.subtotal,
+      gstAmount: details.gstAmount,
+      total: details.total,
+      termsSnapshot: details.termsSnapshot,
+      approveUrl,
+      rejectUrl,
+    })
 
     const result = await sendEmail({
       to: managerEmail,

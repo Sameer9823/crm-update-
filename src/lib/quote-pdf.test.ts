@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { generateQuotePDF } from '@/lib/quote-pdf'
 
 describe('quote-pdf', () => {
-  it('generates a PDF buffer that starts with %PDF', () => {
+  it('generates a PDF buffer that starts with %PDF', async () => {
     const mockQuotation = {
       id: 'q-1',
       seq: 1,
@@ -82,7 +82,7 @@ describe('quote-pdf', () => {
       gstin: '07AAACA1234A1Z5',
     }
 
-    const pdfBuffer = generateQuotePDF({
+    const pdfBuffer = await generateQuotePDF({
       quotation: mockQuotation as any,
       organization: mockOrganization,
       billingBranch: null,
@@ -91,12 +91,11 @@ describe('quote-pdf', () => {
 
     expect(pdfBuffer).toBeInstanceOf(Uint8Array)
     expect(pdfBuffer.length).toBeGreaterThan(1000)
-    // PDF files start with %PDF
     const header = String.fromCharCode(...pdfBuffer.slice(0, 5))
     expect(header).toBe('%PDF-')
   })
 
-  it('handles inter-state quotations with IGST', () => {
+  it('handles inter-state quotations with IGST', async () => {
     const mockQuotation = {
       id: 'q-2',
       seq: 2,
@@ -168,7 +167,7 @@ describe('quote-pdf', () => {
       gstin: '07AAACA1234A1Z5',
     }
 
-    const pdfBuffer = generateQuotePDF({
+    const pdfBuffer = await generateQuotePDF({
       quotation: mockQuotation as any,
       organization: mockOrganization,
       billingBranch: null,

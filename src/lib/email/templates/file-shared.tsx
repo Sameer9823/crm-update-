@@ -41,12 +41,12 @@ export function FileSharedTemplate({
       <p>Hi there,</p>
       <p><strong>${sharedByName}</strong> has shared a file with you in <strong>${organizationName}</strong>.</p>
       
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 24px 0;">
+      <div style="background: #F5F1EA; border: 1px solid #E7DED2; border-radius: 8px; padding: 20px; margin: 24px 0;">
         <p style="margin: 0 0 8px; font-size: 15px;"><strong>File:</strong> ${fileName}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Type:</strong> ${fileType}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Size:</strong> ${formatSize(fileSize)}</p>
-        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Access:</strong> <span style="color: #7c3aed; font-weight: 600;">${permissionLabels[permission]}</span></p>
-        <p style="margin: 0; font-size: 14px; color: #64748b;">Shared by: ${sharedByName}</p>
+        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Access:</strong> <span style="color: #5A3420; font-weight: 600;">${permissionLabels[permission]}</span></p>
+        <p style="margin: 0; font-size: 14px; color: #6B5D50;">Shared by: ${sharedByName}</p>
       </div>
       
       ${message ? `
