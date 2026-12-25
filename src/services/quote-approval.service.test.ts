@@ -84,6 +84,7 @@ const actor = {
   id: 'user-3',
   name: 'Admin',
   organizationId: 'org-1',
+  email: 'admin@example.com',
   roles: ['ADMIN'],
   permissions: ['quotes.approve'],
 }
@@ -122,7 +123,7 @@ describe('quotation approval mail flow', () => {
     expect(mail.replyTo).toBe('sales@example.com')
     expect(mail.subject).toContain('Approval needed: Quotation QT-000123 - Acme')
 
-    const token = mail.html.match(/\/approval\/([A-Za-z0-9_-]+)/)?.[1]
+    const token = mail.html.match(/\/quotes\/approval\/([A-Za-z0-9_-]+)/)?.[1]
     expect(token).toBeTruthy()
 
     const update = mocks.update.mock.calls[0][0]
@@ -158,6 +159,46 @@ describe('quotation approval mail flow', () => {
     expect(sent.success).toBe(false)
     expect(sent.error).toContain('creator email')
     expect(mocks.sendEmail).not.toHaveBeenCalled()
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+
+  it('blocks manager email matching sender ignoring case', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation())
+
+    const sent = await sendForApproval('quote-1', {
+      managerEmail: 'SALES@EXAMPLE.COM',
+      fromEmail: 'sales@example.com',
+    }, actor)
+
+    expect(sent.success).toBe(false)
+    expect(sent.error).toContain('sender email')
+    expect(mocks.sendEmail).not.toHaveBeenCalled()
+  })
+
+  it('blocks manager email matching the logged-in user', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation())
+
+    const sent = await sendForApproval('quote-1', {
+      managerEmail: 'ADMIN@EXAMPLE.COM',
+      fromEmail: 'sales@example.com',
+    }, actor)
+
+    expect(sent.success).toBe(false)
+    expect(sent.error).toContain('your email')
+    expect(mocks.sendEmail).not.toHaveBeenCalled()
+  })
+
+  it('uses /quotes/approval/ in the confirmation URL', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation())
+
+    const sent = await sendForApproval('quote-1', {
+      managerEmail: 'manager@example.com',
+      fromEmail: 'sales@example.com',
+    }, actor)
+
+    expect(sent.success).toBe(true)
+    const mail = mocks.sendEmail.mock.calls[0][0]
+    expect(mail.html).toContain('/quotes/approval/')
   })
 
   it('blocks sending when quotation is not requested/draft', async () => {

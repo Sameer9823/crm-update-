@@ -10,11 +10,13 @@ export function QuoteActionsCell({
   quotation,
   onSent,
 }: {
-  quotation: { id: string; quotationNumber: string; customerName: string; totalAmount?: unknown }
+  quotation: { id: string; quotationNumber: string; customerName: string; totalAmount?: unknown; status?: string }
   onSent?: () => void
 }) {
   const [viewOpen, setViewOpen] = useState(false)
   const [sendOpen, setSendOpen] = useState(false)
+
+  const canSend = quotation.status === 'REQUESTED'
 
   return (
     <>
@@ -28,15 +30,17 @@ export function QuoteActionsCell({
         >
           View
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          title="Send for manager approval"
-          aria-label="Send for approval"
-          onClick={() => setSendOpen(true)}
-        >
-          <Mail className="h-3.5 w-3.5" />
-        </Button>
+        {canSend && (
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Send for manager approval"
+            aria-label="Send for approval"
+            onClick={() => setSendOpen(true)}
+          >
+            <Mail className="h-3.5 w-3.5" />
+          </Button>
+        )}
       </div>
       <QuotationViewDialog
         open={viewOpen}

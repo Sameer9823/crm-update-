@@ -109,6 +109,7 @@ async function getActor() {
   return {
     id: session.user.id,
     name: session.user.name,
+    email: session.user.email,
     organizationId: session.user.organizationId,
     roles: (session.user.roles as string[]) ?? [],
   }
@@ -235,7 +236,7 @@ export async function sendForApprovalAction(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     await validateCsrf()
-    await assertPermission(PERMISSIONS['quotes.approve'].name)
+    await assertPermission(PERMISSIONS['quotes.create'].name)
 
     const actor = await getActor()
     const { sendForApproval } = await import('@/services/quote-approval.service')

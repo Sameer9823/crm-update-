@@ -24,7 +24,6 @@ export default function ApprovalsPage() {
   const [rejectDialog, setRejectDialog] = useState<{ id: string; reason: string } | null>(null)
   const [sendDialog, setSendDialog] = useState<{ id: string; number: string; customer: string } | null>(null)
   const [viewDialog, setViewDialog] = useState<string | null>(null)
-  const [sentTo, setSentTo] = useState<Record<string, string>>({})
 
   useEffect(() => {
     load()
@@ -66,7 +65,6 @@ export default function ApprovalsPage() {
 
   async function handleSent() {
     if (!sendDialog) return
-    setSentTo((prev) => ({ ...prev, [sendDialog.id]: new Date().toISOString() }))
     load()
   }
 
@@ -139,7 +137,7 @@ export default function ApprovalsPage() {
                     {activeTab !== 'REQUESTED' && (
                       <Button size="sm" onClick={() => setViewDialog(q.id)}>View</Button>
                     )}
-                    {sentTo[q.id] && <span className="ml-2 text-xs text-[var(--color-text-muted)]">Sent to manager</span>}
+                    {q.approvalSentAt && <span className="ml-2 text-xs text-[var(--color-text-muted)]">Sent to manager</span>}
                   </td>
                 </tr>
               ))}
