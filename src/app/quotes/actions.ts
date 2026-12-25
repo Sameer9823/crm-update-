@@ -227,6 +227,30 @@ export async function sendQuotationMailAction(quotationId: string, cc?: string[]
   }
 }
 
+export async function sendForApprovalAction(
+  quotationId: string,
+  managerEmail: string,
+  fromEmail: string,
+  note?: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await validateCsrf()
+    await assertPermission(PERMISSIONS['quotes.approve'].name)
+
+    const actor = await getActor()
+    const { sendForApproval } = await import('@/services/quote-approval.service')
+    const res = await sendForApproval(quotationId, { managerEmail, fromEmail, note }, actor)
+    if (!res.success) return { success: false, error: res.error }
+
+    revalidatePath('/quotes')
+    revalidatePath('/quotes/approvals')
+    revalidatePath(`/deals/${quotationId}`)
+    return { success: true }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to send for approval' }
+  }
+}
+
 export interface QuotationsPageParams {
   status?: string
   owner?: string

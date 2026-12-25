@@ -1,0 +1,49 @@
+import { decideQuotationApproval } from '@/services/quote-approval.service'
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;')
+}
+
+function page(content: string, status = 200) {
+  return new Response(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quotation approval</title></head><body style="font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;margin:0"><main style="max-width:640px;margin:40px auto;padding:24px">${content}</main></body></html>`,
+    { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } }
+  )
+}
+
+export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params
+  const form = await request.formData()
+  const decision = String(form.get('decision') ?? '')
+  const reason = form.get('reason') ? String(form.get('reason')) : undefined
+
+  if (decision !== 'approve' && decision !== 'reject') {
+    return page('<h1 style="font-size:20px">Invalid request</h1><p>The approval request could not be processed.</p>', 400)
+  }
+
+  const result = await decideQuotationApproval(token, decision, reason)
+  if (!result.success) {
+    return page(
+      `<h1 style="font-size:20px">We could not record that decision</h1><p style="color:#b91c1c">${escapeHtml(result.error)}</p><p><a href="/quotes/approval/${encodeURIComponent(token)}">Return to the approval page</a></p>`,
+      400
+    )
+  }
+
+  const title = result.status === 'APPROVED' ? 'Quotation approved' : 'Quotation rejected'
+  const message = result.status === 'APPROVED'
+    ? 'The quotation is now approved and the deal has been moved to APPROVED.'
+    : 'The quotation has been rejected. The sender has been notified.'
+
+  return page(
+    `<h1 style="font-size:22px">${title}</h1><p>${message}</p>${result.warning ? `<p style="color:#92400e">${escapeHtml(result.warning)}</p>` : ''}<p><a href="/quotes">Open Quotations</a></p>`
+  )
+}
+
+export async function GET() {
+  return new Response('Method not allowed', { status: 405, headers: { allow: 'POST' } })
+}

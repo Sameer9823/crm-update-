@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { getQuotationsPageAction, getQuotationStatusCountsAction } from '@/app/quotes/actions'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
+import { QuoteActionsCell } from '@/components/quotes/quote-actions-cell'
 
 export const metadata = { title: 'Quotations | Kawman ExAct' }
 
@@ -117,9 +118,7 @@ export default async function QuotesPage({
                 <td className="p-2 text-[var(--color-text-muted)]">{new Date(q.quotationDate).toLocaleDateString()}</td>
                 <td className="p-2 text-[var(--color-text-muted)]">{q.createdBy?.name ?? '—'}</td>
                 <td className="p-2 text-center">
-                  <Button asChild size="sm" className="gap-1">
-                    <Link href={`/quotes/${q.id}`}>View</Link>
-                  </Button>
+                  <QuoteActionsCell quotation={q} />
                 </td>
               </tr>
             ))}

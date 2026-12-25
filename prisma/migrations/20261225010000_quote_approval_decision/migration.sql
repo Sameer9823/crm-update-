@@ -1,0 +1,1 @@
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "approvalDecisionAt" TIMESTAMP(3);

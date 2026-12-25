@@ -96,6 +96,7 @@ export interface Contact {
 
 export interface Deal {
   id: string
+  quotationId?: string
   name: string
   company: string
   contact: string

@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react'
 import { MainLayout } from '@/components/layout'
 import { PageHeader } from '@/components/crm/page-header'
 import { Button } from '@/components/ui/button'
-import { getQuotationsPageAction, getQuotationStatusCountsAction, approveQuotationAction, rejectQuotationAction } from '@/app/quotes/actions'
+import { getQuotationsPageAction, getQuotationStatusCountsAction, approveQuotationAction, rejectQuotationAction, sendForApprovalAction } from '@/app/quotes/actions'
+import { SendApprovalDialog } from '@/components/quotes/send-approval-dialog'
+import { QuotationViewDialog } from '@/components/quotes/quotation-view-dialog'
+import { Mail } from 'lucide-react'
 import { toast } from 'sonner'
 
 const TABS: { id: string; label: string }[] = [
@@ -19,6 +22,9 @@ export default function ApprovalsPage() {
   const [quotations, setQuotations] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [rejectDialog, setRejectDialog] = useState<{ id: string; reason: string } | null>(null)
+  const [sendDialog, setSendDialog] = useState<{ id: string; number: string; customer: string } | null>(null)
+  const [viewDialog, setViewDialog] = useState<string | null>(null)
+  const [sentTo, setSentTo] = useState<Record<string, string>>({})
 
   useEffect(() => {
     load()
@@ -50,8 +56,18 @@ export default function ApprovalsPage() {
     }
   }
 
+  function openSend(id: string, number: string, customer: string) {
+    setSendDialog({ id, number, customer })
+  }
+
   function openReject(id: string) {
     setRejectDialog({ id, reason: '' })
+  }
+
+  async function handleSent() {
+    if (!sendDialog) return
+    setSentTo((prev) => ({ ...prev, [sendDialog.id]: new Date().toISOString() }))
+    load()
   }
 
   async function handleReject() {
@@ -113,18 +129,39 @@ export default function ApprovalsPage() {
                   <td className="p-2 text-center">
                     {activeTab === 'REQUESTED' && (
                       <>
+                        <Button size="sm" variant="ghost" onClick={() => openSend(q.id, q.quotationNumber, q.customerName)} title="Send for approval">
+                          <Mail className="h-3.5 w-3.5" />
+                        </Button>
                         <Button size="sm" onClick={() => handleApprove(q.id)}>Approve</Button>
                         <Button size="sm" variant="outline" onClick={() => openReject(q.id)}>Reject</Button>
                       </>
                     )}
                     {activeTab !== 'REQUESTED' && (
-                      <Button size="sm" asChild className="gap-1"><a href={`/quotes/${q.id}`}>View</a></Button>
+                      <Button size="sm" onClick={() => setViewDialog(q.id)}>View</Button>
                     )}
+                    {sentTo[q.id] && <span className="ml-2 text-xs text-[var(--color-text-muted)]">Sent to manager</span>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        )}
+        {sendDialog && (
+          <SendApprovalDialog
+            open
+            onOpenChange={(open) => { if (!open) setSendDialog(null) }}
+            quotationId={sendDialog.id}
+            quotationNumber={sendDialog.number}
+            customerName={sendDialog.customer}
+            onSent={handleSent}
+          />
+        )}
+        {viewDialog && (
+          <QuotationViewDialog
+            open
+            onOpenChange={(open) => { if (!open) setViewDialog(null) }}
+            quotationId={viewDialog}
+          />
         )}
         {rejectDialog && (
           <div className="fixed inset-0 z-50 flex items-center justify-center">

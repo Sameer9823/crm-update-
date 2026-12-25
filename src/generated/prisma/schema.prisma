@@ -17,6 +17,7 @@ model Organization {
   address                String?
   phone                  String?
   email                  String?
+  gstin                  String?
   timezone               String                 @default("Asia/Kolkata")
   currency               String                 @default("INR")
   dateFormat             String                 @default("DD/MM/YYYY")
@@ -1304,58 +1305,64 @@ model SalesDocumentItem {
 }
 
 model Quotation {
-  id               String          @id @default(cuid())
-  dealId           String
-  quotationNumber  String          @unique
-  customerName     String
-  customerLocation String?
-  contactName      String?
-  contactEmail     String?
-  contactPhone     String?
-  salespersonName  String
-  quotationDate    DateTime        @default(now())
-  validityDate     DateTime
-  deliveryDate     DateTime?
-  contractType     String?
-  freightLabel     String?         @map("freight")
-  source           String?
-  status           QuotationStatus @default(DRAFT)
-  subtotal         Decimal         @db.Decimal(15, 2)
-  gstAmount        Decimal         @db.Decimal(15, 2)
-  totalAmount      Decimal         @db.Decimal(15, 2)
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  sentAt           DateTime?
-  organizationId   String
-  companyId        String?
-  contactId        String?
-  createdById      String
-  billingBranchId  String?
-  termsTemplateId  String?
-  termsSnapshot    String?
-  customerGstin    String?
-  customerAddress  String?
-  customerState    String?
-  isInterState     Boolean         @default(false)
-  sellerSnapshot   Json?
-  approvedById     String?
-  approvedAt       DateTime?
-  rejectedById     String?
-  rejectedAt       DateTime?
-  rejectedReason   String?
-  requestedAt      DateTime?
-  seq              Int             @unique @default(autoincrement())
-  company          Company?        @relation(fields: [companyId], references: [id])
-  contact          Contact?        @relation(fields: [contactId], references: [id])
-  createdBy        User            @relation("QuotationCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
-  deal             Deal            @relation("QuotationDeal", fields: [dealId], references: [id], onDelete: Cascade)
-  organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  billingBranch    BillingBranch?  @relation(fields: [billingBranchId], references: [id])
-  termsTemplate    TermsTemplate?  @relation(fields: [termsTemplateId], references: [id])
-  approvedBy       User?           @relation("QuotationApprovedBy", fields: [approvedById], references: [id])
-  rejectedBy       User?           @relation("QuotationRejectedBy", fields: [rejectedById], references: [id])
-  items            QuotationItem[]
-  salesDocuments   SalesDocument[]
+  id                     String          @id @default(cuid())
+  dealId                 String
+  quotationNumber        String          @unique
+  customerName           String
+  customerLocation       String?
+  contactName            String?
+  contactEmail           String?
+  contactPhone           String?
+  salespersonName        String
+  quotationDate          DateTime        @default(now())
+  validityDate           DateTime
+  deliveryDate           DateTime?
+  contractType           String?
+  freightLabel           String?         @map("freight")
+  source                 String?
+  status                 QuotationStatus @default(DRAFT)
+  subtotal               Decimal         @db.Decimal(15, 2)
+  gstAmount              Decimal         @db.Decimal(15, 2)
+  totalAmount            Decimal         @db.Decimal(15, 2)
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+  sentAt                 DateTime?
+  organizationId         String
+  companyId              String?
+  contactId              String?
+  createdById            String
+  billingBranchId        String?
+  termsTemplateId        String?
+  termsSnapshot          String?
+  customerGstin          String?
+  customerAddress        String?
+  customerState          String?
+  isInterState           Boolean         @default(false)
+  sellerSnapshot         Json?
+  approvedById           String?
+  approvedAt             DateTime?
+  rejectedById           String?
+  rejectedAt             DateTime?
+  rejectedReason         String?
+  requestedAt            DateTime?
+  seq                    Int             @unique @default(autoincrement())
+  approverEmail          String?
+  approvalFromEmail      String?
+  approvalTokenHash      String?         @unique
+  approvalTokenExpiresAt DateTime?
+  approvalSentAt         DateTime?
+  approvalDecisionAt     DateTime?
+  company                Company?        @relation(fields: [companyId], references: [id])
+  contact                Contact?        @relation(fields: [contactId], references: [id])
+  createdBy              User            @relation("QuotationCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
+  deal                   Deal            @relation("QuotationDeal", fields: [dealId], references: [id], onDelete: Cascade)
+  organization           Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  billingBranch          BillingBranch?  @relation(fields: [billingBranchId], references: [id])
+  termsTemplate          TermsTemplate?  @relation(fields: [termsTemplateId], references: [id])
+  approvedBy             User?           @relation("QuotationApprovedBy", fields: [approvedById], references: [id])
+  rejectedBy             User?           @relation("QuotationRejectedBy", fields: [rejectedById], references: [id])
+  items                  QuotationItem[]
+  salesDocuments         SalesDocument[]
 
   @@index([organizationId])
   @@index([dealId])

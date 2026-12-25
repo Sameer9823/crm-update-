@@ -78,6 +78,9 @@ export function OrgForm({ organization }: { organization: Organization }) {
             className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-purple-500/50"
           />
         </div>
+        <Field label="GSTIN" error={state.fieldErrors?.gstin}>
+          <Input name="gstin" defaultValue={organization.gstin ?? ''} placeholder="GSTIN" />
+        </Field>
 
         {state.error && (
           <div className="sm:col-span-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-400">

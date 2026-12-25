@@ -121,17 +121,20 @@ async function getTermsTemplate(templateId: string, organizationId: string) {
   })
 }
 
-function buildSellerSnapshot(branch: any): any {
+function buildSellerSnapshot(organization: { name: string; logo?: string | null; address?: string | null; phone?: string | null; email?: string | null; gstin?: string | null } | null, branch: { name?: string | null; address?: string | null; state?: string | null; gstin?: string | null; bankAccountName?: string | null; bankName?: string | null; bankBranch?: string | null; bankAccountNo?: string | null; bankIfsc?: string | null } | null): any {
   return {
-    name: branch.name,
-    address: branch.address,
-    state: branch.state,
-    gstin: branch.gstin,
-    bankAccountName: branch.bankAccountName,
-    bankName: branch.bankName,
-    bankBranch: branch.bankBranch,
-    bankAccountNo: branch.bankAccountNo,
-    bankIfsc: branch.bankIfsc,
+    name: branch?.name ?? organization?.name ?? null,
+    logo: organization?.logo ?? null,
+    address: branch?.address ?? organization?.address ?? null,
+    state: branch?.state ?? null,
+    phone: organization?.phone ?? null,
+    email: organization?.email ?? null,
+    gstin: branch?.gstin ?? organization?.gstin ?? null,
+    bankAccountName: branch?.bankAccountName ?? null,
+    bankName: branch?.bankName ?? null,
+    bankBranch: branch?.bankBranch ?? null,
+    bankAccountNo: branch?.bankAccountNo ?? null,
+    bankIfsc: branch?.bankIfsc ?? null,
   }
 }
 
@@ -224,6 +227,12 @@ export async function createQuotation(
     if (!billingBranch) throw new Error('Billing branch not found')
   }
 
+  // Snapshot organisation details for reproducible documents
+  const organization = await prisma.organization.findUnique({
+    where: { id: actor.organizationId },
+    select: { name: true, logo: true, address: true, phone: true, email: true, gstin: true },
+  })
+
   // Get terms template for terms snapshot
   let termsTemplate = null
   if (quotationData.termsTemplateId) {
@@ -279,7 +288,7 @@ export async function createQuotation(
         gstAmount: totals.gstAmount,
         totalAmount: totals.totalAmount,
         isInterState,
-        sellerSnapshot: billingBranch ? buildSellerSnapshot(billingBranch) : null,
+        sellerSnapshot: buildSellerSnapshot(organization, billingBranch),
         termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
         requestedAt: new Date(),
         quotationNumber,
@@ -404,6 +413,12 @@ export async function updateQuotation(
     billingBranch = await getBillingBranch(existing.billingBranchId, actor.organizationId)
   }
 
+  // Snapshot organisation details for reproducible documents
+  const organization = await prisma.organization.findUnique({
+    where: { id: actor.organizationId },
+    select: { name: true, logo: true, address: true, phone: true, email: true, gstin: true },
+  })
+
   // Get terms template for terms snapshot
   let termsTemplate = null
   if (updateData.termsTemplateId) {
@@ -450,8 +465,13 @@ export async function updateQuotation(
         gstAmount: totals.gstAmount,
         totalAmount: totals.totalAmount,
         isInterState,
-        sellerSnapshot: billingBranch ? buildSellerSnapshot(billingBranch) : null,
+        sellerSnapshot: buildSellerSnapshot(organization, billingBranch),
         termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
+        approverEmail: null,
+        approvalFromEmail: null,
+        approvalTokenHash: null,
+        approvalTokenExpiresAt: null,
+        approvalSentAt: null,
       },
       include: { items: true },
     })
@@ -531,12 +551,18 @@ export async function approveQuotation(
   const result = await prisma.$transaction(async (tx) => {
     const quotation = await tx.quotation.update({
       where: { id: quotationId },
-      data: {
-        status: 'APPROVED',
-        approvedById: actor.id,
-        approvedAt: new Date(),
-      },
-      include: { items: true },
+        data: {
+          status: 'APPROVED',
+          approvedById: actor.id,
+          approvedAt: new Date(),
+          approverEmail: null,
+          approvalFromEmail: null,
+          approvalTokenHash: null,
+          approvalTokenExpiresAt: null,
+          approvalSentAt: null,
+          approvalDecisionAt: new Date(),
+        },
+        include: { items: true },
     })
 
     await tx.activity.create({
@@ -617,13 +643,19 @@ export async function rejectQuotation(
   const result = await prisma.$transaction(async (tx) => {
     const quotation = await tx.quotation.update({
       where: { id: quotationId },
-      data: {
-        status: 'REJECTED',
-        rejectedById: actor.id,
-        rejectedAt: new Date(),
-        rejectedReason: reason,
-      },
-      include: { items: true },
+        data: {
+          status: 'REJECTED',
+          rejectedById: actor.id,
+          rejectedAt: new Date(),
+          rejectedReason: reason,
+          approverEmail: null,
+          approvalFromEmail: null,
+          approvalTokenHash: null,
+          approvalTokenExpiresAt: null,
+          approvalSentAt: null,
+          approvalDecisionAt: new Date(),
+        },
+        include: { items: true },
     })
 
     await tx.activity.create({
@@ -864,6 +896,7 @@ export async function getQuotationById(id: string): Promise<QuotationWithRelatio
     include: {
       items: true,
       deal: { select: { id: true, name: true, stage: true, value: true } },
+      organization: { select: { name: true, logo: true, address: true, phone: true, email: true, gstin: true } },
     },
   })
 }
