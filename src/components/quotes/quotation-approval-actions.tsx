@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 
+const BROWN = '#5A3420'
+const BROWN_HOVER = '#452718'
+const CREAM = '#F5F1EA'
 const DARK = '#0f172a'
 const MUTED = '#475569'
 const BORDER = '#cbd5e1'
@@ -117,10 +120,11 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
   }
 
   return (
-    <>
+    <div className="min-h-screen bg-[#F5F1EA]">
       <div className="max-w-2xl mx-auto p-6 sm:p-8 bg-[#ffffff] border border-[#cbd5e1] rounded-lg shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
-          <div className="flex items-start gap-3">
+        {/* Header: logo + org details left; QUOTATION + number + dates right */}
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-2 border-b-2 border-[#5A3420] pb-4">
+          <div className="flex items-start gap-4 min-w-0">
             {seller.logo ? (
               <img
                 src={seller.logo}
@@ -135,7 +139,7 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
               <img src="/KAWMANLOGO.png" alt="Organisation logo" className="h-12 w-auto object-contain shrink-0 rounded" />
             )}
             <div className="space-y-1">
-              <div className="text-[20px] font-bold text-[#0f172a]">{sellerName}</div>
+              <div className="text-[20px] font-bold tracking-tight text-[#5A3420]">{sellerName}</div>
               {sellerAddress && <p className="text-sm text-[#475569]">{sellerAddress}</p>}
               <div className="flex items-center gap-2 text-sm text-[#475569]">
                 {sellerPhone && <span>{sellerPhone}</span>}
@@ -145,12 +149,15 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
               {sellerGstin && <p className="text-sm text-[#475569] font-mono">GSTIN: {sellerGstin}</p>}
             </div>
           </div>
-          <div className="text-right">
-            <div className="text-[20px] font-bold text-[#0f172a]">QUOTATION</div>
-            <div className="text-sm text-[#475569]"># QN: {escapeHtml(quotation.quotationNumber)}</div>
+          <div className="text-right flex flex-col gap-1 min-w-[16rem]">
+            <h2 className="text-[20px] font-bold text-[#5A3420]">QUOTATION</h2>
+            <p className="text-sm font-medium text-[#0f172a]"># QN: {escapeHtml(quotation.quotationNumber)}</p>
+            <p className="text-sm text-[#475569]"><span className="text-[#64748b]">Date:</span> {fmtDate(quotation.quotationDate)}</p>
+            <p className="text-sm text-[#475569]"><span className="text-[#64748b]">Validity:</span> {fmtDate(quotation.validityDate)}</p>
           </div>
         </div>
 
+        {/* Quote To / customer details block */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <div className="space-y-1">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">Quote To</p>
@@ -158,14 +165,15 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
             {quotation.customerLocation && <p className="text-sm text-[#475569]">{escapeHtml(quotation.customerLocation)}</p>}
           </div>
           <div className="space-y-1 text-right">
-            <p className="text-sm"><span className="text-[#64748b]">Date:</span> {fmtDate(quotation.quotationDate)}</p>
-            <p className="text-sm"><span className="text-[#64748b]">Validity:</span> {fmtDate(quotation.validityDate)}</p>
+            {quotation.salespersonName && <p className="text-sm text-[#475569]"><span className="text-[#64748b]">Salesperson:</span> {quotation.salespersonName}</p>}
+            {quotation.customerState && <p className="text-sm text-[#475569]"><span className="text-[#64748b]">State:</span> {quotation.customerState}</p>}
           </div>
         </div>
 
+        {/* Items table */}
         <div className="overflow-x-auto mb-8 border border-[#cbd5e1] rounded-lg">
           <table className="w-full text-sm border-collapse">
-            <thead className="bg-[#2563eb] text-white text-[10px] uppercase tracking-wider">
+            <thead className="bg-[#5A3420] text-white text-[10px] uppercase tracking-wider">
               <tr>
                 <th className="px-3 py-2 text-left">S.No</th>
                 <th className="px-3 py-2 text-left">Product</th>
@@ -196,6 +204,7 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
           </table>
         </div>
 
+        {/* Totals section */}
         <div className="flex justify-end mb-8">
           <table className="text-right text-sm">
             <tbody>
@@ -211,9 +220,9 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
                 <td className="px-2 py-1 text-[#475569]">SGST</td>
                 <td className="px-4 py-1 text-[#0f172a]">{sgst.toFixed(2)}</td>
               </tr>
-              <tr className="border-t-2 border-[#2563eb] pt-2 font-bold">
+              <tr className="border-t-2 border-[#5A3420] pt-2 font-bold">
                 <td className="px-2 py-1 text-[#0f172a]">Grand Total</td>
-                <td className="px-4 py-1 text-[#2563eb] font-bold">{inr(quotation.totalAmount)}</td>
+                <td className="px-4 py-1 text-[#5A3420] font-bold">{inr(quotation.totalAmount)}</td>
               </tr>
             </tbody>
           </table>
@@ -221,7 +230,7 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
 
         {quotation.termsSnapshot && (
           <div className="mb-8 border border-[#cbd5e1] rounded-lg p-5">
-            <h3 className="text-sm font-bold text-[#2563eb] mb-3">Terms and Conditions</h3>
+            <h3 className="text-sm font-bold text-[#5A3420] mb-3">Terms and Conditions</h3>
             <div className="text-sm text-[#475569] whitespace-pre-wrap line-clamp-6">
               {escapeHtml(quotation.termsSnapshot)}
             </div>
@@ -235,7 +244,7 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
             <Button
               onClick={() => postDecision('approve')}
               disabled={loading}
-              className="bg-[#2563eb] text-white px-6 py-2 text-sm font-semibold hover:bg-[#1d4ed8] disabled:opacity-50 disabled:pointer-events-none"
+              className="bg-[#5A3420] text-white px-6 py-2 text-sm font-semibold hover:bg-[#452718] disabled:opacity-50 disabled:pointer-events-none"
             >
               Approve
             </Button>
@@ -278,6 +287,6 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
           </div>
         </div>
       )}
-    </>
+    </div>
   )
 }

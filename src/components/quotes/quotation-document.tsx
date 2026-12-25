@@ -54,8 +54,10 @@ export interface QuotationDocumentData {
   items: QuotationDocumentItem[]
 }
 
-const DARK = '#0f172a'   // dark text for labels/values
-const MUTED = '#475569'   // secondary dark text
+const BROWN = '#5A3420'
+const BROWN_HOVER = '#452718'
+const DARK = '#0f172a'
+const MUTED = '#475569'
 const BORDER = '#cbd5e1'
 
 function fmtDate(date: Date | string | null | undefined): string {
@@ -89,6 +91,7 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
   const hasSellerGstin = Boolean(sellerGstin)
 
   const hasSupplier = quotation.items.some((i) => Boolean(i.supplierGroup))
+  const hasBank = Boolean(org.bankAccountName || org.bankName || org.bankBranch || org.bankAccountNo || org.bankIfsc)
   const hasPaymentTerm = Boolean(quotation.termsSnapshot)
 
   const cgst = quotation.cgstAmount ?? quotation.gstAmount / 2
@@ -96,9 +99,9 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
 
   return (
     <div className="bg-[#ffffff] text-[#0f172a] min-h-[90vh] p-8 md:p-12">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-10 border-b-2 border-[#cbd5e1] pb-6">
-        <div className="flex flex-col gap-2 md:flex-row md:items-center gap-4 min-w-0">
+      {/* Header: logo + org details left; QUOTATION + number + dates right */}
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-2 border-b-2 border-[#5A3420] pb-4">
+        <div className="flex items-start gap-4 min-w-0">
           {org.logo ? (
             <img
               src={org.logo}
@@ -110,18 +113,12 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
               }}
             />
           ) : (
-            <img
-              src="/KAWMANLOGO.png"
-              alt="Organisation logo"
-              className="h-12 w-auto object-contain shrink-0"
-            />
+            <img src="/KAWMANLOGO.png" alt="Organisation logo" className="h-12 w-auto object-contain shrink-0" />
           )}
           <div className="space-y-1">
-            <h1 className="text-[22px] font-bold tracking-tight text-[#2563eb]">
-              {sellerName || 'Kawman ExAct'}
-            </h1>
+            <h1 className="text-[20px] font-bold tracking-tight text-[#5A3420]">{sellerName}</h1>
             {hasSellerAddress && <p className="text-sm text-[#475569]">{sellerAddress}</p>}
-            <div className="flex items-center gap-3 text-sm text-[#475569]">
+            <div className="flex items-center gap-2 text-sm text-[#475569]">
               {hasSellerPhone && <span>{sellerPhone}</span>}
               {hasSellerPhone && hasSellerEmail && <span className="text-[#64748b]">·</span>}
               {hasSellerEmail && <span>{sellerEmail}</span>}
@@ -129,17 +126,16 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
             {hasSellerGstin && <p className="text-sm text-[#475569] font-mono">GSTIN: {sellerGstin}</p>}
           </div>
         </div>
-
-        <div className="flex flex-col items-end gap-1 min-w-[14rem]">
-          <h2 className="text-[20px] font-bold text-[#2563eb]">QUOTATION</h2>
-          <p className="text-sm font-medium text-[#475569]">
-            # QN: {quotation.quotationNumber}
-          </p>
+        <div className="text-right flex flex-col gap-1 min-w-[16rem]">
+          <h2 className="text-[20px] font-bold text-[#5A3420]">QUOTATION</h2>
+          <p className="text-sm font-medium text-[#0f172a]"># QN: {quotation.quotationNumber}</p>
+          <p className="text-sm text-[#475569]"><span className="text-[#64748b]">Date:</span> {fmtDate(quotation.quotationDate)}</p>
+          <p className="text-sm text-[#475569]"><span className="text-[#64748b]">Validity:</span> {fmtDate(quotation.validityDate)}</p>
         </div>
       </div>
 
-      {/* Quote To / customer details row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+      {/* Quote To / customer details block */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div className="space-y-1">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">Quote To</p>
           <p className="text-sm font-medium text-[#0f172a]">{quotation.customerName}</p>
@@ -149,15 +145,15 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
           {quotation.customerGstin && <p className="text-sm text-[#475569] font-mono">GSTIN: {quotation.customerGstin}</p>}
         </div>
         <div className="space-y-1 text-right">
-          <p className="text-sm"><span className="text-[#64748b]">Date:</span> {fmtDate(quotation.quotationDate)}</p>
-          <p className="text-sm"><span className="text-[#64748b]">Validity:</span> {fmtDate(quotation.validityDate)}</p>
+          {quotation.salespersonName && <p className="text-sm text-[#475569]"><span className="text-[#64748b]">Salesperson:</span> {quotation.salespersonName}</p>}
+          {quotation.customerState && <p className="text-sm text-[#475569]"><span className="text-[#64748b]">State:</span> {quotation.customerState}</p>}
         </div>
       </div>
 
       {/* Items table */}
       <div className="overflow-x-auto mb-8 border border-[#cbd5e1] rounded-lg">
         <table className="w-full text-sm border-collapse">
-          <thead className="bg-[#2563eb] text-white text-[10px] uppercase tracking-wider">
+          <thead className="bg-[#5A3420] text-white text-[10px] uppercase tracking-wider">
             <tr>
               <th className="px-3 py-2 text-left">S.No</th>
               <th className="px-3 py-2 text-left">Product</th>
@@ -192,7 +188,7 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
         </table>
       </div>
 
-      {/* Totals */}
+      {/* Totals section */}
       <div className="flex justify-end mb-8">
         <table className="text-right text-sm">
           <tbody>
@@ -223,18 +219,32 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
                 <td className="px-4 py-1 text-[#0f172a]">{quotation.freightLabel}</td>
               </tr>
             )}
-            <tr className="border-t-2 border-[#2563eb] pt-2 font-bold">
+            <tr className="border-t-2 border-[#5A3420] pt-2 font-bold">
               <td className="px-2 py-1 text-[#0f172a]">Grand Total</td>
-              <td className="px-4 py-1 text-[#2563eb] font-bold">{inr(quotation.totalAmount)}</td>
+              <td className="px-4 py-1 text-[#5A3420] font-bold">{inr(quotation.totalAmount)}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
+      {/* Bank details */}
+      {hasBank && (
+        <div className="mb-8 border border-[#cbd5e1] rounded-lg p-5">
+          <h3 className="text-sm font-bold text-[#5A3420] mb-3">Bank Details</h3>
+          <div className="space-y-1 text-sm">
+            {org.bankAccountName && <p><span className="text-[#475569]">Account Name:</span> {org.bankAccountName}</p>}
+            {org.bankName && <p><span className="text-[#475569]">Bank:</span> {org.bankName}</p>}
+            {org.bankBranch && <p><span className="text-[#475569]">Branch:</span> {org.bankBranch}</p>}
+            {org.bankAccountNo && <p><span className="text-[#475569]">A/c No:</span> {org.bankAccountNo}</p>}
+            {org.bankIfsc && <p><span className="text-[#475569]">IFSC:</span> {org.bankIfsc}</p>}
+          </div>
+        </div>
+      )}
+
       {/* Terms */}
       {hasPaymentTerm && quotation.termsSnapshot && (
         <div className="mb-8 border border-[#cbd5e1] rounded-lg p-5">
-          <h3 className="text-sm font-bold text-[#2563eb] mb-3">Terms and Conditions</h3>
+          <h3 className="text-sm font-bold text-[#5A3420] mb-3">Terms and Conditions</h3>
           <div className="text-sm text-[#475569] whitespace-pre-wrap line-clamp-6">
             {quotation.termsSnapshot}
           </div>
