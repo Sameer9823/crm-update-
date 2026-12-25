@@ -28,6 +28,8 @@ const PUBLIC_PREFIXES = [
   '/api/mobile/upload-signature',
   '/approval',
   '/api/samples/approval',
+  '/api/quotes/approval',
+  '/quotes/approval',
   '/_next',
   '/static',
 ] as const

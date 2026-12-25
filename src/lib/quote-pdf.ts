@@ -3,16 +3,23 @@ import autoTable from 'jspdf-autotable'
 import type { QuotationWithRelations } from '@/services/quote.service'
 import type { BillingBranch } from '@/generated/prisma'
 
+export interface QuotePDFOrg {
+  name?: string | null
+  logo?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  gstin?: string | null
+  bankAccountName?: string | null
+  bankName?: string | null
+  bankBranch?: string | null
+  bankAccountNo?: string | null
+  bankIfsc?: string | null
+}
+
 export interface QuotePDFOptions {
   quotation: QuotationWithRelations
-  organization: {
-    name: string
-    logo?: string
-    address?: string
-    phone?: string
-    email?: string
-    gstin?: string
-  }
+  organization: QuotePDFOrg
   billingBranch?: BillingBranch | null
   termsSnapshot?: string | null
 }
@@ -58,7 +65,6 @@ export function generateQuotePDF(options: QuotePDFOptions): Uint8Array {
   const lightTextColor: [number, number, number] = [102, 102, 102]
   const borderColor: [number, number, number] = [200, 200, 200]
 
-  // Helper to add text
   const addText = (text: string, x: number, y: number, options?: { size?: number; color?: [number, number, number]; bold?: boolean; align?: 'left' | 'center' | 'right' }) => {
     doc.setFontSize(options?.size ?? 10)
     doc.setTextColor(...(options?.color ?? textColor))
@@ -66,158 +72,122 @@ export function generateQuotePDF(options: QuotePDFOptions): Uint8Array {
     doc.text(text, x, y, { align: options?.align ?? 'left' })
   }
 
-  // Draw a horizontal line
   const drawLine = (y: number, color: [number, number, number] = borderColor) => {
     doc.setDrawColor(...color)
     doc.setLineWidth(0.3)
     doc.line(margin, y, pageWidth - margin, y)
   }
 
-  // Draw a box
-  const drawBox = (x: number, y: number, width: number, height: number, fillColor?: [number, number, number]) => {
-    if (fillColor) {
-      doc.setFillColor(...fillColor)
-      doc.rect(x, y, width, height, 'F')
-    }
-    doc.setDrawColor(...borderColor)
-    doc.setLineWidth(0.3)
-    doc.rect(x, y, width, height, 'D')
-  }
+  const seller = organization
+  const sellerName = seller.name ?? 'Kawman ExAct'
+  const sellerAddress = seller.address ?? ''
+  const sellerPhone = seller.phone ?? ''
+  const sellerEmail = seller.email ?? ''
+  const sellerGstin = seller.gstin ?? ''
+  const hasSellerAddress = Boolean(sellerAddress)
+  const hasSellerPhone = Boolean(sellerPhone)
+  const hasSellerEmail = Boolean(sellerEmail)
+  const hasSellerGstin = Boolean(sellerGstin)
+  const hasBank = Boolean(seller.bankAccountName || seller.bankName || seller.bankBranch || seller.bankAccountNo || seller.bankIfsc)
+  const hasPaymentTerm = Boolean(termsSnapshot)
+  const hasSupplier = quotation.items.some((i) => Boolean(i.supplierGroup))
+
+  const cgst = Number(quotation.gstAmount) / 2
+  const sgst = Number(quotation.gstAmount) / 2
 
   // --- HEADER SECTION ---
-  // Organization logo placeholder
-  if (organization.logo) {
+  if (seller.logo) {
     try {
-      doc.addImage(organization.logo, 'PNG', margin, y, 30, 15)
+      doc.addImage(seller.logo, 'PNG', margin, y, 30, 15)
     } catch {
       // Ignore logo errors
     }
   }
 
-  // Company name
+  // Organisation name (left)
   doc.setFontSize(22)
   doc.setTextColor(...primaryColor)
   doc.setFont('helvetica', 'bold')
-  addText(organization.name, margin + 35, y + 10)
+  doc.text(sellerName, margin + 35, y + 10)
 
-  // QUOTATION label
-  doc.setFontSize(16)
+  // QUOTATION title (centered)
+  doc.setFontSize(20)
+  doc.setTextColor(...primaryColor)
+  doc.setFont('helvetica', 'bold')
+  doc.text('QUOTATION', pageWidth / 2, y + 14, { align: 'center' })
+
+  // Quote number (right)
+  doc.setFontSize(13)
   doc.setTextColor(...secondaryColor)
   doc.setFont('helvetica', 'bold')
-  addText('QUOTATION', pageWidth - margin, y + 8, { align: 'right' })
+  doc.text(`# QN: ${quotation.quotationNumber}`, pageWidth - margin, y + 10, { align: 'right' })
 
-  y += 20
+  y += 30
 
-  // Quote number and dates
+  // Organisation details under name (left)
   doc.setFontSize(9)
   doc.setTextColor(...lightTextColor)
   doc.setFont('helvetica', 'normal')
-  addText(`Quote No: ${quotation.quotationNumber}`, pageWidth - margin, y, { align: 'right' })
-  y += 5
-  addText(`Date: ${formatDate(quotation.quotationDate)}`, pageWidth - margin, y, { align: 'right' })
-  y += 5
-  addText(`Validity: ${formatDate(quotation.validityDate)}`, pageWidth - margin, y, { align: 'right' })
+  let orgY = y
+  if (hasSellerAddress) { addText(sellerAddress, margin, orgY); orgY += 5 }
+  const orgContactLine = [hasSellerPhone ? sellerPhone : '', hasSellerEmail ? sellerEmail : ''].filter(Boolean).join('  ·  ')
+  if (orgContactLine) { addText(orgContactLine, margin, orgY); orgY += 5 }
+  if (hasSellerGstin) { addText(`GSTIN: ${sellerGstin}`, margin, orgY); orgY += 5 }
 
-  y += 8
+  y = Math.max(y, orgY) + 10
   drawLine(y, primaryColor)
-  y += 5
+  y += 8
 
-  // --- QUOTE TO BLOCK ---
+  // --- QUOTE TO BLOCK (left) ---
   doc.setFontSize(11)
   doc.setTextColor(...primaryColor)
   doc.setFont('helvetica', 'bold')
-  addText('QUOTE TO', margin, y)
+  addText('Quote To', margin, y)
   y += 7
 
   doc.setFontSize(10)
   doc.setTextColor(...textColor)
   doc.setFont('helvetica', 'normal')
-  addText(escapeText(quotation.customerName), margin, y)
-  y += 5
-  if (quotation.contactName) {
-    addText(escapeText(quotation.contactName), margin, y)
-    y += 5
-  }
-  if (quotation.customerLocation) {
-    addText(escapeText(quotation.customerLocation), margin, y)
-    y += 5
-  }
-  if (quotation.contactPhone) {
-    addText(`Phone: ${escapeText(quotation.contactPhone)}`, margin, y)
-    y += 5
-  }
-  if (quotation.contactEmail) {
-    addText(`Email: ${escapeText(quotation.contactEmail)}`, margin, y)
-    y += 5
-  }
-  if (quotation.customerGstin) {
-    addText(`GSTIN: ${escapeText(quotation.customerGstin)}`, margin, y)
-    y += 5
-  }
-  if (quotation.customerAddress) {
-    addText(`Address: ${escapeText(quotation.customerAddress)}`, margin, y)
-    y += 5
-  }
-  if (quotation.customerState) {
-    addText(`State: ${escapeText(quotation.customerState)}`, margin, y)
-    y += 5
-  }
+  addText(escapeText(quotation.customerName), margin, y); y += 5
+  if (quotation.contactName) { addText(escapeText(quotation.contactName), margin, y); y += 5 }
+  if (quotation.customerAddress) { addText(escapeText(quotation.customerAddress), margin, y); y += 5 }
+  if (quotation.contactPhone) { addText(`Phone: ${escapeText(quotation.contactPhone)}`, margin, y); y += 5 }
+  if (quotation.customerGstin) { addText(`GSTIN: ${escapeText(quotation.customerGstin)}`, margin, y); y += 5 }
 
-  y += 5
-  drawLine(y)
-  y += 5
-
-  // --- SALES PERSON & REFERENCE ---
-  doc.setFontSize(11)
-  doc.setTextColor(...primaryColor)
-  doc.setFont('helvetica', 'bold')
-  addText('REFERENCE', margin, y)
-  y += 7
-
-  doc.setFontSize(10)
-  doc.setTextColor(...textColor)
+  // Right column: dates / payment term
+  let rightY = y - 30
+  doc.setFontSize(9)
+  doc.setTextColor(...lightTextColor)
   doc.setFont('helvetica', 'normal')
-  addText(`Sales Person: ${escapeText(quotation.salespersonName)}`, margin, y)
-  y += 5
-  if (quotation.contractType) {
-    addText(`Contract Type: ${escapeText(quotation.contractType)}`, margin, y)
-    y += 5
-  }
-  if (quotation.freightLabel) {
-    addText(`Freight: ${escapeText(quotation.freightLabel)}`, margin, y)
-    y += 5
-  }
-  if (quotation.deliveryDate) {
-    addText(`Delivery Date: ${formatDate(quotation.deliveryDate)}`, margin, y)
-    y += 5
-  }
-  if (billingBranch) {
-    addText(`Billing Branch: ${escapeText(billingBranch.name)}`, margin, y)
-    y += 5
+  addText(`Date: ${formatDate(quotation.quotationDate)}`, pageWidth - margin, rightY, { align: 'right' }); rightY += 5
+  addText(`Validity: ${formatDate(quotation.validityDate)}`, pageWidth - margin, rightY, { align: 'right' }); rightY += 5
+  if (hasPaymentTerm) {
+    addText(`Payment Term: ${escapeText(termsSnapshot ?? '')}`, pageWidth - margin, rightY, { align: 'right' }); rightY += 5
   }
 
-  y += 5
+  y = Math.max(y, rightY) + 8
   drawLine(y)
-  y += 5
+  y += 7
 
   // --- ITEMS TABLE ---
   const tableData = quotation.items.map((item, index) => [
     (index + 1).toString(),
     escapeText(item.productName),
-    escapeText(item.supplierGroup ?? '—'),
+    hasSupplier ? escapeText(item.supplierGroup ?? '—') : '',
     escapeText(item.hsnCode ?? '—'),
     Number(item.quantity).toLocaleString('en-IN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }),
     escapeText(item.unit),
     formatCurrency(Number(item.unitPrice)),
     `${item.gstRate}%`,
-    formatCurrency(Number(item.taxableAmount)),
     formatCurrency(Number(item.gstAmount)),
     formatCurrency(Number(item.totalAmount)),
   ])
 
+  const head = ['S.No', 'Product', ...(hasSupplier ? ['Supplier'] : []), 'HSN/SAC', 'Qty', 'UOM', 'Rate', 'GST%', 'GST Amt', 'Amount']
+
   autoTable(doc, {
     startY: y,
-    head: [['SNo', 'Product', 'Supplier', 'HSN/SAC', 'Qty', 'UOM', 'Rate', 'GST%', 'Taxable', 'GST Amt', 'Amount']],
+    head: [head],
     body: tableData,
     theme: 'striped',
     headStyles: {
@@ -234,23 +204,28 @@ export function generateQuotePDF(options: QuotePDFOptions): Uint8Array {
       cellPadding: 2,
     },
     columnStyles: {
-      0: { cellWidth: 10, halign: 'center' }, // SNo
-      1: { cellWidth: 35, halign: 'left' }, // Product
-      2: { cellWidth: 20, halign: 'left' }, // Supplier
-      3: { cellWidth: 20, halign: 'center' }, // HSN
-      4: { cellWidth: 15, halign: 'center' }, // Qty
-      5: { cellWidth: 15, halign: 'center' }, // UOM
-      6: { cellWidth: 20, halign: 'right' }, // Rate
-      7: { cellWidth: 15, halign: 'center' }, // GST%
-      8: { cellWidth: 22, halign: 'right' }, // Taxable
-      9: { cellWidth: 22, halign: 'right' }, // GST Amt
-      10: { cellWidth: 22, halign: 'right' }, // Amount
+      0: { cellWidth: 10, halign: 'center' },
+      1: { cellWidth: 34, halign: 'left' },
+      ...(hasSupplier ? { 2: { cellWidth: 20, halign: 'left' } } : {}),
+      ...(hasSupplier ? { 3: { cellWidth: 20, halign: 'center' } } : {}),
+      ...(hasSupplier ? { 4: { cellWidth: 15, halign: 'center' } } : {}),
+      ...(hasSupplier ? { 5: { cellWidth: 14, halign: 'center' } } : {}),
+      ...(hasSupplier ? { 6: { cellWidth: 20, halign: 'right' } } : {}),
+      ...(hasSupplier ? { 7: { cellWidth: 14, halign: 'center' } } : {}),
+      ...(hasSupplier ? { 8: { cellWidth: 22, halign: 'right' } } : {}),
+      ...(hasSupplier ? { 9: { cellWidth: 22, halign: 'right' } } : {}),
+      ...(!hasSupplier ? { 2: { cellWidth: 20, halign: 'center' } } : {}),
+      ...(!hasSupplier ? { 3: { cellWidth: 15, halign: 'center' } } : {}),
+      ...(!hasSupplier ? { 4: { cellWidth: 20, halign: 'right' } } : {}),
+      ...(!hasSupplier ? { 5: { cellWidth: 14, halign: 'center' } } : {}),
+      ...(!hasSupplier ? { 6: { cellWidth: 20, halign: 'right' } } : {}),
+      ...(!hasSupplier ? { 7: { cellWidth: 14, halign: 'center' } } : {}),
+      ...(!hasSupplier ? { 8: { cellWidth: 22, halign: 'right' } } : {}),
     },
     margin: { left: margin, right: margin },
     tableLineColor: borderColor,
     tableLineWidth: 0.2,
     didDrawPage: (data) => {
-      // Add footer on each page
       const pageCount = doc.getNumberOfPages()
       for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i)
@@ -274,11 +249,10 @@ export function generateQuotePDF(options: QuotePDFOptions): Uint8Array {
 
   y = (doc as any).lastAutoTable.finalY + 10
 
-  // --- TOTALS SECTION ---
+  // --- TOTALS SECTION (right aligned) ---
   const rightX = pageWidth - margin
   const labelX = rightX - 60
 
-  // Subtotal
   doc.setFontSize(10)
   doc.setTextColor(...textColor)
   doc.setFont('helvetica', 'normal')
@@ -286,21 +260,19 @@ export function generateQuotePDF(options: QuotePDFOptions): Uint8Array {
   addText(formatCurrency(Number(quotation.subtotal)), rightX, y, { align: 'right' })
   y += 6
 
-  // CGST/SGST or IGST
   if (quotation.isInterState) {
     addText('IGST', labelX, y, { align: 'right' })
     addText(formatCurrency(Number(quotation.gstAmount)), rightX, y, { align: 'right' })
     y += 6
   } else {
     addText('CGST', labelX, y, { align: 'right' })
-    addText(formatCurrency(Number(quotation.gstAmount) / 2), rightX, y, { align: 'right' })
+    addText(formatCurrency(cgst), rightX, y, { align: 'right' })
     y += 6
     addText('SGST', labelX, y, { align: 'right' })
-    addText(formatCurrency(Number(quotation.gstAmount) / 2), rightX, y, { align: 'right' })
+    addText(formatCurrency(sgst), rightX, y, { align: 'right' })
     y += 6
   }
 
-  // Freight
   if (quotation.freightLabel) {
     addText('Freight', labelX, y, { align: 'right' })
     addText(escapeText(quotation.freightLabel), rightX, y, { align: 'right' })
@@ -310,49 +282,33 @@ export function generateQuotePDF(options: QuotePDFOptions): Uint8Array {
   drawLine(y - 2, primaryColor)
   y += 4
 
-  // Grand Total
   doc.setFontSize(12)
   doc.setTextColor(...primaryColor)
   doc.setFont('helvetica', 'bold')
-  addText('GRAND TOTAL', labelX, y, { align: 'right' })
+  addText('Grand Total', labelX, y, { align: 'right' })
   addText(formatCurrency(Number(quotation.totalAmount)), rightX, y, { align: 'right' })
   y += 12
 
   // --- BANK DETAILS ---
-  if (billingBranch && (billingBranch.bankName || billingBranch.bankAccountNo)) {
+  if (hasBank) {
     drawLine(y, primaryColor)
     y += 5
 
     doc.setFontSize(11)
     doc.setTextColor(...primaryColor)
     doc.setFont('helvetica', 'bold')
-    addText('BANK DETAILS', margin, y)
+    addText('Bank Details', margin, y)
     y += 7
 
     doc.setFontSize(9)
     doc.setTextColor(...textColor)
     doc.setFont('helvetica', 'normal')
 
-    if (billingBranch.bankAccountName) {
-      addText(`Account Name: ${escapeText(billingBranch.bankAccountName)}`, margin, y)
-      y += 5
-    }
-    if (billingBranch.bankName) {
-      addText(`Bank: ${escapeText(billingBranch.bankName)}`, margin, y)
-      y += 5
-    }
-    if (billingBranch.bankBranch) {
-      addText(`Branch: ${escapeText(billingBranch.bankBranch)}`, margin, y)
-      y += 5
-    }
-    if (billingBranch.bankAccountNo) {
-      addText(`A/c No: ${escapeText(billingBranch.bankAccountNo)}`, margin, y)
-      y += 5
-    }
-    if (billingBranch.bankIfsc) {
-      addText(`IFSC: ${escapeText(billingBranch.bankIfsc)}`, margin, y)
-      y += 5
-    }
+    if (seller.bankAccountName) { addText(`Account Name: ${escapeText(seller.bankAccountName)}`, margin, y); y += 5 }
+    if (seller.bankName) { addText(`Bank: ${escapeText(seller.bankName)}`, margin, y); y += 5 }
+    if (seller.bankBranch) { addText(`Branch: ${escapeText(seller.bankBranch)}`, margin, y); y += 5 }
+    if (seller.bankAccountNo) { addText(`A/c No: ${escapeText(seller.bankAccountNo)}`, margin, y); y += 5 }
+    if (seller.bankIfsc) { addText(`IFSC: ${escapeText(seller.bankIfsc)}`, margin, y); y += 5 }
 
     y += 5
     drawLine(y, primaryColor)
@@ -360,23 +316,22 @@ export function generateQuotePDF(options: QuotePDFOptions): Uint8Array {
   }
 
   // --- TERMS AND CONDITIONS ---
-  if (termsSnapshot) {
+  if (hasPaymentTerm && termsSnapshot) {
     doc.setFontSize(11)
     doc.setTextColor(...primaryColor)
     doc.setFont('helvetica', 'bold')
-    addText('TERMS AND CONDITIONS', margin, y)
+    addText('Terms and Conditions', margin, y)
     y += 7
 
-    const termsLines = termsSnapshot.split('\n')
     doc.setFontSize(9)
     doc.setTextColor(...textColor)
     doc.setFont('helvetica', 'normal')
 
-    for (const line of termsLines) {
+    for (const line of termsSnapshot.split('\n')) {
       if (line.trim()) {
         const splitLines = doc.splitTextToSize(line.trim(), pageWidth - 2 * margin - 10)
         for (const splitLine of splitLines) {
-          if (y > pageHeight - 20) {
+          if (y > pageHeight - 30) {
             doc.addPage()
             y = margin
           }
@@ -392,12 +347,15 @@ export function generateQuotePDF(options: QuotePDFOptions): Uint8Array {
   }
 
   // --- FOOTER ---
-  doc.setFontSize(7)
+  y += 6
+  doc.setFontSize(8)
   doc.setTextColor(...lightTextColor)
+  doc.setFont('helvetica', 'normal')
+  addText('Looking forward for your business.', margin, y)
+  y += 5
   doc.setFont('helvetica', 'italic')
-  addText('This is a digitally generated document', pageWidth / 2, pageHeight - 10, { align: 'center' })
+  addText('This is a digitally generated document. No signature required.', margin, y)
 
-  // Return PDF as Uint8Array
   return new Uint8Array(doc.output('arraybuffer'))
 }
 
@@ -409,7 +367,5 @@ export async function sendQuoteEmail(
   toEmail: string,
   ccEmails?: string[]
 ): Promise<{ success: boolean; error?: string }> {
-  // This would integrate with your email service
-  // For now, return success - the actual sending is done in the service layer
   return { success: true }
 }

@@ -17,6 +17,10 @@ function scopeWhere(user: Session['user']): Prisma.DealWhereInput {
   return ownerScopeWhere<Prisma.DealWhereInput>(user)
 }
 
+function canViewAllQuotes(user: Session['user']): boolean {
+  return ((user.permissions as string[] | null) ?? []).includes('quotes.view')
+}
+
 async function getDealDocumentCounts(dealIds: string[], organizationId: string): Promise<Map<string, { documents: number; specifications: number }>> {
   const results = await prisma.dealDocument.groupBy({
     by: ['dealId', 'kind'],
@@ -173,11 +177,12 @@ async function fetchDeals(organizationId: string, scopeFilter: Prisma.DealWhereI
   })
 }
 
-function mapDeal(row: DealRow, docCounts?: Map<string, { documents: number; specifications: number }>, soCounts?: Map<string, { salesOrders: number; proformaInvoices: number }>): Deal {
+function mapDeal(row: DealRow, docCounts?: Map<string, { documents: number; specifications: number }>, soCounts?: Map<string, { salesOrders: number; proformaInvoices: number }>, quotationId?: string | null): Deal {
   const counts = docCounts?.get(row.id) ?? { documents: 0, specifications: 0 }
   const so = soCounts?.get(row.id) ?? { salesOrders: 0, proformaInvoices: 0 }
   return {
     id: row.id,
+    quotationId: quotationId ?? undefined,
     name: row.name,
     company: row.company?.name ?? '—',
     contact: row.contact?.name ?? row.contactPerson ?? '—',
@@ -414,13 +419,30 @@ export async function getDealsPage(query: DealQuery = {}): Promise<DealPage> {
   ])
 
   const dealIds = rows.map((r) => r.id)
-  const [docCounts, soCounts] = await Promise.all([
+  const [docCounts, soCounts, latestQuotes] = await Promise.all([
     getDealDocumentCounts(dealIds, session.user.organizationId),
     getSalesOrderCounts(dealIds, session.user.organizationId),
+    prisma.quotation.findMany({
+      where: {
+        dealId: { in: dealIds },
+        ...(canViewAllQuotes(session.user)
+          ? {}
+          : { createdById: session.user.id }),
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { dealId: true, id: true, createdAt: true },
+    }),
   ])
 
+  const quotationByDeal = new Map<string, string>()
+  for (const q of latestQuotes) {
+    if (!quotationByDeal.has(q.dealId)) {
+      quotationByDeal.set(q.dealId, q.id)
+    }
+  }
+
   return {
-    deals: rows.map((row) => mapDeal(row, docCounts, soCounts)),
+    deals: rows.map((row) => mapDeal(row, docCounts, soCounts, quotationByDeal.get(row.id))),
     total,
     page,
     pageSize,

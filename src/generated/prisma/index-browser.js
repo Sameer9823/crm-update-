@@ -130,6 +130,7 @@ exports.Prisma.OrganizationScalarFieldEnum = {
   address: 'address',
   phone: 'phone',
   email: 'email',
+  gstin: 'gstin',
   timezone: 'timezone',
   currency: 'currency',
   dateFormat: 'dateFormat',
@@ -949,7 +950,13 @@ exports.Prisma.QuotationScalarFieldEnum = {
   rejectedAt: 'rejectedAt',
   rejectedReason: 'rejectedReason',
   requestedAt: 'requestedAt',
-  seq: 'seq'
+  seq: 'seq',
+  approverEmail: 'approverEmail',
+  approvalFromEmail: 'approvalFromEmail',
+  approvalTokenHash: 'approvalTokenHash',
+  approvalTokenExpiresAt: 'approvalTokenExpiresAt',
+  approvalSentAt: 'approvalSentAt',
+  approvalDecisionAt: 'approvalDecisionAt'
 };
 
 exports.Prisma.QuotationItemScalarFieldEnum = {

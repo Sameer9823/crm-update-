@@ -109,6 +109,7 @@ async function getActor() {
   return {
     id: session.user.id,
     name: session.user.name,
+    email: session.user.email,
     organizationId: session.user.organizationId,
     roles: (session.user.roles as string[]) ?? [],
   }
@@ -224,6 +225,30 @@ export async function sendQuotationMailAction(quotationId: string, cc?: string[]
     return { success: true }
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : 'Failed to send quotation mail' }
+  }
+}
+
+export async function sendForApprovalAction(
+  quotationId: string,
+  managerEmail: string,
+  fromEmail: string,
+  note?: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    await validateCsrf()
+    await assertPermission(PERMISSIONS['quotes.create'].name)
+
+    const actor = await getActor()
+    const { sendForApproval } = await import('@/services/quote-approval.service')
+    const res = await sendForApproval(quotationId, { managerEmail, fromEmail, note }, actor)
+    if (!res.success) return { success: false, error: res.error }
+
+    revalidatePath('/quotes')
+    revalidatePath('/quotes/approvals')
+    revalidatePath(`/deals/${quotationId}`)
+    return { success: true }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to send for approval' }
   }
 }
 

@@ -17,6 +17,7 @@ import { SavedViewsMenu } from '@/components/crm/saved-views-menu'
 import { MailLink } from '@/components/ui/mail-link'
 import { DEAL_PIPELINE_STAGES, getStageLabel } from '@/lib/deal-pipeline'
 import { DealRowActions } from '@/components/crm/deal-row-actions'
+import { QuotationViewDialog } from '@/components/quotes/quotation-view-dialog'
 import {
   Table,
   TableHeader,
@@ -63,6 +64,7 @@ export function DealsTable({
   const [query, setQuery] = useState(searchParams.get('q') ?? '')
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [quoteViewDialog, setQuoteViewDialog] = useState<string | null>(null)
   // A new page of results (new filters, new page number) invalidates any
   // selection made against the previous set of rows.
   const [prevResult, setPrevResult] = useState(result)
@@ -232,9 +234,23 @@ export function DealsTable({
                 {rangeStart + index}
               </TableCell>
               <TableCell className="px-4">
-                <Link href={`/deals/${deal.id}`} className="font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] transition-colors text-sm">
-                  {deal.name}
-                </Link>
+                <span className="inline-flex items-center gap-1.5">
+                  <Link href={`/deals/${deal.id}`} className="font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] transition-colors text-sm">
+                    {deal.name}
+                  </Link>
+                  {deal.quotationId && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      title="Open quotation"
+                      aria-label="Open quotation"
+                      onClick={() => setQuoteViewDialog(deal.quotationId!)}
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                </span>
               </TableCell>
               <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.company === '—' ? '—' : deal.company}</TableCell>
               <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.genericName ?? '—'}</TableCell>
@@ -325,6 +341,13 @@ export function DealsTable({
           </div>
         </div>
       )}
+    {quoteViewDialog && (
+      <QuotationViewDialog
+        open
+        onOpenChange={(open) => { if (!open) setQuoteViewDialog(null) }}
+        quotationId={quoteViewDialog}
+      />
+    )}
     </Card>
   )
 }
@@ -423,17 +446,17 @@ function BulkActionBar({
       >
         <X className="h-3.5 w-3.5" /> Clear
       </button>
-      <ConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        title={`Delete ${selectedIds.length} deal(s)?`}
-        description="This cannot be undone."
-        confirmLabel="Delete"
-        variant="destructive"
-        loading={pending}
-        onConfirm={() => run(() => bulkDeleteDealsAction(selectedIds))}
-      />
-    </div>
+        <ConfirmDialog
+          open={confirmOpen}
+          onOpenChange={setConfirmOpen}
+          title={`Delete ${selectedIds.length} deal(s)?`}
+          description="This cannot be undone."
+          confirmLabel="Delete"
+          variant="destructive"
+          loading={pending}
+          onConfirm={() => run(() => bulkDeleteDealsAction(selectedIds))}
+        />
+      </div>
   )
 }
 

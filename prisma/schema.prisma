@@ -17,6 +17,7 @@ model Organization {
   address             String?
   phone               String?
   email               String?
+  gstin               String?
   timezone            String               @default("Asia/Kolkata")
   currency            String               @default("INR")
   dateFormat          String               @default("DD/MM/YYYY")
@@ -1345,6 +1346,12 @@ model Quotation {
   rejectedReason   String?
   requestedAt      DateTime?
   seq              Int             @unique @default(autoincrement())
+  approverEmail    String?
+  approvalFromEmail String?
+  approvalTokenHash   String?    @unique
+  approvalTokenExpiresAt DateTime?
+  approvalSentAt   DateTime?
+  approvalDecisionAt DateTime?
   company          Company?        @relation(fields: [companyId], references: [id])
   contact          Contact?        @relation(fields: [contactId], references: [id])
   createdBy        User            @relation("QuotationCreatedBy", fields: [createdById], references: [id], onDelete: Cascade)
