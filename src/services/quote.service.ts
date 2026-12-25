@@ -559,6 +559,15 @@ export async function approveQuotation(
       metadata: { quotationNumber: existing.quotationNumber, dealId: existing.dealId, change: 'approved' },
     })
 
+    // Atomic: advance deal stage inside the same transaction
+    await advanceDealStage({
+      dealId: existing.dealId,
+      toStage: 'APPROVED',
+      actor,
+      note: `Quotation ${existing.quotationNumber} approved`,
+      tx,
+    })
+
     return quotation
   })
 
@@ -575,14 +584,6 @@ export async function approveQuotation(
       sendEmail: true,
     })
   }
-
-  // Advance deal stage to APPROVED
-  await advanceDealStage({
-    dealId: existing.dealId,
-    toStage: 'APPROVED',
-    actor,
-    note: `Quotation ${existing.quotationNumber} approved`,
-  })
 
   const full = await prisma.quotation.findUnique({
     where: { id: quotationId },

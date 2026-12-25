@@ -1347,6 +1347,7 @@ model Quotation {
   requestedAt      DateTime?
   seq              Int             @unique @default(autoincrement())
   approverEmail    String?
+  approverUserId   String?
   approvalFromEmail String?
   approvalTokenHash   String?    @unique
   approvalTokenExpiresAt DateTime?

@@ -29,6 +29,7 @@ export interface ChangeDealStageInput {
   subStatus?: string | null
   reason?: string | null
   actor: ChangeDealStageActor
+  tx?: any
 }
 
 export interface ChangeDealStageResult {
@@ -92,9 +93,10 @@ export function validateInitialStage(
 }
 
 export async function changeDealStage(input: ChangeDealStageInput): Promise<ChangeDealStageResult> {
-  const { dealId, toStage, subStatus, reason, actor } = input
+  const { dealId, toStage, subStatus, reason, actor, tx } = input
+  const db = tx ?? prisma
 
-  const deal = await prisma.deal.findUnique({
+  const deal = await db.deal.findUnique({
     where: { id: dealId },
     select: {
       id: true,
@@ -139,50 +141,55 @@ export async function changeDealStage(input: ChangeDealStageInput): Promise<Chan
   const finalSubStatus = isEnteringInProcess ? (subStatus ?? getDefaultSubStatus()) : null
   const previousSubStatus = isLeavingInProcess ? deal.inProcessSubStatus : null
 
-  try {
-    await prisma.$transaction(async (tx) => {
-      // 1. Update the deal
-      await tx.deal.update({
-        where: { id: dealId },
-        data: {
-          stage: toStage,
-          probability: newProbability,
-          paymentStatus: toStage === 'WON' ? 'PENDING' : undefined,
-          closedAt: toStage === 'LOST' || toStage === 'WON' || toStage === 'REJECTED' ? now : null,
-          lostAt: toStage === 'LOST' ? now : null,
-          rejectedAt: toStage === 'REJECTED' ? now : null,
-          lostReason: toStage === 'LOST' ? (reason ?? null) : null,
-          rejectedReason: toStage === 'REJECTED' ? (reason ?? null) : null,
-          inProcessSubStatus: (finalSubStatus ?? null) as InProcessSubStatus | null,
-        },
-      })
-
-      // 2. Write DealStageHistory
-      await tx.dealStageHistory.create({
-        data: {
-          dealId,
-          stage: toStage,
-          previousStage: fromStage,
-          probability: newProbability,
-          movedById: actor.id,
-          movedByName: actor.name ?? 'Unknown',
-          organizationId: deal.organizationId,
-          inProcessSubStatus: (finalSubStatus ?? null) as InProcessSubStatus | null,
-          previousInProcessSubStatus: (previousSubStatus ?? null) as InProcessSubStatus | null,
-        },
-      })
-
-      // 3. Create Activity row
-      await tx.activity.create({
-        data: {
-          type: 'DEAL_UPDATED',
-          description: `${actor.name} moved "${deal.name}" to ${getStageLabel(toStage)}`,
-          organizationId: deal.organizationId,
-          actorId: actor.id,
-          dealId,
-        },
-      })
+  const run = async (txClient: any) => {
+    await txClient.deal.update({
+      where: { id: dealId },
+      data: {
+        stage: toStage,
+        probability: newProbability,
+        paymentStatus: toStage === 'WON' ? 'PENDING' : undefined,
+        closedAt: toStage === 'LOST' || toStage === 'WON' || toStage === 'REJECTED' ? now : null,
+        lostAt: toStage === 'LOST' ? now : null,
+        rejectedAt: toStage === 'REJECTED' ? now : null,
+        lostReason: toStage === 'LOST' ? (reason ?? null) : null,
+        rejectedReason: toStage === 'REJECTED' ? (reason ?? null) : null,
+        inProcessSubStatus: (finalSubStatus ?? null) as InProcessSubStatus | null,
+      },
     })
+
+    await txClient.dealStageHistory.create({
+      data: {
+        dealId,
+        stage: toStage,
+        previousStage: fromStage,
+        probability: newProbability,
+        movedById: actor.id,
+        movedByName: actor.name ?? 'Unknown',
+        organizationId: deal.organizationId,
+        inProcessSubStatus: (finalSubStatus ?? null) as InProcessSubStatus | null,
+        previousInProcessSubStatus: (previousSubStatus ?? null) as InProcessSubStatus | null,
+      },
+    })
+
+    await txClient.activity.create({
+      data: {
+        type: 'DEAL_UPDATED',
+        description: `${actor.name} moved "${deal.name}" to ${getStageLabel(toStage)}`,
+        organizationId: deal.organizationId,
+        actorId: actor.id,
+        dealId,
+      },
+    })
+  }
+
+  try {
+    if (tx) {
+      await run(tx)
+    } else {
+      await prisma.$transaction(async (txClient) => {
+        await run(txClient)
+      })
+    }
   } catch (err) {
     return {
       success: false,
@@ -237,6 +244,7 @@ export interface AdvanceDealStageInput {
   subStatus?: string | null
   actor: ChangeDealStageActor
   note?: string
+  tx?: any
 }
 
 /**
@@ -246,9 +254,10 @@ export interface AdvanceDealStageInput {
  * Otherwise delegates to changeDealStage.
  */
 export async function advanceDealStage(input: AdvanceDealStageInput): Promise<ChangeDealStageResult> {
-  const { dealId, toStage, subStatus, actor, note } = input
+  const { dealId, toStage, subStatus, actor, note, tx } = input
+  const db = tx ?? prisma
 
-  const deal = await prisma.deal.findUnique({
+  const deal = await db.deal.findUnique({
     where: { id: dealId },
     select: { id: true, stage: true, organizationId: true, name: true },
   })
@@ -289,5 +298,6 @@ export async function advanceDealStage(input: AdvanceDealStageInput): Promise<Ch
     subStatus,
     reason: note ?? null,
     actor,
+    tx,
   })
 }

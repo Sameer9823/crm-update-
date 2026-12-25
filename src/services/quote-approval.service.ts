@@ -10,7 +10,7 @@ import { advanceDealStage } from '@/services/deal-stage.service'
 export const APPROVAL_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 export interface SendQuotationApprovalInput {
-  managerEmail: string
+  approverUserId: string
   cc?: string[]
   note?: string
 }
@@ -52,6 +52,7 @@ export interface QuotationApprovalRecord {
   approvalTokenExpiresAt: Date | null
   approvalDecisionAt: Date | null
   approverEmail: string | null
+  approverUserId: string | null
   status: string
   items: Array<{
     id: string
@@ -154,17 +155,17 @@ function toDetails(record: QuotationApprovalRecord, note?: string | null) {
 }
 
 async function loadQuotation(id: string, actor?: ChangeDealStageActor): Promise<QuotationApprovalRecord | null> {
-    const quotation = await prisma.quotation.findFirst({
-      where: {
-        id,
-        ...(actor ? { organizationId: actor.organizationId, ...ownerScopeWhere<Record<string, unknown>>(actor as any) } : {}),
-      },
-      include: {
-        items: { orderBy: { createdAt: 'asc' } },
-        deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
-        createdBy: { select: { id: true, name: true, email: true } },
-      },
-    })
+  const quotation = await prisma.quotation.findFirst({
+    where: {
+      id,
+      ...(actor ? { organizationId: actor.organizationId, ...ownerScopeWhere<Record<string, unknown>>(actor as any) } : {}),
+    },
+    include: {
+      items: { orderBy: { createdAt: 'asc' } },
+      deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
+      createdBy: { select: { id: true, name: true, email: true } },
+    },
+  })
   return quotation as unknown as QuotationApprovalRecord | null
 }
 
@@ -174,8 +175,6 @@ export async function sendForApproval(
   actor: SendQuotationApprovalActor
 ): Promise<SendQuotationApprovalResult> {
   try {
-    const managerEmail = validateEmail(input.managerEmail)
-
     const quotation = await loadQuotation(quotationId, actor)
     if (!quotation) return { success: false, error: 'Quotation not found or not accessible.' }
     if (quotation.status !== 'REQUESTED' && quotation.status !== 'DRAFT') {
@@ -187,11 +186,54 @@ export async function sendForApproval(
     if (!actor.email) {
       return { success: false, error: 'Your email address is not set.' }
     }
-    if (managerEmail.toLowerCase() === actor.email.toLowerCase()) {
-      return { success: false, error: 'Manager email cannot match your email.' }
+
+    // Look up the chosen approver by user id
+    const approver = await prisma.user.findUnique({
+      where: { id: input.approverUserId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        status: true,
+        organizationId: true,
+        roles: true,
+      },
+    })
+    if (!approver) {
+      return { success: false, error: 'Approver not found.' }
     }
-    if (quotation.createdBy.email?.toLowerCase() === managerEmail.toLowerCase()) {
-      return { success: false, error: 'Manager email cannot match the quotation creator email.' }
+    if (approver.organizationId !== actor.organizationId) {
+      return { success: false, error: 'Approver must belong to your organization.' }
+    }
+    if (approver.status !== 'ACTIVE') {
+      return { success: false, error: 'Approver must be an active user.' }
+    }
+    // Check permission via resource grants for quotes.approve (SUPER_ADMIN exempt)
+    const roleIds = (approver.roles as any[]).map((r: any) => r?.roleId).filter(Boolean)
+    const grants = await prisma.resourceGrant.findMany({
+      where: {
+        role: { id: { in: roleIds } },
+        permission: 'quotes.approve',
+      },
+    })
+    const isSuperAdmin = (approver.roles as any[]).some((r: any) => {
+      const roleName = typeof r === 'string' ? r : r?.name
+      return roleName === 'SUPER_ADMIN'
+    })
+    const hasQuotesApprove = grants.length > 0 || isSuperAdmin
+    if (!hasQuotesApprove) {
+      return { success: false, error: 'Approver does not have quotation approval permission.' }
+    }
+    if (approver.id === actor.id) {
+      return { success: false, error: 'You cannot approve your own quotation.' }
+    }
+    if (quotation.createdBy.id === approver.id) {
+      return { success: false, error: 'Approver cannot be the quotation creator.' }
+    }
+
+    const managerEmail = approver.email
+    if (!managerEmail) {
+      return { success: false, error: 'Approver has no email address on file.' }
     }
 
     const token = newToken()
@@ -374,6 +416,7 @@ export async function sendForApproval(
         where: { id: quotation.id },
         data: {
           approverEmail: managerEmail,
+          approverUserId: approver.id,
           approvalFromEmail: actor.email,
           approvalTokenHash: tokenHash,
           approvalTokenExpiresAt: expiresAt,
@@ -430,8 +473,17 @@ export async function decideQuotationApproval(
     }
 
     const decidedAt = new Date()
-    const approverName = `Manager ${quotation.approverEmail ?? ''}`
     const baseUrl = getAppUrl()
+
+    // Determine the approver actor for audit/activity rows
+    let approverActor: { id: string; name: string | null; email: string } | null = null
+    if (quotation.approverUserId) {
+      const user = await prisma.user.findUnique({
+        where: { id: quotation.approverUserId },
+        select: { id: true, name: true, email: true },
+      })
+      if (user) approverActor = user
+    }
 
     const outcome = await prisma.$transaction(async (tx): Promise<{ ok: boolean }> => {
       const updated = await tx.quotation.updateMany({
@@ -443,24 +495,54 @@ export async function decideQuotationApproval(
         data: decision === 'approve'
           ? {
               status: 'APPROVED',
+              approvedById: approverActor?.id ?? null,
               approvedAt: decidedAt,
-              approvedById: null,
+              approverEmail: null,
+              approvalFromEmail: null,
               approvalTokenHash: null,
               approvalTokenExpiresAt: null,
+              approvalSentAt: null,
               approvalDecisionAt: decidedAt,
             }
           : {
               status: 'REJECTED',
               rejectedReason: reason?.trim() ?? null,
+              rejectedById: approverActor?.id ?? null,
               rejectedAt: decidedAt,
-              rejectedById: null,
+              approverEmail: null,
+              approvalFromEmail: null,
               approvalTokenHash: null,
               approvalTokenExpiresAt: null,
+              approvalSentAt: null,
               approvalDecisionAt: decidedAt,
             },
       })
 
       if (updated.count !== 1) return { ok: false }
+
+      // Write Activity row with approver as actor
+      const actorName = approverActor?.name ?? `Manager ${quotation.approverEmail ?? ''}`
+      const actorEmail = approverActor?.email ?? quotation.approverEmail ?? ''
+      await tx.activity.create({
+        data: {
+          type: decision === 'approve' ? 'QUOTATION_APPROVED' : 'QUOTATION_REJECTED',
+          description: `${actorName} ${decision === 'approve' ? 'approved' : 'rejected'} quotation ${quotation.quotationNumber}${decision === 'reject' ? `: ${reason}` : ''}`,
+          organizationId: quotation.organizationId,
+          actorId: approverActor?.id ?? quotation.createdBy.id,
+          dealId: quotation.dealId,
+        },
+      })
+
+      await tx.auditLog.create({
+        data: {
+          action: 'UPDATE',
+          resource: 'Quotation',
+          resourceId: quotation.id,
+          metadata: { quotationNumber: quotation.quotationNumber, change: decision, reason: decision === 'reject' ? reason : null },
+          organizationId: quotation.organizationId,
+          actorId: approverActor?.id ?? quotation.createdBy.id,
+        },
+      })
 
       return { ok: true }
     })
@@ -469,16 +551,16 @@ export async function decideQuotationApproval(
       return { success: false, error: 'This approval link is no longer valid or has already been used.' }
     }
 
-    const details = toDetails(quotation as QuotationApprovalRecord, null)
+    const details = toDetails(quotation as unknown as QuotationApprovalRecord, null)
     const quotationUrl = `${baseUrl}/quotes/${quotation.id}`
 
     if (decision === 'approve') {
-      // Move deal to APPROVED stage
+      // Atomic: advance deal stage inside same transaction context via nested call
       let stageWarning: string | undefined
       if (quotation.deal) {
         const actor: ChangeDealStageActor = {
-          id: quotation.createdBy.id,
-          name: quotation.createdBy.name ?? 'System',
+          id: approverActor?.id ?? quotation.createdBy.id,
+          name: approverActor?.name ?? quotation.createdBy.name ?? 'System',
           organizationId: quotation.organizationId,
           roles: ['ADMIN'],
         }
@@ -493,8 +575,8 @@ export async function decideQuotationApproval(
         await sendEmail({
           to,
           subject: `Approved: Quotation ${details.quotationId} - ${details.customerName}`,
-          html: `<h2>Quotation ${details.quotationId} approved</h2><p>Customer: ${escapeHtml(details.customerName)}</p><p>Total: ${details.total.toFixed(2)}</p><p>View: ${escapeHtml(quotationUrl)}</p>`,
-          text: `Quotation ${details.quotationId} approved. View: ${quotationUrl}`,
+          html: `<h2>Quotation ${details.quotationId} approved</h2><p>Customer: ${escapeHtml(details.customerName)}</p><p>Total: ${details.total.toFixed(2)}</p><p>Approved by: ${escapeHtml(approverActor?.name ?? quotation.approverEmail ?? 'Manager')}</p><p>View: ${escapeHtml(quotationUrl)}</p>`,
+          text: `Quotation ${details.quotationId} approved. Approved by: ${approverActor?.name ?? quotation.approverEmail ?? 'Manager'}. View: ${quotationUrl}`,
         })
       }
       return { success: true, status: 'APPROVED', warning: stageWarning }
@@ -505,8 +587,8 @@ export async function decideQuotationApproval(
       await sendEmail({
         to,
         subject: `Rejected: Quotation ${details.quotationId} - ${details.customerName}`,
-        html: `<h2>Quotation ${details.quotationId} rejected</h2><p>Customer: ${escapeHtml(details.customerName)}</p><p>Reason: ${escapeHtml(reason ?? '')}</p><p>View: ${escapeHtml(quotationUrl)}</p>`,
-        text: `Quotation ${details.quotationId} rejected. Reason: ${reason ?? ''}\nView: ${quotationUrl}`,
+        html: `<h2>Quotation ${details.quotationId} rejected</h2><p>Customer: ${escapeHtml(details.customerName)}</p><p>Reason: ${escapeHtml(reason ?? '')}</p><p>Rejected by: ${escapeHtml(approverActor?.name ?? quotation.approverEmail ?? 'Manager')}</p><p>View: ${escapeHtml(quotationUrl)}</p>`,
+        text: `Quotation ${details.quotationId} rejected. Reason: ${reason ?? ''}. Rejected by: ${approverActor?.name ?? quotation.approverEmail ?? 'Manager'}. View: ${quotationUrl}`,
       })
     }
     return { success: true, status: 'REJECTED' }

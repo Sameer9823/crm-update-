@@ -13,13 +13,19 @@ const mocks = vi.hoisted(() => ({
   dealEmailCreate: vi.fn(),
   logAudit: vi.fn(),
   createNotification: vi.fn(),
+  userFindUnique: vi.fn(),
+  resourceGrantFindMany: vi.fn(),
+  auditLogCreate: vi.fn(),
 }))
 
 vi.mock('@/lib/db', () => ({
   prisma: {
     quotation: { findFirst: mocks.findFirst, update: mocks.update, updateMany: mocks.updateMany },
+    user: { findUnique: mocks.userFindUnique },
+    resourceGrant: { findMany: mocks.resourceGrantFindMany },
     activity: { create: mocks.activityCreate },
     dealEmail: { create: mocks.dealEmailCreate },
+    auditLog: { create: mocks.auditLogCreate },
     $transaction: mocks.transaction,
   },
 }))
@@ -111,6 +117,9 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     mocks.dealEmailCreate.mockReset()
     mocks.logAudit.mockReset()
     mocks.createNotification.mockReset()
+    mocks.userFindUnique.mockReset()
+    mocks.resourceGrantFindMany.mockReset()
+    mocks.auditLogCreate.mockReset()
 
     mocks.update.mockResolvedValue({})
     mocks.sendEmail.mockResolvedValue({ delivered: true })
@@ -119,8 +128,20 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     mocks.dealEmailCreate.mockResolvedValue({})
     mocks.logAudit.mockResolvedValue(undefined)
     mocks.createNotification.mockResolvedValue(undefined)
+    mocks.auditLogCreate.mockResolvedValue({})
+    mocks.userFindUnique.mockResolvedValue({
+      id: 'user-approver',
+      name: 'Manager',
+      email: 'manager@example.com',
+      status: 'ACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
+    })
+    mocks.resourceGrantFindMany.mockResolvedValue([{ roleId: 'role-1', permission: 'quotes.approve' }])
     mocks.transaction.mockImplementation(async (callback: any) => callback({
       quotation: { update: mocks.update, updateMany: mocks.updateMany },
+      activity: { create: mocks.activityCreate },
+      auditLog: { create: mocks.auditLogCreate },
     }))
   })
 
@@ -131,7 +152,7 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
 
     // Step 2: Send for approval (tokenized mail to manager)
     const sent = await sendForApproval('quote-1', {
-      managerEmail: 'manager@example.com',
+      approverUserId: 'user-approver',
       note: 'Please review this quotation',
     }, actor)
 
@@ -164,6 +185,8 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     mocks.updateMany.mockResolvedValue({ count: 1 })
     mocks.transaction.mockImplementation(async (callback: any) => callback({
       quotation: { update: mocks.update, updateMany: mocks.updateMany },
+      activity: { create: mocks.activityCreate },
+      auditLog: { create: mocks.auditLogCreate },
     }))
     mocks.advanceDealStage.mockResolvedValue({ success: true })
 
@@ -220,7 +243,7 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     mocks.findFirst.mockResolvedValue(quotation)
 
     const sent = await sendForApproval('quote-1', {
-      managerEmail: 'manager@example.com',
+      approverUserId: 'user-approver',
     }, actor)
     expect(sent.success).toBe(true)
 
@@ -236,6 +259,8 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     mocks.updateMany.mockResolvedValue({ count: 1 })
     mocks.transaction.mockImplementation(async (callback: any) => callback({
       quotation: { update: mocks.update, updateMany: mocks.updateMany },
+      activity: { create: mocks.activityCreate },
+      auditLog: { create: mocks.auditLogCreate },
     }))
 
     const decided = await decideQuotationApproval(token, 'reject', 'Price too high')
@@ -261,26 +286,42 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
   it('E2E: self-approval blocked — manager email matches actor email', async () => {
     const quotation = makeQuotation({ status: 'REQUESTED' })
     mocks.findFirst.mockResolvedValue(quotation)
+    mocks.userFindUnique.mockResolvedValue({
+      id: 'user-3',
+      name: 'Admin',
+      email: 'admin@example.com',
+      status: 'ACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
+    })
 
     const sent = await sendForApproval('quote-1', {
-      managerEmail: 'admin@example.com', // same as actor.email
+      approverUserId: 'user-3', // same as actor.id
     }, actor)
 
     expect(sent.success).toBe(false)
-    expect(sent.error).toContain('your email')
+    expect(sent.error).toContain('own quotation')
     expect(mocks.sendEmail).not.toHaveBeenCalled()
   })
 
   it('E2E: creator email cannot be manager', async () => {
     const quotation = makeQuotation({ status: 'REQUESTED' })
     mocks.findFirst.mockResolvedValue(quotation)
+    mocks.userFindUnique.mockResolvedValue({
+      id: 'user-1',
+      name: 'Sales Rep',
+      email: 'sales@example.com',
+      status: 'ACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
+    })
 
     const sent = await sendForApproval('quote-1', {
-      managerEmail: 'sales@example.com', // same as createdBy.email
+      approverUserId: 'user-1', // same as createdBy.id
     }, actor)
 
     expect(sent.success).toBe(false)
-    expect(sent.error).toContain('creator email')
+    expect(sent.error).toContain('quotation creator')
     expect(mocks.sendEmail).not.toHaveBeenCalled()
   })
 })

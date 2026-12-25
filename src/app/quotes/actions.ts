@@ -8,6 +8,7 @@ import { requireApiSession } from '@/lib/session'
 import { validateCsrf } from '@/lib/csrf'
 import { PERMISSIONS } from '@/lib/permissions-data'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { prisma } from '@/lib/db'
 import {
   createQuotation,
   updateQuotation,
@@ -231,7 +232,7 @@ export async function sendQuotationMailAction(
 
 export async function sendForApprovalAction(
   quotationId: string,
-  managerEmail: string,
+  approverUserId: string,
   cc?: string[],
   note?: string
 ): Promise<{ success: boolean; error?: string }> {
@@ -241,7 +242,7 @@ export async function sendForApprovalAction(
 
     const actor = await getActor()
     const { sendForApproval } = await import('@/services/quote-approval.service')
-    const res = await sendForApproval(quotationId, { managerEmail, cc, note }, actor)
+    const res = await sendForApproval(quotationId, { approverUserId, cc, note }, actor)
     if (!res.success) return { success: false, error: res.error }
 
     revalidatePath('/quotes')
@@ -322,5 +323,54 @@ export async function getQuotationByIdAction(id: string): Promise<any | null> {
     return toPlain(quotation)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch quotation')
+  }
+}
+
+export async function getEligibleApproversAction(quotationId: string): Promise<{ id: string; name: string; email: string }[]> {
+  try {
+    await validateCsrf()
+    await assertPermission(PERMISSIONS['quotes.create'].name)
+
+    const actor = await getActor()
+    const quotation = await prisma.quotation.findUnique({
+      where: { id: quotationId },
+      select: { createdById: true, organizationId: true },
+    })
+    if (!quotation) return []
+
+    const actorUser = await prisma.user.findUnique({
+      where: { id: actor.id },
+      select: { id: true, roles: true },
+    })
+
+    const grants = await prisma.resourceGrant.findMany({
+      where: { permission: 'quotes.approve' },
+      select: { roleId: true },
+    })
+    const approveRoleIds = new Set(grants.map((g) => g.roleId))
+
+    const users = await prisma.user.findMany({
+      where: {
+        organizationId: quotation.organizationId,
+        status: 'ACTIVE',
+        id: { not: actor.id },
+        NOT: { id: quotation.createdById },
+        roles: {
+          some: {
+            roleId: { in: Array.from(approveRoleIds) },
+          },
+        },
+      },
+      select: { id: true, name: true, email: true },
+      orderBy: { name: 'asc' },
+    })
+
+    return users.map((u) => ({
+      id: u.id,
+      name: u.name ?? u.email,
+      email: u.email,
+    }))
+  } catch {
+    return []
   }
 }
