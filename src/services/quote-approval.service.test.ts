@@ -344,6 +344,37 @@ describe('getQuotationApprovalByToken', () => {
     expect(await getQuotationApprovalByToken('   ')).toBeNull()
     expect(mocks.findFirst).not.toHaveBeenCalled()
   })
+
+  it('create -> send for approval -> approve -> APPROVED', async () => {
+    // Create quotation with REQUESTED status
+    const quotation = makeQuotation({ status: 'REQUESTED', approvalSentAt: null })
+
+    // Send for approval
+    mocks.findFirst.mockResolvedValue(quotation)
+    mocks.transaction.mockImplementation(async (callback: any) => callback({
+      quotation: { update: mocks.update, updateMany: mocks.updateMany },
+    }))
+
+    const sent = await sendForApproval('quote-1', { managerEmail: 'manager@example.com' }, actor)
+    expect(sent.success).toBe(true)
+    expect(sent.warning).toBeUndefined()
+    expect(mocks.sendEmail).toHaveBeenCalled()
+
+    // Approve via token
+    mocks.findFirst.mockResolvedValue(quotation)
+    mocks.updateMany.mockResolvedValue({ count: 1 })
+    mocks.transaction.mockImplementation(async (callback: any) => callback({
+      quotation: { update: mocks.update, updateMany: mocks.updateMany },
+    }))
+
+    const decided = await decideQuotationApproval('token-abc', 'approve')
+    expect(decided.success).toBe(true)
+
+    const updateCall = mocks.updateMany.mock.calls[mocks.updateMany.mock.calls.length - 1]
+    expect(updateCall[0].where.status).toBe('REQUESTED')
+    expect(updateCall[0].data.status).toBe('APPROVED')
+    expect(updateCall[0].data.approvalDecisionAt).toBeInstanceOf(Date)
+  })
 })
 
 describe('app url in production', () => {

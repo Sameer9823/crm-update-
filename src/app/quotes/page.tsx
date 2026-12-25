@@ -10,11 +10,10 @@ import { QuoteActionsCell } from '@/components/quotes/quote-actions-cell'
 
 export const metadata = { title: 'Quotations | Kawman ExAct' }
 
-const STATUS_TABS: { id: 'REQUESTED' | 'REJECTED' | 'APPROVED' | 'DRAFT'; label: string }[] = [
+const STATUS_TABS: { id: 'REQUESTED' | 'REJECTED' | 'APPROVED'; label: string }[] = [
   { id: 'REQUESTED', label: 'Requested' },
   { id: 'APPROVED', label: 'Approved' },
   { id: 'REJECTED', label: 'Rejected' },
-  { id: 'DRAFT', label: 'Draft' },
 ]
 
 export default async function QuotesPage({
@@ -26,7 +25,7 @@ export default async function QuotesPage({
   const session = await requireApiSession()
   const canCreate = (session.user.permissions as string[]).includes(PERMISSIONS['quotes.create'].name)
 
-  const status = (params.status ?? 'REQUESTED') as 'REQUESTED' | 'REJECTED' | 'APPROVED' | 'DRAFT'
+  const status = (params.status ?? 'REQUESTED') as 'REQUESTED' | 'REJECTED' | 'APPROVED'
   const owner = params.owner ?? ''
   const period = (params.period ?? 'all') as 'all' | 'monthly' | 'yearly'
   const year = params.year ? parseInt(params.year) : new Date().getFullYear()

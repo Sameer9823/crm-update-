@@ -257,6 +257,7 @@ export async function createQuotation(
         termsTemplateId: quotationData.termsTemplateId,
         organizationId: actor.organizationId,
         createdById: actor.id,
+        status: 'REQUESTED',
         subtotal: totals.subtotal,
         gstAmount: totals.gstAmount,
         totalAmount: totals.totalAmount,
