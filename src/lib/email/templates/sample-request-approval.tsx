@@ -23,7 +23,7 @@ export function SampleRequestApprovalTemplate({
       <p>Hello,</p>
       <p>A sample request needs your approval. Please review the details below and choose <strong>Approve</strong> or <strong>Reject</strong>.</p>
       ${requestDetailsHtml({ requestId, customerName, ...details }, { showPrices: true, showTotals: true })}
-      <p style="font-size:14px;color:#475569;">This link expires in 7 days and can be used once. If you did not expect this request, you can ignore this email.</p>
+      <p style="font-size:14px;color:#6B5D50;">This link expires in 7 days and can be used once. If you did not expect this request, you can ignore this email.</p>
     `,
     cta: { text: 'Approve request', url: approveUrl },
     secondaryCta: { text: 'Reject request', url: rejectUrl },

@@ -5,6 +5,7 @@ import { logAudit } from '@/lib/audit-log'
 import type { Quotation, QuotationItem, QuotationStatus } from '@/generated/prisma'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { sendEmail } from '@/lib/email'
+import { QuotationMailTemplate } from '@/lib/email/templates/quotation-mail'
 import { createNotification } from '@/services/notification.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
@@ -706,7 +707,7 @@ export async function sendQuotationMail(
   const organization = existing.organization
   const billingBranch = existing.billingBranch
 
-  const pdfBuffer = generateQuotePDF({
+  const pdfBuffer = await generateQuotePDF({
     quotation: existing,
     organization: {
       name: organization?.name ?? null,
@@ -728,20 +729,12 @@ export async function sendQuotationMail(
   const emailSubject = subject ?? `Quotation ${existing.quotationNumber} - ${existing.customerName}`
   const emailMessage = message ?? `Please find the quotation ${existing.quotationNumber} attached.`
 
-  const escapedMessage = String(emailMessage)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/\n/g, '<br>')
-
-  const html = `
-    <p>${escapedMessage}</p>
-    <br>
-    <p><strong>Quotation:</strong> ${escapeHtml(existing.quotationNumber)}</p>
-    <p><strong>Customer:</strong> ${escapeHtml(existing.customerName)}</p>
-    <p><strong>Total:</strong> ${Number(existing.totalAmount).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-  `
+  const { html, text } = QuotationMailTemplate({
+    quotationNumber: existing.quotationNumber,
+    customerName: existing.customerName,
+    totalAmount: Number(existing.totalAmount),
+    message: emailMessage,
+  })
 
   const result = await sendEmail({
     to,

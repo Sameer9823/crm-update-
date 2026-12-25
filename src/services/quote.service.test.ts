@@ -104,7 +104,7 @@ describe('sendQuotationMail client send flow', () => {
 
     mocks.update.mockResolvedValue({})
     mocks.sendEmail.mockResolvedValue({ delivered: true })
-    mocks.generateQuotePDF.mockReturnValue(new Uint8Array([1, 2, 3, 4]))
+    mocks.generateQuotePDF.mockResolvedValue(new Uint8Array([1, 2, 3, 4]))
   })
 
   it('blocks client mail when quotation is not APPROVED', async () => {

@@ -123,7 +123,7 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
 
     mocks.update.mockResolvedValue({})
     mocks.sendEmail.mockResolvedValue({ delivered: true })
-    mocks.generateQuotePDF.mockReturnValue(new Uint8Array([37, 80, 68, 70]))
+    mocks.generateQuotePDF.mockResolvedValue(new Uint8Array([37, 80, 68, 70]))
     mocks.activityCreate.mockResolvedValue({})
     mocks.dealEmailCreate.mockResolvedValue({})
     mocks.logAudit.mockResolvedValue(undefined)

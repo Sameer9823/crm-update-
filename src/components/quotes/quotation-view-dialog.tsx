@@ -98,7 +98,7 @@ export function QuotationViewDialog({ open, onOpenChange, quotationId }: Quotati
             </Button>
           </div>
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto p-4 md:p-6">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 min-h-0">
           {loading && (
             <div className="flex h-full items-center justify-center">
               <p className="text-sm text-[var(--color-text-muted)]">Loading quotation…</p>

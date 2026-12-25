@@ -78,9 +78,14 @@ function inr(amount: number): string {
   }).format(amount)
 }
 
+function fmtQty(qty: number): string {
+  const n = Number(qty || 0)
+  if (Number.isInteger(n)) return String(n)
+  return n.toLocaleString('en-IN', { maximumFractionDigits: 3 }).replace(/(\.\d*?[1-9])0+$/, '$1')
+}
+
 export function QuotationDocument({ quotation }: { quotation: QuotationDocumentData }) {
   const org = quotation.sellerSnapshot ?? quotation.organization ?? {}
-  const sellerName = org.name ?? 'Kawman ExAct'
   const sellerAddress = org.address ?? ''
   const sellerPhone = org.phone ?? ''
   const sellerEmail = org.email ?? ''
@@ -97,26 +102,40 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
   const cgst = quotation.cgstAmount ?? quotation.gstAmount / 2
   const sgst = quotation.sgstAmount ?? quotation.gstAmount / 2
 
+  const colDefs = [
+    { key: 'sNo', label: 'S.No', width: '6%', align: 'center' as const },
+    { key: 'product', label: 'Product', width: hasSupplier ? '12%' : '24%', align: 'left' as const },
+    ...(hasSupplier ? [{ key: 'supplier', label: 'Supplier', width: '12%', align: 'left' as const }] : []),
+    { key: 'hsn', label: 'HSN/SAC', width: '10%', align: 'left' as const },
+    { key: 'qty', label: 'Qty', width: '8%', align: 'right' as const },
+    { key: 'uom', label: 'UOM', width: '7%', align: 'center' as const },
+    { key: 'rate', label: 'Rate', width: '11%', align: 'right' as const },
+    { key: 'gst', label: 'GST%', width: '8%', align: 'right' as const },
+    { key: 'gstAmt', label: 'GST Amt', width: '12%', align: 'right' as const },
+    { key: 'amount', label: 'Amount', width: '14%', align: 'right' as const },
+  ]
+
+  const colWidths = colDefs.map((c) => c.width)
+
   return (
     <div className="bg-[#ffffff] text-[#0f172a] min-h-[90vh] p-8 md:p-12">
-      {/* Header: logo + org details left; QUOTATION + number + dates right */}
+      {/* Header: logo only left; QUOTATION + number + dates right */}
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-2 border-b-2 border-[#5A3420] pb-4">
         <div className="flex items-start gap-4 min-w-0">
           {org.logo ? (
             <img
               src={org.logo}
               alt="Organisation logo"
-              className="h-12 w-auto object-contain shrink-0"
+              className="h-auto w-[220px] object-contain shrink-0"
               onError={(e) => {
                 ;(e.target as HTMLImageElement).src = '/KAWMANLOGO.png'
                 ;(e.target as HTMLImageElement).style.display = 'block'
               }}
             />
           ) : (
-            <img src="/KAWMANLOGO.png" alt="Organisation logo" className="h-12 w-auto object-contain shrink-0" />
+            <img src="/KAWMANLOGO.png" alt="Organisation logo" className="h-auto w-[220px] object-contain shrink-0" />
           )}
           <div className="space-y-1">
-            <h1 className="text-[20px] font-bold tracking-tight text-[#5A3420]">{sellerName}</h1>
             {hasSellerAddress && <p className="text-sm text-[#475569]">{sellerAddress}</p>}
             <div className="flex items-center gap-2 text-sm text-[#475569]">
               {hasSellerPhone && <span>{sellerPhone}</span>}
@@ -152,36 +171,68 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
 
       {/* Items table */}
       <div className="overflow-x-auto mb-8 border border-[#cbd5e1] rounded-lg">
-        <table className="w-full text-sm border-collapse">
-          <thead className="bg-[#5A3420] text-white text-[10px] uppercase tracking-wider">
-            <tr>
-              <th className="px-3 py-2 text-left">S.No</th>
-              <th className="px-3 py-2 text-left">Product</th>
-              {hasSupplier && <th className="px-3 py-2 text-left">Supplier</th>}
-              <th className="px-3 py-2 text-center">HSN/SAC</th>
-              <th className="px-3 py-2 text-center">Quantity</th>
-              <th className="px-3 py-2 text-center">UOM</th>
-              <th className="px-3 py-2 text-right">Rate</th>
-              <th className="px-3 py-2 text-center">GST %</th>
-              <th className="px-3 py-2 text-right">GST Amount</th>
-              <th className="px-3 py-2 text-right">Amount</th>
+        <table className="table-fixed w-full min-w-[760px] text-sm border-collapse">
+          <colgroup>
+            {colWidths.map((w, i) => (
+              <col key={i} style={{ width: w }} />
+            ))}
+          </colgroup>
+          <thead className="sticky top-0 z-10">
+            <tr className="bg-[#5A3420]">
+              {colDefs.map((c) => (
+                <th
+                  key={c.key}
+                  style={{
+                    background: '#5A3420',
+                    color: '#FFFFFF',
+                    width: c.width,
+                    textAlign: c.align,
+                    padding: '0.5rem 0.75rem',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {c.label}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-[#cbd5e1]">
             {quotation.items.map((item, index) => (
               <tr key={item.productName + index} className="text-[#0f172a]">
-                <td className="px-3 py-2 text-center">{index + 1}</td>
-                <td className="px-3 py-2">{item.productName}</td>
+                <td style={{ width: colWidths[0], textAlign: 'center', padding: '0.5rem 0.75rem', whiteSpace: 'nowrap' }} className="tabular-nums">
+                  {index + 1}
+                </td>
+                <td style={{ width: colWidths[1], textAlign: 'left', padding: '0.5rem 0.75rem' }} className="tabular-nums">
+                  {item.productName}
+                </td>
                 {hasSupplier && (
-                  <td className="px-3 py-2 text-center">{item.supplierGroup ?? '—'}</td>
+                  <td style={{ width: colWidths[2], textAlign: 'left', padding: '0.5rem 0.75rem' }} className="tabular-nums">
+                    {item.supplierGroup ?? '—'}
+                  </td>
                 )}
-                <td className="px-3 py-2 text-center">{item.hsnCode ?? '—'}</td>
-                <td className="px-3 py-2 text-center">{Number(item.quantity).toLocaleString('en-IN', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</td>
-                <td className="px-3 py-2 text-center">{item.unit}</td>
-                <td className="px-3 py-2 text-right">{inr(item.unitPrice)}</td>
-                <td className="px-3 py-2 text-center">{item.gstRate}%</td>
-                <td className="px-3 py-2 text-right">{inr(item.gstAmount)}</td>
-                <td className="px-3 py-2 text-right">{inr(item.totalAmount)}</td>
+                <td style={{ width: colWidths[hasSupplier ? 3 : 2], textAlign: 'left', padding: '0.5rem 0.75rem', whiteSpace: 'nowrap' }} className="tabular-nums">
+                  {item.hsnCode ?? '—'}
+                </td>
+                <td style={{ width: colWidths[hasSupplier ? 4 : 3], textAlign: 'right', padding: '0.5rem 0.75rem', whiteSpace: 'nowrap' }} className="tabular-nums">
+                  {fmtQty(Number(item.quantity))}
+                </td>
+                <td style={{ width: colWidths[hasSupplier ? 5 : 4], textAlign: 'center', padding: '0.5rem 0.75rem', whiteSpace: 'nowrap' }} className="tabular-nums">
+                  {item.unit}
+                </td>
+                <td style={{ width: colWidths[hasSupplier ? 6 : 5], textAlign: 'right', padding: '0.5rem 0.75rem', whiteSpace: 'nowrap' }} className="tabular-nums">
+                  {inr(Number(item.unitPrice))}
+                </td>
+                <td style={{ width: colWidths[hasSupplier ? 7 : 6], textAlign: 'right', padding: '0.5rem 0.75rem', whiteSpace: 'nowrap' }} className="tabular-nums">
+                  {String(item.gstRate)}%
+                </td>
+                <td style={{ width: colWidths[hasSupplier ? 8 : 7], textAlign: 'right', padding: '0.5rem 0.75rem', whiteSpace: 'nowrap' }} className="tabular-nums">
+                  {inr(Number(item.gstAmount))}
+                </td>
+                <td style={{ width: colWidths[hasSupplier ? 9 : 8], textAlign: 'right', padding: '0.5rem 0.75rem', whiteSpace: 'nowrap' }} className="tabular-nums">
+                  {inr(Number(item.totalAmount))}
+                </td>
               </tr>
             ))}
           </tbody>
