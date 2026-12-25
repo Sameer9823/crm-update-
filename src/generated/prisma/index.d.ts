@@ -68061,6 +68061,7 @@ export namespace Prisma {
     requestedAt: Date | null
     seq: number | null
     approverEmail: string | null
+    approverUserId: string | null
     approvalFromEmail: string | null
     approvalTokenHash: string | null
     approvalTokenExpiresAt: Date | null
@@ -68110,6 +68111,7 @@ export namespace Prisma {
     requestedAt: Date | null
     seq: number | null
     approverEmail: string | null
+    approverUserId: string | null
     approvalFromEmail: string | null
     approvalTokenHash: string | null
     approvalTokenExpiresAt: Date | null
@@ -68160,6 +68162,7 @@ export namespace Prisma {
     requestedAt: number
     seq: number
     approverEmail: number
+    approverUserId: number
     approvalFromEmail: number
     approvalTokenHash: number
     approvalTokenExpiresAt: number
@@ -68225,6 +68228,7 @@ export namespace Prisma {
     requestedAt?: true
     seq?: true
     approverEmail?: true
+    approverUserId?: true
     approvalFromEmail?: true
     approvalTokenHash?: true
     approvalTokenExpiresAt?: true
@@ -68274,6 +68278,7 @@ export namespace Prisma {
     requestedAt?: true
     seq?: true
     approverEmail?: true
+    approverUserId?: true
     approvalFromEmail?: true
     approvalTokenHash?: true
     approvalTokenExpiresAt?: true
@@ -68324,6 +68329,7 @@ export namespace Prisma {
     requestedAt?: true
     seq?: true
     approverEmail?: true
+    approverUserId?: true
     approvalFromEmail?: true
     approvalTokenHash?: true
     approvalTokenExpiresAt?: true
@@ -68461,6 +68467,7 @@ export namespace Prisma {
     requestedAt: Date | null
     seq: number
     approverEmail: string | null
+    approverUserId: string | null
     approvalFromEmail: string | null
     approvalTokenHash: string | null
     approvalTokenExpiresAt: Date | null
@@ -68530,6 +68537,7 @@ export namespace Prisma {
     requestedAt?: boolean
     seq?: boolean
     approverEmail?: boolean
+    approverUserId?: boolean
     approvalFromEmail?: boolean
     approvalTokenHash?: boolean
     approvalTokenExpiresAt?: boolean
@@ -68592,6 +68600,7 @@ export namespace Prisma {
     requestedAt?: boolean
     seq?: boolean
     approverEmail?: boolean
+    approverUserId?: boolean
     approvalFromEmail?: boolean
     approvalTokenHash?: boolean
     approvalTokenExpiresAt?: boolean
@@ -68651,6 +68660,7 @@ export namespace Prisma {
     requestedAt?: boolean
     seq?: boolean
     approverEmail?: boolean
+    approverUserId?: boolean
     approvalFromEmail?: boolean
     approvalTokenHash?: boolean
     approvalTokenExpiresAt?: boolean
@@ -68710,6 +68720,7 @@ export namespace Prisma {
     requestedAt?: boolean
     seq?: boolean
     approverEmail?: boolean
+    approverUserId?: boolean
     approvalFromEmail?: boolean
     approvalTokenHash?: boolean
     approvalTokenExpiresAt?: boolean
@@ -68717,7 +68728,7 @@ export namespace Prisma {
     approvalDecisionAt?: boolean
   }
 
-  export type QuotationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "dealId" | "quotationNumber" | "customerName" | "customerLocation" | "contactName" | "contactEmail" | "contactPhone" | "salespersonName" | "quotationDate" | "validityDate" | "deliveryDate" | "contractType" | "freightLabel" | "source" | "status" | "subtotal" | "gstAmount" | "totalAmount" | "createdAt" | "updatedAt" | "sentAt" | "organizationId" | "companyId" | "contactId" | "createdById" | "billingBranchId" | "termsTemplateId" | "termsSnapshot" | "customerGstin" | "customerAddress" | "customerState" | "isInterState" | "sellerSnapshot" | "approvedById" | "approvedAt" | "rejectedById" | "rejectedAt" | "rejectedReason" | "requestedAt" | "seq" | "approverEmail" | "approvalFromEmail" | "approvalTokenHash" | "approvalTokenExpiresAt" | "approvalSentAt" | "approvalDecisionAt", ExtArgs["result"]["quotation"]>
+  export type QuotationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "dealId" | "quotationNumber" | "customerName" | "customerLocation" | "contactName" | "contactEmail" | "contactPhone" | "salespersonName" | "quotationDate" | "validityDate" | "deliveryDate" | "contractType" | "freightLabel" | "source" | "status" | "subtotal" | "gstAmount" | "totalAmount" | "createdAt" | "updatedAt" | "sentAt" | "organizationId" | "companyId" | "contactId" | "createdById" | "billingBranchId" | "termsTemplateId" | "termsSnapshot" | "customerGstin" | "customerAddress" | "customerState" | "isInterState" | "sellerSnapshot" | "approvedById" | "approvedAt" | "rejectedById" | "rejectedAt" | "rejectedReason" | "requestedAt" | "seq" | "approverEmail" | "approverUserId" | "approvalFromEmail" | "approvalTokenHash" | "approvalTokenExpiresAt" | "approvalSentAt" | "approvalDecisionAt", ExtArgs["result"]["quotation"]>
   export type QuotationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | Quotation$companyArgs<ExtArgs>
     contact?: boolean | Quotation$contactArgs<ExtArgs>
@@ -68813,6 +68824,7 @@ export namespace Prisma {
       requestedAt: Date | null
       seq: number
       approverEmail: string | null
+      approverUserId: string | null
       approvalFromEmail: string | null
       approvalTokenHash: string | null
       approvalTokenExpiresAt: Date | null
@@ -69294,6 +69306,7 @@ export namespace Prisma {
     readonly requestedAt: FieldRef<"Quotation", 'DateTime'>
     readonly seq: FieldRef<"Quotation", 'Int'>
     readonly approverEmail: FieldRef<"Quotation", 'String'>
+    readonly approverUserId: FieldRef<"Quotation", 'String'>
     readonly approvalFromEmail: FieldRef<"Quotation", 'String'>
     readonly approvalTokenHash: FieldRef<"Quotation", 'String'>
     readonly approvalTokenExpiresAt: FieldRef<"Quotation", 'DateTime'>
@@ -76340,6 +76353,7 @@ export namespace Prisma {
     requestedAt: 'requestedAt',
     seq: 'seq',
     approverEmail: 'approverEmail',
+    approverUserId: 'approverUserId',
     approvalFromEmail: 'approvalFromEmail',
     approvalTokenHash: 'approvalTokenHash',
     approvalTokenExpiresAt: 'approvalTokenExpiresAt',
@@ -82158,6 +82172,7 @@ export namespace Prisma {
     requestedAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
     seq?: IntFilter<"Quotation"> | number
     approverEmail?: StringNullableFilter<"Quotation"> | string | null
+    approverUserId?: StringNullableFilter<"Quotation"> | string | null
     approvalFromEmail?: StringNullableFilter<"Quotation"> | string | null
     approvalTokenHash?: StringNullableFilter<"Quotation"> | string | null
     approvalTokenExpiresAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
@@ -82219,6 +82234,7 @@ export namespace Prisma {
     requestedAt?: SortOrderInput | SortOrder
     seq?: SortOrder
     approverEmail?: SortOrderInput | SortOrder
+    approverUserId?: SortOrderInput | SortOrder
     approvalFromEmail?: SortOrderInput | SortOrder
     approvalTokenHash?: SortOrderInput | SortOrder
     approvalTokenExpiresAt?: SortOrderInput | SortOrder
@@ -82284,6 +82300,7 @@ export namespace Prisma {
     rejectedReason?: StringNullableFilter<"Quotation"> | string | null
     requestedAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
     approverEmail?: StringNullableFilter<"Quotation"> | string | null
+    approverUserId?: StringNullableFilter<"Quotation"> | string | null
     approvalFromEmail?: StringNullableFilter<"Quotation"> | string | null
     approvalTokenExpiresAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
     approvalSentAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
@@ -82344,6 +82361,7 @@ export namespace Prisma {
     requestedAt?: SortOrderInput | SortOrder
     seq?: SortOrder
     approverEmail?: SortOrderInput | SortOrder
+    approverUserId?: SortOrderInput | SortOrder
     approvalFromEmail?: SortOrderInput | SortOrder
     approvalTokenHash?: SortOrderInput | SortOrder
     approvalTokenExpiresAt?: SortOrderInput | SortOrder
@@ -82402,6 +82420,7 @@ export namespace Prisma {
     requestedAt?: DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null
     seq?: IntWithAggregatesFilter<"Quotation"> | number
     approverEmail?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
+    approverUserId?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
     approvalFromEmail?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
     approvalTokenHash?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
     approvalTokenExpiresAt?: DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null
@@ -88951,6 +88970,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -89012,6 +89032,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -89054,6 +89075,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89115,6 +89137,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89167,6 +89190,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -89207,6 +89231,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89257,6 +89282,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -93875,6 +93901,7 @@ export namespace Prisma {
     requestedAt?: SortOrder
     seq?: SortOrder
     approverEmail?: SortOrder
+    approverUserId?: SortOrder
     approvalFromEmail?: SortOrder
     approvalTokenHash?: SortOrder
     approvalTokenExpiresAt?: SortOrder
@@ -93931,6 +93958,7 @@ export namespace Prisma {
     requestedAt?: SortOrder
     seq?: SortOrder
     approverEmail?: SortOrder
+    approverUserId?: SortOrder
     approvalFromEmail?: SortOrder
     approvalTokenHash?: SortOrder
     approvalTokenExpiresAt?: SortOrder
@@ -93980,6 +94008,7 @@ export namespace Prisma {
     requestedAt?: SortOrder
     seq?: SortOrder
     approverEmail?: SortOrder
+    approverUserId?: SortOrder
     approvalFromEmail?: SortOrder
     approvalTokenHash?: SortOrder
     approvalTokenExpiresAt?: SortOrder
@@ -103801,6 +103830,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -103860,6 +103890,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -105492,6 +105523,7 @@ export namespace Prisma {
     requestedAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
     seq?: IntFilter<"Quotation"> | number
     approverEmail?: StringNullableFilter<"Quotation"> | string | null
+    approverUserId?: StringNullableFilter<"Quotation"> | string | null
     approvalFromEmail?: StringNullableFilter<"Quotation"> | string | null
     approvalTokenHash?: StringNullableFilter<"Quotation"> | string | null
     approvalTokenExpiresAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
@@ -107031,6 +107063,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -107090,6 +107123,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -107143,6 +107177,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -107202,6 +107237,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -107255,6 +107291,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -107314,6 +107351,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -115744,6 +115782,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -115803,6 +115842,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -117169,6 +117209,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -117228,6 +117269,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -118617,6 +118659,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -118676,6 +118719,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -133694,6 +133738,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -133753,6 +133798,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -134156,6 +134202,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -134215,6 +134262,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -134931,6 +134979,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -134991,6 +135040,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -135683,6 +135733,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -135743,6 +135794,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -138089,6 +138141,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -138149,6 +138202,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -138265,6 +138319,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -138325,6 +138380,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -141314,6 +141370,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -142933,6 +142990,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -142992,6 +143050,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -143043,6 +143102,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -144238,6 +144298,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -144287,6 +144348,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -144336,6 +144398,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -145912,6 +145975,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -145971,6 +146035,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146022,6 +146087,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146062,6 +146128,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146121,6 +146188,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146172,6 +146240,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146212,6 +146281,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146271,6 +146341,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146322,6 +146393,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -148486,6 +148558,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -149253,6 +149326,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -149312,6 +149386,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -149363,6 +149438,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -149840,6 +149916,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -150457,6 +150534,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150516,6 +150594,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150567,6 +150646,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150901,6 +150981,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -151404,6 +151485,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -151463,6 +151545,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -151514,6 +151597,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -152414,6 +152498,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -152491,6 +152576,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -152550,6 +152636,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -152601,6 +152688,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -152763,6 +152851,7 @@ export namespace Prisma {
     requestedAt?: Date | string | null
     seq?: number
     approverEmail?: string | null
+    approverUserId?: string | null
     approvalFromEmail?: string | null
     approvalTokenHash?: string | null
     approvalTokenExpiresAt?: Date | string | null
@@ -152803,6 +152892,7 @@ export namespace Prisma {
     rejectedReason?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -152862,6 +152952,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -152913,6 +153004,7 @@ export namespace Prisma {
     requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seq?: IntFieldUpdateOperationsInput | number
     approverEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    approverUserId?: NullableStringFieldUpdateOperationsInput | string | null
     approvalFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenHash?: NullableStringFieldUpdateOperationsInput | string | null
     approvalTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

@@ -1,9 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 
+const BROWN = '#5A3420'
+const BROWN_HOVER = '#452718'
+const CREAM = '#F5F1EA'
 const DARK = '#0f172a'
 const MUTED = '#475569'
 const BORDER = '#cbd5e1'
@@ -33,15 +36,15 @@ function escapeHtml(value: unknown): string {
 interface QuotationApprovalActionsProps {
   quotation: any
   token: string
-  autoAction?: string
+  preSelectAction?: string
 }
 
-export function QuotationApprovalActions({ quotation, token, autoAction }: QuotationApprovalActionsProps) {
+export function QuotationApprovalActions({ quotation, token, preSelectAction }: QuotationApprovalActionsProps) {
   const [rejectReason, setRejectReason] = useState('')
   const [rejectOpen, setRejectOpen] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [autoSubmitted, setAutoSubmitted] = useState(false)
   const [result, setResult] = useState<'approve' | 'reject' | null>(null)
+  const [preSelected, setPreSelected] = useState<'approve' | 'reject' | null>(null)
 
   const seller = quotation.sellerSnapshot ?? {}
   const sellerName = seller.name ?? 'Kawman ExAct'
@@ -56,6 +59,14 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
   const apiUrl = `${baseUrl}/api/quotes/approval/${encodeURIComponent(token)}`
 
   const status = quotation.status
+
+  // Pre-select based on ?action= param (user still must click)
+  if (preSelected === null && preSelectAction === 'approve') {
+    setPreSelected('approve')
+  }
+  if (preSelected === null && preSelectAction === 'reject') {
+    setPreSelected('reject')
+  }
 
   async function postDecision(decision: 'approve' | 'reject', reason?: string) {
     setLoading(true)
@@ -84,200 +95,188 @@ export function QuotationApprovalActions({ quotation, token, autoAction }: Quota
 
   const alreadyDecided = status !== 'REQUESTED'
 
-  // One-click approval from mail: POST by script, never GET
-  useEffect(() => {
-    if (autoSubmitted || autoAction !== 'approve' || alreadyDecided) return
-    setAutoSubmitted(true)
-    postDecision('approve')
-  }, [autoAction, autoSubmitted, alreadyDecided])
-
   // State banner messages
   let banner: React.ReactNode = null
   if (result === 'approve') {
     banner = (
-      <div className="p-4 bg-[#dcfce7] border border-[#16a34a] rounded-lg text-sm">
-        <p className="text-[#166534] font-medium">Quotation approved — deal moved to APPROVED stage.</p>
+      <div className="bg-[#dcfce7] border border-[#16a34a] rounded-lg p-4 text-sm">
+        <p className="text-[#166534] font-medium">Quotation approved successfully.</p>
       </div>
     )
   } else if (result === 'reject') {
     banner = (
-      <div className="p-4 bg-[#fee2e2] border border-[#dc2626] rounded-lg text-sm">
+      <div className="bg-[#fee2e2] border border-[#dc2626] rounded-lg p-4 text-sm">
         <p className="text-[#991b1b] font-medium">Quotation rejected.</p>
       </div>
     )
   } else if (alreadyDecided) {
-    const label = status === 'APPROVED' ? 'Approved' : status === 'REJECTED' ? 'Rejected' : 'Link expired'
     banner = (
-      <div className="p-4 bg-[#fef3c7] border border-[#f59e0b] rounded-lg text-sm">
-        <p className="text-[#92400e] font-medium">
-          {label}. No further action can be taken.
-        </p>
+      <div className="bg-[#fef3c7] border border-[#f59e0b] rounded-lg p-4 text-sm">
+        <p className="text-[#92400e] font-medium">This quotation has already been decided.</p>
       </div>
     )
   }
 
+  const itemTotal = quotation.items?.reduce((sum: number, item: any) => sum + Number(item.totalAmount ?? 0), 0) ?? 0
+  const total = Number(quotation.totalAmount ?? itemTotal)
+
   return (
-    <>
-      <div className="max-w-2xl mx-auto p-6 sm:p-8 bg-[#ffffff] border border-[#cbd5e1] rounded-lg shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
-          <div className="flex items-start gap-3">
-            {seller.logo ? (
-              <img
-                src={seller.logo}
-                alt="Organisation logo"
-                className="h-12 w-auto object-contain shrink-0 rounded"
-                onError={(e) => {
-                  ;(e.target as HTMLImageElement).src = '/KAWMANLOGO.png'
-                  ;(e.target as HTMLImageElement).style.display = 'block'
-                }}
-              />
-            ) : (
-              <img src="/KAWMANLOGO.png" alt="Organisation logo" className="h-12 w-auto object-contain shrink-0 rounded" />
-            )}
-            <div className="space-y-1">
-              <div className="text-[20px] font-bold text-[#0f172a]">{sellerName}</div>
-              {sellerAddress && <p className="text-sm text-[#475569]">{sellerAddress}</p>}
-              <div className="flex items-center gap-2 text-sm text-[#475569]">
-                {sellerPhone && <span>{sellerPhone}</span>}
-                {sellerPhone && sellerEmail && <span className="text-[#64748b]">·</span>}
-                {sellerEmail && <span>{sellerEmail}</span>}
-              </div>
-              {sellerGstin && <p className="text-sm text-[#475569] font-mono">GSTIN: {sellerGstin}</p>}
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-[20px] font-bold text-[#0f172a]">QUOTATION</div>
-            <div className="text-sm text-[#475569]"># QN: {escapeHtml(quotation.quotationNumber)}</div>
-          </div>
-        </div>
+    <main className="mx-auto w-full max-w-3xl p-4 md:p-8">
+      <div className="rounded-xl border bg-white p-5 shadow-sm md:p-8">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Quotation approval</p>
+        <h1 className="mt-1 text-2xl font-semibold">Approval needed: Quotation {escapeHtml(quotation.quotationNumber)} - {escapeHtml(quotation.customerName)}</h1>
+        <p className="mt-2 text-sm text-slate-600">
+          Review the quotation details below and choose Approve or Reject. This link can be used once and expires in 7 days.
+        </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">Quote To</p>
-            <div className="text-sm font-medium text-[#0f172a]">{escapeHtml(quotation.customerName)}</div>
-            {quotation.customerLocation && <p className="text-sm text-[#475569]">{escapeHtml(quotation.customerLocation)}</p>}
+        {banner && <div className="mt-6">{banner}</div>}
+
+        {!alreadyDecided && result === null && (
+          <div className="mt-6 grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
+            <div><span className="text-slate-500">Customer:</span> <strong>{escapeHtml(quotation.customerName)}</strong></div>
+            <div><span className="text-slate-500">Location:</span> {escapeHtml(quotation.customerLocation ?? '-')}</div>
+            <div><span className="text-slate-500">Contact:</span> {escapeHtml(quotation.contactName ?? '-')}</div>
+            <div><span className="text-slate-500">Sales person:</span> {escapeHtml(quotation.salespersonName)}</div>
+            <div><span className="text-slate-500">Quote Date:</span> {fmtDate(quotation.quotationDate)}</div>
+            <div><span className="text-slate-500">Validity:</span> {fmtDate(quotation.validityDate)}</div>
+            <div><span className="text-slate-500">Delivery Date:</span> {fmtDate(quotation.deliveryDate)}</div>
           </div>
-          <div className="space-y-1 text-right">
-            <p className="text-sm"><span className="text-[#64748b]">Date:</span> {fmtDate(quotation.quotationDate)}</p>
-            <p className="text-sm"><span className="text-[#64748b]">Validity:</span> {fmtDate(quotation.validityDate)}</p>
-          </div>
-        </div>
+        )}
 
-        <div className="overflow-x-auto mb-8 border border-[#cbd5e1] rounded-lg">
-          <table className="w-full text-sm border-collapse">
-            <thead className="bg-[#2563eb] text-white text-[10px] uppercase tracking-wider">
-              <tr>
-                <th className="px-3 py-2 text-left">S.No</th>
-                <th className="px-3 py-2 text-left">Product</th>
-                <th className="px-3 py-2 text-center">HSN/SAC</th>
-                <th className="px-3 py-2 text-center">Quantity</th>
-                <th className="px-3 py-2 text-center">UOM</th>
-                <th className="px-3 py-2 text-right">Rate</th>
-                <th className="px-3 py-2 text-center">GST %</th>
-                <th className="px-3 py-2 text-right">GST Amount</th>
-                <th className="px-3 py-2 text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#cbd5e1]">
-              {(quotation.items ?? []).map((item: any, index: number) => (
-                <tr key={index} className="text-[#0f172a]">
-                  <td className="px-3 py-2 text-center">{index + 1}</td>
-                  <td className="px-3 py-2">{escapeHtml(item.productName)}</td>
-                  <td className="px-3 py-2 text-center">{escapeHtml(item.hsnCode ?? '—')}</td>
-                  <td className="px-3 py-2 text-center">{item.quantity}</td>
-                  <td className="px-3 py-2 text-center">{escapeHtml(item.unit)}</td>
-                  <td className="px-3 py-2 text-right">{inr(item.unitPrice)}</td>
-                  <td className="px-3 py-2 text-center">{item.gstRate != null ? Number(item.gstRate) : '-'}%</td>
-                  <td className="px-3 py-2 text-right">{inr(item.gstAmount)}</td>
-                  <td className="px-3 py-2 text-right">{inr(item.totalAmount)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex justify-end mb-8">
-          <table className="text-right text-sm">
-            <tbody>
-              <tr>
-                <td className="px-2 py-1 text-[#475569]">Subtotal</td>
-                <td className="px-4 py-1 text-[#0f172a]">{inr(quotation.subtotal)}</td>
-              </tr>
-              <tr>
-                <td className="px-2 py-1 text-[#475569]">CGST</td>
-                <td className="px-4 py-1 text-[#0f172a]">{cgst.toFixed(2)}</td>
-              </tr>
-              <tr>
-                <td className="px-2 py-1 text-[#475569]">SGST</td>
-                <td className="px-4 py-1 text-[#0f172a]">{sgst.toFixed(2)}</td>
-              </tr>
-              <tr className="border-t-2 border-[#2563eb] pt-2 font-bold">
-                <td className="px-2 py-1 text-[#0f172a]">Grand Total</td>
-                <td className="px-4 py-1 text-[#2563eb] font-bold">{inr(quotation.totalAmount)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {quotation.termsSnapshot && (
-          <div className="mb-8 border border-[#cbd5e1] rounded-lg p-5">
-            <h3 className="text-sm font-bold text-[#2563eb] mb-3">Terms and Conditions</h3>
-            <div className="text-sm text-[#475569] whitespace-pre-wrap line-clamp-6">
-              {escapeHtml(quotation.termsSnapshot)}
+        {!alreadyDecided && result === null && quotation.items && quotation.items.length > 0 && (
+          <div className="mt-6">
+            <h2 className="text-base font-semibold">Items</h2>
+            <div className="overflow-x-auto">
+              <table className="mt-2 w-full text-sm">
+                <thead>
+                  <tr className="border-b text-left text-slate-500">
+                    <th className="py-2 pr-2">Product</th>
+                    <th className="py-2 pr-2">HSN/SAC</th>
+                    <th className="py-2 pr-2">Qty</th>
+                    <th className="py-2 pr-2">UOM</th>
+                    <th className="py-2 pr-2">Rate</th>
+                    <th className="py-2 pr-2">GST %</th>
+                    <th className="py-2">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {quotation.items.map((item: any, index: number) => (
+                    <tr key={`${item.productName}-${index}`} className="border-b">
+                      <td className="py-2 pr-2">{escapeHtml(item.productName)}</td>
+                      <td className="py-2 pr-2">{escapeHtml(item.hsnCode ?? '-')}</td>
+                      <td className="py-2 pr-2">{Number(item.quantity)}</td>
+                      <td className="py-2 pr-2">{escapeHtml(item.unit)}</td>
+                      <td className="py-2 pr-2 text-right">{inr(item.unitPrice)}</td>
+                      <td className="py-2 pr-2 text-center">{item.gstRate != null ? Number(item.gstRate) : '-'}%</td>
+                      <td className="py-2 text-right">{inr(item.totalAmount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-2 text-right font-semibold">Total: {inr(total)}</p>
             </div>
           </div>
         )}
 
-        {banner}
+        {!alreadyDecided && result === null && (
+          <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
+            {preSelected === 'approve' ? (
+              <button
+                type="button"
+                onClick={() => postDecision('approve')}
+                disabled={loading}
+                className={`w-full rounded-md bg-[${BROWN}] px-4 py-3 text-sm font-medium text-white hover:bg-[${BROWN_HOVER}] disabled:opacity-50`}
+              >
+                {loading ? 'Approving…' : 'Approve Quotation'}
+              </button>
+            ) : (
+              <form onSubmit={(e) => { e.preventDefault(); postDecision('approve') }} className="w-full">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`w-full rounded-md border border-[${BROWN}] bg-white px-4 py-3 text-sm font-medium text-[${BROWN}] hover:bg-[${BROWN}] hover:text-white disabled:opacity-50`}
+                >
+                  {loading ? 'Approving…' : 'Approve Quotation'}
+                </button>
+              </form>
+            )}
+            {preSelected === 'reject' ? (
+              <form onSubmit={(e) => { e.preventDefault(); setRejectOpen(true) }} className="md:col-span-2">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className={`w-full rounded-md border border-[#dc2626] bg-white px-4 py-3 text-sm font-medium text-[#dc2626] hover:bg-[#dc2626] hover:text-white disabled:opacity-50`}
+                >
+                  {loading ? 'Rejecting…' : 'Reject Quotation'}
+                </button>
+              </form>
+            ) : (
+              <>
+                <form onSubmit={(e) => { e.preventDefault(); postDecision('approve') }} className="w-full">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className={`w-full rounded-md border border-[${BROWN}] bg-white px-4 py-3 text-sm font-medium text-[${BROWN}] hover:bg-[${BROWN}] hover:text-white disabled:opacity-50`}
+                  >
+                    {loading ? 'Approving…' : 'Approve Quotation'}
+                  </button>
+                </form>
+                <form onSubmit={(e) => { e.preventDefault(); setRejectOpen(true) }} className="mt-3 md:mt-0 w-full">
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className={`w-full rounded-md border border-[#dc2626] bg-white px-4 py-3 text-sm font-medium text-[#dc2626] hover:bg-[#dc2626] hover:text-white disabled:opacity-50`}
+                  >
+                    {loading ? 'Rejecting…' : 'Reject Quotation'}
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+        )}
 
-        {!alreadyDecided && !result && (
-          <div className="flex justify-center gap-2 mt-8">
-            <Button
-              onClick={() => postDecision('approve')}
-              disabled={loading}
-              className="bg-[#2563eb] text-white px-6 py-2 text-sm font-semibold hover:bg-[#1d4ed8] disabled:opacity-50 disabled:pointer-events-none"
-            >
-              Approve
-            </Button>
-            <Button
-              onClick={() => setRejectOpen(true)}
-              disabled={loading}
-              className="bg-[#dc2626] text-white px-6 py-2 text-sm font-semibold hover:bg-[#b91c1c] disabled:opacity-50 disabled:pointer-events-none"
-            >
-              Reject
-            </Button>
+        {alreadyDecided && (
+          <p className="mt-6 text-sm text-[var(--color-text-muted)]">
+            This quotation has already been {status.toLowerCase()}. No further action is needed.
+          </p>
+        )}
+
+        <p className="mt-4 text-xs text-slate-500">
+          Approving or rejecting will notify the sender. By submitting, you confirm this decision.
+        </p>
+
+        {rejectOpen && (
+          <div className="mt-6 rounded-xl border bg-white p-5 shadow-sm">
+            <h2 className="text-base font-semibold mb-4">Reject Quotation</h2>
+            <form onSubmit={(e) => { e.preventDefault(); postDecision('reject', rejectReason) }}>
+              <label className="block text-sm font-medium mb-2" htmlFor="reject-reason">Rejection reason *</label>
+              <textarea
+                id="reject-reason"
+                name="reason"
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                required
+                rows={3}
+                className="w-full rounded-md border p-2 text-sm mb-3"
+              />
+              <button
+                type="submit"
+                disabled={loading || !rejectReason.trim()}
+                className={`w-full rounded-md border border-[#dc2626] bg-white px-4 py-3 text-sm font-medium text-[#dc2626] hover:bg-[#dc2626] hover:text-white disabled:opacity-50`}
+              >
+                {loading ? 'Rejecting…' : 'Reject Quotation'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRejectOpen(false)}
+                className="ml-3 w-auto rounded-md border bg-white px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+            </form>
           </div>
         )}
       </div>
-
-      {rejectOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="fixed inset-0 bg-black/40" onClick={() => setRejectOpen(false)} />
-          <div className="bg-[#ffffff] p-6 rounded-lg shadow-xl w-[360px] border border-[#cbd5e1]">
-            <h3 className="text-lg font-semibold text-[#0f172a] mb-2">Reject Quotation</h3>
-            <p className="text-sm text-[#475569] mb-4">A reason is required to reject.</p>
-            <textarea
-              className="w-full border border-[#cbd5e1] rounded p-2 mb-4 text-sm text-[#0f172a]"
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="Rejection reason"
-            />
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setRejectOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => postDecision('reject', rejectReason.trim() || undefined)}
-                disabled={loading || !rejectReason.trim()}
-                className="bg-[#dc2626] text-white disabled:opacity-50 disabled:pointer-events-none"
-              >
-                Reject
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+    </main>
   )
 }

@@ -952,6 +952,7 @@ exports.Prisma.QuotationScalarFieldEnum = {
   requestedAt: 'requestedAt',
   seq: 'seq',
   approverEmail: 'approverEmail',
+  approverUserId: 'approverUserId',
   approvalFromEmail: 'approvalFromEmail',
   approvalTokenHash: 'approvalTokenHash',
   approvalTokenExpiresAt: 'approvalTokenExpiresAt',

@@ -4,22 +4,24 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { Eye, Edit, Mail, Plus, ArrowRight, UserPlus, Trash2, MoreHorizontal, Package, Badge, FileText, FileCode } from 'lucide-react'
 import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  DropdownMenuPortal,
-} from '@/components/ui/dropdown-menu'
+  Eye,
+  Edit,
+  Mail,
+  Plus,
+  ArrowRight,
+  UserPlus,
+  Trash2,
+  FileText,
+  FileCode,
+  Package,
+  ChevronDown,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { changeDealStageAction, deleteDealAction, changeDealSubStatusAction } from '@/app/deals/actions'
 import { DEAL_PIPELINE_STAGES, getAllowedNextStages, getDefaultSubStatus } from '@/lib/deal-pipeline'
-import { startTransition } from 'react'
+import { DEAL_SUB_STATUSES, DEAL_SUB_STATUS_LABELS } from '@/lib/deal-sub-status'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
@@ -28,7 +30,6 @@ import { DealSubStatusDialog } from '@/components/crm/deal-sub-status-dialog'
 import { ViewRemarksDialog } from '@/components/crm/view-remarks-dialog'
 import { MailComposerDialog } from '@/components/crm/mail-composer-dialog'
 import { History, Mail as MailIcon } from 'lucide-react'
-import { DEAL_SUB_STATUSES, DEAL_SUB_STATUS_LABELS, type DealSubStatus } from '@/lib/deal-sub-status'
 
 interface DealRowActionsProps {
   deal: {
@@ -68,7 +69,8 @@ export function DealRowActions({
   const [mailSubStatus, setMailSubStatus] = useState<string>('PENDING')
   const [mailRemark, setMailRemark] = useState<string | null>(null)
   const [subStatusDialogOpen, setSubStatusDialogOpen] = useState(false)
-  const [subStatusValue, setSubStatusValue] = useState<DealSubStatus>('REACHED')
+  const [subStatusValue, setSubStatusValue] = useState<import('@/lib/deal-sub-status').DealSubStatus>('REACHED')
+  const [stageSheetOpen, setStageSheetOpen] = useState(false)
 
   const handleDelete = async () => {
     try {
@@ -107,9 +109,11 @@ export function DealRowActions({
     if (stage === 'LOST' || stage === 'REJECTED') {
       setReasonStage(stage)
       setReason('')
+      setStageSheetOpen(false)
       return
     }
     applyStage(stage)
+    setStageSheetOpen(false)
   }
 
   const confirmReason = () => {
@@ -122,6 +126,10 @@ export function DealRowActions({
   }
 
   const isClosedStage = ['WON', 'LOST', 'REJECTED'].includes(deal.stage)
+
+  const allowedNextStages = DEAL_PIPELINE_STAGES.filter((s) =>
+    getAllowedNextStages(deal.stage as never).includes(s.id as never),
+  )
 
   return (
     <>
@@ -149,146 +157,67 @@ export function DealRowActions({
         </button>
       </div>
     )}
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8">
-          <MoreHorizontal className="h-4 w-4" />
-          <span className="sr-only">Actions</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuItem asChild>
-          <Link href={`/deals/${deal.id}`} className="flex items-center gap-2 w-full">
-            <Eye className="h-4 w-4" />
-            View
-          </Link>
-        </DropdownMenuItem>
-        {canEdit && (
-          <DropdownMenuItem asChild>
-            <Link href={`/deals/${deal.id}/edit`} className="flex items-center gap-2 w-full">
-              <Edit className="h-4 w-4" />
-              Edit
-            </Link>
-          </DropdownMenuItem>
-        )}
-        {deal.email && (
-          <DropdownMenuItem asChild>
-            <Link href={`mailto:${deal.email}`} className="flex items-center gap-2 w-full">
-              <Mail className="h-4 w-4" />
-              Email
-            </Link>
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/activities/new`)} className="flex items-center gap-2 w-full">
-          <Plus className="h-4 w-4" />
-          Add Activity
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/introduction`)} className="flex items-center gap-2 w-full">
+    <div className="flex items-center gap-1">
+      <Link href={`/deals/${deal.id}`} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="View">
+        <Eye className="h-4 w-4" />
+      </Link>
+      {canEdit && (
+        <Link href={`/deals/${deal.id}/edit`} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Edit">
+          <Edit className="h-4 w-4" />
+        </Link>
+      )}
+      {deal.email && (
+        <a href={`mailto:${deal.email}`} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Email">
           <Mail className="h-4 w-4" />
-          {deal.stage === 'NEW' || deal.stage === 'INTRODUCTION' ? 'Introduction Mail' : 'Send Mail'}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/documents?kind=DOCUMENT`)} className="flex items-center gap-2 w-full">
+        </a>
+      )}
+      <button
+        type="button"
+        title="Add Activity"
+        onClick={() => router.push(`/deals/${deal.id}/activities/new`)}
+        className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded"
+      >
+        <Plus className="h-4 w-4" />
+      </button>
+      {!isClosedStage && (
+        <Link href={`/quotes/new?dealId=${deal.id}`} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Create Quotation">
           <FileText className="h-4 w-4" />
-          Documents
-          {(deal.documentCount ?? 0) > 0 && (
-            <Badge className="ml-auto h-5 w-5 rounded-full text-[10px] flex items-center justify-center bg-[var(--color-primary)] text-white">
-              {deal.documentCount}
-            </Badge>
-          )}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/documents?kind=SPECIFICATION`)} className="flex items-center gap-2 w-full">
-          <FileCode className="h-4 w-4" />
-          Specifications
-          {(deal.specificationCount ?? 0) > 0 && (
-            <Badge className="ml-auto h-5 w-5 rounded-full text-[10px] flex items-center justify-center bg-[var(--color-primary)] text-white">
-              {deal.specificationCount}
-            </Badge>
-          )}
-        </DropdownMenuItem>
-        {!isClosedStage && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href={`/quotes/new?dealId=${deal.id}`} className="flex items-center gap-2 w-full">
-                <FileText className="h-4 w-4" />
-                Create Quotation
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setSampleDialogOpen(true)} className="flex items-center gap-2 w-full">
-              <Package className="h-4 w-4" />
-              Sample Request
-              {(deal.sampleRequestCount ?? 0) > 0 && (
-                <Badge className="ml-auto h-5 w-5 rounded-full text-[10px] flex items-center justify-center bg-[var(--color-primary)] text-white">
-                  {deal.sampleRequestCount}
-                </Badge>
-              )}
-            </DropdownMenuItem>
-          </>
-        )}
-        {deal.stage === 'IN_PROCESS' && (
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <ArrowRight className="h-4 w-4" />
-              Change Sub-status
-            </DropdownMenuSubTrigger>
-            <DropdownMenuPortal>
-              <DropdownMenuSubContent>
-                {DEAL_SUB_STATUSES.map((s) => (
-                  <DropdownMenuItem
-                    key={s}
-                    onClick={() => {
-                      if (s === 'REACHED' || s === 'TRIALS_ON') {
-                        void (async () => {
-                          const res = await changeDealSubStatusAction({ dealId: deal.id, subStatus: s })
-                          if (!res.success) toast.error(res.error ?? 'Failed')
-                          else router.refresh()
-                        })()
-                      } else {
-                        setSubStatusValue(s)
-                        setSubStatusDialogOpen(true)
-                      }
-                    }}
-                  >
-                    <span className="text-[var(--color-text-main)]">{DEAL_SUB_STATUS_LABELS[s]}</span>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuPortal>
-          </DropdownMenuSub>
-        )}
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <ArrowRight className="h-4 w-4" />
-            Change Stage
-          </DropdownMenuSubTrigger>
-          <DropdownMenuPortal>
-            <DropdownMenuSubContent>
-              {DEAL_PIPELINE_STAGES.filter((s) => getAllowedNextStages(deal.stage as never).includes(s.id as never)).map((stage) => (
-                <DropdownMenuItem key={stage.id} onClick={() => handleStageChange(stage.id)}>
-                  <span className="text-[var(--color-text-main)]">{stage.label}</span>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuPortal>
-        </DropdownMenuSub>
-        {canReassign && (
-          <DropdownMenuItem onClick={() => router.push(`/deals/${deal.id}/reassign`)} className="flex items-center gap-2 w-full">
-            <UserPlus className="h-4 w-4" />
-            Reassign
-          </DropdownMenuItem>
-        )}
-        {canDelete && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setConfirmOpen(true)} className="flex items-center gap-2 w-full text-[var(--color-danger)]">
-              <Trash2 className="h-4 w-4" />
-              Delete
-            </DropdownMenuItem>
-          </>
-        )}
-
-        </DropdownMenuContent>
-    </DropdownMenu>
+        </Link>
+      )}
+      <Sheet open={stageSheetOpen} onOpenChange={setStageSheetOpen}>
+        <SheetTrigger asChild>
+          <button type="button" title="Change Stage" className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded">
+            <ChevronDown className="h-4 w-4" />
+          </button>
+        </SheetTrigger>
+        <SheetContent side="bottom" className="p-3">
+          <SheetHeader>
+            <SheetTitle>Change Stage</SheetTitle>
+          </SheetHeader>
+          <div className="mt-3 flex flex-col gap-1">
+            {allowedNextStages.map((stage) => (
+              <button
+                key={stage.id}
+                onClick={() => handleStageChange(stage.id)}
+                className="w-full text-left px-3 py-2 text-sm rounded hover:bg-[var(--color-muted)] text-[var(--color-text-main)]"
+              >
+                {stage.label}
+              </button>
+            ))}
+          </div>
+        </SheetContent>
+      </Sheet>
+      {canDelete && (
+        <button
+          type="button"
+          title="Delete"
+          onClick={() => setConfirmOpen(true)}
+          className="p-1 text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10 rounded"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      )}
+    </div>
 
     {sampleDialogOpen && deal && !isClosedStage && (
       <SampleRequestDialog
@@ -308,6 +237,7 @@ export function DealRowActions({
         onDone={() => router.refresh()}
       />
     )}
+
     <ConfirmDialog
       open={confirmOpen}
       onOpenChange={setConfirmOpen}

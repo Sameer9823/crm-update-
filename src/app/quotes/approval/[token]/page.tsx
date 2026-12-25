@@ -23,5 +23,5 @@ export default async function QuotationApprovalPage({
     )
   }
 
-  return <QuotationApprovalActions quotation={quotation} token={token} autoAction={action} />
+  return <QuotationApprovalActions quotation={quotation} token={token} preSelectAction={action} />
 }
