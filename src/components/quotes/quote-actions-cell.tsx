@@ -16,7 +16,7 @@ export function QuoteActionsCell({
   const [viewOpen, setViewOpen] = useState(false)
   const [sendOpen, setSendOpen] = useState(false)
 
-  const canSend = quotation.status === 'REQUESTED'
+  const canSend = quotation.status === 'REQUESTED' || quotation.status === 'DRAFT'
 
   return (
     <>

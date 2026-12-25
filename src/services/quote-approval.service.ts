@@ -10,8 +10,8 @@ import { advanceDealStage } from '@/services/deal-stage.service'
 export const APPROVAL_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 export interface SendQuotationApprovalInput {
-  fromEmail: string
   managerEmail: string
+  cc?: string[]
   note?: string
 }
 
@@ -173,7 +173,6 @@ export async function sendForApproval(
 ): Promise<SendQuotationApprovalResult> {
   try {
     const managerEmail = validateEmail(input.managerEmail)
-    const fromEmail = validateEmail(input.fromEmail)
 
     const quotation = await loadQuotation(quotationId, actor)
     if (!quotation) return { success: false, error: 'Quotation not found or not accessible.' }
@@ -183,14 +182,14 @@ export async function sendForApproval(
     if (quotation.approvalDecisionAt) {
       return { success: false, error: 'This quotation has already been decided.' }
     }
-    if (managerEmail.toLowerCase() === fromEmail.toLowerCase()) {
-      return { success: false, error: 'Manager email cannot match the sender email.' }
+    if (!actor.email) {
+      return { success: false, error: 'Your email address is not set.' }
+    }
+    if (managerEmail.toLowerCase() === actor.email.toLowerCase()) {
+      return { success: false, error: 'Manager email cannot match your email.' }
     }
     if (quotation.createdBy.email?.toLowerCase() === managerEmail.toLowerCase()) {
       return { success: false, error: 'Manager email cannot match the quotation creator email.' }
-    }
-    if (actor.email?.toLowerCase() === managerEmail.toLowerCase()) {
-      return { success: false, error: 'Manager email cannot match your email.' }
     }
 
     const token = newToken()
@@ -350,14 +349,15 @@ export async function sendForApproval(
       </html>
     `
 
-    const text = `Approval needed: Quotation ${details.quotationId} - ${details.customerName}\n\nApprove: ${approveUrl}\nReject: ${rejectUrl}`
+    const text = `Approval needed: Quotation ${details.quotationId} - ${details.customerName}\n\nOpen the secure link to approve or reject.`
 
     const result = await sendEmail({
       to: managerEmail,
+      cc: input.cc?.join(','),
       subject: `Approval needed: Quotation ${details.quotationId} - ${details.customerName}`,
       html,
       text,
-      replyTo: fromEmail,
+      replyTo: actor.email,
     })
 
     if (!result.delivered) {
@@ -371,7 +371,7 @@ export async function sendForApproval(
         where: { id: quotation.id },
         data: {
           approverEmail: managerEmail,
-          approvalFromEmail: fromEmail,
+          approvalFromEmail: actor.email,
           approvalTokenHash: tokenHash,
           approvalTokenExpiresAt: expiresAt,
           approvalSentAt: sentAt,

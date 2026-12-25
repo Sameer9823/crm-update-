@@ -8,6 +8,7 @@ import { X } from 'lucide-react'
 import { QuotationDocument } from '@/components/quotes/quotation-document'
 import { getQuotationByIdAction } from '@/app/quotes/actions'
 import { sendQuotationMailAction } from '@/app/quotes/actions'
+import { SendToClientDialog } from '@/components/quotes/send-to-client-dialog'
 import { toast } from 'sonner'
 
 interface QuotationViewDialogProps {
@@ -21,12 +22,14 @@ export function QuotationViewDialog({ open, onOpenChange, quotationId }: Quotati
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [clientSendOpen, setClientSendOpen] = useState(false)
 
   useEffect(() => {
     if (!open) {
       setData(null)
       setError(null)
       setLoading(false)
+      setClientSendOpen(false)
       return
     }
     setLoading(true)
@@ -55,13 +58,15 @@ export function QuotationViewDialog({ open, onOpenChange, quotationId }: Quotati
     window.open(`/api/quotes/${data.id}/pdf`, '_blank')
   }
 
-  const handleMail = async () => {
-    if (!data) return
-    const res = await sendQuotationMailAction(data.id)
+  const handleClientSend = async (toEmail: string | undefined, cc: string[], subject: string, message: string) => {
+    const res = await sendQuotationMailAction(data.id, toEmail, cc, subject, message)
     if (res.success) {
-      toast.success(`Quotation ${data.quotationNumber} sent by email`)
+      toast.success(`Quotation ${data.quotationNumber} sent to client`)
+      setClientSendOpen(false)
+      setData(null)
+      onOpenChange(false)
     } else {
-      toast.error(res.error ?? 'Failed to send quotation by email')
+      toast.error(res.error ?? 'Failed to send quotation to client')
     }
   }
 
@@ -117,13 +122,26 @@ export function QuotationViewDialog({ open, onOpenChange, quotationId }: Quotati
           <Button type="button" size="sm" variant="outline" onClick={handlePdf} disabled={loading || !data}>
             Download PDF
           </Button>
-          <Button type="button" size="sm" onClick={handleMail} disabled={loading || !data || !data.contactEmail}>
-            Mail
-          </Button>
+          {isApproved && (
+            <Button type="button" size="sm" onClick={() => setClientSendOpen(true)} disabled={loading || !data || !data.contactEmail}>
+              Send to client
+            </Button>
+          )}
           <Button type="button" size="sm" variant="outline" onClick={() => onOpenChange(false)}>
             Close
           </Button>
         </DialogFooter>
+        {isApproved && data && (
+          <SendToClientDialog
+            open={clientSendOpen}
+            onOpenChange={setClientSendOpen}
+            quotationId={data.id}
+            defaultTo={data.contactEmail ?? ''}
+            quotationNumber={data.quotationNumber}
+            customerName={data.customerName}
+            onSent={handleClientSend}
+          />
+        )}
       </DialogContent>
     </Dialog>
   )

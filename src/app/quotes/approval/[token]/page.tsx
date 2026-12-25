@@ -3,10 +3,13 @@ import { QuotationApprovalActions } from '@/components/quotes/quotation-approval
 
 export default async function QuotationApprovalPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ token: string }>
+  searchParams: Promise<{ action?: string }>
 }) {
   const { token } = await params
+  const { action } = await searchParams
   const quotation = await getQuotationApprovalByToken(token)
 
   if (!quotation) {
@@ -20,5 +23,5 @@ export default async function QuotationApprovalPage({
     )
   }
 
-  return <QuotationApprovalActions quotation={quotation} token={token} />
+  return <QuotationApprovalActions quotation={quotation} token={token} autoAction={action} />
 }

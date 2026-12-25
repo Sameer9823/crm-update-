@@ -14,7 +14,6 @@ interface Props {
   quotationId: string
   quotationNumber: string
   customerName: string
-  defaultFrom?: string
   onSent?: () => void
 }
 
@@ -24,11 +23,10 @@ export function SendApprovalDialog({
   quotationId,
   quotationNumber,
   customerName,
-  defaultFrom,
   onSent,
 }: Props) {
-  const [fromEmail, setFromEmail] = useState(defaultFrom ?? '')
   const [managerEmail, setManagerEmail] = useState('')
+  const [cc, setCc] = useState('')
   const [note, setNote] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -37,7 +35,8 @@ export function SendApprovalDialog({
     setLoading(true)
     setError(null)
     try {
-      const res = await sendForApprovalAction(quotationId, managerEmail, fromEmail, note)
+      const ccList = cc.split(',').map((c) => c.trim()).filter(Boolean)
+      const res = await sendForApprovalAction(quotationId, managerEmail, ccList, note)
       if (!res.success) {
         setError(res.error ?? 'Failed to send approval email')
         return
@@ -62,8 +61,8 @@ export function SendApprovalDialog({
           Quotation {quotationNumber} - {customerName}. A secure link will be emailed to the manager.
         </p>
         <div className="space-y-3">
-          <Input value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} placeholder="From email" type="email" />
           <Input value={managerEmail} onChange={(e) => setManagerEmail(e.target.value)} placeholder="Manager email" type="email" />
+          <Input value={cc} onChange={(e) => setCc(e.target.value)} placeholder="CC emails (comma-separated)" type="email" />
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (optional)" rows={3} />
           {error && <p className="text-sm text-[var(--color-danger)]">{error}</p>}
         </div>
@@ -71,7 +70,7 @@ export function SendApprovalDialog({
           <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={loading}>
             Cancel
           </Button>
-          <Button size="sm" onClick={send} loading={loading} disabled={loading || !fromEmail.trim() || !managerEmail.trim()}>
+          <Button size="sm" onClick={send} loading={loading} disabled={loading || !managerEmail.trim()}>
             Send approval
           </Button>
         </DialogFooter>

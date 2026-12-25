@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 
@@ -24,12 +24,14 @@ function escapeHtml(value: unknown): string {
 interface QuotationApprovalActionsProps {
   quotation: any
   token: string
+  autoAction?: string
 }
 
-export function QuotationApprovalActions({ quotation, token }: QuotationApprovalActionsProps) {
+export function QuotationApprovalActions({ quotation, token, autoAction }: QuotationApprovalActionsProps) {
   const [rejectReason, setRejectReason] = useState('')
   const [rejectOpen, setRejectOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [autoSubmitted, setAutoSubmitted] = useState(false)
 
   const seller = quotation.sellerSnapshot ?? {}
   const sellerName = seller.name ?? 'Kawman ExAct'
@@ -69,6 +71,13 @@ export function QuotationApprovalActions({ quotation, token }: QuotationApproval
   }
 
   const alreadyDecided = quotation.status !== 'REQUESTED'
+
+  // One-click approval from mail: POST by script, never GET
+  useEffect(() => {
+    if (autoSubmitted || autoAction !== 'approve' || alreadyDecided) return
+    setAutoSubmitted(true)
+    postDecision('approve')
+  }, [autoAction, autoSubmitted, alreadyDecided])
 
   return (
     <>

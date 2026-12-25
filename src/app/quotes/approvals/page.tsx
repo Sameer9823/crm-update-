@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { MainLayout } from '@/components/layout'
 import { PageHeader } from '@/components/crm/page-header'
 import { Button } from '@/components/ui/button'
-import { getQuotationsPageAction, getQuotationStatusCountsAction, approveQuotationAction, rejectQuotationAction, sendForApprovalAction } from '@/app/quotes/actions'
+import { getQuotationsPageAction, getQuotationStatusCountsAction, sendForApprovalAction } from '@/app/quotes/actions'
 import { SendApprovalDialog } from '@/components/quotes/send-approval-dialog'
 import { QuotationViewDialog } from '@/components/quotes/quotation-view-dialog'
 import { Mail } from 'lucide-react'
@@ -21,7 +21,6 @@ export default function ApprovalsPage() {
   const [counts, setCounts] = useState<any>({})
   const [quotations, setQuotations] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const [rejectDialog, setRejectDialog] = useState<{ id: string; reason: string } | null>(null)
   const [sendDialog, setSendDialog] = useState<{ id: string; number: string; customer: string } | null>(null)
   const [viewDialog, setViewDialog] = useState<string | null>(null)
 
@@ -45,38 +44,13 @@ export default function ApprovalsPage() {
     }
   }
 
-  async function handleApprove(id: string) {
-    try {
-      const res = await approveQuotationAction(id)
-      if (res.success) { toast.success('Approved'); load() }
-      else toast.error(res.error ?? 'Failed to approve')
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to approve')
-    }
-  }
-
   function openSend(id: string, number: string, customer: string) {
     setSendDialog({ id, number, customer })
-  }
-
-  function openReject(id: string) {
-    setRejectDialog({ id, reason: '' })
   }
 
   async function handleSent() {
     if (!sendDialog) return
     load()
-  }
-
-  async function handleReject() {
-    if (!rejectDialog) return
-    try {
-      const res = await rejectQuotationAction(rejectDialog.id, rejectDialog.reason)
-      if (res.success) { toast.success('Rejected'); setRejectDialog(null); load() }
-      else toast.error(res.error ?? 'Failed to reject')
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to reject')
-    }
   }
 
   return (
@@ -125,19 +99,17 @@ export default function ApprovalsPage() {
                   <td className="text-right p-2">{Number(q.totalAmount ?? 0).toLocaleString()}</td>
                   <td className="p-2 text-[var(--color-text-muted)]">{new Date(q.quotationDate).toLocaleDateString()}</td>
                   <td className="p-2 text-center">
-                    {activeTab === 'REQUESTED' && (
-                      <>
-                        <Button size="sm" variant="ghost" onClick={() => openSend(q.id, q.quotationNumber, q.customerName)} title="Send for approval">
-                          <Mail className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button size="sm" onClick={() => handleApprove(q.id)}>Approve</Button>
-                        <Button size="sm" variant="outline" onClick={() => openReject(q.id)}>Reject</Button>
-                      </>
-                    )}
-                    {activeTab !== 'REQUESTED' && (
-                      <Button size="sm" onClick={() => setViewDialog(q.id)}>View</Button>
-                    )}
-                    {q.approvalSentAt && <span className="ml-2 text-xs text-[var(--color-text-muted)]">Sent to manager</span>}
+                  {activeTab === 'REQUESTED' && (
+                    <>
+                      <Button size="sm" variant="ghost" onClick={() => openSend(q.id, q.quotationNumber, q.customerName)} title="Send for approval">
+                        <Mail className="h-3.5 w-3.5" />
+                      </Button>
+                    </>
+                  )}
+                  {activeTab !== 'REQUESTED' && (
+                    <Button size="sm" onClick={() => setViewDialog(q.id)}>View</Button>
+                  )}
+                  {q.approvalSentAt && <span className="ml-2 text-xs text-[var(--color-text-muted)]">Sent to manager</span>}
                   </td>
                 </tr>
               ))}
@@ -160,25 +132,6 @@ export default function ApprovalsPage() {
             onOpenChange={(open) => { if (!open) setViewDialog(null) }}
             quotationId={viewDialog}
           />
-        )}
-        {rejectDialog && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center">
-            <div className="fixed inset-0 bg-black/40" onClick={() => setRejectDialog(null)} />
-            <div className="bg-[var(--color-bg-card)] p-6 rounded-lg shadow-xl w-[400px] border border-[var(--color-border)]">
-              <h3 className="text-lg font-semibold mb-2">Reject Quotation</h3>
-              <p className="text-sm text-[var(--color-text-muted)] mb-4">Reason is required.</p>
-              <input
-                className="w-full border border-[var(--color-border)] rounded p-2 mb-4 text-sm"
-                value={rejectDialog.reason}
-                onChange={(e) => { rejectDialog.reason = e.target.value }}
-                placeholder="Rejection reason"
-              />
-              <div className="flex justify-end gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setRejectDialog(null)}>Cancel</Button>
-                <Button size="sm" onClick={handleReject} disabled={!rejectDialog.reason.trim()}>Reject</Button>
-              </div>
-            </div>
-          </div>
         )}
       </div>
     </MainLayout>

@@ -208,18 +208,19 @@ export async function rejectQuotationAction(quotationId: string, reason: string)
   }
 }
 
-export async function sendQuotationMailAction(quotationId: string, cc?: string[]): Promise<{ success: boolean; error?: string }> {
+export async function sendQuotationMailAction(
+  quotationId: string,
+  toEmail?: string,
+  cc?: string[],
+  subject?: string,
+  message?: string
+): Promise<{ success: boolean; error?: string }> {
   try {
     await validateCsrf()
-    await assertPermission(PERMISSIONS['quotes.view'].name)
+    await assertPermission(PERMISSIONS['quotes.create'].name)
 
     const actor = await getActor()
-    const parsed = sendMailSchema.safeParse({ cc: cc ?? [] })
-    if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input' }
-    }
-
-    await sendQuotationMail(quotationId, actor, parsed.data.cc)
+    await sendQuotationMail(quotationId, actor, toEmail, cc, subject, message)
 
     revalidatePath('/quotes')
     return { success: true }
@@ -231,7 +232,7 @@ export async function sendQuotationMailAction(quotationId: string, cc?: string[]
 export async function sendForApprovalAction(
   quotationId: string,
   managerEmail: string,
-  fromEmail: string,
+  cc?: string[],
   note?: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
@@ -240,7 +241,7 @@ export async function sendForApprovalAction(
 
     const actor = await getActor()
     const { sendForApproval } = await import('@/services/quote-approval.service')
-    const res = await sendForApproval(quotationId, { managerEmail, fromEmail, note }, actor)
+    const res = await sendForApproval(quotationId, { managerEmail, cc, note }, actor)
     if (!res.success) return { success: false, error: res.error }
 
     revalidatePath('/quotes')
