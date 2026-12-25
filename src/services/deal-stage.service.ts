@@ -18,6 +18,7 @@ import type { DealStage } from '@/types/crm'
 export interface ChangeDealStageActor {
   id: string
   name: string | null
+  email?: string | null
   organizationId: string
   roles: string[]
 }

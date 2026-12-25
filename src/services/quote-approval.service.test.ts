@@ -112,7 +112,6 @@ describe('quotation approval mail flow', () => {
 
     const sent = await sendForApproval('quote-1', {
       managerEmail: 'manager@example.com',
-      fromEmail: 'sales@example.com',
       note: 'Please review',
     }, actor)
 
@@ -120,7 +119,7 @@ describe('quotation approval mail flow', () => {
     expect(mocks.sendEmail).toHaveBeenCalledTimes(1)
     const mail = mocks.sendEmail.mock.calls[0][0]
     expect(mail.to).toBe('manager@example.com')
-    expect(mail.replyTo).toBe('sales@example.com')
+    expect(mail.replyTo).toBe('admin@example.com')
     expect(mail.subject).toContain('Approval needed: Quotation QT-000123 - Acme')
 
     const token = mail.html.match(/\/quotes\/approval\/([A-Za-z0-9_-]+)/)?.[1]
@@ -128,32 +127,30 @@ describe('quotation approval mail flow', () => {
 
     const update = mocks.update.mock.calls[0][0]
     expect(update.data.approverEmail).toBe('manager@example.com')
-    expect(update.data.approvalFromEmail).toBe('sales@example.com')
+    expect(update.data.approvalFromEmail).toBe('admin@example.com')
     expect(update.data.approvalTokenHash).toBe(createHash('sha256').update(token).digest('hex'))
     expect(update.data.approvalTokenHash).not.toBe(token)
     expect(new Date(update.data.approvalTokenExpiresAt).getTime()).toBeGreaterThan(Date.now())
   })
 
-  it('blocks self-approval when manager equals sender', async () => {
+  it('blocks manager email matching the logged-in user', async () => {
     mocks.findFirst.mockResolvedValue(makeQuotation())
 
     const sent = await sendForApproval('quote-1', {
-      managerEmail: 'sales@example.com',
-      fromEmail: 'sales@example.com',
+      managerEmail: 'ADMIN@EXAMPLE.COM',
     }, actor)
 
     expect(sent.success).toBe(false)
-    expect(sent.error).toContain('sender email')
+    expect(sent.error).toContain('your email')
     expect(mocks.sendEmail).not.toHaveBeenCalled()
     expect(mocks.update).not.toHaveBeenCalled()
   })
 
-  it('blocks self-approval when manager equals creator', async () => {
+  it('blocks manager email matching the quotation creator', async () => {
     mocks.findFirst.mockResolvedValue(makeQuotation())
 
     const sent = await sendForApproval('quote-1', {
       managerEmail: 'sales@example.com',
-      fromEmail: 'admin@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)
@@ -167,24 +164,10 @@ describe('quotation approval mail flow', () => {
 
     const sent = await sendForApproval('quote-1', {
       managerEmail: 'SALES@EXAMPLE.COM',
-      fromEmail: 'sales@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)
-    expect(sent.error).toContain('sender email')
-    expect(mocks.sendEmail).not.toHaveBeenCalled()
-  })
-
-  it('blocks manager email matching the logged-in user', async () => {
-    mocks.findFirst.mockResolvedValue(makeQuotation())
-
-    const sent = await sendForApproval('quote-1', {
-      managerEmail: 'ADMIN@EXAMPLE.COM',
-      fromEmail: 'sales@example.com',
-    }, actor)
-
-    expect(sent.success).toBe(false)
-    expect(sent.error).toContain('your email')
+    expect(sent.error).toContain('creator email')
     expect(mocks.sendEmail).not.toHaveBeenCalled()
   })
 
@@ -193,7 +176,6 @@ describe('quotation approval mail flow', () => {
 
     const sent = await sendForApproval('quote-1', {
       managerEmail: 'manager@example.com',
-      fromEmail: 'sales@example.com',
     }, actor)
 
     expect(sent.success).toBe(true)
@@ -206,7 +188,6 @@ describe('quotation approval mail flow', () => {
 
     const sent = await sendForApproval('quote-1', {
       managerEmail: 'manager@example.com',
-      fromEmail: 'sales@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)
@@ -219,7 +200,6 @@ describe('quotation approval mail flow', () => {
 
     const sent = await sendForApproval('quote-1', {
       managerEmail: 'manager@example.com',
-      fromEmail: 'sales@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)
@@ -232,7 +212,6 @@ describe('quotation approval mail flow', () => {
 
     const sent = await sendForApproval('quote-1', {
       managerEmail: 'manager@example.com',
-      fromEmail: 'sales@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)

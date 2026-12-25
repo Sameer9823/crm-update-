@@ -9,6 +9,7 @@ import { createNotification } from '@/services/notification.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
 import { recalculateForDb, determineInterState } from '@/lib/quote-calc'
+import { generateQuotePDF } from '@/lib/quote-pdf'
 
 export interface QuotationWithRelations extends Quotation {
   items: QuotationItem[]
@@ -136,34 +137,6 @@ function buildSellerSnapshot(organization: { name: string; logo?: string | null;
     bankAccountNo: branch?.bankAccountNo ?? null,
     bankIfsc: branch?.bankIfsc ?? null,
   }
-}
-
-async function sendQuotationEmail(
-  quotation: QuotationWithRelations,
-  actor: ChangeDealStageActor,
-  dealUrl: string
-): Promise<void> {
-  const contactEmail = quotation.contactEmail
-  if (!contactEmail) {
-    console.warn('[QUOTATION] No contact email, skipping email')
-    return
-  }
-
-  const html = `
-    <h2>Quotation ${quotation.quotationNumber}</h2>
-    <p><strong>Customer:</strong> ${quotation.customerName}</p>
-    <p><strong>Deal:</strong> <a href="${dealUrl}">${quotation.dealId}</a></p>
-    <p><strong>Prepared by:</strong> ${actor.name}</p>
-    <p><strong>Validity:</strong> ${new Date(quotation.validityDate).toLocaleDateString()}</p>
-    <p>Please find the quotation attached as PDF.</p>
-  `
-
-  await sendEmail({
-    to: contactEmail,
-    subject: `Quotation ${quotation.quotationNumber} - ${quotation.customerName}`,
-    html,
-    replyTo: actor.name ? `${actor.name} <${actor.id}>` : undefined,
-  })
 }
 
 export async function createQuotation(
@@ -472,6 +445,7 @@ export async function updateQuotation(
         approvalTokenHash: null,
         approvalTokenExpiresAt: null,
         approvalSentAt: null,
+        sentAt: null,
       },
       include: { items: true },
     })
@@ -705,7 +679,10 @@ export async function rejectQuotation(
 export async function sendQuotationMail(
   quotationId: string,
   actor: ChangeDealStageActor,
-  cc?: string[]
+  toEmail?: string,
+  cc?: string[],
+  subject?: string,
+  message?: string
 ): Promise<void> {
   const existing = await prisma.quotation.findFirst({
     where: {
@@ -713,16 +690,74 @@ export async function sendQuotationMail(
       organizationId: actor.organizationId,
       ...ownerScopeWhere<Record<string, unknown>>(actor as any),
     },
-    include: { items: true },
+    include: { items: true, organization: true, billingBranch: true },
   })
   if (!existing) throw new Error('Quotation not found or not accessible')
 
-  const contactEmail = existing.contactEmail
-  if (!contactEmail) throw new Error('Contact email is required to send quotation')
+  if (existing.status !== 'APPROVED') {
+    throw new Error('Quotation can only be sent to client after it is approved')
+  }
 
-  const dealUrl = `/deals/${existing.dealId}`
+  const to = toEmail ?? existing.contactEmail
+  if (!to) throw new Error('Recipient email is required to send quotation')
 
-  await sendQuotationEmail(existing, actor, dealUrl)
+  const organization = existing.organization
+  const billingBranch = existing.billingBranch
+
+  const pdfBuffer = generateQuotePDF({
+    quotation: existing,
+    organization: {
+      name: organization?.name ?? null,
+      logo: organization?.logo ?? null,
+      address: organization?.address ?? null,
+      phone: organization?.phone ?? null,
+      email: organization?.email ?? null,
+      gstin: organization?.gstin ?? null,
+      bankAccountName: billingBranch?.bankAccountName ?? null,
+      bankName: billingBranch?.bankName ?? null,
+      bankBranch: billingBranch?.bankBranch ?? null,
+      bankAccountNo: billingBranch?.bankAccountNo ?? null,
+      bankIfsc: billingBranch?.bankIfsc ?? null,
+    },
+    billingBranch,
+    termsSnapshot: existing.termsSnapshot ?? null,
+  })
+
+  const emailSubject = subject ?? `Quotation ${existing.quotationNumber} - ${existing.customerName}`
+  const emailMessage = message ?? `Please find the quotation ${existing.quotationNumber} attached.`
+
+  const escapedMessage = String(emailMessage)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\n/g, '<br>')
+
+  const html = `
+    <p>${escapedMessage}</p>
+    <br>
+    <p><strong>Quotation:</strong> ${escapeHtml(existing.quotationNumber)}</p>
+    <p><strong>Customer:</strong> ${escapeHtml(existing.customerName)}</p>
+    <p><strong>Total:</strong> ${Number(existing.totalAmount).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+  `
+
+  const result = await sendEmail({
+    to,
+    cc: cc?.join(','),
+    replyTo: actor.email ?? undefined,
+    subject: emailSubject,
+    html,
+    text: emailMessage,
+    attachments: [{
+      filename: `Quotation-${existing.quotationNumber}.pdf`,
+      content: Buffer.from(pdfBuffer),
+      contentType: 'application/pdf',
+    }],
+  })
+
+  if (!result.delivered) {
+    throw new Error('The quotation email could not be sent. Please check the email configuration and try again.')
+  }
 
   await prisma.quotation.update({
     where: { id: quotationId },
@@ -732,7 +767,7 @@ export async function sendQuotationMail(
   await prisma.activity.create({
     data: {
       type: 'QUOTATION_SENT',
-      description: `${actor.name} sent quotation ${existing.quotationNumber} via email`,
+      description: `${actor.name} sent quotation ${existing.quotationNumber} to ${to}`,
       organizationId: actor.organizationId,
       actorId: actor.id,
       dealId: existing.dealId,
@@ -744,10 +779,10 @@ export async function sendQuotationMail(
       id: crypto.randomUUID(),
       dealId: existing.dealId,
       type: 'QUOTATION',
-      to: contactEmail,
+      to,
       cc: cc?.join(',') ?? null,
-      subject: `Quotation ${existing.quotationNumber} - ${existing.customerName}`,
-      content: `Quotation ${existing.quotationNumber} sent to ${contactEmail}`,
+      subject: emailSubject,
+      content: `Quotation ${existing.quotationNumber} sent to ${to}`,
       attachmentIds: [],
       sentById: actor.id,
       sentByName: actor.name ?? 'Unknown',
@@ -760,8 +795,16 @@ export async function sendQuotationMail(
     action: 'UPDATE',
     resource: 'Quotation',
     resourceId: quotationId,
-    metadata: { quotationNumber: existing.quotationNumber, change: 'sent', to: contactEmail, cc: cc ?? [] },
+    metadata: { quotationNumber: existing.quotationNumber, change: 'sent', to, cc: cc ?? [] },
   })
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
 
 export async function getQuotationsPage(
