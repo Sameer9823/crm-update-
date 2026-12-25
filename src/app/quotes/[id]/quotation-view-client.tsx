@@ -1,17 +1,22 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { MainLayout } from '@/components/layout'
 import { PageHeader } from '@/components/crm/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
 import { formatCurrency } from '@/lib/utils'
-import { Plus, FileText, FileCode, ArrowRight, ExternalLink, Download } from 'lucide-react'
+import { usePermissions } from '@/lib/permissions'
+import { Plus, FileText, FileCode, ArrowRight, ExternalLink, Download, Mail, Check, X } from 'lucide-react'
 import Link from 'next/link'
 import { createSalesDocumentAction, type CreateSalesDocumentInput, type CreateSalesDocumentResult } from '@/app/orders/actions'
+import { approveQuotationAction, rejectQuotationAction, sendQuotationMailAction } from '@/app/quotes/actions'
+import { SendToClientDialog } from '@/components/quotes/send-to-client-dialog'
 import { useActionState, useTransition } from 'react'
 import { toast } from 'sonner'
-import { useEffect } from 'react'
 
 interface QuotationViewClientProps {
   quotation: any
@@ -23,16 +28,22 @@ function formatDate(date: Date | string) {
 }
 
 export function QuotationViewClient({ quotation, deal }: QuotationViewClientProps) {
+  const { hasPermission } = usePermissions()
+  const canApprove = hasPermission('quotes.approve')
+  const isCreator = quotation.createdById && quotation.createdById !== undefined
   const [isSubmittingSO, startTransitionSO] = useTransition()
   const [isSubmittingPI, startTransitionPI] = useTransition()
-  
+  const [clientSendOpen, setClientSendOpen] = useState(false)
+  const [rejectOpen, setRejectOpen] = useState(false)
+  const [rejectReason, setRejectReason] = useState('')
+
   const [stateSO, formActionSO] = useActionState(
     async (_prevState: CreateSalesDocumentResult, payload: CreateSalesDocumentInput) => {
       return createSalesDocumentAction(payload)
     },
     { success: false }
   )
-  
+
   const [statePI, formActionPI] = useActionState(
     async (_prevState: CreateSalesDocumentResult, payload: CreateSalesDocumentInput) => {
       return createSalesDocumentAction(payload)
@@ -85,11 +96,46 @@ export function QuotationViewClient({ quotation, deal }: QuotationViewClientProp
   }, [statePI])
 
   const isApproved = quotation.status === 'APPROVED'
+  const isRejected = quotation.status === 'REJECTED'
+  const isRequested = quotation.status === 'REQUESTED'
   const canCreateSO = isApproved && !quotation.salesOrder
   const canCreatePI = isApproved && !quotation.proformaInvoice
+  const canEdit = isRequested && canApprove
 
   const formatDate = (date: Date | string) =>
     new Date(date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+
+  const handleApprove = async () => {
+    const res = await approveQuotationAction(quotation.id)
+    if (res.success) {
+      toast.success('Quotation approved — project moved to APPROVED')
+      window.location.reload()
+    } else {
+      toast.error(res.error ?? 'Failed to approve quotation')
+    }
+  }
+
+  const handleReject = async () => {
+    const res = await rejectQuotationAction(quotation.id, rejectReason)
+    if (res.success) {
+      toast.success('Quotation rejected')
+      setRejectOpen(false)
+      setRejectReason('')
+      window.location.reload()
+    } else {
+      toast.error(res.error ?? 'Failed to reject quotation')
+    }
+  }
+
+  const handleClientSend = async (toEmail: string | undefined, cc: string[], subject: string, message: string) => {
+    const res = await sendQuotationMailAction(quotation.id, toEmail, cc, subject, message)
+    if (res.success) {
+      toast.success(`Quotation ${quotation.quotationNumber} sent to client`)
+      setClientSendOpen(false)
+    } else {
+      toast.error(res.error ?? 'Failed to send quotation to client')
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -99,14 +145,55 @@ export function QuotationViewClient({ quotation, deal }: QuotationViewClientProp
         action={
           <>
             <Button asChild variant="outline" size="sm" className="gap-1.5">
-              <a href={`/api/quotes/${quotation.id}/pdf`} target="_blank" rel="noopener noreferrer">
+              <Link href={`/api/quotes/${quotation.id}/pdf`} target="_blank" rel="noopener noreferrer">
                 <Download className="h-4 w-4" />
                 Download PDF
-              </a>
+              </Link>
             </Button>
+            {isRequested && canEdit && (
+              <Button size="sm" onClick={handleApprove} title="Approve quotation">
+                <Check className="h-3.5 w-3.5" />
+              </Button>
+            )}
+            {isRequested && canApprove && (
+              <Button size="sm" variant="outline" onClick={() => setRejectOpen(true)} title="Reject quotation">
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            )}
+            {isApproved && (
+              <Button size="sm" onClick={() => setClientSendOpen(true)} title="Send to client">
+                <Mail className="h-3.5 w-3.5" />
+              </Button>
+            )}
+            {isRequested && (
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/quotes/${quotation.id}/edit`}>
+                  <Plus className="h-3.5 w-3.5" /> Edit
+                </Link>
+              </Button>
+            )}
           </>
         }
       />
+
+      {isRejected && (
+        <div className="p-4 bg-[#fee2e2] border border-[#dc2626] rounded-lg text-sm">
+          <p className="text-[#991b1b] font-medium">Quotation rejected.</p>
+          {quotation.rejectedReason && <p className="text-[#991b1b] mt-1">Reason: {quotation.rejectedReason}</p>}
+        </div>
+      )}
+
+      {isRequested && canApprove && !isCreator && (
+        <div className="p-4 bg-[#dcfce7] border border-[#16a34a] rounded-lg text-sm">
+          <p className="text-[#166534] font-medium">Ready for approval.</p>
+        </div>
+      )}
+
+      {isRequested && isCreator && canApprove && (
+        <div className="p-4 bg-[#fef3c7] border border-[#f59e0b] rounded-lg text-sm">
+          <p className="text-[#92400e] font-medium">You cannot approve your own quotation.</p>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
@@ -344,11 +431,43 @@ export function QuotationViewClient({ quotation, deal }: QuotationViewClientProp
           </Card>
         </div>
       </div>
+
+      {isApproved && (
+        <SendToClientDialog
+          open={clientSendOpen}
+          onOpenChange={setClientSendOpen}
+          quotationId={quotation.id}
+          defaultTo={quotation.contactEmail ?? ''}
+          quotationNumber={quotation.quotationNumber}
+          customerName={quotation.customerName}
+          onSent={handleClientSend}
+        />
+      )}
+
+      {rejectOpen && (
+        <Dialog open onOpenChange={setRejectOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Reject Quotation</DialogTitle>
+            </DialogHeader>
+            <Textarea
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              rows={3}
+              placeholder="Rejection reason is required"
+              className="mb-4"
+            />
+            <DialogFooter>
+              <Button onClick={() => setRejectOpen(false)} variant="outline" size="sm">
+                Cancel
+              </Button>
+              <Button onClick={handleReject} disabled={!rejectReason.trim()} size="sm">
+                Reject
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   )
-}
-
-interface QuotationViewClientProps {
-  quotation: any
-  deal: any
 }

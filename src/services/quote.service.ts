@@ -934,9 +934,17 @@ export async function getQuotationsForDeal(dealId: string, actor: ChangeDealStag
   })
 }
 
-export async function getQuotationById(id: string): Promise<QuotationWithRelations | null> {
+export async function getQuotationById(id: string, actor?: { organizationId: string; id: string; roles?: string[] }): Promise<QuotationWithRelations | null> {
+  const where: any = { id }
+  if (actor) {
+    where.organizationId = actor.organizationId
+    const scope = ownerScopeWhere(actor as any)
+    if (scope && Object.keys(scope).length > 0) {
+      Object.assign(where, scope)
+    }
+  }
   return prisma.quotation.findUnique({
-    where: { id },
+    where,
     include: {
       items: true,
       deal: { select: { id: true, name: true, stage: true, value: true } },

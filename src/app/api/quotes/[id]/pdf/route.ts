@@ -16,11 +16,12 @@ export async function GET(
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
     }
 
-    const quotation = await getQuotationById(id)
+    const quotation = await getQuotationById(id, {
+      organizationId: session.user.organizationId,
+      id: session.user.id,
+      roles: session.user.roles,
+    })
     if (!quotation) {
-      return NextResponse.json({ error: 'Quotation not found' }, { status: 404 })
-    }
-    if (quotation.organizationId !== session.user.organizationId) {
       return NextResponse.json({ error: 'Quotation not found' }, { status: 404 })
     }
 

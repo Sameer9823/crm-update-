@@ -9,6 +9,8 @@ interface QuotationFormClientProps {
   billingBranches: Array<{ id: string; name: string; state?: string | null }>
   termsTemplates: Array<{ id: string; name: string; lines: string[]; isDefault: boolean }>
   dealId: string
+  quotationId?: string
+  initialData?: any
 }
 
 export function QuotationFormClient({
@@ -16,6 +18,8 @@ export function QuotationFormClient({
   billingBranches,
   termsTemplates,
   dealId,
+  quotationId,
+  initialData,
 }: QuotationFormClientProps) {
   const router = useRouter()
 
@@ -24,6 +28,8 @@ export function QuotationFormClient({
       deal={deal as any}
       billingBranches={billingBranches as any[]}
       termsTemplates={termsTemplates as any[]}
+      quotationId={quotationId}
+      initialData={initialData}
       onSuccess={() => router.push('/quotes')}
       onClose={() => router.push(`/deals/${dealId}`)}
     />

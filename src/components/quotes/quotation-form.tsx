@@ -77,6 +77,7 @@ interface QuotationFormProps {
   onSuccess?: () => void
   onClose: () => void
   initialData?: FormData
+  quotationId?: string
 }
 
 function formatDateForInput(date: Date): string {
@@ -90,6 +91,7 @@ export function QuotationForm({
   onSuccess,
   onClose,
   initialData,
+  quotationId,
 }: QuotationFormProps) {
   const [items, setItems] = useState<ItemFormData[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -105,6 +107,8 @@ export function QuotationForm({
     isInterState: boolean
   } | null>(null)
 
+  const isEdit = Boolean(quotationId)
+
   const {
     register,
     handleSubmit,
@@ -114,26 +118,50 @@ export function QuotationForm({
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(createQuotationSchema) as any,
-    defaultValues: {
-      dealId: deal.id,
-      companyId: undefined,
-      contactId: undefined,
-      customerName: deal.company,
-      customerLocation: deal.city ?? undefined,
-      contactName: deal.contactPerson ?? undefined,
-      contactEmail: (deal as any)?.contactEmail ?? undefined,
-      contactPhone: (deal as any)?.contactMobile ?? undefined,
-      salespersonName: deal.owner ?? 'Sales Person',
-      quotationDate: formatDateForInput(new Date()),
-      validityDate: formatDateForInput(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
-      deliveryDate: undefined,
-      contractType: CONTRACT_TYPES[0].value,
-      freightLabel: FREIGHT_OPTIONS[0].value,
-      billingBranchId: billingBranches.length > 0 ? (billingBranches[0]?.id ?? undefined) : undefined,
-      termsTemplateId: termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.id ?? termsTemplates[0]?.id ?? undefined) : undefined,
-      items: [],
-      termsSnapshot: termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.lines.join('\n') ?? termsTemplates[0]?.lines.join('\n') ?? '') : '',
-    },
+    defaultValues: quotationId && initialData
+      ? {
+          dealId: initialData.dealId ?? deal.id,
+          companyId: initialData.companyId ?? undefined,
+          contactId: initialData.contactId ?? undefined,
+          customerName: initialData.customerName ?? deal.company,
+          customerLocation: initialData.customerLocation ?? deal.city ?? undefined,
+          customerGstin: initialData.customerGstin ?? undefined,
+          customerAddress: initialData.customerAddress ?? undefined,
+          customerState: initialData.customerState ?? undefined,
+          contactName: initialData.contactName ?? (deal as any)?.contactPerson ?? undefined,
+          contactEmail: initialData.contactEmail ?? (deal as any)?.contactEmail ?? undefined,
+          contactPhone: initialData.contactPhone ?? (deal as any)?.contactMobile ?? undefined,
+          salespersonName: initialData.salespersonName ?? deal.owner ?? 'Sales Person',
+          quotationDate: initialData.quotationDate ? new Date(initialData.quotationDate).toISOString().split('T')[0] : formatDateForInput(new Date()),
+          validityDate: initialData.validityDate ? new Date(initialData.validityDate).toISOString().split('T')[0] : formatDateForInput(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
+          deliveryDate: initialData.deliveryDate ? new Date(initialData.deliveryDate).toISOString().split('T')[0] : undefined,
+          contractType: initialData.contractType ?? CONTRACT_TYPES[0].value,
+          freightLabel: initialData.freightLabel ?? FREIGHT_OPTIONS[0].value,
+          billingBranchId: initialData.billingBranchId ?? (billingBranches.length > 0 ? (billingBranches[0]?.id ?? undefined) : undefined),
+          termsTemplateId: initialData.termsTemplateId ?? (termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.id ?? termsTemplates[0]?.id ?? undefined) : undefined),
+          items: [],
+          termsSnapshot: initialData.termsSnapshot ?? (termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.lines.join('\n') ?? termsTemplates[0]?.lines.join('\n') ?? '') : ''),
+        }
+      : {
+          dealId: deal.id,
+          companyId: undefined,
+          contactId: undefined,
+          customerName: deal.company,
+          customerLocation: deal.city ?? undefined,
+          contactName: (deal as any)?.contactPerson ?? undefined,
+          contactEmail: (deal as any)?.contactEmail ?? undefined,
+          contactPhone: (deal as any)?.contactMobile ?? undefined,
+          salespersonName: deal.owner ?? 'Sales Person',
+          quotationDate: formatDateForInput(new Date()),
+          validityDate: formatDateForInput(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
+          deliveryDate: undefined,
+          contractType: CONTRACT_TYPES[0].value,
+          freightLabel: FREIGHT_OPTIONS[0].value,
+          billingBranchId: billingBranches.length > 0 ? (billingBranches[0]?.id ?? undefined) : undefined,
+          termsTemplateId: termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.id ?? termsTemplates[0]?.id ?? undefined) : undefined,
+          items: [],
+          termsSnapshot: termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.lines.join('\n') ?? termsTemplates[0]?.lines.join('\n') ?? '') : '',
+        },
   })
 
   const watchedItems = watch('items')
@@ -247,8 +275,10 @@ export function QuotationForm({
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/quotes', {
-        method: 'POST',
+      const url = isEdit ? `/api/quotes/${quotationId}` : '/api/quotes'
+      const method = isEdit ? 'PATCH' : 'POST'
+      const response = await fetch(url, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...data,
@@ -267,10 +297,10 @@ export function QuotationForm({
       const result = await response.json()
 
       if (!response.ok || !result.success) {
-        throw new Error(result.error ?? 'Failed to create quotation')
+        throw new Error(result.error ?? `Failed to ${isEdit ? 'update' : 'create'} quotation`)
       }
 
-      setSuccess('Quotation created successfully!')
+      setSuccess(`Quotation ${isEdit ? 'updated' : 'created'} successfully!`)
       setItems([])
       onSuccess?.()
 
@@ -278,7 +308,7 @@ export function QuotationForm({
         onClose()
       }, 1500)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create quotation')
+      setError(err instanceof Error ? err.message : `Failed to ${isEdit ? 'update' : 'create'} quotation`)
     } finally {
       setIsSubmitting(false)
     }
@@ -289,7 +319,7 @@ export function QuotationForm({
       <div className="w-full max-w-5xl max-h-[90vh] overflow-y-auto bg-[var(--color-bg-card)] rounded-xl border border-[var(--color-border)] shadow-xl">
         <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-6">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-xl">Create Quotation</CardTitle>
+            <CardTitle className="text-xl">{quotationId ? 'Edit Quotation' : 'Create Quotation'}</CardTitle>
             <Button type="button" variant="ghost" size="icon" onClick={onClose}>
               <X className="h-5 w-5" />
             </Button>
@@ -640,10 +670,10 @@ export function QuotationForm({
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Creating...
+                  {quotationId ? 'Updating...' : 'Creating...'}
                 </>
               ) : (
-                'Create Quotation'
+                quotationId ? 'Update Quotation' : 'Create Quotation'
               )}
             </Button>
           </div>
