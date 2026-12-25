@@ -2,6 +2,19 @@
 
 import { formatCurrency } from '@/lib/utils'
 
+export interface QuotationDocumentItem {
+  productName: string
+  supplierGroup?: string | null
+  hsnCode?: string | null
+  quantity: number
+  unit: string
+  unitPrice: number
+  gstRate: number
+  taxableAmount: number
+  gstAmount: number
+  totalAmount: number
+}
+
 export interface QuotationDocumentOrg {
   name?: string | null
   logo?: string | null
@@ -14,19 +27,6 @@ export interface QuotationDocumentOrg {
   bankBranch?: string | null
   bankAccountNo?: string | null
   bankIfsc?: string | null
-}
-
-export interface QuotationDocumentItem {
-  productName: string
-  supplierGroup?: string | null
-  hsnCode?: string | null
-  quantity: number
-  unit: string
-  unitPrice: number
-  gstRate: number
-  taxableAmount: number
-  gstAmount: number
-  totalAmount: number
 }
 
 export interface QuotationDocumentData {
@@ -54,6 +54,10 @@ export interface QuotationDocumentData {
   items: QuotationDocumentItem[]
 }
 
+const DARK = '#0f172a'   // dark text for labels/values
+const MUTED = '#475569'   // secondary dark text
+const BORDER = '#cbd5e1'
+
 function fmtDate(date: Date | string | null | undefined): string {
   if (!date) return '-'
   return new Date(date).toLocaleDateString('en-IN', {
@@ -61,6 +65,15 @@ function fmtDate(date: Date | string | null | undefined): string {
     month: 'short',
     year: 'numeric',
   })
+}
+
+function inr(amount: number): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount)
 }
 
 export function QuotationDocument({ quotation }: { quotation: QuotationDocumentData }) {
@@ -82,63 +95,69 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
   const sgst = quotation.sgstAmount ?? quotation.gstAmount / 2
 
   return (
-    <div className="bg-white text-[var(--color-text-main)] min-h-[90vh] p-8 md:p-12">
+    <div className="bg-[#ffffff] text-[#0f172a] min-h-[90vh] p-8 md:p-12">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-10 border-b-2 border-[var(--color-border)] pb-6">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 mb-10 border-b-2 border-[#cbd5e1] pb-6">
         <div className="flex flex-col gap-2 md:flex-row md:items-center gap-4 min-w-0">
-          {org.logo && (
+          {org.logo ? (
             <img
               src={org.logo}
               alt="Organisation logo"
               className="h-12 w-auto object-contain shrink-0"
               onError={(e) => {
-                ;(e.target as HTMLImageElement).style.display = 'none'
+                ;(e.target as HTMLImageElement).src = '/KAWMANLOGO.png'
+                ;(e.target as HTMLImageElement).style.display = 'block'
               }}
+            />
+          ) : (
+            <img
+              src="/KAWMANLOGO.png"
+              alt="Organisation logo"
+              className="h-12 w-auto object-contain shrink-0"
             />
           )}
           <div className="space-y-1">
-            <h1 className="text-[22px] font-bold tracking-tight text-[var(--color-primary)]">
+            <h1 className="text-[22px] font-bold tracking-tight text-[#2563eb]">
               {sellerName || 'Kawman ExAct'}
             </h1>
-            {hasSellerAddress && <p className="text-sm text-[var(--color-text-muted)]">{sellerAddress}</p>}
-            <div className="flex items-center gap-3 text-sm text-[var(--color-text-muted)]">
+            {hasSellerAddress && <p className="text-sm text-[#475569]">{sellerAddress}</p>}
+            <div className="flex items-center gap-3 text-sm text-[#475569]">
               {hasSellerPhone && <span>{sellerPhone}</span>}
-              {hasSellerPhone && hasSellerEmail && <span className="text-[var(--color-text-muted)]">·</span>}
+              {hasSellerPhone && hasSellerEmail && <span className="text-[#64748b]">·</span>}
               {hasSellerEmail && <span>{sellerEmail}</span>}
             </div>
-            {hasSellerGstin && <p className="text-sm text-[var(--color-text-muted)] font-mono">GSTIN: {sellerGstin}</p>}
+            {hasSellerGstin && <p className="text-sm text-[#475569] font-mono">GSTIN: {sellerGstin}</p>}
           </div>
         </div>
 
         <div className="flex flex-col items-end gap-1 min-w-[14rem]">
-          <h2 className="text-[20px] font-bold text-[var(--color-primary)]">QUOTATION</h2>
-          <p className="text-sm font-medium text-[var(--color-text-muted)]">
+          <h2 className="text-[20px] font-bold text-[#2563eb]">QUOTATION</h2>
+          <p className="text-sm font-medium text-[#475569]">
             # QN: {quotation.quotationNumber}
           </p>
         </div>
       </div>
 
       {/* Quote To / customer details row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
         <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">Quote To</p>
-          <p className="text-sm font-medium">{quotation.customerName}</p>
-          {quotation.contactName && <p className="text-sm">{quotation.contactName}</p>}
-          {quotation.customerAddress && <p className="text-sm text-[var(--color-text-muted)]">{quotation.customerAddress}</p>}
-          {quotation.contactPhone && <p className="text-sm">Phone: {quotation.contactPhone}</p>}
-          {quotation.customerGstin && <p className="text-sm font-mono">GSTIN: {quotation.customerGstin}</p>}
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748b]">Quote To</p>
+          <p className="text-sm font-medium text-[#0f172a]">{quotation.customerName}</p>
+          {quotation.contactName && <p className="text-sm text-[#0f172a]">{quotation.contactName}</p>}
+          {quotation.customerAddress && <p className="text-sm text-[#475569]">{quotation.customerAddress}</p>}
+          {quotation.contactPhone && <p className="text-sm text-[#0f172a]">Phone: {quotation.contactPhone}</p>}
+          {quotation.customerGstin && <p className="text-sm text-[#475569] font-mono">GSTIN: {quotation.customerGstin}</p>}
         </div>
         <div className="space-y-1 text-right">
-          <p className="text-sm"><span className="text-[var(--color-text-muted)]">Date:</span> {fmtDate(quotation.quotationDate)}</p>
-          <p className="text-sm"><span className="text-[var(--color-text-muted)]">Validity:</span> {fmtDate(quotation.validityDate)}</p>
-          {hasPaymentTerm && <p className="text-sm"><span className="text-[var(--color-text-muted)]">Payment Term:</span> {quotation.salespersonName}</p>}
+          <p className="text-sm"><span className="text-[#64748b]">Date:</span> {fmtDate(quotation.quotationDate)}</p>
+          <p className="text-sm"><span className="text-[#64748b]">Validity:</span> {fmtDate(quotation.validityDate)}</p>
         </div>
       </div>
 
       {/* Items table */}
-      <div className="overflow-x-auto mb-6 border border-[var(--color-border)] rounded-lg">
+      <div className="overflow-x-auto mb-8 border border-[#cbd5e1] rounded-lg">
         <table className="w-full text-sm border-collapse">
-          <thead className="bg-[var(--color-primary)] text-white text-[10px] uppercase tracking-wider">
+          <thead className="bg-[#2563eb] text-white text-[10px] uppercase tracking-wider">
             <tr>
               <th className="px-3 py-2 text-left">S.No</th>
               <th className="px-3 py-2 text-left">Product</th>
@@ -152,9 +171,9 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
               <th className="px-3 py-2 text-right">Amount</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--color-border)]">
+          <tbody className="divide-y divide-[#cbd5e1]">
             {quotation.items.map((item, index) => (
-              <tr key={item.productName + index} className="hover:bg-[var(--color-bg-hover)]/50">
+              <tr key={item.productName + index} className="text-[#0f172a]">
                 <td className="px-3 py-2 text-center">{index + 1}</td>
                 <td className="px-3 py-2">{item.productName}</td>
                 {hasSupplier && (
@@ -163,10 +182,10 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
                 <td className="px-3 py-2 text-center">{item.hsnCode ?? '—'}</td>
                 <td className="px-3 py-2 text-center">{Number(item.quantity).toLocaleString('en-IN', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</td>
                 <td className="px-3 py-2 text-center">{item.unit}</td>
-                <td className="px-3 py-2 text-right">{formatCurrency(item.unitPrice)}</td>
+                <td className="px-3 py-2 text-right">{inr(item.unitPrice)}</td>
                 <td className="px-3 py-2 text-center">{item.gstRate}%</td>
-                <td className="px-3 py-2 text-right">{formatCurrency(item.gstAmount)}</td>
-                <td className="px-3 py-2 text-right">{formatCurrency(item.totalAmount)}</td>
+                <td className="px-3 py-2 text-right">{inr(item.gstAmount)}</td>
+                <td className="px-3 py-2 text-right">{inr(item.totalAmount)}</td>
               </tr>
             ))}
           </tbody>
@@ -178,66 +197,52 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
         <table className="text-right text-sm">
           <tbody>
             <tr>
-              <td className="px-2 py-1 text-[var(--color-text-muted)]">Subtotal</td>
-              <td className="px-4 py-1">{formatCurrency(quotation.subtotal)}</td>
+              <td className="px-2 py-1 text-[#475569]">Subtotal</td>
+              <td className="px-4 py-1 text-[#0f172a]">{inr(quotation.subtotal)}</td>
             </tr>
             {quotation.isInterState ? (
               <tr>
-                <td className="px-2 py-1 text-[var(--color-text-muted)]">IGST</td>
-                <td className="px-4 py-1">{formatCurrency(quotation.gstAmount)}</td>
+                <td className="px-2 py-1 text-[#475569]">IGST</td>
+                <td className="px-4 py-1 text-[#0f172a]">{inr(quotation.gstAmount)}</td>
               </tr>
             ) : (
               <>
                 <tr>
-                  <td className="px-2 py-1 text-[var(--color-text-muted)]">CGST</td>
-                  <td className="px-4 py-1">{formatCurrency(cgst)}</td>
+                  <td className="px-2 py-1 text-[#475569]">CGST</td>
+                  <td className="px-4 py-1 text-[#0f172a]">{inr(cgst)}</td>
                 </tr>
                 <tr>
-                  <td className="px-2 py-1 text-[var(--color-text-muted)]">SGST</td>
-                  <td className="px-4 py-1">{formatCurrency(sgst)}</td>
+                  <td className="px-2 py-1 text-[#475569]">SGST</td>
+                  <td className="px-4 py-1 text-[#0f172a]">{inr(sgst)}</td>
                 </tr>
               </>
             )}
             {quotation.freightLabel && (
               <tr>
-                <td className="px-2 py-1 text-[var(--color-text-muted)]">Freight</td>
-                <td className="px-4 py-1">{quotation.freightLabel}</td>
+                <td className="px-2 py-1 text-[#475569]">Freight</td>
+                <td className="px-4 py-1 text-[#0f172a]">{quotation.freightLabel}</td>
               </tr>
             )}
-            <tr className="border-t-2 border-[var(--color-primary)] pt-2 font-bold">
-              <td className="px-2 py-1">Grand Total</td>
-              <td className="px-4 py-1 text-[var(--color-primary)]">{formatCurrency(quotation.totalAmount)}</td>
+            <tr className="border-t-2 border-[#2563eb] pt-2 font-bold">
+              <td className="px-2 py-1 text-[#0f172a]">Grand Total</td>
+              <td className="px-4 py-1 text-[#2563eb] font-bold">{inr(quotation.totalAmount)}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      {/* Bank details */}
-      {(org.bankAccountName || org.bankName || org.bankBranch || org.bankAccountNo || org.bankIfsc) && (
-        <div className="mb-6 border border-[var(--color-border)] rounded-lg p-5">
-          <h3 className="text-sm font-bold text-[var(--color-primary)] mb-3">Bank Details</h3>
-          <div className="space-y-1 text-sm">
-            {org.bankAccountName && <p><span className="text-[var(--color-text-muted)]">Account Name:</span> {org.bankAccountName}</p>}
-            {org.bankName && <p><span className="text-[var(--color-text-muted)]">Bank:</span> {org.bankName}</p>}
-            {org.bankBranch && <p><span className="text-[var(--color-text-muted)]">Branch:</span> {org.bankBranch}</p>}
-            {org.bankAccountNo && <p><span className="text-[var(--color-text-muted)]">A/c No:</span> {org.bankAccountNo}</p>}
-            {org.bankIfsc && <p><span className="text-[var(--color-text-muted)]">IFSC:</span> {org.bankIfsc}</p>}
-          </div>
-        </div>
-      )}
-
       {/* Terms */}
       {hasPaymentTerm && quotation.termsSnapshot && (
-        <div className="mb-6 border border-[var(--color-border)] rounded-lg p-5">
-          <h3 className="text-sm font-bold text-[var(--color-primary)] mb-3">Terms and Conditions</h3>
-          <div className="text-sm text-[var(--color-text-muted)] whitespace-pre-wrap line-clamp-6">
+        <div className="mb-8 border border-[#cbd5e1] rounded-lg p-5">
+          <h3 className="text-sm font-bold text-[#2563eb] mb-3">Terms and Conditions</h3>
+          <div className="text-sm text-[#475569] whitespace-pre-wrap line-clamp-6">
             {quotation.termsSnapshot}
           </div>
         </div>
       )}
 
       {/* Footer */}
-      <div className="pt-8 border-t border-[var(--color-border)] text-xs text-[var(--color-text-muted)] space-y-2">
+      <div className="pt-8 border-t border-[#cbd5e1] text-xs text-[#64748b] space-y-2">
         <p>Looking forward for your business.</p>
         <p>This is a digitally generated document. No signature required.</p>
       </div>
