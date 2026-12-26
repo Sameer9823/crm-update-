@@ -309,6 +309,7 @@ export function DealsTable({
                     canEdit={canCreate}
                     canDelete={canCreate}
                     canReassign={canAssign}
+                    canCreateSample={canCreate}
                   />
                 </div>
               </TableCell>

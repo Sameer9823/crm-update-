@@ -16,6 +16,9 @@ import {
   FileCode,
   Package,
   ChevronDown,
+  ListChecks,
+  History,
+  Mail as MailIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -29,7 +32,6 @@ import { SampleRequestDialog } from '@/components/samples/sample-request-dialog'
 import { DealSubStatusDialog } from '@/components/crm/deal-sub-status-dialog'
 import { ViewRemarksDialog } from '@/components/crm/view-remarks-dialog'
 import { MailComposerDialog } from '@/components/crm/mail-composer-dialog'
-import { History, Mail as MailIcon } from 'lucide-react'
 
 interface DealRowActionsProps {
   deal: {
@@ -46,6 +48,7 @@ interface DealRowActionsProps {
   canEdit?: boolean
   canDelete?: boolean
   canReassign?: boolean
+  canCreateSample?: boolean
   onStageChange?: (dealId: string, stage: string, subStatus?: string, reason?: string) => Promise<{ success: boolean; error?: string } | void>
   onDelete?: (dealId: string) => Promise<{ success: boolean; error?: string } | void>
 }
@@ -55,6 +58,7 @@ export function DealRowActions({
   canEdit = true,
   canDelete = true,
   canReassign = true,
+  canCreateSample = false,
   onStageChange,
   onDelete,
 }: DealRowActionsProps) {
@@ -131,31 +135,54 @@ export function DealRowActions({
   return (
     <>
     <div className="flex items-center gap-1">
-      {deal.stage === 'IN_PROCESS' && (
-        <>
-          <button type="button" title="View remarks" aria-label="View remarks" onClick={() => setViewRemarksOpen(true)} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded">
-            <History className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            title="Mail manager"
-            aria-label="Mail manager"
-            onClick={async () => {
-              const { getDealSubStatusHistoryAction } = await import('@/app/deals/actions')
-              const res = await getDealSubStatusHistoryAction(deal.id)
-              const issue = (res.history ?? []).find((h: any) => ['PENDING','TECHNICAL_ISSUE','COMMERCIAL_ISSUE','HOLD'].includes(h.subStatus))
-              if (!issue) { toast.error('Add a remark first'); return }
-              setMailHistoryId(issue.id)
-              setMailSubStatus(issue.subStatus)
-              setMailRemark(issue.remark)
-              setMailOpen(true)
+{deal.stage === 'IN_PROCESS' && (
+  <>
+    <button type="button" title="View remarks" aria-label="View remarks" onClick={() => setViewRemarksOpen(true)} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded shrink-0">
+      <History className="h-4 w-4 shrink-0" />
+    </button>
+    <button
+      type="button"
+      title="Mail manager"
+      aria-label="Mail manager"
+      onClick={async () => {
+        const { getDealSubStatusHistoryAction } = await import('@/app/deals/actions')
+        const res = await getDealSubStatusHistoryAction(deal.id)
+        const issue = (res.history ?? []).find((h: any) => ['PENDING','TECHNICAL_ISSUE','COMMERCIAL_ISSUE','HOLD'].includes(h.subStatus))
+        if (!issue) { toast.error('Add a remark first'); return }
+        setMailHistoryId(issue.id)
+        setMailSubStatus(issue.subStatus)
+        setMailRemark(issue.remark)
+        setMailOpen(true)
+      }}
+      className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded shrink-0"
+    >
+      <MailIcon className="h-4 w-4 shrink-0" />
+    </button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" title="Change sub-status" aria-label="Change sub-status" className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded shrink-0">
+          <ListChecks className="h-4 w-4 shrink-0" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {DEAL_SUB_STATUSES.map((status) => (
+          <DropdownMenuItem
+            key={status}
+            onClick={() => {
+              setSubStatusValue(status)
+              setSubStatusDialogOpen(true)
             }}
-            className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded"
           >
-            <MailIcon className="h-4 w-4" />
-          </button>
-        </>
-      )}
+            <span className="flex items-center gap-2">
+              {deal.inProcessSubStatus === status && <span className="text-[var(--color-primary)]">✓</span>}
+              {DEAL_SUB_STATUS_LABELS[status]}
+            </span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </>
+)}
       <Link href={`/deals/${deal.id}`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="View" aria-label="View">
         <Eye className="h-4 w-4" />
       </Link>
@@ -165,9 +192,20 @@ export function DealRowActions({
         </a>
       )}
       {!isClosedStage && (
-        <Link href={`/quotes/new?dealId=${deal.id}`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Create Quotation" aria-label="Create Quotation">
-          <FileText className="h-4 w-4" />
+        <Link href={`/quotes/new?dealId=${deal.id}`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded shrink-0" title="Create Quotation" aria-label="Create Quotation">
+          <FileText className="h-4 w-4 shrink-0" />
         </Link>
+      )}
+      {!isClosedStage && canCreateSample && (
+        <button
+          type="button"
+          title="Create sample request"
+          aria-label="Create sample request"
+          onClick={() => setSampleDialogOpen(true)}
+          className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded shrink-0"
+        >
+          <Package className="h-4 w-4 shrink-0" />
+        </button>
       )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
