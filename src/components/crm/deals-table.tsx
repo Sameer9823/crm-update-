@@ -45,6 +45,13 @@ const STAGE_VARIANT: Record<DealStage, BadgeVariant> = {
  * reads/writes the URL's query string and renders the page it is sent, plus
  * row selection and the bulk-action bar.
  */
+function formatDealDate(value: unknown): string {
+  if (!value) return '—'
+  const d = value instanceof Date ? value : new Date(String(value))
+  if (Number.isNaN(d.getTime())) return String(value)
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
 export function DealsTable({
   result,
   owners,
@@ -139,7 +146,7 @@ export function DealsTable({
   const hasActiveFilters = Boolean(searchParams.get('q')?.trim() || (searchParams.get('stage') && searchParams.get('stage') !== 'ALL'))
 
   return (
-    <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)]">
+    <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border-b border-[var(--color-border)]">
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-2 h-4 w-4 text-[var(--color-text-muted)]" />
@@ -183,34 +190,33 @@ export function DealsTable({
         />
       )}
 
-      <Table>
+      <Table className="min-w-[1100px] w-full">
         <TableHeader>
           <TableRow className="border-b border-[var(--color-border)]">
-            <TableHead className="w-10 px-4">
+            <TableHead className="min-w-[48px] whitespace-nowrap">
               <input
                 type="checkbox"
                 checked={allSelected}
                 onChange={toggleAll}
-                className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] accent-[var(--color-primary)]"
+                className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] accent-[var(--color-primary)] shrink-0"
                 aria-label="Select all deals on this page"
               />
             </TableHead>
-            <TableHead className="w-12 px-4 text-center font-mono">SR</TableHead>
-            <SortableHeader label="Deal" sortKey="name" activeKey={sortKey} dir={sortDir} onClick={toggleSort} />
-            <TableHead className="px-4">Company</TableHead>
-            <TableHead className="px-4">Generic Name</TableHead>
-            <TableHead className="px-4">Location</TableHead>
-            <TableHead className="px-4">Products</TableHead>
-            <TableHead className="px-4">Source</TableHead>
-            <SortableHeader label="Stage" sortKey="value" activeKey={sortKey} dir={sortDir} onClick={toggleSort} />
+            <TableHead className="min-w-[56px] text-center font-mono whitespace-nowrap">SR</TableHead>
+            <SortableHeader label="Deal" sortKey="name" activeKey={sortKey} dir={sortDir} onClick={toggleSort} className="min-w-[180px] whitespace-nowrap" />
+            <TableHead className="min-w-[170px] whitespace-nowrap">Company</TableHead>
+            <TableHead className="min-w-[120px] whitespace-nowrap">Location</TableHead>
+            <TableHead className="min-w-[200px] whitespace-nowrap">Products</TableHead>
+            <SortableHeader label="Stage" sortKey="value" activeKey={sortKey} dir={sortDir} onClick={toggleSort} className="min-w-[130px] whitespace-nowrap" />
             <SortableHeader
               label="Last Activity"
               sortKey="lastActivityAt"
               activeKey={sortKey}
               dir={sortDir}
               onClick={toggleSort}
+              className="min-w-[130px] whitespace-nowrap"
             />
-            <TableHead className="px-4">Action</TableHead>
+            <TableHead className="sticky right-0 z-20 min-w-[220px] text-right whitespace-nowrap">Action</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -221,7 +227,7 @@ export function DealsTable({
                 selected.has(deal.id) ? 'bg-[var(--color-primary)]/[0.06]' : ''
               }`}
             >
-              <TableCell className="px-4">
+              <TableCell className="min-w-[48px]">
                 <input
                   type="checkbox"
                   checked={selected.has(deal.id)}
@@ -230,75 +236,87 @@ export function DealsTable({
                   aria-label={`Select ${deal.name}`}
                 />
               </TableCell>
-              <TableCell className="px-4 text-center font-mono text-xs text-[var(--color-text-muted)]">
+              <TableCell className="min-w-[56px] text-center font-mono text-xs text-[var(--color-text-muted)]">
                 {rangeStart + index}
               </TableCell>
-              <TableCell className="px-4">
-                <span className="inline-flex items-center gap-1.5">
-                  <Link href={`/deals/${deal.id}`} className="font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] transition-colors text-sm">
-                    {deal.name}
-                  </Link>
-                  {deal.quotationId && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      title="Open quotation"
-                      aria-label="Open quotation"
-                      onClick={() => setQuoteViewDialog(deal.quotationId!)}
-                    >
-                      <FileText className="h-3.5 w-3.5" />
-                    </Button>
+              <TableCell className="min-w-[180px]">
+                <div className="min-w-[12rem]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Link href={`/deals/${deal.id}`} title={deal.name} className="font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] transition-colors text-sm truncate max-w-[12rem] block">
+                      {deal.name}
+                    </Link>
+                    {deal.quotationId && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        title="Open quotation"
+                        aria-label="Open quotation"
+                        onClick={() => setQuoteViewDialog(deal.quotationId!)}
+                      >
+                        <FileText className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </span>
+                  {deal.genericName && (
+                    <span className="block text-xs text-[var(--color-text-muted)] truncate max-w-[12rem]">{deal.genericName}</span>
                   )}
-                </span>
+                </div>
               </TableCell>
-              <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.company === '—' ? '—' : deal.company}</TableCell>
-              <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">{deal.genericName ?? '—'}</TableCell>
-              <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">
+              <TableCell className="min-w-[170px] text-sm text-[var(--color-text-muted)]">
+                <span className="truncate max-w-[12rem] block" title={deal.company === '—' ? undefined : deal.company}>{deal.company === '—' ? '—' : deal.company}</span>
+                {deal.source && deal.source !== '—' && (
+                  <span className="block text-xs text-[var(--color-text-muted)] truncate max-w-[12rem]" title={deal.source}>{deal.source}</span>
+                )}
+              </TableCell>
+              <TableCell className="min-w-[120px] text-sm text-[var(--color-text-muted)] truncate">
                 {deal.city ? [deal.city, deal.country, deal.pinCode].filter(Boolean).join(', ') : '—'}
               </TableCell>
-              <TableCell className="px-4 text-sm text-[var(--color-text-muted)] truncate max-w-[14rem]">
+              <TableCell className="min-w-[200px] text-sm text-[var(--color-text-muted)] truncate" title={deal.productsDiscussed?.join(', ')}>
                 {deal.productsDiscussed?.slice(0, 2).join(', ') || '—'}
                 {deal.customProductNames && deal.customProductNames.length > 0 && (
                   <span className="ml-1 text-[var(--color-warning)]"> ({deal.customProductNames.slice(0, 2).join(', ')})</span>
                 )}
               </TableCell>
-              <TableCell className="px-4 text-sm text-[var(--color-text-muted)]">{deal.source}</TableCell>
-              <TableCell className="px-4">
+              <TableCell className="min-w-[130px]">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <Badge variant={STAGE_VARIANT[deal.stage]} className="text-[10px] h-5 px-2">{getStageLabel(deal.stage)}</Badge>
                   {(deal.salesOrderCount ?? 0) > 0 && (
                     <Badge variant="neutral" className="text-[10px] h-5 px-1.5 gap-0.5">
-                      <FileText className="h-2.5 w-2.5" /> {deal.salesOrderCount}
+                      <FileText className="h-2.5 w-2.5 shrink-0" /> {deal.salesOrderCount}
                     </Badge>
                   )}
                   {(deal.proformaInvoiceCount ?? 0) > 0 && (
                     <Badge variant="info" className="text-[10px] h-5 px-1.5 gap-0.5">
-                      <FileCode className="h-2.5 w-2.5" /> {deal.proformaInvoiceCount}
+                      <FileCode className="h-2.5 w-2.5 shrink-0" /> {deal.proformaInvoiceCount}
                     </Badge>
                   )}
                 </div>
               </TableCell>
-              <TableCell className="px-4 text-sm text-[var(--color-text-muted)]">{deal.lastActivityAt || '—'}</TableCell>
-              <TableCell className="px-4">
-                <DealRowActions
-                  deal={{
-                    id: deal.id,
-                    name: deal.name,
-                    stage: deal.stage,
-                    email: deal.email,
-                    inProcessSubStatus: deal.inProcessSubStatus,
-                  }}
-                  canEdit={canCreate}
-                  canDelete={canCreate}
-                  canReassign={canAssign}
-                />
+              <TableCell className="min-w-[130px] text-sm text-[var(--color-text-muted)] whitespace-nowrap">
+                {formatDealDate(deal.lastActivityAt)}
+              </TableCell>
+              <TableCell className="sticky right-0 z-10 min-w-[220px] bg-[var(--color-bg-card)] px-4 text-right">
+                <div className="flex items-center justify-end">
+                  <DealRowActions
+                    deal={{
+                      id: deal.id,
+                      name: deal.name,
+                      stage: deal.stage,
+                      email: deal.email,
+                      inProcessSubStatus: deal.inProcessSubStatus,
+                    }}
+                    canEdit={canCreate}
+                    canDelete={canCreate}
+                    canReassign={canAssign}
+                  />
+                </div>
               </TableCell>
             </TableRow>
           ))}
             {deals.length === 0 && (
             <TableRow>
-              <TableCell colSpan={11} className="px-4 py-10 text-center">
+              <TableCell colSpan={9} className="px-4 py-10 text-center">
                 {hasActiveFilters ? (
                   <span className="text-[var(--color-text-muted)]">No deals match your filters.</span>
                 ) : (
@@ -466,21 +484,23 @@ function SortableHeader({
   activeKey,
   dir,
   onClick,
+  className,
 }: {
   label: string
   sortKey: DealSortKey
   activeKey: DealSortKey
   dir: 'asc' | 'desc'
   onClick: (key: DealSortKey) => void
+  className?: string
 }) {
   const isActive = sortKey === activeKey
   return (
-    <th className="px-4 py-3 font-medium">
+    <TableHead className={`whitespace-nowrap ${className ?? ''}`}>
       <button onClick={() => onClick(sortKey)} className="flex items-center gap-1 hover:text-[var(--color-text-main)] transition-colors">
         {label}
-        <ArrowUpDown className={`h-3 w-3 ${isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'}`} />
+        <ArrowUpDown className={`h-3 w-3 shrink-0 ${isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'}`} />
         {isActive && <span className="sr-only">{dir === 'asc' ? 'ascending' : 'descending'}</span>}
       </button>
-    </th>
+    </TableHead>
   )
 }

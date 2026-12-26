@@ -18,7 +18,7 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { changeDealStageAction, deleteDealAction, changeDealSubStatusAction } from '@/app/deals/actions'
 import { DEAL_PIPELINE_STAGES, getAllowedNextStages, getDefaultSubStatus } from '@/lib/deal-pipeline'
 import { DEAL_SUB_STATUSES, DEAL_SUB_STATUS_LABELS } from '@/lib/deal-sub-status'
@@ -70,7 +70,6 @@ export function DealRowActions({
   const [mailRemark, setMailRemark] = useState<string | null>(null)
   const [subStatusDialogOpen, setSubStatusDialogOpen] = useState(false)
   const [subStatusValue, setSubStatusValue] = useState<import('@/lib/deal-sub-status').DealSubStatus>('REACHED')
-  const [stageSheetOpen, setStageSheetOpen] = useState(false)
 
   const handleDelete = async () => {
     try {
@@ -109,11 +108,9 @@ export function DealRowActions({
     if (stage === 'LOST' || stage === 'REJECTED') {
       setReasonStage(stage)
       setReason('')
-      setStageSheetOpen(false)
       return
     }
     applyStage(stage)
-    setStageSheetOpen(false)
   }
 
   const confirmReason = () => {
@@ -133,86 +130,66 @@ export function DealRowActions({
 
   return (
     <>
-    {deal.stage === 'IN_PROCESS' && (
-      <div className="flex items-center gap-1">
-        <button type="button" title="View remarks" onClick={() => setViewRemarksOpen(true)} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]">
-          <History className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          title="Mail manager"
-          onClick={async () => {
-            const { getDealSubStatusHistoryAction } = await import('@/app/deals/actions')
-            const res = await getDealSubStatusHistoryAction(deal.id)
-            const issue = (res.history ?? []).find((h: any) => ['PENDING','TECHNICAL_ISSUE','COMMERCIAL_ISSUE','HOLD'].includes(h.subStatus))
-            if (!issue) { toast.error('Add a remark first'); return }
-            setMailHistoryId(issue.id)
-            setMailSubStatus(issue.subStatus)
-            setMailRemark(issue.remark)
-            setMailOpen(true)
-          }}
-          className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]"
-        >
-          <MailIcon className="h-4 w-4" />
-        </button>
-      </div>
-    )}
     <div className="flex items-center gap-1">
-      <Link href={`/deals/${deal.id}`} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="View">
+      {deal.stage === 'IN_PROCESS' && (
+        <>
+          <button type="button" title="View remarks" aria-label="View remarks" onClick={() => setViewRemarksOpen(true)} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded">
+            <History className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            title="Mail manager"
+            aria-label="Mail manager"
+            onClick={async () => {
+              const { getDealSubStatusHistoryAction } = await import('@/app/deals/actions')
+              const res = await getDealSubStatusHistoryAction(deal.id)
+              const issue = (res.history ?? []).find((h: any) => ['PENDING','TECHNICAL_ISSUE','COMMERCIAL_ISSUE','HOLD'].includes(h.subStatus))
+              if (!issue) { toast.error('Add a remark first'); return }
+              setMailHistoryId(issue.id)
+              setMailSubStatus(issue.subStatus)
+              setMailRemark(issue.remark)
+              setMailOpen(true)
+            }}
+            className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded"
+          >
+            <MailIcon className="h-4 w-4" />
+          </button>
+        </>
+      )}
+      <Link href={`/deals/${deal.id}`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="View" aria-label="View">
         <Eye className="h-4 w-4" />
       </Link>
-      {canEdit && (
-        <Link href={`/deals/${deal.id}/edit`} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Edit">
-          <Edit className="h-4 w-4" />
-        </Link>
-      )}
       {deal.email && (
-        <a href={`mailto:${deal.email}`} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Email">
+        <a href={`mailto:${deal.email}`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Email" aria-label="Email">
           <Mail className="h-4 w-4" />
         </a>
       )}
-      <button
-        type="button"
-        title="Add Activity"
-        onClick={() => router.push(`/deals/${deal.id}/activities/new`)}
-        className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded"
-      >
-        <Plus className="h-4 w-4" />
-      </button>
       {!isClosedStage && (
-        <Link href={`/quotes/new?dealId=${deal.id}`} className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Create Quotation">
+        <Link href={`/quotes/new?dealId=${deal.id}`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Create Quotation" aria-label="Create Quotation">
           <FileText className="h-4 w-4" />
         </Link>
       )}
-      <Sheet open={stageSheetOpen} onOpenChange={setStageSheetOpen}>
-        <SheetTrigger asChild>
-          <button type="button" title="Change Stage" className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded">
-            <ChevronDown className="h-4 w-4" />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button type="button" title="Change Stage" aria-label="Change Stage" className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded shrink-0">
+            <ChevronDown className="h-4 w-4 shrink-0" />
           </button>
-        </SheetTrigger>
-        <SheetContent side="bottom" className="p-3">
-          <SheetHeader>
-            <SheetTitle>Change Stage</SheetTitle>
-          </SheetHeader>
-          <div className="mt-3 flex flex-col gap-1">
-            {allowedNextStages.map((stage) => (
-              <button
-                key={stage.id}
-                onClick={() => handleStageChange(stage.id)}
-                className="w-full text-left px-3 py-2 text-sm rounded hover:bg-[var(--color-muted)] text-[var(--color-text-main)]"
-              >
-                {stage.label}
-              </button>
-            ))}
-          </div>
-        </SheetContent>
-      </Sheet>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {allowedNextStages.map((stage) => (
+            <DropdownMenuItem key={stage.id} onClick={() => handleStageChange(stage.id)}>
+              {stage.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
       {canDelete && (
         <button
           type="button"
           title="Delete"
+          aria-label="Delete"
           onClick={() => setConfirmOpen(true)}
-          className="p-1 text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10 rounded"
+          className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10 rounded"
         >
           <Trash2 className="h-4 w-4" />
         </button>
