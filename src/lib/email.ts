@@ -180,8 +180,8 @@ function getKawmanLogo(): Buffer | null {
       path.join(process.cwd(), 'public', 'logo.png'),
     ]
     for (const candidate of candidates) {
-      if (fs.existsSync(candidate)) {
-        cachedKawmanLogo = fs.readFileSync(candidate)
+      if (fs.existsSync(/*turbopackIgnore: true*/ candidate)) {
+        cachedKawmanLogo = fs.readFileSync(/*turbopackIgnore: true*/ candidate)
         return cachedKawmanLogo
       }
     }
