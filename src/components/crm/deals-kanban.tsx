@@ -270,6 +270,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                             canEdit
                             canDelete
                             canReassign
+                            canCreateSample
                             onStageChange={async (dealId, stage, subStatus, reason) => {
                               const result = await changeDealStageAction({ dealId, stage: stage as never, subStatus, reason })
                               if (result.success) {

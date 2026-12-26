@@ -14,6 +14,9 @@ vi.mock('next/headers', () => ({
 vi.mock('next/navigation', () => ({
   redirect: vi.fn(),
   notFound: vi.fn(),
+  useRouter: vi.fn(() => ({ push: vi.fn(), refresh: vi.fn(), pathname: '/deals', query: {} })),
+  usePathname: vi.fn(() => '/deals'),
+  useSearchParams: vi.fn(() => new URLSearchParams()),
 }))
 
 // Mock better-auth
@@ -110,6 +113,9 @@ vi.mock('@/lib/redis', () => ({
 vi.mock('@/lib/email', () => ({
   sendPasswordResetEmail: vi.fn(),
 }))
+
+// Testing Library matchers
+import '@testing-library/jest-dom/vitest'
 
 // Mock @google/generative-ai
 vi.mock('@google/generative-ai', () => ({
