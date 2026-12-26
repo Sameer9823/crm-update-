@@ -7,7 +7,6 @@ import { toast } from 'sonner'
 import {
   Eye,
   Edit,
-  Mail,
   Plus,
   ArrowRight,
   UserPlus,
@@ -18,6 +17,7 @@ import {
   ChevronDown,
   ListChecks,
   History,
+  Send,
   Mail as MailIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -186,10 +186,10 @@ export function DealRowActions({
       <Link href={`/deals/${deal.id}`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="View" aria-label="View">
         <Eye className="h-4 w-4" />
       </Link>
-      {deal.email && (
-        <a href={`mailto:${deal.email}`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded" title="Email" aria-label="Email">
-          <Mail className="h-4 w-4" />
-        </a>
+      {!isClosedStage && (
+        <Link href={`/deals/${deal.id}/introduction`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded shrink-0" title="Send introduction mail" aria-label="Send introduction mail">
+          <Send className="h-4 w-4 shrink-0" />
+        </Link>
       )}
       {!isClosedStage && (
         <Link href={`/quotes/new?dealId=${deal.id}`} className="inline-flex h-8 w-8 items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] rounded shrink-0" title="Create Quotation" aria-label="Create Quotation">

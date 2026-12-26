@@ -54,10 +54,22 @@ describe('DealRowActions', () => {
     expect(screen.getByTitle('View remarks')).toBeInTheDocument()
     expect(screen.getByTitle('Mail manager')).toBeInTheDocument()
     expect(screen.getByTitle('View')).toBeInTheDocument()
-    expect(screen.getByTitle('Email')).toBeInTheDocument()
+    expect(screen.getByTitle('Send introduction mail')).toBeInTheDocument()
     expect(screen.getByTitle('Create Quotation')).toBeInTheDocument()
     expect(screen.getByTitle('Change Stage')).toBeInTheDocument()
     expect(screen.getByTitle('Delete')).toBeInTheDocument()
+  })
+
+  it('renders introduction mail link to /deals/<id>/introduction', () => {
+    renderActions()
+    const link = screen.getByTitle('Send introduction mail')
+    expect(link).toBeInTheDocument()
+    expect((link as HTMLAnchorElement).href).toContain('/deals/deal-1/introduction')
+  })
+
+  it('hides introduction mail link for closed deals', () => {
+    renderActions({ stage: 'WON' })
+    expect(screen.queryByTitle('Send introduction mail')).not.toBeInTheDocument()
   })
 
   it('hides create sample request when samples create permission is missing', () => {
