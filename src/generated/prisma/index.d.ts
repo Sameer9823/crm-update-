@@ -71192,6 +71192,7 @@ export namespace Prisma {
     requestedDate: Date | null
     validityDate: Date | null
     expectedDeliveryDate: Date | null
+    estimatedDispatchDate: Date | null
     instructions: string | null
     deliveryAddress: string | null
     selfDelivery: boolean | null
@@ -71245,6 +71246,7 @@ export namespace Prisma {
     requestedDate: Date | null
     validityDate: Date | null
     expectedDeliveryDate: Date | null
+    estimatedDispatchDate: Date | null
     instructions: string | null
     deliveryAddress: string | null
     selfDelivery: boolean | null
@@ -71298,6 +71300,7 @@ export namespace Prisma {
     requestedDate: number
     validityDate: number
     expectedDeliveryDate: number
+    estimatedDispatchDate: number
     instructions: number
     deliveryAddress: number
     selfDelivery: number
@@ -71366,6 +71369,7 @@ export namespace Prisma {
     requestedDate?: true
     validityDate?: true
     expectedDeliveryDate?: true
+    estimatedDispatchDate?: true
     instructions?: true
     deliveryAddress?: true
     selfDelivery?: true
@@ -71419,6 +71423,7 @@ export namespace Prisma {
     requestedDate?: true
     validityDate?: true
     expectedDeliveryDate?: true
+    estimatedDispatchDate?: true
     instructions?: true
     deliveryAddress?: true
     selfDelivery?: true
@@ -71472,6 +71477,7 @@ export namespace Prisma {
     requestedDate?: true
     validityDate?: true
     expectedDeliveryDate?: true
+    estimatedDispatchDate?: true
     instructions?: true
     deliveryAddress?: true
     selfDelivery?: true
@@ -71613,6 +71619,7 @@ export namespace Prisma {
     requestedDate: Date
     validityDate: Date
     expectedDeliveryDate: Date | null
+    estimatedDispatchDate: Date | null
     instructions: string | null
     deliveryAddress: string | null
     selfDelivery: boolean
@@ -71686,6 +71693,7 @@ export namespace Prisma {
     requestedDate?: boolean
     validityDate?: boolean
     expectedDeliveryDate?: boolean
+    estimatedDispatchDate?: boolean
     instructions?: boolean
     deliveryAddress?: boolean
     selfDelivery?: boolean
@@ -71749,6 +71757,7 @@ export namespace Prisma {
     requestedDate?: boolean
     validityDate?: boolean
     expectedDeliveryDate?: boolean
+    estimatedDispatchDate?: boolean
     instructions?: boolean
     deliveryAddress?: boolean
     selfDelivery?: boolean
@@ -71809,6 +71818,7 @@ export namespace Prisma {
     requestedDate?: boolean
     validityDate?: boolean
     expectedDeliveryDate?: boolean
+    estimatedDispatchDate?: boolean
     instructions?: boolean
     deliveryAddress?: boolean
     selfDelivery?: boolean
@@ -71869,6 +71879,7 @@ export namespace Prisma {
     requestedDate?: boolean
     validityDate?: boolean
     expectedDeliveryDate?: boolean
+    estimatedDispatchDate?: boolean
     instructions?: boolean
     deliveryAddress?: boolean
     selfDelivery?: boolean
@@ -71909,7 +71920,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SampleRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organizationId" | "dealId" | "companyId" | "contactId" | "requestedById" | "customerName" | "customerLocation" | "contactName" | "requestedDate" | "validityDate" | "expectedDeliveryDate" | "instructions" | "deliveryAddress" | "selfDelivery" | "projectQuantity" | "projectPrice" | "status" | "rejectedReason" | "rejectedById" | "rejectedByName" | "rejectedByRole" | "rejectedAt" | "productApprovedById" | "productApprovedByName" | "productApprovedAt" | "productApprovalComment" | "branchApprovedById" | "branchApprovedByName" | "branchApprovedAt" | "branchApprovalComment" | "cancelledReason" | "docketNo" | "courierName" | "transportMode" | "dispatchedAt" | "dispatchedById" | "reachedAt" | "teamNotifiedAt" | "managerEmail" | "teamEmails" | "approvalTokenHash" | "approvalTokenExpiresAt" | "approvalSentAt" | "approvalContentUpdatedAt" | "approvalDecisionAt" | "approvedAt" | "approvedByName" | "createdAt" | "updatedAt", ExtArgs["result"]["sampleRequest"]>
+  export type SampleRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organizationId" | "dealId" | "companyId" | "contactId" | "requestedById" | "customerName" | "customerLocation" | "contactName" | "requestedDate" | "validityDate" | "expectedDeliveryDate" | "estimatedDispatchDate" | "instructions" | "deliveryAddress" | "selfDelivery" | "projectQuantity" | "projectPrice" | "status" | "rejectedReason" | "rejectedById" | "rejectedByName" | "rejectedByRole" | "rejectedAt" | "productApprovedById" | "productApprovedByName" | "productApprovedAt" | "productApprovalComment" | "branchApprovedById" | "branchApprovedByName" | "branchApprovedAt" | "branchApprovalComment" | "cancelledReason" | "docketNo" | "courierName" | "transportMode" | "dispatchedAt" | "dispatchedById" | "reachedAt" | "teamNotifiedAt" | "managerEmail" | "teamEmails" | "approvalTokenHash" | "approvalTokenExpiresAt" | "approvalSentAt" | "approvalContentUpdatedAt" | "approvalDecisionAt" | "approvedAt" | "approvedByName" | "createdAt" | "updatedAt", ExtArgs["result"]["sampleRequest"]>
   export type SampleRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     items?: boolean | SampleRequest$itemsArgs<ExtArgs>
     company?: boolean | SampleRequest$companyArgs<ExtArgs>
@@ -71964,6 +71975,7 @@ export namespace Prisma {
       requestedDate: Date
       validityDate: Date
       expectedDeliveryDate: Date | null
+      estimatedDispatchDate: Date | null
       instructions: string | null
       deliveryAddress: string | null
       selfDelivery: boolean
@@ -72446,6 +72458,7 @@ export namespace Prisma {
     readonly requestedDate: FieldRef<"SampleRequest", 'DateTime'>
     readonly validityDate: FieldRef<"SampleRequest", 'DateTime'>
     readonly expectedDeliveryDate: FieldRef<"SampleRequest", 'DateTime'>
+    readonly estimatedDispatchDate: FieldRef<"SampleRequest", 'DateTime'>
     readonly instructions: FieldRef<"SampleRequest", 'String'>
     readonly deliveryAddress: FieldRef<"SampleRequest", 'String'>
     readonly selfDelivery: FieldRef<"SampleRequest", 'Boolean'>
@@ -76398,6 +76411,7 @@ export namespace Prisma {
     requestedDate: 'requestedDate',
     validityDate: 'validityDate',
     expectedDeliveryDate: 'expectedDeliveryDate',
+    estimatedDispatchDate: 'estimatedDispatchDate',
     instructions: 'instructions',
     deliveryAddress: 'deliveryAddress',
     selfDelivery: 'selfDelivery',
@@ -82550,6 +82564,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFilter<"SampleRequest"> | Date | string
     validityDate?: DateTimeFilter<"SampleRequest"> | Date | string
     expectedDeliveryDate?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    estimatedDispatchDate?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
     instructions?: StringNullableFilter<"SampleRequest"> | string | null
     deliveryAddress?: StringNullableFilter<"SampleRequest"> | string | null
     selfDelivery?: BoolFilter<"SampleRequest"> | boolean
@@ -82612,6 +82627,7 @@ export namespace Prisma {
     requestedDate?: SortOrder
     validityDate?: SortOrder
     expectedDeliveryDate?: SortOrderInput | SortOrder
+    estimatedDispatchDate?: SortOrderInput | SortOrder
     instructions?: SortOrderInput | SortOrder
     deliveryAddress?: SortOrderInput | SortOrder
     selfDelivery?: SortOrder
@@ -82678,6 +82694,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFilter<"SampleRequest"> | Date | string
     validityDate?: DateTimeFilter<"SampleRequest"> | Date | string
     expectedDeliveryDate?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    estimatedDispatchDate?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
     instructions?: StringNullableFilter<"SampleRequest"> | string | null
     deliveryAddress?: StringNullableFilter<"SampleRequest"> | string | null
     selfDelivery?: BoolFilter<"SampleRequest"> | boolean
@@ -82739,6 +82756,7 @@ export namespace Prisma {
     requestedDate?: SortOrder
     validityDate?: SortOrder
     expectedDeliveryDate?: SortOrderInput | SortOrder
+    estimatedDispatchDate?: SortOrderInput | SortOrder
     instructions?: SortOrderInput | SortOrder
     deliveryAddress?: SortOrderInput | SortOrder
     selfDelivery?: SortOrder
@@ -82801,6 +82819,7 @@ export namespace Prisma {
     requestedDate?: DateTimeWithAggregatesFilter<"SampleRequest"> | Date | string
     validityDate?: DateTimeWithAggregatesFilter<"SampleRequest"> | Date | string
     expectedDeliveryDate?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
+    estimatedDispatchDate?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
     instructions?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
     deliveryAddress?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
     selfDelivery?: BoolWithAggregatesFilter<"SampleRequest"> | boolean
@@ -89416,6 +89435,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -89477,6 +89497,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -89527,6 +89548,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -89588,6 +89610,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -89644,6 +89667,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -89692,6 +89716,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -89745,6 +89770,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -94123,6 +94149,7 @@ export namespace Prisma {
     requestedDate?: SortOrder
     validityDate?: SortOrder
     expectedDeliveryDate?: SortOrder
+    estimatedDispatchDate?: SortOrder
     instructions?: SortOrder
     deliveryAddress?: SortOrder
     selfDelivery?: SortOrder
@@ -94183,6 +94210,7 @@ export namespace Prisma {
     requestedDate?: SortOrder
     validityDate?: SortOrder
     expectedDeliveryDate?: SortOrder
+    estimatedDispatchDate?: SortOrder
     instructions?: SortOrder
     deliveryAddress?: SortOrder
     selfDelivery?: SortOrder
@@ -94236,6 +94264,7 @@ export namespace Prisma {
     requestedDate?: SortOrder
     validityDate?: SortOrder
     expectedDeliveryDate?: SortOrder
+    estimatedDispatchDate?: SortOrder
     instructions?: SortOrder
     deliveryAddress?: SortOrder
     selfDelivery?: SortOrder
@@ -104115,6 +104144,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -104174,6 +104204,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -105706,6 +105737,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFilter<"SampleRequest"> | Date | string
     validityDate?: DateTimeFilter<"SampleRequest"> | Date | string
     expectedDeliveryDate?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
+    estimatedDispatchDate?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
     instructions?: StringNullableFilter<"SampleRequest"> | string | null
     deliveryAddress?: StringNullableFilter<"SampleRequest"> | string | null
     selfDelivery?: BoolFilter<"SampleRequest"> | boolean
@@ -107662,6 +107694,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -107722,6 +107755,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -107782,6 +107816,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -107841,6 +107876,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -115949,6 +115985,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -116008,6 +116045,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -117298,6 +117336,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -117357,6 +117396,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -118834,6 +118874,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -118893,6 +118934,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -139909,6 +139951,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -139969,6 +140012,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -140093,6 +140137,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -140153,6 +140198,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -140435,6 +140481,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -140495,6 +140542,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -140804,6 +140852,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -140864,6 +140913,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -141473,6 +141523,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -143366,6 +143417,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -143425,6 +143477,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -143480,6 +143533,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -144539,6 +144593,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -144591,6 +144646,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -146770,6 +146826,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -146830,6 +146887,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -146885,6 +146943,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -146932,6 +146991,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -146991,6 +147051,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -147046,6 +147107,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -148613,6 +148675,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -149556,6 +149619,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -149615,6 +149679,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -149670,6 +149735,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -149937,6 +150003,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -150662,6 +150729,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -150721,6 +150789,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -150776,6 +150845,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -151039,6 +151109,7 @@ export namespace Prisma {
     requestedDate: Date | string
     validityDate: Date | string
     expectedDeliveryDate?: Date | string | null
+    estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
     selfDelivery?: boolean
@@ -151726,6 +151797,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -151785,6 +151857,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
@@ -151840,6 +151913,7 @@ export namespace Prisma {
     requestedDate?: DateTimeFieldUpdateOperationsInput | Date | string
     validityDate?: DateTimeFieldUpdateOperationsInput | Date | string
     expectedDeliveryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean

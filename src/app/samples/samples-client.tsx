@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import {
   AlertCircle,
+  CalendarDays,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -44,8 +45,12 @@ import {
   markSampleReachedAction,
   rejectSampleAction,
   takeUpSampleAction,
+  changeSampleDispatchDateAction,
+  resendTakeUpMailAction,
+  resendDispatchDateChangeMailAction,
   sendForApprovalAction,
 } from '@/app/samples/actions'
+import { getDispatchDuration, toDateOnlyString, todayInIndia } from '@/lib/sample-request-dates'
 
 const TABS = [
   { key: '', label: 'All' },
@@ -80,7 +85,7 @@ const STATUS_VARIANT: Record<string, BadgeVariant> = {
 
 const PER_PAGE_OPTIONS = [10, 25, 50, 100]
 
-const TABLE_COLUMNS = ['ID', 'Customer', 'Items', 'Quantity', 'Requested date', 'Sales person', 'Status', 'Actions'] as const
+const TABLE_COLUMNS = ['ID', 'Customer', 'Items', 'Quantity', 'Requested date', 'Est. dispatch', 'Sales person', 'Status', 'Actions'] as const
 type Column = (typeof TABLE_COLUMNS)[number]
 const TOGGLE_COLUMNS = TABLE_COLUMNS.filter((column) => column !== 'Status' && column !== 'Actions') as Column[]
 const DEFAULT_COLUMNS: Column[] = [...TOGGLE_COLUMNS]
@@ -90,6 +95,24 @@ function isApprovalStaleRequest(request: any): boolean {
   return Boolean(request.approvalSentAt)
     && !request.approvalDecisionAt
     && (!request.approvalContentUpdatedAt || new Date(request.updatedAt) > new Date(request.approvalContentUpdatedAt))
+}
+
+function formatDispatchDate(value: string | Date | null | undefined): string {
+  if (!value) return 'Not set'
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return 'Not set'
+  const dateOnly = toDateOnlyString(date)
+  return format(new Date(`${dateOnly}T00:00:00Z`), 'dd/MM/yyyy')
+}
+
+function getDispatchInfo(value: string | Date | null | undefined, status: string) {
+  if (!value) return { text: 'Not set', overdue: false }
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return { text: 'Not set', overdue: false }
+  const dateOnly = toDateOnlyString(date)
+  const duration = getDispatchDuration(dateOnly, todayInIndia())
+  const finalStatuses = ['DISPATCHED', 'REACHED', 'REJECTED', 'CANCELLED']
+  return { text: dateOnly, label: duration.label, overdue: duration.days < 0 && !finalStatuses.includes(status) }
 }
 
 interface SamplesClientProps {
@@ -117,7 +140,7 @@ export function SamplesClient({
   const router = useRouter()
   const [viewId, setViewId] = useState<string | null>(null)
   const [detail, setDetail] = useState<any>(null)
-  const [action, setAction] = useState<null | { id: string; type: string }>(null)
+  const [action, setAction] = useState<null | { id: string; type: string; request?: any }>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [sendApprovalTarget, setSendApprovalTarget] = useState<any>(null)
   const [columnsOpen, setColumnsOpen] = useState(false)
@@ -235,6 +258,7 @@ export function SamplesClient({
   }
 
   const canManage = permissions.includes('samples.manage') || permissions.includes('samples.update')
+  const canManageRequests = permissions.includes('samples.manage')
   const canEdit = permissions.includes('samples.update') || permissions.includes('samples.manage')
   const canSend = (request: any) =>
     (request.status === 'PENDING_APPROVAL' || request.status === 'REQUESTED')
@@ -249,7 +273,8 @@ export function SamplesClient({
   const dropdownActions = (request: any) => {
     const items: { type: string; label: string; icon: any; destructive?: boolean }[] = []
     if (isEditable(request)) items.push({ type: 'edit', label: 'Edit', icon: Pencil })
-    if (request.status === 'REQUESTED' && canManage) items.push({ type: 'takeup', label: 'Take up', icon: FileText })
+    if (request.status === 'REQUESTED' && canManageRequests) items.push({ type: 'takeup', label: 'Take up', icon: FileText })
+    if (request.status === 'TEAM_IN_PROCESS' && canManageRequests) items.push({ type: 'change-date', label: request.estimatedDispatchDate ? 'Change date' : 'Add date', icon: CalendarDays })
     if (request.status === 'TEAM_IN_PROCESS' && canManage) items.push({ type: 'dispatch', label: 'Dispatch', icon: Truck })
     if (request.status === 'DISPATCHED' && canManage) items.push({ type: 'reached', label: 'Mark reached', icon: CheckCircle2 })
     if ((request.status === 'REQUESTED' || request.status === 'PENDING_APPROVAL' || request.status === 'TEAM_IN_PROCESS') && canManage) {
@@ -358,6 +383,29 @@ export function SamplesClient({
       }
       case 'Requested date':
         return <>{format(new Date(request.requestedDate), 'dd/MM/yyyy')}</>
+      case 'Est. dispatch': {
+        const info = getDispatchInfo(request.estimatedDispatchDate, request.status)
+        return (
+          <div>
+            <div>{formatDispatchDate(request.estimatedDispatchDate)}</div>
+            {request.estimatedDispatchDate && (
+              <div className={info.overdue ? 'text-xs text-red-600' : 'text-xs text-muted-foreground'}>{info.label}</div>
+            )}
+            {request.status === 'TEAM_IN_PROCESS' && canManageRequests && (
+              <button
+                type="button"
+                className="mt-1 text-xs font-medium text-primary hover:underline"
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setAction({ id: request.id, type: 'change-date', request })
+                }}
+              >
+                {request.estimatedDispatchDate ? 'Change' : 'Add'}
+              </button>
+            )}
+          </div>
+        )
+      }
       case 'Sales person':
         return <>{request.requestedBy?.name ?? '-'}</>
       case 'Status':
@@ -422,6 +470,9 @@ export function SamplesClient({
             <div><span className="text-muted-foreground">Delivery address: </span>{request.deliveryAddress || '-'}</div>
             {request.projectQuantity != null && <div><span className="text-muted-foreground">Project quantity: </span>{request.projectQuantity}</div>}
             {request.projectPrice != null && <div><span className="text-muted-foreground">Project price: </span>{request.projectPrice}</div>}
+            {request.estimatedDispatchDate && (
+              <div><span className="text-muted-foreground">Est. dispatch: </span>{formatDispatchDate(request.estimatedDispatchDate)} · {getDispatchInfo(request.estimatedDispatchDate, request.status).label}</div>
+            )}
             {request.docketNo && (
               <div>
                 <span className="text-muted-foreground">Dispatch: </span>
@@ -469,6 +520,12 @@ export function SamplesClient({
               Edit
             </Button>
           )}
+          {request.status === 'TEAM_IN_PROCESS' && canManageRequests && (
+            <Button variant="outline" onClick={() => setAction({ id: request.id, type: 'change-date', request })}>
+              <CalendarDays className="mr-2 h-4 w-4" />
+              {request.estimatedDispatchDate ? 'Change date' : 'Add date'}
+            </Button>
+          )}
           <Button variant="outline" onClick={() => openView(request.id)}>
             View full details
           </Button>
@@ -494,6 +551,9 @@ export function SamplesClient({
           <div><span className="text-muted-foreground">Items: </span>{request.items?.[0]?.productName ?? '-'}{request.items?.length > 1 ? ` +${request.items.length - 1}` : ''}</div>
           <div><span className="text-muted-foreground">Quantity: </span>{request.items?.length ? `${request.items.reduce((sum: number, item: any) => sum + Number(item.quantity), 0)} ${request.items[0].uom}` : '-'}</div>
           <div><span className="text-muted-foreground">Requested: </span>{format(new Date(request.requestedDate), 'dd/MM/yyyy')}</div>
+          {request.estimatedDispatchDate
+            ? <div><span className="text-muted-foreground">Est. dispatch: </span>{formatDispatchDate(request.estimatedDispatchDate)} · {getDispatchInfo(request.estimatedDispatchDate, request.status).label}</div>
+            : <div><span className="text-muted-foreground">Est. dispatch: </span>Not set</div>}
           <div><span className="text-muted-foreground">Sales person: </span>{request.requestedBy?.name ?? '-'}</div>
           <div className="text-xs text-muted-foreground">{request.approvalSentAt ? 'Sent to manager' : 'Not sent'}</div>
         </div>
@@ -524,7 +584,7 @@ export function SamplesClient({
                 <DropdownMenuItem
                   key={item.type}
                   className={item.destructive ? 'text-red-600' : undefined}
-                  onClick={() => setAction({ id: request.id, type: item.type })}
+onClick={() => setAction({ id: request.id, type: item.type, request })}
                 >
                   <item.icon className="mr-2 h-4 w-4" />
                   {item.label}
@@ -721,7 +781,7 @@ export function SamplesClient({
           onClose={closeView}
           onChanged={() => router.refresh()}
           permissions={permissions}
-          onOpenAction={(nextAction: { id: string; type: string }) => setAction(nextAction)}
+          onOpenAction={(nextAction: { id: string; type: string; request?: any }) => setAction(nextAction)}
           onSendApproval={(request: any) => setSendApprovalTarget(request)}
         />
       )}
@@ -730,6 +790,7 @@ export function SamplesClient({
         <ActionDialog
           requestId={action.id}
           type={action.type}
+          request={action.request}
           onClose={() => setAction(null)}
           onDone={() => router.refresh()}
           permissions={permissions}
@@ -809,6 +870,7 @@ function ViewModal({
                 <div><div className="text-xs text-muted-foreground">Contact person</div><div>{detail.contactName ?? '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Created by</div><div>{detail.requestedBy?.name ?? '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Requested date</div><div>{detail.requestedDate ? format(new Date(detail.requestedDate), 'dd/MM/yyyy') : '-'}</div></div>
+                <div><div className="text-xs text-muted-foreground">Est. dispatch</div><div>{detail.estimatedDispatchDate ? `${formatDispatchDate(detail.estimatedDispatchDate)} · ${getDispatchInfo(detail.estimatedDispatchDate, detail.status).label}` : 'Not set'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Expected delivery</div><div>{detail.expectedDeliveryDate ? format(new Date(detail.expectedDeliveryDate), 'dd/MM/yyyy') : '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Created at</div><div>{detail.createdAt ? format(new Date(detail.createdAt), 'dd/MM/yyyy HH:mm') : '-'}</div></div>
               </div>
@@ -875,6 +937,12 @@ function ViewModal({
             <>
               {detail.status === 'REQUESTED' && permissions.includes('samples.manage') && (
                 <Button onClick={() => onOpenAction({ id: detail.id, type: 'takeup' })}>Take up</Button>
+              )}
+              {detail.status === 'TEAM_IN_PROCESS' && permissions.includes('samples.manage') && (
+                <Button variant="outline" onClick={() => onOpenAction({ id: detail.id, type: 'change-date', request: detail })}>
+                  <CalendarDays className="mr-2 h-4 w-4" />
+                  {detail.estimatedDispatchDate ? 'Change date' : 'Add date'}
+                </Button>
               )}
               {detail.status === 'TEAM_IN_PROCESS' && permissions.includes('samples.manage') && (
                 <Button onClick={() => onOpenAction({ id: detail.id, type: 'dispatch' })}>Dispatch</Button>
@@ -1027,22 +1095,50 @@ export function SendApprovalDialog({ request, onClose, onSent }: any) {
   )
 }
 
-function ActionDialog({ requestId, type, onClose, onDone, permissions }: any) {
+function ActionDialog({ requestId, type, request, onClose, onDone, permissions }: any) {
   const [reason, setReason] = useState('')
   const [docket, setDocket] = useState('')
   const [courier, setCourier] = useState('')
   const [mode, setMode] = useState('ROAD')
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0])
+  const [date, setDate] = useState(() => request?.estimatedDispatchDate
+    ? toDateOnlyString(new Date(request.estimatedDispatchDate))
+    : toDateOnlyString(todayInIndia()))
+  const [remark, setRemark] = useState('')
+  const [warning, setWarning] = useState<string | null>(null)
+  const [resendType, setResendType] = useState<'takeup' | 'change' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
+  const isDateAction = type === 'takeup' || type === 'change-date'
+  const isChangeDate = type === 'change-date'
+  const title = type === 'takeup'
+    ? 'Take up sample request'
+    : type === 'change-date'
+      ? (request?.estimatedDispatchDate ? 'Change estimated dispatch date' : 'Add estimated dispatch date')
+      : ({
+        dispatch: 'Dispatch',
+        reached: 'Mark reached',
+        reject: 'Reject',
+        cancel: 'Cancel',
+      } as Record<string, string>)[type] ?? 'Action'
+
   const submit = async () => {
     setError(null)
+    setWarning(null)
+    if (isDateAction && !date) {
+      setError('Estimated dispatch date is required.')
+      return
+    }
+    if (isChangeDate && !remark.trim()) {
+      setError('A remark is required when changing the estimated dispatch date.')
+      return
+    }
     setBusy(true)
     try {
       let res: any
       switch (type) {
-        case 'takeup': res = await takeUpSampleAction(requestId); break
+        case 'takeup': res = await takeUpSampleAction(requestId, { estimatedDispatchDate: date, remark: remark || undefined }); break
+        case 'change-date': res = await changeSampleDispatchDateAction(requestId, { estimatedDispatchDate: date, remark }); break
         case 'dispatch': res = await dispatchSampleAction(requestId, { docketNo: docket, courierName: courier, transportMode: mode, dispatchedAt: new Date(date) }); break
         case 'reached': res = await markSampleReachedAction(requestId); break
         case 'reject': res = await rejectSampleAction(requestId, reason); break
@@ -1052,6 +1148,12 @@ function ActionDialog({ requestId, type, onClose, onDone, permissions }: any) {
       if (!res.success) {
         setError(res.error ?? 'Action failed')
         toast.error(res.error ?? 'Action failed')
+        return
+      }
+      if (res.warning) {
+        onDone()
+        setWarning(res.warning)
+        setResendType(type === 'takeup' ? 'takeup' : 'change')
         return
       }
       toast.success('Done')
@@ -1064,18 +1166,60 @@ function ActionDialog({ requestId, type, onClose, onDone, permissions }: any) {
     }
   }
 
-  const titles: Record<string, string> = {
-    takeup: 'Take up',
-    dispatch: 'Dispatch',
-    reached: 'Mark reached',
-    reject: 'Reject',
-    cancel: 'Cancel',
+  const resend = async () => {
+    setError(null)
+    setWarning(null)
+    setBusy(true)
+    try {
+      const res = resendType === 'takeup'
+        ? await resendTakeUpMailAction(requestId)
+        : await resendDispatchDateChangeMailAction(requestId)
+      if (!res.success) {
+        setError(res.error ?? 'Could not resend the notification')
+        return
+      }
+      if (res.warning) {
+        setWarning(res.warning)
+        return
+      }
+      toast.success('Notification resent')
+      onDone()
+      onClose()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not resend the notification')
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div className="w-full max-w-md bg-[var(--color-bg-card)] rounded-xl border shadow-xl p-6 space-y-4" onClick={(event) => event.stopPropagation()}>
-        <h3 className="font-semibold">{titles[type] ?? 'Action'}</h3>
+        <h3 className="font-semibold">{title}</h3>
+        {isDateAction && (
+          <>
+            <div>
+              <label className="text-xs">Estimated dispatch date *</label>
+              <Input
+                type="date"
+                min={toDateOnlyString(todayInIndia())}
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <label className="text-xs">{isChangeDate ? 'Remark *' : 'Remark'}</label>
+              <textarea
+                value={remark}
+                onChange={(event) => setRemark(event.target.value)}
+                rows={3}
+                placeholder={isChangeDate ? 'Why is the estimated dispatch date changing?' : 'Optional note'}
+                className="mt-1 w-full rounded-md border p-2"
+              />
+            </div>
+          </>
+        )}
         {type === 'dispatch' && (
           <>
             <div><label className="text-xs">Docket number</label><Input value={docket} onChange={(event) => setDocket(event.target.value)} /></div>
@@ -1102,6 +1246,15 @@ function ActionDialog({ requestId, type, onClose, onDone, permissions }: any) {
           </div>
         )}
         {error && <p className="text-sm text-red-600">{error}</p>}
+        {warning && (
+          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p>{warning}</p>
+            <div className="mt-2 flex gap-2">
+              <Button size="sm" onClick={resend} disabled={busy}>{busy ? 'Resending...' : 'Resend'}</Button>
+              <Button size="sm" variant="outline" onClick={onClose} disabled={busy}>Close</Button>
+            </div>
+          </div>
+        )}
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
           <Button onClick={submit} disabled={busy}>{busy ? 'Saving...' : 'Confirm'}</Button>

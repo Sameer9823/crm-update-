@@ -175,7 +175,7 @@ Best regards,
       {isIntroductionMode && (
         <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)]">
           <div className="p-5 border-b border-[var(--color-border)]">
-            <h3 className="text-sm font-medium text-[var(--color-text-main)]">Deal Details</h3>
+            <h3 className="text-sm font-medium text-[var(--color-text-main)]">Project Details</h3>
           </div>
           <div className="p-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

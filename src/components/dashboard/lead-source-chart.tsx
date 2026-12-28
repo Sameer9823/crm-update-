@@ -20,7 +20,7 @@ export function LeadSourceChart({ sources, total }: { sources: LeadSource[]; tot
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-base font-semibold">Leads by Source</CardTitle>
+        <CardTitle className="text-base font-semibold">Project Leads by Source</CardTitle>
         <span className="text-xs text-[var(--color-text-muted)]">All time</span>
       </CardHeader>
 
@@ -34,7 +34,7 @@ export function LeadSourceChart({ sources, total }: { sources: LeadSource[]; tot
               className="relative mx-auto"
               style={{ width: DONUT_SIZE, height: DONUT_SIZE }}
               role="img"
-              aria-label={`Leads by source, total ${total}`}
+              aria-label={`Project leads by source, total ${total}`}
             >
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -59,13 +59,13 @@ export function LeadSourceChart({ sources, total }: { sources: LeadSource[]; tot
                       fontSize: 12,
                       color: 'var(--color-text-main)',
                     }}
-                    formatter={(value, name) => [`${value} leads`, name]}
+                    formatter={(value, name) => [`${value} project leads`, name]}
                   />
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span className="text-2xl font-bold text-[var(--color-text-main)]">{total}</span>
-                <span className="text-[11px] text-[var(--color-text-muted)]">Total Leads</span>
+                <span className="text-[11px] text-[var(--color-text-muted)]">Total Project Leads</span>
               </div>
             </div>
 

@@ -4,13 +4,15 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { MainLayout } from '@/components/layout'
 import { SampleRequestForm } from '@/components/samples/sample-request-form'
-import { getSampleRequestAction, getSampleRequestPrefillAction } from '@/app/samples/actions'
+import { getSampleRequestAction, getSampleRequestPrefillAction, changeSampleDispatchDateAction, resendDispatchDateChangeMailAction } from '@/app/samples/actions'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
-import { Mail, Pencil } from 'lucide-react'
+import { Mail, Pencil, CalendarDays, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import { SendApprovalDialog } from '../samples-client'
+import { getDispatchDuration, toDateOnlyString, todayInIndia } from '@/lib/sample-request-dates'
 
 export default function SampleRequestDetailPage() {
   const params = useParams<{ id: string }>()
@@ -20,6 +22,7 @@ export default function SampleRequestDetailPage() {
   const [prefill, setPrefill] = useState<any>(null)
   const [editing, setEditing] = useState(false)
   const [sendApproval, setSendApproval] = useState<any>(null)
+  const [dateChange, setDateChange] = useState(false)
 
   const load = async () => {
     const result = await getSampleRequestAction(id)
@@ -46,6 +49,16 @@ export default function SampleRequestDetailPage() {
   const isStale = Boolean(detail.approvalSentAt)
     && !detail.approvalDecisionAt
     && (!detail.approvalContentUpdatedAt || new Date(detail.updatedAt) > new Date(detail.approvalContentUpdatedAt))
+
+  const estimatedDispatch = detail.estimatedDispatchDate
+    ? (() => {
+      const duration = getDispatchDuration(toDateOnlyString(new Date(detail.estimatedDispatchDate)), todayInIndia())
+      return {
+        label: duration.label,
+        overdue: duration.days < 0 && !['DISPATCHED', 'REACHED', 'REJECTED', 'CANCELLED'].includes(detail.status),
+      }
+    })()
+    : null
 
   return (
     <MainLayout>
@@ -76,6 +89,12 @@ export default function SampleRequestDetailPage() {
                 Edit
               </Button>
             )}
+            {detail.status === 'TEAM_IN_PROCESS' && (
+              <Button variant="outline" onClick={() => setDateChange(true)}>
+                <CalendarDays className="mr-2 h-4 w-4" />
+                {detail.estimatedDispatchDate ? 'Change date' : 'Add date'}
+              </Button>
+            )}
             <Button variant="outline" onClick={() => window.print()}>Print</Button>
             <Button variant="outline" onClick={() => router.push('/samples')}>Back</Button>
           </div>
@@ -103,6 +122,7 @@ export default function SampleRequestDetailPage() {
           <div><div className="text-xs text-muted-foreground">Sales person</div><div>{detail.requestedBy?.name ?? '-'}</div></div>
           <div><div className="text-xs text-muted-foreground">Contact person</div><div>{detail.contactName ?? '-'}</div></div>
           <div><div className="text-xs text-muted-foreground">Requested date</div><div>{detail.requestedDate ? new Date(detail.requestedDate).toLocaleDateString() : '-'}</div></div>
+          <div><div className="text-xs text-muted-foreground">Est. dispatch</div><div>{detail.estimatedDispatchDate ? `${format(new Date(detail.estimatedDispatchDate), 'dd/MM/yyyy')} · ${estimatedDispatch?.label}${estimatedDispatch?.overdue ? ' (Overdue)' : ''}` : 'Not set'}</div></div>
           <div><div className="text-xs text-muted-foreground">Expected delivery</div><div>{detail.expectedDeliveryDate ? new Date(detail.expectedDeliveryDate).toLocaleDateString() : '-'}</div></div>
         </div>
         <table className="w-full text-sm border">
@@ -134,6 +154,129 @@ export default function SampleRequestDetailPage() {
           onSent={() => { setSendApproval(null); void load() }}
         />
       )}
+      {dateChange && detail && (
+        <DateChangeDialog
+          request={detail}
+          onClose={() => setDateChange(false)}
+          onSaved={() => { setDateChange(false); void load() }}
+          onWarning={() => void load()}
+        />
+      )}
     </MainLayout>
+  )
+}
+
+function DateChangeDialog({ request, onClose, onSaved, onWarning }: any) {
+  const [date, setDate] = useState(() => request.estimatedDispatchDate
+    ? toDateOnlyString(new Date(request.estimatedDispatchDate))
+    : toDateOnlyString(todayInIndia()))
+  const [remark, setRemark] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [warning, setWarning] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    setError(null)
+    setWarning(null)
+    if (!date) { setError('Estimated dispatch date is required.'); return }
+    if (!remark.trim()) { setError('A remark is required when changing the estimated dispatch date.'); return }
+    setBusy(true)
+    try {
+      const res = await changeSampleDispatchDateAction(request.id, { estimatedDispatchDate: date, remark })
+      if (!res.success) {
+        setError(res.error ?? 'Failed to change the estimated dispatch date')
+        return
+      }
+      if (res.warning) {
+        setWarning(res.warning)
+        onWarning()
+        return
+      }
+      toast.success('Estimated dispatch date updated')
+      onSaved()
+      onClose()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to change the estimated dispatch date')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const resend = async () => {
+    setError(null)
+    setWarning(null)
+    setBusy(true)
+    try {
+      const res = await resendDispatchDateChangeMailAction(request.id)
+      if (!res.success) {
+        setError(res.error ?? 'Could not resend the notification')
+        return
+      }
+      if (res.warning) {
+        setWarning(res.warning)
+        return
+      }
+      toast.success('Notification resent')
+      onSaved()
+      onClose()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not resend the notification')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+      <div className="w-full max-w-md bg-[var(--color-bg-card)] rounded-xl border shadow-xl p-6 space-y-4" onClick={(event) => event.stopPropagation()}>
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className="text-lg font-semibold">{request.estimatedDispatchDate ? 'Change estimated dispatch date' : 'Add estimated dispatch date'}</h3>
+            <p className="text-sm text-muted-foreground">
+              Sample Request #{request.number} · {request.customerName}
+            </p>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X className="h-4 w-4" /></Button>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium">Estimated dispatch date *</label>
+          <Input
+            type="date"
+            min={toDateOnlyString(todayInIndia())}
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+            className="mt-1"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs font-medium">Remark *</label>
+          <textarea
+            value={remark}
+            onChange={(event) => setRemark(event.target.value)}
+            rows={3}
+            placeholder="Why is the estimated dispatch date changing?"
+            className="mt-1 w-full rounded-md border p-2"
+          />
+        </div>
+
+        {warning && (
+          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p>{warning}</p>
+            <div className="mt-2 flex gap-2">
+              <Button size="sm" onClick={resend} disabled={busy}>{busy ? 'Resending...' : 'Resend'}</Button>
+              <Button size="sm" variant="outline" onClick={onClose} disabled={busy}>Close</Button>
+            </div>
+          </div>
+        )}
+        {error && <p className="text-sm text-red-600">{error}</p>}
+
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
+          <Button onClick={submit} disabled={busy}>{busy ? 'Saving...' : 'Confirm'}</Button>
+        </div>
+      </div>
+    </div>
   )
 }

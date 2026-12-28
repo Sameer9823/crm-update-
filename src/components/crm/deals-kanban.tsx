@@ -147,7 +147,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search deals by name, company, contact..."
+          placeholder="Search projects by name, company, contact..."
           className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] pl-9 pr-3 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]"
         />
       </div>
@@ -348,7 +348,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                   ))}
                   {stageDeals.length === 0 && (
                     <div className="text-xs text-[var(--color-text-muted)] text-center py-6 border border-dashed border-[var(--color-border)] rounded-lg">
-                      No deals in this stage
+                      No projects in this stage
                     </div>
                   )}
                 </div>
@@ -413,15 +413,15 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
       {deals.length === 0 && (
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-hover)] px-4 py-10 text-center">
           {hasActiveFilters ? (
-            <span className="text-sm text-[var(--color-text-muted)]">No deals match your search.</span>
+            <span className="text-sm text-[var(--color-text-muted)]">No projects match your search.</span>
           ) : (
             <span className="flex flex-col items-center gap-3">
-              <span className="text-sm text-[var(--color-text-muted)]">No deals yet.</span>
+              <span className="text-sm text-[var(--color-text-muted)]">No projects yet.</span>
               <Link
                 href="/deals/new"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
               >
-                Create your first deal
+                Create your first project
               </Link>
             </span>
           )}

@@ -1408,6 +1408,7 @@ model SampleRequest {
   requestedDate            DateTime             @db.Date
   validityDate             DateTime             @db.Date
   expectedDeliveryDate     DateTime?            @db.Date
+  estimatedDispatchDate    DateTime?            @db.Date
   instructions             String?
   deliveryAddress          String?
   selfDelivery             Boolean              @default(false)

@@ -55,8 +55,6 @@ export const dealCaptureSchema = z.object({
   pricePerQty: z.coerce.number().min(0).optional(),
   projectType: z.string().trim().optional(),
   customProjectType: z.string().trim().optional(),
-  purposeOfProject: z.string().trim().optional(),
-  customPurpose: z.string().trim().optional(),
   customApplication: z.string().trim().optional(),
   competitorName: z.string().trim().optional(),
   competitorProduct: z.string().trim().optional(),
@@ -110,8 +108,6 @@ export const OPTIONAL_CAPTURE_STRING_FIELDS = [
   'competitorProduct',
   'competitorNotes',
   'competitorFileIds',
-  'purposeOfProject',
-  'customPurpose',
   'customApplication',
 ] as const
 
@@ -130,8 +126,6 @@ const DEAL_FIELD_NAME_MAP: Record<string, string> = {
   competitorProduct: 'competitorProduct',
   competitorNotes: 'competitorNotes',
   competitorFileIds: 'competitorFiles',
-  purposeOfProject: 'purposeOfProject',
-  customPurpose: 'customPurpose',
   customApplication: 'customApplication',
   companyLocation: 'city',
 }
@@ -229,8 +223,6 @@ export function parseCaptureFormData(formData: FormData): Record<string, unknown
           priority: 'priority',
           projectType: 'projectType',
           customProjectType: 'customProjectType',
-          purposeOfProject: 'purposeOfProject',
-          customPurpose: 'customPurpose',
           application: 'application',
 customApplication: 'customApplication',
   companyLocation: 'city',

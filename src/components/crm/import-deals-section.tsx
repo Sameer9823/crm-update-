@@ -73,7 +73,7 @@ export function ImportDealsSection() {
             <>
               <p className="text-sm text-[var(--color-success)] flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4" />
-                Imported {result.created} deal{result.created === 1 ? '' : 's'}
+                Imported {result.created} project{result.created === 1 ? '' : 's'}
                 {result.skipped > 0 ? `, skipped ${result.skipped}` : ''}.
               </p>
               {result.warnings.length > 0 && (

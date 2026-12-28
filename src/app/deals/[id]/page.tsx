@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, MapPin } from 'lucide-react'
+import { Plus, MapPin, Send } from 'lucide-react'
 import { MainLayout } from '@/components/layout'
 import { PageHeader } from '@/components/crm/page-header'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,7 @@ import { DealDetailForm } from './deal-detail-form'
 import type { UserOption } from '@/services/user.service'
 import { isOk } from '@/lib/result'
 
-export const metadata = { title: 'Deal Detail | Kawman ExAct' }
+export const metadata = { title: 'Project Detail | Kawman ExAct' }
 
 export default async function DealDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -37,19 +37,29 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <MainLayout>
-      <div className="space-y-6 max-w-4xl">
+      <div className="space-y-4 max-w-5xl">
         <PageHeader
           title={deal.name}
           subtitle={`${deal.company} · ${formatCurrency(deal.value)}`}
           action={
-            canCreateFieldVisit && (
-              <Button asChild variant="outline" size="sm" className="gap-1.5 border-white/10">
-                <Link href={`/field-sales/new?deal=${deal.id}`}>
-                  <MapPin className="h-4 w-4" />
-                  Field visit
-                </Link>
-              </Button>
-            )
+            <>
+              {canCreateFieldVisit && (
+                <Button asChild variant="outline" size="sm" className="gap-1.5 border-white/10">
+                  <Link href={`/field-sales/new?deal=${deal.id}`}>
+                    <MapPin className="h-4 w-4" />
+                    Field visit
+                  </Link>
+                </Button>
+              )}
+              {!['WON', 'LOST', 'REJECTED'].includes(deal.stage) && (
+                <Button asChild variant="outline" size="sm" className="gap-1.5 border-white/10">
+                  <Link href={`/deals/${deal.id}/introduction`}>
+                    <Send className="h-4 w-4" />
+                    Introduction Mail
+                  </Link>
+                </Button>
+              )}
+            </>
           }
         />
         <DealDetailForm deal={deal as any} companies={companies} owners={owners} canAssign={canAssign} currentUser={currentUser} />

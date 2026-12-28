@@ -90,7 +90,7 @@ export function buildProductSalesReport(
   return {
     name: 'Product-Sales-By-Employee',
     title: 'Product Sales by Employee',
-    subtitle: 'Won-deal line items rolled up per employee and product',
+    subtitle: 'Won-project line items rolled up per employee and product',
     periodLabel: opts.periodLabel,
     metadata: {
       generatedAt: new Date().toISOString(),
@@ -99,14 +99,14 @@ export function buildProductSalesReport(
       recordCount: data.rows.length,
     },
     filters: {
-      Basis: 'Won deals only (closed date)',
+      Basis: 'Won projects only (closed date)',
       ...(opts.periodLabel ? { Period: opts.periodLabel } : {}),
     },
     metrics,
     charts: [
       {
         title: 'Revenue vs Cost by Employee',
-        subtitle: canViewCost ? 'Won deals in the selected period' : 'Cost figures require reports.view_all',
+        subtitle: canViewCost ? 'Won projects in the selected period' : 'Cost figures require reports.view_all',
         type: 'bar',
         data: data.employeeTotals.map((row) => ({
           name: row.ownerName,
@@ -129,7 +129,7 @@ export function buildProductSalesReport(
         title: 'Product Sales by Employee',
         columns,
         rows: toRows(data.rows, canViewCost),
-        emptyMessage: 'No won deals with line items in this period. Add products to a deal to see it here.',
+        emptyMessage: 'No won projects with line items in this period. Add products to a project to see it here.',
       },
       {
         title: 'Employee Totals',

@@ -13,7 +13,7 @@ import {
 const ACTIONS = [
   { label: 'New Company', href: '/companies/new', icon: Building2 },
   { label: 'New Contact', href: '/contacts/new', icon: User },
-  { label: 'New Deal', href: '/deals/new', icon: Handshake },
+  { label: 'New Project', href: '/deals/new', icon: Handshake },
   { label: 'Create Follow-up', href: '/follow-ups/new', icon: ClipboardList },
   { label: 'Upload Document', href: '/files/upload', icon: Upload },
   { label: "Submit Daily Report", href: '/dashboard/daily-report', icon: ClipboardCheck },

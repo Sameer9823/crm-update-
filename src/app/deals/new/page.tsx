@@ -8,7 +8,7 @@ import { requireApiSession } from '@/lib/session'
 import { canManageAssignments } from '@/lib/record-scope'
 import type { UserOption } from '@/services/user.service'
 
-export const metadata = { title: 'New Deal | Kawman ExAct' }
+export const metadata = { title: 'New Project | Kawman ExAct' }
 
 export default async function NewDealPage() {
   const [ownersResult, companyOptions] = await Promise.all([
@@ -23,8 +23,8 @@ export default async function NewDealPage() {
   const companies = companyOptions.map((c) => ({ id: c.id, name: c.name }))
   return (
     <MainLayout>
-      <div className="space-y-6 max-w-3xl">
-        <PageHeader title="New Deal" subtitle="Add an opportunity to your pipeline" />
+      <div className="space-y-4 max-w-5xl">
+        <PageHeader title="New Project" subtitle="Add an opportunity to your pipeline" />
         <DealForm owners={owners} canAssign={canAssign} currentUser={currentUser} companies={companies} />
       </div>
     </MainLayout>

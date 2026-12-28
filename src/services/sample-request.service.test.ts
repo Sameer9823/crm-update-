@@ -13,7 +13,7 @@ vi.mock('@/lib/db', () => ({
       update: vi.fn(),
     },
     sampleItem: { createMany: vi.fn(), deleteMany: vi.fn() },
-    sampleRequestEvent: { create: vi.fn() },
+    sampleRequestEvent: { create: vi.fn(), findFirst: vi.fn() },
     company: { findFirst: vi.fn() },
     contact: { findFirst: vi.fn() },
     product: { findFirst: vi.fn() },
@@ -50,6 +50,8 @@ import {
   createSampleRequest,
   updateSampleRequest,
   takeUpSampleAction,
+  changeSampleDispatchDateAction,
+  resendDispatchDateChangeMailAction,
   dispatchSampleAction,
   markSampleReachedAction,
   rejectSampleAction,
@@ -74,6 +76,7 @@ const mockPrismaSampleRequestUpdate = vi.mocked(prisma.sampleRequest.update)
 const mockPrismaSampleItemCreateMany = vi.mocked(prisma.sampleItem.createMany)
 const mockPrismaSampleItemDeleteMany = vi.mocked(prisma.sampleItem.deleteMany)
 const mockPrismaSampleRequestEventCreate = vi.mocked(prisma.sampleRequestEvent.create)
+const mockPrismaSampleRequestEventFindFirst = vi.mocked(prisma.sampleRequestEvent.findFirst)
 const mockPrismaCompanyFindFirst = vi.mocked(prisma.company.findFirst)
 const mockPrismaContactFindFirst = vi.mocked(prisma.contact.findFirst)
 const mockPrismaProductFindFirst = vi.mocked(prisma.product.findFirst)
@@ -334,6 +337,7 @@ beforeEach(() => {
   mockPrismaSampleRequestEventCreate.mockResolvedValue({} as never)
   mockPrismaActivityCreate.mockResolvedValue({ id: 'act-1' } as never)
   mockPrismaNotificationCreate.mockResolvedValue({} as never)
+  mockPrismaSampleRequestEventFindFirst.mockResolvedValue(null)
   mockLogAudit.mockResolvedValue(undefined as never)
   mockSendEmail.mockResolvedValue({ delivered: true })
   mockCreateNotification.mockResolvedValue('notif-1')
@@ -497,13 +501,13 @@ describe('Sample Request Service', () => {
         customerName: 'Test Customer',
         requestedDate: new Date(),
         validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        items: [{ productName: 'Product 1', quantity: 10, uom: 'kg', price: 100, amount: 5000 }], // Client sends wrong amount
+        items: [{ productName: 'Product 1', quantity: 10, uom: 'kg', batchCount: 2, price: 100, amount: 5000 }], // Client sends wrong amount
       }
 
       await createSampleRequest(input, actor)
 
       const createCall = mockPrismaSampleRequestCreate.mock.calls[0][0]
-      expect(createCall.data.items.create[0].amount).toBe(1000) // 10 * 100 = 1000, not 5000
+      expect(createCall.data.items.create[0].amount).toBe(2000) // 10 × 2 batches × 100 = 2000, not 5000
     })
 
     it('sends email to sample team and sets teamNotifiedAt on success', async () => {
@@ -661,6 +665,22 @@ describe('Sample Request Service', () => {
       expect(result.customerName).toBe('Updated Customer')
     })
 
+    it('calculates item amounts with batch count when updating items', async () => {
+      mockSampleRequest({ status: 'REQUESTED', requestedById: 'user-1' })
+      mockPrismaSampleRequestUpdate.mockResolvedValue({} as never)
+      mockPrismaSampleRequestFindUnique.mockResolvedValue({} as never)
+
+      await updateSampleRequest('sr-1', {
+        items: [{ productId: 'product-1', productName: 'Product 1', quantity: 10, uom: 'kg', batchCount: 2, price: 100 }],
+      }, actor)
+
+      expect(mockPrismaSampleItemCreateMany).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.arrayContaining([
+          expect.objectContaining({ batchCount: 2, amount: 2000 }),
+        ]),
+      }))
+    })
+
     it('rejects update when status is not REQUESTED or PENDING_APPROVAL', async () => {
       mockSampleRequest({ status: 'DISPATCHED', requestedById: 'user-1' })
 
@@ -678,7 +698,8 @@ describe('Sample Request Service', () => {
   })
 
   describe('takeUpSampleAction', () => {
-    it('allows SAMPLE_TEAM to take up REQUESTED request', async () => {
+    it('allows SAMPLE_TEAM to take up REQUESTED request with an estimated dispatch date', async () => {
+      const estimatedDispatchDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
       mockSampleRequestFindFirst({ status: 'REQUESTED' })
       mockPrismaSampleRequestFindUnique.mockResolvedValue({
         id: 'sr-1',
@@ -694,6 +715,7 @@ describe('Sample Request Service', () => {
         requestedDate: new Date(),
         validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         expectedDeliveryDate: null,
+        estimatedDispatchDate: new Date(`${estimatedDispatchDate}T00:00:00.000Z`),
         instructions: null,
         deliveryAddress: null,
         selfDelivery: false,
@@ -718,15 +740,168 @@ describe('Sample Request Service', () => {
       } as never)
       mockPrismaSampleRequestUpdate.mockResolvedValue({} as never)
 
-      const result = await takeUpSampleAction('sr-1', sampleActor)
+      const result = await takeUpSampleAction('sr-1', { estimatedDispatchDate, remark: 'Stock ready' }, sampleActor)
 
       expect(result.status).toBe('TEAM_IN_PROCESS')
+      expect(result.mailWarning).toBeUndefined()
+      expect(mockPrismaSampleRequestUpdate).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({
+          status: 'TEAM_IN_PROCESS',
+          estimatedDispatchDate: expect.any(Date),
+        }),
+      }))
+      expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
+        to: 'owner@test.com',
+        cc: 'requester@test.com',
+        subject: 'Sample in process: SR-000001 - Test Customer',
+      }))
+    })
+
+    it('keeps the take-up date and returns a warning when the mail fails', async () => {
+      const estimatedDispatchDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+      mockSampleRequestFindFirst({ status: 'REQUESTED' })
+      mockSampleRequestFindUnique({
+        status: 'TEAM_IN_PROCESS',
+        estimatedDispatchDate: new Date(`${estimatedDispatchDate}T00:00:00.000Z`),
+      })
+      mockSendEmail.mockResolvedValue({ delivered: false })
+
+      const result = await takeUpSampleAction('sr-1', { estimatedDispatchDate }, sampleActor)
+
+      expect(result.status).toBe('TEAM_IN_PROCESS')
+      expect(result.mailWarning).toContain('could not be sent')
+      expect(mockPrismaSampleRequestUpdate).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ status: 'TEAM_IN_PROCESS' }),
+      }))
+    })
+
+    it('rejects take up with a past estimated dispatch date', async () => {
+      mockSampleRequestFindFirst({ status: 'REQUESTED' })
+
+      await expect(takeUpSampleAction('sr-1', { estimatedDispatchDate: '2020-01-01' }, sampleActor))
+        .rejects.toThrow('cannot be in the past')
+      expect(mockPrismaSampleRequestUpdate).not.toHaveBeenCalled()
     })
 
     it('rejects take up by non-SAMPLE_TEAM', async () => {
       mockSampleRequestFindFirst({ status: 'REQUESTED' })
 
-      await expect(takeUpSampleAction('sr-1', actor)).rejects.toThrow('Insufficient permissions')
+      await expect(takeUpSampleAction('sr-1', { estimatedDispatchDate: '2027-01-15' }, actor))
+        .rejects.toThrow('Insufficient permissions')
+      expect(mockPrismaSampleRequestUpdate).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('changeSampleDispatchDateAction', () => {
+    it('changes the estimated dispatch date for TEAM_IN_PROCESS and notifies the sales person', async () => {
+      const oldDate = new Date('2026-12-28T00:00:00.000Z')
+      const newDate = new Date('2027-01-15T00:00:00.000Z')
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: oldDate })
+      mockSampleRequestFindUnique({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: newDate })
+
+      const result = await changeSampleDispatchDateAction(
+        'sr-1',
+        { estimatedDispatchDate: '2027-01-15', remark: 'Stock arrived' },
+        sampleActor
+      )
+
+      expect(result.status).toBe('TEAM_IN_PROCESS')
+      expect(result.mailWarning).toBeUndefined()
+      expect(mockPrismaSampleRequestUpdate).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({ id: 'sr-1', estimatedDispatchDate: oldDate }),
+        data: expect.objectContaining({ estimatedDispatchDate: newDate }),
+      }))
+      expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
+        to: 'owner@test.com',
+        cc: 'requester@test.com',
+        subject: 'Sample dispatch date updated: SR-000001 - Test Customer',
+      }))
+    })
+
+    it('adds an estimated dispatch date when none is set', async () => {
+      const newDate = new Date('2027-01-15T00:00:00.000Z')
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: null })
+      mockSampleRequestFindUnique({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: newDate })
+
+      const result = await changeSampleDispatchDateAction(
+        'sr-1',
+        { estimatedDispatchDate: '2027-01-15', remark: 'Date confirmed' },
+        sampleActor
+      )
+
+      expect(result.status).toBe('TEAM_IN_PROCESS')
+      expect(mockPrismaSampleRequestUpdate).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({ id: 'sr-1', estimatedDispatchDate: null }),
+        data: expect.objectContaining({ estimatedDispatchDate: newDate }),
+      }))
+    })
+
+    it('rejects a date change by a user outside SAMPLE_TEAM/ADMIN/SUPER_ADMIN', async () => {
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: new Date('2026-12-28T00:00:00.000Z') })
+
+      await expect(changeSampleDispatchDateAction('sr-1', { estimatedDispatchDate: '2027-01-15', remark: 'Stock arrived' }, actor))
+        .rejects.toThrow('Insufficient permissions')
+      expect(mockPrismaSampleRequestUpdate).not.toHaveBeenCalled()
+    })
+
+    it('keeps the updated date and returns a warning when the change mail fails', async () => {
+      const newDate = new Date('2027-01-15T00:00:00.000Z')
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: new Date('2026-12-28T00:00:00.000Z') })
+      mockSampleRequestFindUnique({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: newDate })
+      mockSendEmail.mockResolvedValue({ delivered: false })
+
+      const result = await changeSampleDispatchDateAction(
+        'sr-1',
+        { estimatedDispatchDate: '2027-01-15', remark: 'Stock arrived' },
+        sampleActor
+      )
+
+      expect(result.status).toBe('TEAM_IN_PROCESS')
+      expect(result.mailWarning).toContain('could not be sent')
+      expect(mockPrismaSampleRequestUpdate).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ estimatedDispatchDate: newDate }),
+      }))
+    })
+
+    it('rejects a date change without a remark', async () => {
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: new Date('2026-12-28T00:00:00.000Z') })
+
+      await expect(changeSampleDispatchDateAction('sr-1', { estimatedDispatchDate: '2027-01-15', remark: '   ' }, sampleActor))
+        .rejects.toThrow('Remark is required')
+      expect(mockPrismaSampleRequestUpdate).not.toHaveBeenCalled()
+    })
+
+    it('rejects a date change outside TEAM_IN_PROCESS', async () => {
+      mockSampleRequestFindFirst({ status: 'REQUESTED', estimatedDispatchDate: null })
+
+      await expect(changeSampleDispatchDateAction('sr-1', { estimatedDispatchDate: '2027-01-15', remark: 'Stock arrived' }, sampleActor))
+        .rejects.toThrow('can only be changed while the sample is in process')
+      expect(mockPrismaSampleRequestUpdate).not.toHaveBeenCalled()
+    })
+
+    it('rejects a past estimated dispatch date', async () => {
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: new Date('2026-12-28T00:00:00.000Z') })
+
+      await expect(changeSampleDispatchDateAction('sr-1', { estimatedDispatchDate: '2020-01-01', remark: 'Stock arrived' }, sampleActor))
+        .rejects.toThrow('cannot be in the past')
+      expect(mockPrismaSampleRequestUpdate).not.toHaveBeenCalled()
+    })
+
+    it('resends the latest dispatch date change', async () => {
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', estimatedDispatchDate: new Date('2027-01-15T00:00:00.000Z') })
+      mockPrismaSampleRequestEventFindFirst.mockResolvedValue({
+        id: 'event-1',
+        note: 'Estimated dispatch date changed from 2026-12-28 to 2027-01-15: Stock arrived',
+        actorName: 'Sample Team User',
+      } as never)
+      mockSendEmail.mockResolvedValue({ delivered: true })
+
+      const result = await resendDispatchDateChangeMailAction('sr-1', sampleActor)
+
+      expect(result.success).toBe(true)
+      expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
+        subject: 'Sample dispatch date updated: SR-000001 - Test Customer',
+      }))
     })
   })
 
@@ -1426,7 +1601,7 @@ describe('Mail Failure Does Not Lose Request', () => {
 })
 
 describe('Server-Side Amount Calculation', () => {
-  it('calculates amount = quantity * price on server', async () => {
+  it('calculates amount = quantity × batch count × price on server', async () => {
     mockDeal()
     mockPrismaSampleRequestFindUnique.mockResolvedValue({
       id: 'sr-1',
@@ -1470,11 +1645,11 @@ describe('Server-Side Amount Calculation', () => {
       customerName: 'Test Customer',
       requestedDate: new Date(),
       validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      items: [{ productName: 'Product 1', quantity: 10, uom: 'kg', price: 100 }],
+      items: [{ productName: 'Product 1', quantity: 10, uom: 'kg', batchCount: 2, price: 100 }],
     }, actor)
 
     const createCall = mockPrismaSampleRequestCreate.mock.calls[0][0]
-    expect(createCall.data.items.create[0].amount).toBe(1000)
+    expect(createCall.data.items.create[0].amount).toBe(2000)
   })
 })
 

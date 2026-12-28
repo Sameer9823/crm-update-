@@ -18,6 +18,8 @@ export { SampleRequestApprovalTemplate } from './sample-request-approval'
 export { SampleRequestTeamTemplate } from './sample-request-team'
 export { SampleRequestRejectedTemplate } from './sample-request-rejected'
 export { SampleRequestDispatchedTemplate } from './sample-request-dispatched'
+export { SampleRequestTakenUpTemplate } from './sample-request-taken-up'
+export { SampleRequestDispatchDateChangedTemplate } from './sample-request-date-change'
 
 // Template types
 export type { PasswordResetTemplateProps } from './password-reset'
@@ -34,3 +36,5 @@ export type { SampleRequestApprovalTemplateProps } from './sample-request-approv
 export type { SampleRequestTeamTemplateProps } from './sample-request-team'
 export type { SampleRequestRejectedTemplateProps } from './sample-request-rejected'
 export type { SampleRequestDispatchedTemplateProps } from './sample-request-dispatched'
+export type { SampleRequestTakenUpTemplateProps } from './sample-request-taken-up'
+export type { SampleRequestDispatchDateChangedTemplateProps } from './sample-request-date-change'

@@ -294,11 +294,7 @@ Best regards,
                         <Label className="text-[var(--color-text-muted)] text-xs">Project Type</Label>
                         <p className="text-sm text-[var(--color-text-main)]">{entry.projectType || '—'}</p>
                       </div>
-                      <div className="space-y-1 sm:col-span-2">
-                        <Label className="text-[var(--color-text-muted)] text-xs">Purpose of Project</Label>
-                        <p className="text-sm text-[var(--color-text-main)]">{entry.purposeOfProject || '—'}</p>
-                      </div>
-                      <div className="space-y-1 sm:col-span-2">
+                      <div className="space-y-1">
                         <Label className="text-[var(--color-text-muted)] text-xs">Application</Label>
                         <p className="text-sm text-[var(--color-text-main)]">{entry.application || '—'}</p>
                       </div>

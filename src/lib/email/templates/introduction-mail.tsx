@@ -33,7 +33,7 @@ export function IntroductionMailTemplate({
       <p>Thank you for your interest in our products. <strong>${salespersonName}</strong> from <strong>${organizationName}</strong> is introducing our product range to <strong>${customerName}</strong>.</p>
       
       <div style="background: #F5F1EA; border: 1px solid #E7DED2; border-radius: 8px; padding: 20px; margin: 24px 0;">
-        <p style="margin: 0 0 12px; font-size: 16px;"><strong>Opportunity:</strong> ${opportunityName}</p>
+        <p style="margin: 0 0 12px; font-size: 16px;"><strong>Project:</strong> ${opportunityName}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Product of Interest:</strong> ${productName}</p>
         ${customMessage ? `
         <p style="margin: 0 0 16px; font-size: 14px;"><strong>Additional Notes:</strong></p>
@@ -50,7 +50,7 @@ export function IntroductionMailTemplate({
       ${organizationName}</p>
     `,
     cta: {
-      text: 'View Opportunity',
+      text: 'View Project',
       url: dealUrl,
     },
     footer: 'This email was sent from Kawman ExAct CRM. Please do not reply directly to this email.'
@@ -58,9 +58,9 @@ export function IntroductionMailTemplate({
 
   const text = TextTemplate({
     title: 'Product Introduction',
-    children: `Dear ${contactName},\n\nThank you for your interest in our products. ${salespersonName} from ${organizationName} is introducing our product range to ${customerName}.\n\nOpportunity: ${opportunityName}\nProduct of Interest: ${productName}\n${customMessage ? `Additional Notes: ${customMessage}\n` : ''}Company: ${organizationName}\nContact: ${salespersonName} (${salespersonEmail})\n\nWe would welcome the opportunity to discuss how our products can meet your requirements. Please feel free to reach out with any questions.\n\nBest regards,\n${salespersonName}\n${organizationName}`,
+    children: `Dear ${contactName},\n\nThank you for your interest in our products. ${salespersonName} from ${organizationName} is introducing our product range to ${customerName}.\n\nProject: ${opportunityName}\nProduct of Interest: ${productName}\n${customMessage ? `Additional Notes: ${customMessage}\n` : ''}Company: ${organizationName}\nContact: ${salespersonName} (${salespersonEmail})\n\nWe would welcome the opportunity to discuss how our products can meet your requirements. Please feel free to reach out with any questions.\n\nBest regards,\n${salespersonName}\n${organizationName}`,
     cta: {
-      text: 'View Opportunity',
+      text: 'View Project',
       url: dealUrl,
     },
   })

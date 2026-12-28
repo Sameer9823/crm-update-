@@ -29,7 +29,7 @@ const IN_PROCESS_SUB_STATUSES: { id: InProcessSubStatus; label: string }[] = [
   { id: 'HOLD', label: 'Hold' },
 ]
 
-export const metadata = { title: 'Deals & Pipeline | Kawman ExAct' }
+export const metadata = { title: 'Projects & Pipeline | Kawman ExAct' }
 
 const SORT_KEYS: DealSortKey[] = ['name', 'value', 'lastActivityAt', 'createdAt']
 
@@ -106,8 +106,8 @@ export default async function DealsPage({
       <MainLayout>
         <div className="space-y-6">
           <PageHeader
-            title="Deals & Pipeline"
-            subtitle={`${totalDeals} deals • ${formatCurrency(totalValue)} total pipeline value`}
+            title="Projects & Pipeline"
+            subtitle={`${totalDeals} projects • ${formatCurrency(totalValue)} total pipeline value`}
             action={
               <div className="flex items-center gap-2 flex-wrap">
                 <ImportDealsButton />
@@ -115,7 +115,7 @@ export default async function DealsPage({
                 <Button asChild className="gap-1.5">
                   <Link href="/deals/new">
                     <Plus className="h-4 w-4" />
-                    New Deal
+                    New Project
                   </Link>
                 </Button>
               </div>
@@ -156,7 +156,7 @@ export default async function DealsPage({
               <Button asChild className="gap-1.5">
                 <Link href="/deals/new">
                   <Plus className="h-4 w-4" />
-                  New Deal
+                  New Project
                 </Link>
               </Button>
             </div>
@@ -220,7 +220,7 @@ function StageTabs({
               : 'px-3.5 py-1.5 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] font-medium transition-colors'
           }
         >
-          All Deals
+          All Projects
         </Link>
       </div>
 

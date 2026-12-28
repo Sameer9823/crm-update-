@@ -1,36 +1,24 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useActionState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { toast } from 'sonner'
-import { Plus, Trash2, Building2, X } from 'lucide-react'
+import { Plus, Trash2, ChevronDown } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
-import { Badge } from '@/components/ui/badge'
 import { ProductDropdown } from '@/components/crm/product-dropdown'
 import { SelectWithOther } from '@/components/crm/select-with-other'
 import { NativeSelect } from '@/components/ui/select'
-import { ContactSelect } from '@/components/crm/contact-select'
-import { RichTextEditor } from '@/components/ui/rich-text-editor'
-import { FileUpload } from '@/components/ui/file-upload'
 import { AiUpload, type UploadedFileInfo } from '@/components/ai/ai-upload'
-import { createDealAction, type DealFormState, type DealProductOption, getDealLineItemOptions, getCompanyForDealForm } from '../actions'
+import { createDealAction, type DealProductOption, getDealLineItemOptions, getCompanyForDealForm } from '../actions'
 import type { UserOption } from '@/services/user.service'
 import { SEGMENTS, SEGMENT_LABEL } from '@/types/crm'
-import { computeLineTotal } from '@/lib/sales-money'
 import {
-  CDA_STATUS_OPTIONS,
-  SAMPLING_STATUS_OPTIONS,
-  RD_FEEDBACK_OPTIONS,
-  GRADE_OPTIONS,
   SOURCE_OPTIONS,
   APPLICATION_OPTIONS,
-  APPLICATION_OTHER,
 } from '@/lib/lead-dropdown-options'
 
 const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED'] as const
@@ -58,14 +46,81 @@ const BRAND_GENERIC_MAP: Record<string, string> = {
 }
 const PRIORITY_OPTIONS = ['LOW', 'MEDIUM', 'HIGH'] as const
 const PROJECT_TYPE_OPTIONS = ['New Project', 'Existing Project'] as const
-const PURPOSE_OPTIONS = ['Procurement', 'R&D', 'Production', 'Quality Control', 'Testing', 'Manufacturing', 'Supply Chain', 'Other'] as const
 const LOCATION_OPTIONS = ['Chennai', 'Mumbai', 'Other'] as const
 
 const inputClass =
-  'h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] [color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]'
+  'h-8 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] [color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]'
 const textareaClass =
-  'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-2 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]'
+  'w-full resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-1.5 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]'
 const optionClass = 'bg-[var(--color-bg-card)] text-[var(--color-text-main)]'
+
+interface Contact {
+  id: string
+  contactName: string
+  designation: string
+  department: string
+  email: string
+  phone: string
+}
+
+interface CoreEntry {
+  id: string
+  name: string
+  genericName: string
+  productsDiscussed: string[]
+  customProductNames: string[]
+  segment: string
+  qtyYr: string
+  uom: string
+  customUom: string
+  pricePerQty: string
+  priority: string
+  projectType: string
+  customProjectType: string
+  application: string
+  customApplication: string
+  comments: string
+  amount: string
+  competitorName: string
+  competitorProduct: string
+  competitorNotes: string
+  competitorFiles: UploadedFileInfo[]
+  competitorUploadError: string | null
+}
+
+const emptyCoreEntry = (): CoreEntry => ({
+  id: crypto.randomUUID(),
+  name: '',
+  genericName: '',
+  productsDiscussed: [],
+  customProductNames: [],
+  segment: '',
+  qtyYr: '',
+  uom: '',
+  customUom: '',
+  pricePerQty: '',
+  priority: '',
+  projectType: '',
+  customProjectType: '',
+  application: '',
+  customApplication: '',
+  comments: '',
+  amount: '',
+  competitorName: '',
+  competitorProduct: '',
+  competitorNotes: '',
+  competitorFiles: [],
+  competitorUploadError: null,
+})
+
+const emptyContact = (): Contact => ({
+  id: crypto.randomUUID(),
+  contactName: '',
+  designation: '',
+  department: '',
+  email: '',
+  phone: '',
+})
 
 export default function DealForm({
   companies,
@@ -83,10 +138,7 @@ export default function DealForm({
   const [products, setProducts] = useState<DealProductOption[]>([])
   const [productsStatus, setProductsStatus] = useState<'loading' | 'ready' | 'error'>('loading')
 
-  // Company sync state: when an existing company is selected, pull its
-  // location and contacts and populate the form by default.
   const [companyLocation, setCompanyLocation] = useState('')
-  const [companyLocationOther, setCompanyLocationOther] = useState(false)
   const [locationMode, setLocationMode] = useState<'select' | 'text'>('select')
   const [companySyncing, setCompanySyncing] = useState(false)
 
@@ -96,23 +148,18 @@ export default function DealForm({
   )
 
   const handleCompanyChange = async (value: string) => {
-    // Keep the first core entry's name in sync (existing behaviour).
     if (coreEntries.length > 0) {
       setCoreEntries((prev) => prev.map((entry, i) =>
         i === 0 ? { ...entry, name: value } : entry
       ))
     }
-    // If the user typed "Other" or cleared it, clear the company-synced contact.
     if (!value || value === 'Other') {
-      setCompanyLocationOther(true)
       setLocationMode('text')
       setCompanyLocation('')
       setContacts((prev) => prev.map((c) => ({ ...c, contactName: '', designation: '', department: '', email: '', phone: '' })))
       return
     }
-    setCompanyLocationOther(false)
     setLocationMode('select')
-    // Clear any previously-synced company contact before loading the new one.
     setContacts((prev) => prev.map((c) => ({ ...c, contactName: '', designation: '', department: '', email: '', phone: '' })))
     const id = companyNameToId().get(value.trim().toLowerCase())
     if (!id) return
@@ -120,29 +167,20 @@ export default function DealForm({
     try {
       const details = await getCompanyForDealForm(id)
       if (!details) return
-      // Populate the location field from the company's city/address.
       const loc = [details.city, details.address].filter(Boolean).join(', ')
       if (loc) {
         setCompanyLocation(loc)
-        // If the company's location isn't one of the preset options, fall back to free text.
         const known = LOCATION_OPTIONS.some((o) => o.toLowerCase() === loc.toLowerCase())
-        if (known) {
-          setLocationMode('select')
-        } else {
-          setLocationMode('text')
-        }
+        setLocationMode(known ? 'select' : 'text')
       } else {
         setLocationMode('select')
       }
-      // Populate ONE contact from the company (the primary contact person).
       if (details.contacts.length > 0) {
         const c = details.contacts[0]
         setContacts((prev) => {
           const next = [...prev]
           const idx = next.length === 1 && next[0].contactName === '' && !next[0].email && !next[0].phone ? 0 : next.length
-          if (idx === next.length) {
-            next.push({ id: crypto.randomUUID(), contactName: '', designation: '', department: '', email: '', phone: '' })
-          }
+          if (idx === next.length) next.push(emptyContact())
           next[idx] = {
             ...next[idx],
             contactName: c.name,
@@ -159,72 +197,13 @@ export default function DealForm({
     }
   }
 
-  // Contacts state
-  const [contacts, setContacts] = useState<Array<{ id: string; contactName: string; designation: string; department: string; email: string; phone: string }>>([
-    { id: crypto.randomUUID(), contactName: '', designation: '', department: '', email: '', phone: '' }
-  ])
+  const [contacts, setContacts] = useState<Contact[]>([emptyContact()])
+  const [coreEntries, setCoreEntries] = useState<CoreEntry[]>([emptyCoreEntry()])
 
-  // Core entries state (for "Add More" functionality)
-  const [coreEntries, setCoreEntries] = useState<Array<{ 
-    id: string; 
-    name: string;
-    genericName: string;
-    productsDiscussed: string[]; 
-    customProductNames: string[];
-    segment: string; 
-    qtyYr: string; 
-    uom: string; 
-    customUom: string;
-    pricePerQty: string; 
-    priority: string;
-    projectType: string;
-    customProjectType: string;
-    purposeOfProject: string;
-    customPurpose: string;
-    application: string;
-    customApplication: string;
-    comments: string; 
-    amount: string
-    competitorName: string;
-    competitorProduct: string;
-    competitorNotes: string;
-    competitorFiles: UploadedFileInfo[]
-    competitorUploadError: string | null 
-  }>>([
-    { 
-      id: crypto.randomUUID(), 
-      name: '',
-      genericName: '',
-      productsDiscussed: [], 
-      customProductNames: [],
-      segment: '', 
-      qtyYr: '', 
-      uom: '', 
-      customUom: '',
-      pricePerQty: '', 
-      priority: '',
-      projectType: '',
-      customProjectType: '',
-      purposeOfProject: '',
-      customPurpose: '',
-      application: '',
-      customApplication: '',
-      comments: '', 
-      amount: '',
-      competitorName: '',
-      competitorProduct: '',
-      competitorNotes: '',
-      competitorFiles: [],
-      competitorUploadError: null
-    }
-  ])
-
-  // Competitor file helpers (per-entry)
   const handleCoreCompetitorFilesSelected = async (entryId: string, list: FileList) => {
-    // Get the current entry synchronously before async operations
-    const currentEntry = coreEntries.find(e => e.id === entryId)
+    const currentEntry = coreEntries.find((e) => e.id === entryId)
     if (!currentEntry) return
-    
+
     setCoreEntries((prev) => prev.map((entry) => {
       if (entry.id !== entryId) return entry
       if (entry.competitorFiles.length + list.length > 3) {
@@ -233,9 +212,6 @@ export default function DealForm({
       return { ...entry, competitorUploadError: null }
     }))
 
-    // Upload each file through the file service so it is stored (Cloudinary)
-    // and we persist the resulting file IDs/URLs on the deal record.
-    if (!currentEntry) return
     const uploaded: UploadedFileInfo[] = []
     for (const file of Array.from(list)) {
       if (uploaded.length + currentEntry.competitorFiles.length >= 3) break
@@ -278,43 +254,14 @@ export default function DealForm({
     }))
   }
 
-  const addContact = () => {
-    setContacts((prev) => [...prev, { id: crypto.randomUUID(), contactName: '', designation: '', department: '', email: '', phone: '' }])
-  }
+  const addContact = () => setContacts((prev) => [...prev, emptyContact()])
 
   const removeContact = (id: string) => {
     if (contacts.length <= 1) return
     setContacts((prev) => prev.filter((c) => c.id !== id))
   }
 
-  const addCoreEntry = () => {
-    setCoreEntries((prev) => [...prev, { 
-      id: crypto.randomUUID(), 
-      name: '',
-      genericName: '',
-      productsDiscussed: [], 
-      customProductNames: [],
-      segment: '', 
-      qtyYr: '', 
-      uom: '', 
-      customUom: '',
-      pricePerQty: '', 
-      priority: '',
-      projectType: '',
-      customProjectType: '',
-      purposeOfProject: '',
-      customPurpose: '',
-      application: '',
-      customApplication: '',
-      comments: '', 
-      amount: '',
-      competitorName: '',
-      competitorProduct: '',
-      competitorNotes: '',
-      competitorFiles: [],
-      competitorUploadError: null
-    }])
-  }
+  const addCoreEntry = () => setCoreEntries((prev) => [...prev, emptyCoreEntry()])
 
   const removeCoreEntry = (id: string) => {
     if (coreEntries.length <= 1) return
@@ -381,22 +328,21 @@ export default function DealForm({
     loadProducts()
   }, [loadProducts])
 
-  // Depend on the whole state object so repeated identical errors still toast.
   useEffect(() => {
     if (state.error) toast.error(state.error)
   }, [state])
 
   useEffect(() => {
     if (state.success && state.createdId) {
-      router.push(`/deals`)
+      router.push('/deals')
     }
   }, [state.success, state.createdId, router])
 
   return (
-    <form action={formAction} className="space-y-6">
-      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-5 space-y-4">
+    <form action={formAction} className="space-y-3">
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-3 space-y-2">
         <h2 className="text-sm font-medium text-[var(--color-text-main)]">Pipeline</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <Field label="Stage" error={state.fieldErrors?.stage}>
             <select name="stage" defaultValue="NEW" className={inputClass}>
               {STAGES.map((s) => (
@@ -406,17 +352,17 @@ export default function DealForm({
               ))}
             </select>
           </Field>
-           <Field label="Expected close date" error={state.fieldErrors?.expectedClose}>
-             <Input name="expectedClose" type="date" min={new Date().toISOString().split('T')[0]} />
-           </Field>
-              <Field label="Company" error={state.fieldErrors?.company}>
-              <SelectWithOther
-                name="company"
-                options={[...companies.map(c => c.name), 'Other']}
-                placeholder="Select company"
-                onChange={handleCompanyChange}
-              />
-            </Field>
+          <Field label="Expected close date" error={state.fieldErrors?.expectedClose}>
+            <Input name="expectedClose" type="date" min={new Date().toISOString().split('T')[0]} />
+          </Field>
+          <Field label="Company" error={state.fieldErrors?.company}>
+            <SelectWithOther
+              name="company"
+              options={[...companies.map((c) => c.name), 'Other']}
+              placeholder="Select company"
+              onChange={handleCompanyChange}
+            />
+          </Field>
           <Field label="Source" error={state.fieldErrors?.source}>
             <NativeSelect name="source" defaultValue="Website" placeholder="Select source" error={state.fieldErrors?.source}>
               {SOURCE_OPTIONS.map((s) => (
@@ -426,7 +372,7 @@ export default function DealForm({
               ))}
             </NativeSelect>
           </Field>
-<Field label="Location of Company" error={state.fieldErrors?.companyLocation}>
+          <Field label="Location of Company" error={state.fieldErrors?.companyLocation}>
             {locationMode === 'text' ? (
               <Input name="companyLocation" value={companyLocation} onChange={(e) => setCompanyLocation(e.target.value)} placeholder="City / address" />
             ) : (
@@ -442,9 +388,11 @@ export default function DealForm({
               />
             )}
           </Field>
-             <input type="hidden" name="ownerId" value={currentUser.id} />
+          <input type="hidden" name="ownerId" value={currentUser.id} />
         </div>
+      </Card>
 
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-3 space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium text-[var(--color-text-main)]">Contacts</h2>
           <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={addContact}>
@@ -452,7 +400,7 @@ export default function DealForm({
           </Button>
         </div>
         {contacts.map((contact, index) => (
-          <div key={contact.id} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-hover)] p-4 space-y-3">
+          <div key={contact.id} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-hover)] p-2.5 space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[var(--color-text-main)]">Contact #{index + 1}</span>
               {contacts.length > 1 && (
@@ -461,7 +409,7 @@ export default function DealForm({
                 </Button>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
               <Field label="Contact person *" error={state.fieldErrors?.contactName ? state.fieldErrors.contactName[index] : undefined}>
                 <Input name={`contacts.${contact.id}.contactName`} placeholder="Jane Doe" required defaultValue={contact.contactName} />
               </Field>
@@ -482,124 +430,96 @@ export default function DealForm({
         ))}
       </Card>
 
-      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-5 space-y-4">
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-3 space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium text-[var(--color-text-main)]">Core</h2>
           <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={addCoreEntry}>
             <Plus className="h-3.5 w-3.5" /> Add More
           </Button>
         </div>
-        {coreEntries.map((entry, index) => {
-          return (
-            <div key={entry.id} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-hover)] p-4 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-[var(--color-text-main)]">Entry #{index + 1}</span>
-                {coreEntries.length > 1 && (
-                  <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-[var(--color-danger)] hover:text-[var(--color-danger)]" onClick={() => removeCoreEntry(entry.id)}>
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Deal / Lead Name *" error={(state.fieldErrors?.coreEntries as Record<string, { name?: string }> | undefined)?.[entry.id]?.name}>
-                    <Input name={`coreEntries.${entry.id}.name`} placeholder="Enter deal/lead name" required defaultValue={entry.name} />
-                  </Field>
-                </div>
-                <div className="sm:col-span-2 space-y-1.5">
-                  <ProductDropdown
-                    name={`coreEntries.${entry.id}.productsDiscussed`}
-                    defaultValue={entry.productsDiscussed}
-                    defaultCustomProductNames={entry.customProductNames}
-                    label="Products Discussed *"
-                    required
-                    error={(state.fieldErrors?.coreEntries as Record<string, { productsDiscussed?: string }> | undefined)?.[entry.id]?.productsDiscussed}
-                    placeholder="Select products..."
-                    onChange={(products) => handleProductChange(entry.id, products)}
-                  />
-                </div>
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Generic Name" error={(state.fieldErrors?.coreEntries as Record<string, { genericName?: string }> | undefined)?.[entry.id]?.genericName}>
-                    <Input
-                      name={`coreEntries.${entry.id}.genericName`}
-                      placeholder="Generic name auto-filled from product"
-                      value={entry.genericName}
-                      onChange={(e) => handleGenericNameChange(entry.id, e.target.value)}
-                    />
-                  </Field>
-                </div>
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Segment" error={(state.fieldErrors?.coreEntries as Record<string, { segment?: string }> | undefined)?.[entry.id]?.segment}>
-                    <select name={`coreEntries.${entry.id}.segment`} defaultValue={entry.segment} className={inputClass}>
-                      <option value="" className={optionClass}>Select segment</option>
-                      {SEGMENTS.map((s) => (
-                        <option key={s} value={s} className={optionClass}>
-                          {SEGMENT_LABEL[s]}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                </div>
-                <Field label="Qty/YR" error={(state.fieldErrors?.coreEntries as Record<string, { qtyYr?: string }> | undefined)?.[entry.id]?.qtyYr}>
-                  <Input name={`coreEntries.${entry.id}.qtyYr`} type="number" step="0.01" min="0" placeholder="1000" defaultValue={entry.qtyYr} onChange={(e) => handleQtyChange(entry.id, e.target.value)} />
-                </Field>
-                <Field label="UOM" error={(state.fieldErrors?.coreEntries as Record<string, { uom?: string }> | undefined)?.[entry.id]?.uom}>
-                  <SelectWithOther name={`coreEntries.${entry.id}.uom`} options={UOM_OPTIONS} placeholder="Select UOM" defaultValue={entry.uom} />
-                </Field>
-                <Field label="Price/Qty (₹)" error={(state.fieldErrors?.coreEntries as Record<string, { pricePerQty?: string }> | undefined)?.[entry.id]?.pricePerQty}>
-                  <Input name={`coreEntries.${entry.id}.pricePerQty`} type="number" step="0.01" min="0" placeholder="500" defaultValue={entry.pricePerQty} onChange={(e) => handlePriceChange(entry.id, e.target.value)} />
-                </Field>
-                <Field label="Priority" error={(state.fieldErrors?.coreEntries as Record<string, { priority?: string }> | undefined)?.[entry.id]?.priority}>
-                  <SelectWithOther name={`coreEntries.${entry.id}.priority`} options={PRIORITY_OPTIONS} placeholder="Select Priority" defaultValue={entry.priority} />
-                </Field>
-                <Field label="Project Type" error={(state.fieldErrors?.coreEntries as Record<string, { projectType?: string }> | undefined)?.[entry.id]?.projectType}>
-                  <SelectWithOther name={`coreEntries.${entry.id}.projectType`} options={PROJECT_TYPE_OPTIONS} placeholder="Select Project Type" defaultValue={entry.projectType} />
-                </Field>
-                <Field label="Purpose of Project" error={(state.fieldErrors?.coreEntries as Record<string, { purposeOfProject?: string }> | undefined)?.[entry.id]?.purposeOfProject}>
-                  <SelectWithOther name={`coreEntries.${entry.id}.purposeOfProject`} options={PURPOSE_OPTIONS} placeholder="Select Purpose" defaultValue={entry.purposeOfProject} />
-                </Field>
-                <Field label="Application" error={(state.fieldErrors?.coreEntries as Record<string, { application?: string }> | undefined)?.[entry.id]?.application}>
-                  <SelectWithOther name={`coreEntries.${entry.id}.application`} options={APPLICATION_OPTIONS} placeholder="Select Application" defaultValue={entry.application} />
-                </Field>
-                <div className="sm:col-span-2">
-                  <Field label="Comments" error={(state.fieldErrors?.coreEntries as Record<string, { comments?: string }> | undefined)?.[entry.id]?.comments}>
-                    <textarea name={`coreEntries.${entry.id}.comments`} rows={3} className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-2 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]" placeholder="Additional comments..." defaultValue={entry.comments} />
-                  </Field>
-                </div>
-                <Field label="Amount (₹)" error={(state.fieldErrors?.coreEntries as Record<string, { amount?: string }> | undefined)?.[entry.id]?.amount}>
-                  <Input name={`coreEntries.${entry.id}.amount`} type="number" step="0.01" min="0" placeholder="100000" value={entry.amount} onChange={(e) => handleAmountChange(entry.id, e.target.value)} />
-                </Field>
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Competitor Name" error={(state.fieldErrors?.coreEntries as Record<string, { competitorName?: string }> | undefined)?.[entry.id]?.competitorName}>
-                    <Input name={`coreEntries.${entry.id}.competitorName`} placeholder="e.g. Acme Nutraceuticals, BioGenix" defaultValue={entry.competitorName} />
-                  </Field>
-                </div>
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Field label="Competitor Product" error={(state.fieldErrors?.coreEntries as Record<string, { competitorProduct?: string }> | undefined)?.[entry.id]?.competitorProduct}>
-                    <Input name={`coreEntries.${entry.id}.competitorProduct`} placeholder="e.g. Vitamin C 1000mg, Ashwagandha Extract" defaultValue={entry.competitorProduct} />
-                  </Field>
-                </div>
-                <div className="sm:col-span-2">
-                  <Field label="Competitor Details (File Upload)" error={(state.fieldErrors?.coreEntries as Record<string, { competitorFiles?: string }> | undefined)?.[entry.id]?.competitorFiles}>
-                    <AiUpload
-                      files={entry.competitorFiles}
-                      uploading={false}
-                      onFilesSelected={(list) => handleCoreCompetitorFilesSelected(entry.id, list)}
-                      onRemove={(idx) => handleCoreCompetitorFileRemove(entry.id, idx)}
-                    />
-                    {entry.competitorUploadError && <p className="text-xs text-[var(--color-danger)]">{entry.competitorUploadError}</p>}
-                    <input type="hidden" name={`coreEntries.${entry.id}.competitorFileIds`} value={entry.competitorFiles.map((f) => f.fileId).filter(Boolean).join(',')} />
-                  </Field>
-                </div>
-                <div className="sm:col-span-2">
-                  <Field label="Competitor Notes" error={(state.fieldErrors?.coreEntries as Record<string, { competitorNotes?: string }> | undefined)?.[entry.id]?.competitorNotes}>
-                    <textarea name={`coreEntries.${entry.id}.competitorNotes`} rows={3} className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-2 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]" placeholder="Pricing, strengths, weaknesses, market positioning, key differentiators..." defaultValue={entry.competitorNotes} />
-                  </Field>
-                </div>
-              </div>
+        {coreEntries.map((entry, index) => (
+          <div key={entry.id} className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-hover)] p-2.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-[var(--color-text-main)]">Entry #{index + 1}</span>
+              {coreEntries.length > 1 && (
+                <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-[var(--color-danger)] hover:text-[var(--color-danger)]" onClick={() => removeCoreEntry(entry.id)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              )}
             </div>
-          )
-        })}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <div className="sm:col-span-2 lg:col-span-4 space-y-1">
+                <Field label="Project Name *" error={(state.fieldErrors?.coreEntries as Record<string, { name?: string }> | undefined)?.[entry.id]?.name}>
+                  <Input name={`coreEntries.${entry.id}.name`} placeholder="Enter project name" required defaultValue={entry.name} />
+                </Field>
+              </div>
+              <div className="sm:col-span-2 lg:col-span-2 space-y-1">
+                <ProductDropdown
+                  name={`coreEntries.${entry.id}.productsDiscussed`}
+                  defaultValue={entry.productsDiscussed}
+                  defaultCustomProductNames={entry.customProductNames}
+                  label="Products Discussed *"
+                  required
+                  error={(state.fieldErrors?.coreEntries as Record<string, { productsDiscussed?: string }> | undefined)?.[entry.id]?.productsDiscussed}
+                  placeholder="Select products..."
+                  onChange={(products) => handleProductChange(entry.id, products)}
+                />
+              </div>
+              <div className="sm:col-span-2 lg:col-span-2 space-y-1">
+                <Field label="Generic Name" error={(state.fieldErrors?.coreEntries as Record<string, { genericName?: string }> | undefined)?.[entry.id]?.genericName}>
+                  <Input
+                    name={`coreEntries.${entry.id}.genericName`}
+                    placeholder="Generic name auto-filled from product"
+                    value={entry.genericName}
+                    onChange={(e) => handleGenericNameChange(entry.id, e.target.value)}
+                  />
+                </Field>
+              </div>
+              <Field label="Segment" error={(state.fieldErrors?.coreEntries as Record<string, { segment?: string }> | undefined)?.[entry.id]?.segment}>
+                <select name={`coreEntries.${entry.id}.segment`} defaultValue={entry.segment} className={inputClass}>
+                  <option value="" className={optionClass}>Select segment</option>
+                  {SEGMENTS.map((s) => (
+                    <option key={s} value={s} className={optionClass}>
+                      {SEGMENT_LABEL[s]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Qty/YR" error={(state.fieldErrors?.coreEntries as Record<string, { qtyYr?: string }> | undefined)?.[entry.id]?.qtyYr}>
+                <Input name={`coreEntries.${entry.id}.qtyYr`} type="number" step="0.01" min="0" placeholder="1000" defaultValue={entry.qtyYr} onChange={(e) => handleQtyChange(entry.id, e.target.value)} />
+              </Field>
+              <Field label="UOM" error={(state.fieldErrors?.coreEntries as Record<string, { uom?: string }> | undefined)?.[entry.id]?.uom}>
+                <SelectWithOther name={`coreEntries.${entry.id}.uom`} options={UOM_OPTIONS} placeholder="Select UOM" defaultValue={entry.uom} />
+              </Field>
+              <Field label="Price/Qty (₹)" error={(state.fieldErrors?.coreEntries as Record<string, { pricePerQty?: string }> | undefined)?.[entry.id]?.pricePerQty}>
+                <Input name={`coreEntries.${entry.id}.pricePerQty`} type="number" step="0.01" min="0" placeholder="500" defaultValue={entry.pricePerQty} onChange={(e) => handlePriceChange(entry.id, e.target.value)} />
+              </Field>
+              <Field label="Priority" error={(state.fieldErrors?.coreEntries as Record<string, { priority?: string }> | undefined)?.[entry.id]?.priority}>
+                <SelectWithOther name={`coreEntries.${entry.id}.priority`} options={PRIORITY_OPTIONS} placeholder="Select Priority" defaultValue={entry.priority} />
+              </Field>
+              <Field label="Project Type" error={(state.fieldErrors?.coreEntries as Record<string, { projectType?: string }> | undefined)?.[entry.id]?.projectType}>
+                <SelectWithOther name={`coreEntries.${entry.id}.projectType`} options={PROJECT_TYPE_OPTIONS} placeholder="Select Project Type" defaultValue={entry.projectType} />
+              </Field>
+              <Field label="Application" error={(state.fieldErrors?.coreEntries as Record<string, { application?: string }> | undefined)?.[entry.id]?.application}>
+                <SelectWithOther name={`coreEntries.${entry.id}.application`} options={APPLICATION_OPTIONS} placeholder="Select Application" defaultValue={entry.application} />
+              </Field>
+              <div className="sm:col-span-2 lg:col-span-4">
+                <Field label="Comments" error={(state.fieldErrors?.coreEntries as Record<string, { comments?: string }> | undefined)?.[entry.id]?.comments}>
+                  <textarea name={`coreEntries.${entry.id}.comments`} rows={1} className={textareaClass} placeholder="Additional comments..." defaultValue={entry.comments} />
+                </Field>
+              </div>
+              <Field label="Amount (₹)" error={(state.fieldErrors?.coreEntries as Record<string, { amount?: string }> | undefined)?.[entry.id]?.amount}>
+                <Input name={`coreEntries.${entry.id}.amount`} type="number" step="0.01" min="0" placeholder="100000" value={entry.amount} onChange={(e) => handleAmountChange(entry.id, e.target.value)} />
+              </Field>
+              <CompetitorDetails
+                entry={entry}
+                onFilesSelected={(list) => handleCoreCompetitorFilesSelected(entry.id, list)}
+                onFileRemove={(idx) => handleCoreCompetitorFileRemove(entry.id, idx)}
+                errors={(state.fieldErrors?.coreEntries as Record<string, { competitorName?: string; competitorProduct?: string; competitorFiles?: string; competitorNotes?: string }> | undefined)?.[entry.id]}
+              />
+            </div>
+          </div>
+        ))}
       </Card>
 
       {state.error && (
@@ -608,20 +528,87 @@ export default function DealForm({
         </div>
       )}
 
-      <div className="flex justify-end">
-        <Button type="submit" loading={pending} disabled={pending}>
-          {pending ? 'Creating…' : 'Create deal'}
-        </Button>
+      <div className="sticky bottom-0 z-20 border-t border-[var(--color-border)] bg-[var(--color-bg-card)]/95 px-4 py-2.5 backdrop-blur sm:px-6">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="outline" asChild>
+            <Link href="/deals">Cancel</Link>
+          </Button>
+          <Button type="submit" loading={pending} disabled={pending}>
+            {pending ? 'Creating…' : 'Create project'}
+          </Button>
+        </div>
       </div>
     </form>
   )
 }
 
+function CompetitorDetails({
+  entry,
+  onFilesSelected,
+  onFileRemove,
+  errors,
+}: {
+  entry: CoreEntry
+  onFilesSelected: (list: FileList) => void
+  onFileRemove: (index: number) => void
+  errors?: {
+    competitorName?: string
+    competitorProduct?: string
+    competitorFiles?: string
+    competitorNotes?: string
+  }
+}) {
+  const detailsRef = useRef<HTMLDetailsElement>(null)
+  const shouldOpen = Boolean(
+    entry.competitorName || entry.competitorProduct || entry.competitorNotes || entry.competitorFiles.length > 0 ||
+    entry.competitorUploadError ||
+    errors?.competitorName || errors?.competitorProduct || errors?.competitorFiles || errors?.competitorNotes
+  )
+
+  useEffect(() => {
+    if (shouldOpen && detailsRef.current) detailsRef.current.open = true
+  }, [shouldOpen])
+
+  return (
+    <details ref={detailsRef} className="sm:col-span-2 lg:col-span-4 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-2.5">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-[var(--color-text-main)]">
+        <span>Competitor Details</span>
+        <ChevronDown className="h-4 w-4 shrink-0 transition-transform" />
+      </summary>
+      <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <Field label="Competitor Name" error={errors?.competitorName}>
+          <Input name={`coreEntries.${entry.id}.competitorName`} placeholder="e.g. Acme Nutraceuticals, BioGenix" defaultValue={entry.competitorName} />
+        </Field>
+        <Field label="Competitor Product" error={errors?.competitorProduct}>
+          <Input name={`coreEntries.${entry.id}.competitorProduct`} placeholder="e.g. Vitamin C 1000mg, Ashwagandha Extract" defaultValue={entry.competitorProduct} />
+        </Field>
+        <div className="sm:col-span-2 lg:col-span-2">
+          <Field label="Competitor Details (File Upload)" error={errors?.competitorFiles}>
+            <AiUpload
+              files={entry.competitorFiles}
+              uploading={false}
+              onFilesSelected={onFilesSelected}
+              onRemove={onFileRemove}
+            />
+            {entry.competitorUploadError && <p className="text-xs text-[var(--color-danger)]">{entry.competitorUploadError}</p>}
+            <input type="hidden" name={`coreEntries.${entry.id}.competitorFileIds`} value={entry.competitorFiles.map((f) => f.fileId).filter(Boolean).join(',')} />
+          </Field>
+        </div>
+        <div className="sm:col-span-2 lg:col-span-4">
+          <Field label="Competitor Notes" error={errors?.competitorNotes}>
+            <textarea name={`coreEntries.${entry.id}.competitorNotes`} rows={2} className={textareaClass} placeholder="Pricing, strengths, weaknesses, market positioning, key differentiators..." defaultValue={entry.competitorNotes} />
+          </Field>
+        </div>
+      </div>
+    </details>
+  )
+}
+
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1.5">
-      <label className="block space-y-1.5">
-        <span className="text-sm text-[var(--color-text-muted)]">{label}</span>
+    <div className="space-y-1">
+      <label className="block space-y-1">
+        <span className="text-xs text-[var(--color-text-muted)]">{label}</span>
         {children}
       </label>
       {error && <p className="text-xs text-[var(--color-danger)]">{error}</p>}

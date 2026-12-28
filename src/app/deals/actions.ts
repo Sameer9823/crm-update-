@@ -225,7 +225,7 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
       const flatPath = String(issue.path[0])
       // Map flat schema paths to form's nested paths
       let formPath = flatPath
-      if (firstCoreEntryId && ['name', 'productsDiscussed', 'segment', 'qtyYr', 'uom', 'pricePerQty', 'projectType', 'purposeOfProject', 'application', 'comments', 'amount'].includes(flatPath)) {
+      if (firstCoreEntryId && ['name', 'productsDiscussed', 'segment', 'qtyYr', 'uom', 'pricePerQty', 'projectType', 'application', 'comments', 'amount'].includes(flatPath)) {
         formPath = `coreEntries.${firstCoreEntryId}.${flatPath}`
       }
       fieldErrors[formPath] = issue.message
@@ -385,7 +385,7 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
     for (const issue of parsed.error.issues) {
       const flatPath = String(issue.path[0])
       let formPath = flatPath
-      if (firstCoreEntryId && ['name', 'productsDiscussed', 'segment', 'qtyYr', 'uom', 'pricePerQty', 'projectType', 'purposeOfProject', 'application', 'comments', 'amount'].includes(flatPath)) {
+      if (firstCoreEntryId && ['name', 'productsDiscussed', 'segment', 'qtyYr', 'uom', 'pricePerQty', 'projectType', 'application', 'comments', 'amount'].includes(flatPath)) {
         formPath = `coreEntries.${firstCoreEntryId}.${flatPath}`
       }
       fieldErrors[formPath] = issue.message

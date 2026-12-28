@@ -24,7 +24,7 @@ export function SelectWithOther({
   name,
   options,
   defaultValue = '',
-  label = 'Select',
+  label,
   error,
   placeholder = 'Select...',
   required = false,
@@ -148,9 +148,11 @@ export function SelectWithOther({
 
   return (
     <div className="space-y-1.5">
-      <label className="text-sm text-[var(--color-text-muted)]">
-        {label} {required && <span className="text-[var(--color-danger)]">*</span>}
-      </label>
+      {label && (
+        <label className="text-sm text-[var(--color-text-muted)]">
+          {label} {required && <span className="text-[var(--color-danger)]">*</span>}
+        </label>
+      )}
 
       <div className="relative">
         <button
