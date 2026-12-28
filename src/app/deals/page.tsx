@@ -31,7 +31,7 @@ const IN_PROCESS_SUB_STATUSES: { id: InProcessSubStatus; label: string }[] = [
 
 export const metadata = { title: 'Projects & Pipeline | Kawman ExAct' }
 
-const SORT_KEYS: DealSortKey[] = ['name', 'value', 'lastActivityAt', 'createdAt']
+const SORT_KEYS: DealSortKey[] = ['name', 'value', 'lastActivityAt', 'createdAt', 'projectId']
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value

@@ -24,9 +24,16 @@ vi.mock('@/services/sample-request.service', () => ({
   getSampleTeamEmails: vi.fn().mockResolvedValue([]),
 }))
 
-import { decideApproval, getAppUrl, sendForApproval } from '@/services/sample-approval.service'
+import { decideApproval, getAppUrl, getApprovalTotal, sendForApproval } from '@/services/sample-approval.service'
 
 const baseTime = new Date('2026-12-24T10:00:00.000Z')
+
+describe('approval total', () => {
+  it('uses project price only when positive, otherwise sums item amounts', () => {
+    expect(getApprovalTotal(makeRequest({ projectPrice: 0 }))).toBe(200)
+    expect(getApprovalTotal(makeRequest({ projectPrice: 500 }))).toBe(500)
+  })
+})
 
 function makeRequest(overrides: Record<string, any> = {}) {
   return {

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, formatProjectId } from '@/lib/utils'
 import { usePermissions } from '@/lib/permissions'
 import { Plus, FileText, FileCode, ArrowRight, ExternalLink, Download, Mail, Check, X } from 'lucide-react'
 import Link from 'next/link'
@@ -412,6 +412,10 @@ export function QuotationViewClient({ quotation, deal }: QuotationViewClientProp
               <div className="space-y-1.5">
                 <label className="text-xs text-[var(--color-text-muted)]">Deal</label>
                 <Link href={`/deals/${deal.id}`} className="text-sm font-medium text-[var(--color-primary)] hover:underline">{deal.name}</Link>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs text-[var(--color-text-muted)]">Project ID</label>
+                <p className="font-mono text-sm text-[var(--color-text-main)]">{formatProjectId(deal.projectId)}</p>
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs text-[var(--color-text-muted)]">Stage</label>

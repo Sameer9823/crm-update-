@@ -70,7 +70,7 @@ export interface ApprovalRequestRecord {
     price: unknown
     amount: unknown
   }>
-  deal: { owner: { id: string; name: string | null; email: string } } | null
+  deal: { owner: { id: string; name: string | null; email: string }; projectId: number | null } | null
   requestedBy: { id: string; name: string | null; email: string }
 }
 
@@ -130,9 +130,14 @@ function validateManagerEmail(email: string): string {
   return trimmed
 }
 
+export function getApprovalTotal(request: Pick<ApprovalRequestRecord, 'projectPrice' | 'items'>): number {
+  const projectPrice = request.projectPrice != null ? Number(request.projectPrice) : 0
+  if (projectPrice > 0) return projectPrice
+  return request.items.reduce((sum, item) => sum + Number(item.amount ?? 0), 0)
+}
+
 function toDetails(request: ApprovalRequestRecord, note?: string | null): SampleRequestDetails {
-  const itemTotal = request.items.reduce((sum, item) => sum + Number(item.amount ?? 0), 0)
-  const total = request.projectPrice != null ? Number(request.projectPrice) : itemTotal
+  const total = getApprovalTotal(request)
 
   return {
     requestId: getSampleRequestDisplayId(request.number),
@@ -277,7 +282,7 @@ export async function decideApproval(
     const request = await prisma.sampleRequest.findFirst({
       where: { approvalTokenHash: tokenHash },
       include: {
-        items: { orderBy: { createdAt: 'asc' } },
+items: { orderBy: { createdAt: 'asc' } },
         deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
         requestedBy: { select: { id: true, name: true, email: true } },
       },
@@ -424,7 +429,7 @@ export async function getApprovalRequestByToken(token: string): Promise<Approval
   const request = await prisma.sampleRequest.findFirst({
     where: { approvalTokenHash: hashToken(trimmed) },
     include: {
-      items: { orderBy: { createdAt: 'asc' } },
+items: { orderBy: { createdAt: 'asc' } },
       deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
       requestedBy: { select: { id: true, name: true, email: true } },
     },

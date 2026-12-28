@@ -488,6 +488,7 @@ model Contact {
 
 model Deal {
   id                  String              @id @default(cuid())
+  projectId           Int                 @unique @default(autoincrement())
   name                String
   value               Decimal             @db.Decimal(15, 2)
   probability         Int                 @default(0)

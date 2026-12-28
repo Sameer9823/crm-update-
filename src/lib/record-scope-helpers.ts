@@ -40,3 +40,12 @@ export function contactOwnerScopeWhere<T>(user: Session['user']): T {
   if (scope === 'ALL') return {} as T
   return { ownerId: user.id } as unknown as T
 }
+
+export function sampleRequestOwnerScopeWhere<T>(user: Session['user']): T {
+  const scope = getRecordScope(user)
+  if (scope === 'ALL') return {} as T
+  if (scope === 'DEPARTMENT' && user.department?.id) {
+    return { deal: { owner: { departmentId: user.department.id } } } as unknown as T
+  }
+  return { deal: { ownerId: user.id } } as unknown as T
+}

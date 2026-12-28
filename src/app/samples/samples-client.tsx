@@ -825,17 +825,20 @@ function ViewModal({
     && (permissions.includes('samples.manage') || permissions.includes('samples.update') || permissions.includes('samples.create'))
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 overflow-y-auto" onClick={onClose}>
-      <div className="w-full max-w-4xl bg-[var(--color-bg-card)] rounded-xl border shadow-xl my-8" onClick={(event) => event.stopPropagation()}>
-        <div className="p-6 border-b flex items-start justify-between gap-2">
-          <div>
-            <div className="text-xs text-muted-foreground">SAMPLE OUTWARD PROCESS</div>
-            <h2 className="text-xl font-semibold">Sample Request #{detail ? getSampleRequestDisplayId(detail.number) : id}</h2>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Badge variant={STATUS_VARIANT[detail?.status] ?? 'neutral'}>{detail?.status ?? ''}</Badge>
-              <span className="text-xs text-muted-foreground">
-                {detail?.approvalSentAt ? 'Sent to manager' : 'Not sent'}
-              </span>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 overflow-y-auto p-4" onClick={onClose}>
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border bg-[var(--color-bg-card)] shadow-xl" onClick={(event) => event.stopPropagation()}>
+        <div className="shrink-0 p-6 border-b flex items-start justify-between gap-2">
+          <div className="flex items-start gap-3">
+            <img src="/KAWMANLOGO.png" alt="Kawman ExAct" className="h-12 w-[200px] shrink-0 object-contain" />
+            <div>
+              <div className="text-xs text-muted-foreground">SAMPLE OUTWARD PROCESS</div>
+              <h2 className="text-xl font-semibold">Sample Request #{detail ? getSampleRequestDisplayId(detail.number) : id}</h2>
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <Badge variant={STATUS_VARIANT[detail?.status] ?? 'neutral'}>{detail?.status ?? ''}</Badge>
+                <span className="text-xs text-muted-foreground">
+                  {detail?.approvalSentAt ? 'Sent to manager' : 'Not sent'}
+                </span>
+              </div>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -844,7 +847,7 @@ function ViewModal({
             <Button variant="ghost" onClick={onClose}>Close</Button>
           </div>
         </div>
-        <div className="p-6 space-y-6">
+        <div className="overflow-y-auto p-6 space-y-6">
           {detail && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -864,13 +867,18 @@ function ViewModal({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                 <div><div className="text-xs text-muted-foreground">Request ID</div><div>{getSampleRequestDisplayId(detail.number)}</div></div>
+                <div><div className="text-xs text-muted-foreground">Project ID</div><div>{detail.deal ? (detail.deal.projectId != null ? `PRJ-${String(detail.deal.projectId).padStart(6, '0')}` : '—') : '—'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Customer name</div><div>{detail.customerName}</div></div>
                 <div><div className="text-xs text-muted-foreground">Location</div><div>{detail.customerLocation ?? '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Sales person</div><div>{detail.requestedBy?.name ?? '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Contact person</div><div>{detail.contactName ?? '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Created by</div><div>{detail.requestedBy?.name ?? '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Requested date</div><div>{detail.requestedDate ? format(new Date(detail.requestedDate), 'dd/MM/yyyy') : '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Est. dispatch</div><div>{detail.estimatedDispatchDate ? `${formatDispatchDate(detail.estimatedDispatchDate)} · ${getDispatchInfo(detail.estimatedDispatchDate, detail.status).label}` : 'Not set'}</div></div>
+                <div><div className="text-xs text-muted-foreground">Est. dispatch</div><div>{detail.estimatedDispatchDate ? `${formatDispatchDate(detail.estimatedDispatchDate)} · ${getDispatchInfo(detail.estimatedDispatchDate, detail.status).label}` : 'Not set'}</div>{detail.status === 'TEAM_IN_PROCESS' && (
+                  <Button size="sm" variant="link" className="h-6 p-0 mt-1" onClick={() => onOpenAction({ id: detail.id, type: 'change-date', request: detail })}>
+                    Change dispatch date
+                  </Button>
+                )}</div>
                 <div><div className="text-xs text-muted-foreground">Expected delivery</div><div>{detail.expectedDeliveryDate ? format(new Date(detail.expectedDeliveryDate), 'dd/MM/yyyy') : '-'}</div></div>
                 <div><div className="text-xs text-muted-foreground">Created at</div><div>{detail.createdAt ? format(new Date(detail.createdAt), 'dd/MM/yyyy HH:mm') : '-'}</div></div>
               </div>
@@ -932,7 +940,7 @@ function ViewModal({
             </>
           )}
         </div>
-        <div className="p-4 border-t flex flex-wrap justify-end gap-2">
+        <div className="shrink-0 p-4 border-t flex flex-wrap justify-end gap-2">
           {detail && !['REACHED', 'REJECTED', 'CANCELLED'].includes(detail.status) && (
             <>
               {detail.status === 'REQUESTED' && permissions.includes('samples.manage') && (

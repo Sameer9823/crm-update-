@@ -11,7 +11,7 @@ import { getCompanyOptions } from '@/services/company.service'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
 import { canManageAssignments } from '@/lib/record-scope'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, formatProjectId } from '@/lib/utils'
 import { DealDetailForm } from './deal-detail-form'
 import type { UserOption } from '@/services/user.service'
 import { isOk } from '@/lib/result'
@@ -40,7 +40,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
       <div className="space-y-4 max-w-5xl">
         <PageHeader
           title={deal.name}
-          subtitle={`${deal.company} · ${formatCurrency(deal.value)}`}
+          subtitle={`${deal.company} · ${formatProjectId(deal.projectId)} · ${formatCurrency(deal.value)}`}
           action={
             <>
               {canCreateFieldVisit && (

@@ -31246,6 +31246,7 @@ export namespace Prisma {
   }
 
   export type DealAvgAggregateOutputType = {
+    projectId: number | null
     value: Decimal | null
     probability: number | null
     score: number | null
@@ -31254,6 +31255,7 @@ export namespace Prisma {
   }
 
   export type DealSumAggregateOutputType = {
+    projectId: number | null
     value: Decimal | null
     probability: number | null
     score: number | null
@@ -31263,6 +31265,7 @@ export namespace Prisma {
 
   export type DealMinAggregateOutputType = {
     id: string | null
+    projectId: number | null
     name: string | null
     value: Decimal | null
     probability: number | null
@@ -31336,6 +31339,7 @@ export namespace Prisma {
 
   export type DealMaxAggregateOutputType = {
     id: string | null
+    projectId: number | null
     name: string | null
     value: Decimal | null
     probability: number | null
@@ -31409,6 +31413,7 @@ export namespace Prisma {
 
   export type DealCountAggregateOutputType = {
     id: number
+    projectId: number
     name: number
     value: number
     probability: number
@@ -31486,6 +31491,7 @@ export namespace Prisma {
 
 
   export type DealAvgAggregateInputType = {
+    projectId?: true
     value?: true
     probability?: true
     score?: true
@@ -31494,6 +31500,7 @@ export namespace Prisma {
   }
 
   export type DealSumAggregateInputType = {
+    projectId?: true
     value?: true
     probability?: true
     score?: true
@@ -31503,6 +31510,7 @@ export namespace Prisma {
 
   export type DealMinAggregateInputType = {
     id?: true
+    projectId?: true
     name?: true
     value?: true
     probability?: true
@@ -31576,6 +31584,7 @@ export namespace Prisma {
 
   export type DealMaxAggregateInputType = {
     id?: true
+    projectId?: true
     name?: true
     value?: true
     probability?: true
@@ -31649,6 +31658,7 @@ export namespace Prisma {
 
   export type DealCountAggregateInputType = {
     id?: true
+    projectId?: true
     name?: true
     value?: true
     probability?: true
@@ -31812,6 +31822,7 @@ export namespace Prisma {
 
   export type DealGroupByOutputType = {
     id: string
+    projectId: number
     name: string
     value: Decimal
     probability: number
@@ -31907,6 +31918,7 @@ export namespace Prisma {
 
   export type DealSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    projectId?: boolean
     name?: boolean
     value?: boolean
     probability?: boolean
@@ -32000,6 +32012,7 @@ export namespace Prisma {
 
   export type DealSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    projectId?: boolean
     name?: boolean
     value?: boolean
     probability?: boolean
@@ -32081,6 +32094,7 @@ export namespace Prisma {
 
   export type DealSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    projectId?: boolean
     name?: boolean
     value?: boolean
     probability?: boolean
@@ -32162,6 +32176,7 @@ export namespace Prisma {
 
   export type DealSelectScalar = {
     id?: boolean
+    projectId?: boolean
     name?: boolean
     value?: boolean
     probability?: boolean
@@ -32236,7 +32251,7 @@ export namespace Prisma {
     rejectedAt?: boolean
   }
 
-  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "introductionEmailContent" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "department" | "email" | "genericName" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "phone2" | "email2" | "competitorName" | "competitorProduct" | "competitorNotes" | "competitorFiles" | "branch" | "competitorDetails" | "competitorPdfUrl" | "customApplication" | "customProjectType" | "customPurpose" | "inProcessSubStatus" | "location" | "pricePerQty" | "projectType" | "purposeOfProject" | "qtyYr" | "specsUrl" | "subStatus" | "uom" | "rejectedReason" | "rejectedAt", ExtArgs["result"]["deal"]>
+  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "introductionEmailContent" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "department" | "email" | "genericName" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "phone2" | "email2" | "competitorName" | "competitorProduct" | "competitorNotes" | "competitorFiles" | "branch" | "competitorDetails" | "competitorPdfUrl" | "customApplication" | "customProjectType" | "customPurpose" | "inProcessSubStatus" | "location" | "pricePerQty" | "projectType" | "purposeOfProject" | "qtyYr" | "specsUrl" | "subStatus" | "uom" | "rejectedReason" | "rejectedAt", ExtArgs["result"]["deal"]>
   export type DealInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     activities?: boolean | Deal$activitiesArgs<ExtArgs>
     company?: boolean | Deal$companyArgs<ExtArgs>
@@ -32293,6 +32308,7 @@ export namespace Prisma {
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
+      projectId: number
       name: string
       value: Prisma.Decimal
       probability: number
@@ -32805,6 +32821,7 @@ export namespace Prisma {
    */
   interface DealFieldRefs {
     readonly id: FieldRef<"Deal", 'String'>
+    readonly projectId: FieldRef<"Deal", 'Int'>
     readonly name: FieldRef<"Deal", 'String'>
     readonly value: FieldRef<"Deal", 'Decimal'>
     readonly probability: FieldRef<"Deal", 'Int'>
@@ -75714,6 +75731,7 @@ export namespace Prisma {
 
   export const DealScalarFieldEnum: {
     id: 'id',
+    projectId: 'projectId',
     name: 'name',
     value: 'value',
     probability: 'probability',
@@ -78845,6 +78863,7 @@ export namespace Prisma {
     OR?: DealWhereInput[]
     NOT?: DealWhereInput | DealWhereInput[]
     id?: StringFilter<"Deal"> | string
+    projectId?: IntFilter<"Deal"> | number
     name?: StringFilter<"Deal"> | string
     value?: DecimalFilter<"Deal"> | Decimal | DecimalJsLike | number | string
     probability?: IntFilter<"Deal"> | number
@@ -78937,6 +78956,7 @@ export namespace Prisma {
 
   export type DealOrderByWithRelationInput = {
     id?: SortOrder
+    projectId?: SortOrder
     name?: SortOrder
     value?: SortOrder
     probability?: SortOrder
@@ -79029,6 +79049,7 @@ export namespace Prisma {
 
   export type DealWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    projectId?: number
     AND?: DealWhereInput | DealWhereInput[]
     OR?: DealWhereInput[]
     NOT?: DealWhereInput | DealWhereInput[]
@@ -79120,10 +79141,11 @@ export namespace Prisma {
     quotations?: QuotationListRelationFilter
     salesDocuments?: SalesDocumentListRelationFilter
     sampleRequests?: SampleRequestListRelationFilter
-  }, "id">
+  }, "id" | "projectId">
 
   export type DealOrderByWithAggregationInput = {
     id?: SortOrder
+    projectId?: SortOrder
     name?: SortOrder
     value?: SortOrder
     probability?: SortOrder
@@ -79208,6 +79230,7 @@ export namespace Prisma {
     OR?: DealScalarWhereWithAggregatesInput[]
     NOT?: DealScalarWhereWithAggregatesInput | DealScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Deal"> | string
+    projectId?: IntWithAggregatesFilter<"Deal"> | number
     name?: StringWithAggregatesFilter<"Deal"> | string
     value?: DecimalWithAggregatesFilter<"Deal"> | Decimal | DecimalJsLike | number | string
     probability?: IntWithAggregatesFilter<"Deal"> | number
@@ -85264,6 +85287,7 @@ export namespace Prisma {
 
   export type DealCreateInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -85351,6 +85375,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -85525,6 +85550,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -85612,6 +85638,7 @@ export namespace Prisma {
 
   export type DealCreateManyInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -85759,6 +85786,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -91729,6 +91757,7 @@ export namespace Prisma {
 
   export type DealCountOrderByAggregateInput = {
     id?: SortOrder
+    projectId?: SortOrder
     name?: SortOrder
     value?: SortOrder
     probability?: SortOrder
@@ -91804,6 +91833,7 @@ export namespace Prisma {
   }
 
   export type DealAvgOrderByAggregateInput = {
+    projectId?: SortOrder
     value?: SortOrder
     probability?: SortOrder
     score?: SortOrder
@@ -91813,6 +91843,7 @@ export namespace Prisma {
 
   export type DealMaxOrderByAggregateInput = {
     id?: SortOrder
+    projectId?: SortOrder
     name?: SortOrder
     value?: SortOrder
     probability?: SortOrder
@@ -91886,6 +91917,7 @@ export namespace Prisma {
 
   export type DealMinOrderByAggregateInput = {
     id?: SortOrder
+    projectId?: SortOrder
     name?: SortOrder
     value?: SortOrder
     probability?: SortOrder
@@ -91958,6 +91990,7 @@ export namespace Prisma {
   }
 
   export type DealSumOrderByAggregateInput = {
+    projectId?: SortOrder
     value?: SortOrder
     probability?: SortOrder
     score?: SortOrder
@@ -103043,6 +103076,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutOrganizationInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -103129,6 +103163,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutOrganizationInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -104920,6 +104955,7 @@ export namespace Prisma {
     OR?: DealScalarWhereInput[]
     NOT?: DealScalarWhereInput | DealScalarWhereInput[]
     id?: StringFilter<"Deal"> | string
+    projectId?: IntFilter<"Deal"> | number
     name?: StringFilter<"Deal"> | string
     value?: DecimalFilter<"Deal"> | Decimal | DecimalJsLike | number | string
     probability?: IntFilter<"Deal"> | number
@@ -106443,6 +106479,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutOwnerInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -106529,6 +106566,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutOwnerInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -114016,6 +114054,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutLeadInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -114102,6 +114141,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutLeadInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -115378,6 +115418,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutCompanyInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -115464,6 +115505,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutCompanyInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -116841,6 +116883,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutContactInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -116927,6 +116970,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutContactInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -119650,6 +119694,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutStageHistoryInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -119736,6 +119781,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutStageHistoryInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -120156,6 +120202,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutStageHistoryInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -120486,6 +120533,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutSubStatusHistoriesInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -120572,6 +120620,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutSubStatusHistoriesInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -120873,6 +120922,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutSubStatusHistoriesInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -121078,6 +121128,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutItemsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -121164,6 +121215,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutItemsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -121518,6 +121570,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutItemsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -123377,6 +123430,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutActivitiesInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -123463,6 +123517,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutActivitiesInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -124124,6 +124179,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutActivitiesInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -125094,6 +125150,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutFollowUpsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -125180,6 +125237,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutFollowUpsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -125835,6 +125893,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutFollowUpsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -126549,6 +126608,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutVisitsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -126635,6 +126695,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutVisitsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -127259,6 +127320,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutVisitsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -132195,6 +132257,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutDocumentsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -132281,6 +132344,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutDocumentsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -132701,6 +132765,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutDocumentsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -133031,6 +133096,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutDealEmailInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -133117,6 +133183,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutDealEmailInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -133424,6 +133491,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutDealEmailInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -134699,6 +134767,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutSalesDocumentsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -134785,6 +134854,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutSalesDocumentsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -135528,6 +135598,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutSalesDocumentsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -136441,6 +136512,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutQuotationsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -136527,6 +136599,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutQuotationsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -137531,6 +137604,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutQuotationsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -138603,6 +138677,7 @@ export namespace Prisma {
 
   export type DealCreateWithoutSampleRequestsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -138689,6 +138764,7 @@ export namespace Prisma {
 
   export type DealUncheckedCreateWithoutSampleRequestsInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -139420,6 +139496,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutSampleRequestsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -141087,6 +141164,7 @@ export namespace Prisma {
 
   export type DealCreateManyOrganizationInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -142169,6 +142247,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -142255,6 +142334,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateManyWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -144075,6 +144155,7 @@ export namespace Prisma {
 
   export type DealCreateManyOwnerInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -145339,6 +145420,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutOwnerInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -145425,6 +145507,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateManyWithoutOwnerInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -147953,6 +148036,7 @@ export namespace Prisma {
 
   export type DealCreateManyLeadInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -148170,6 +148254,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutLeadInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -148256,6 +148341,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateManyWithoutLeadInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -148417,6 +148503,7 @@ export namespace Prisma {
 
   export type DealCreateManyCompanyInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -148923,6 +149010,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -149009,6 +149097,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateManyWithoutCompanyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -149791,6 +149880,7 @@ export namespace Prisma {
 
   export type DealCreateManyContactInput = {
     id?: string
+    projectId?: number
     name: string
     value: Decimal | DecimalJsLike | number | string
     probability?: number
@@ -150171,6 +150261,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateWithoutContactInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number
@@ -150257,6 +150348,7 @@ export namespace Prisma {
 
   export type DealUncheckedUpdateManyWithoutContactInput = {
     id?: StringFieldUpdateOperationsInput | string
+    projectId?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     value?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     probability?: IntFieldUpdateOperationsInput | number

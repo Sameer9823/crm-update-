@@ -96,6 +96,7 @@ export interface Contact {
 
 export interface Deal {
   id: string
+  projectId: number
   quotationId?: string
   name: string
   company: string

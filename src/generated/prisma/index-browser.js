@@ -387,6 +387,7 @@ exports.Prisma.ContactScalarFieldEnum = {
 
 exports.Prisma.DealScalarFieldEnum = {
   id: 'id',
+  projectId: 'projectId',
   name: 'name',
   value: 'value',
   probability: 'probability',

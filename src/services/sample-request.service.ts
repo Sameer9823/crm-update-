@@ -3,7 +3,7 @@ import 'server-only'
 import { prisma } from '@/lib/db'
 import { logAudit } from '@/lib/audit-log'
 import type { SampleStatus, SampleRequest, SampleItem, SampleRequestEvent, RoleType } from '@/generated/prisma'
-import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { ownerScopeWhere, sampleRequestOwnerScopeWhere } from '@/lib/record-scope-helpers'
 import { getRecordScope } from '@/lib/record-scope'
 import { sendEmail } from '@/lib/email'
 import { SampleRequestDispatchedTemplate } from '@/lib/email/templates'
@@ -197,7 +197,7 @@ async function loadSampleRequestForMail(
     where: {
       id: requestId,
       organizationId: actor.organizationId,
-      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+      ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any),
     },
     include: {
       items: { orderBy: { createdAt: 'asc' } },
@@ -217,7 +217,8 @@ function getSampleRequestMailRecipients(request: SampleRequestWithMailRelations)
 
 function getSampleRequestDetails(request: SampleRequestWithMailRelations): SampleRequestDetails {
   const itemTotal = request.items.reduce((sum, item) => sum + Number(item.amount ?? 0), 0)
-  const total = request.projectPrice != null ? Number(request.projectPrice) : itemTotal
+  const projectPrice = request.projectPrice != null ? Number(request.projectPrice) : 0
+  const total = projectPrice > 0 ? projectPrice : itemTotal
 
   return {
     requestId: getSampleRequestDisplayId(request.number),
@@ -246,6 +247,44 @@ function getSampleRequestDetails(request: SampleRequestWithMailRelations): Sampl
 
 function getRequestUrl(request: SampleRequestWithMailRelations): string {
   return `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/samples/${request.id}`
+}
+
+async function notifyDispatchDateChange(
+  request: SampleRequestWithMailRelations,
+  oldEstimatedDispatchDate: Date | string | null,
+  newEstimatedDispatchDate: Date | string,
+  remark: string
+): Promise<void> {
+  const oldLabel = oldEstimatedDispatchDate ? toDateOnlyString(new Date(oldEstimatedDispatchDate)) : 'not set'
+  const newLabel = toDateOnlyString(new Date(newEstimatedDispatchDate))
+  const message = `Estimated dispatch date for sample request ${getSampleRequestDisplayId(request.number)} changed from ${oldLabel} to ${newLabel}.${remark ? ` Remark: ${remark}.` : ''} View: ${getRequestUrl(request)}`
+  const recipients = new Map<string, string>()
+  const ownerId = request.deal?.owner?.id
+  const requesterId = request.requestedBy?.id
+  if (ownerId) recipients.set(ownerId, request.deal?.owner?.name ?? 'Deal owner')
+  if (requesterId) recipients.set(requesterId, request.requestedBy?.name ?? 'Requester')
+
+  for (const [userId, name] of recipients) {
+    try {
+      await createNotification({
+        organizationId: request.organizationId,
+        userId,
+        type: 'SAMPLE_UPDATE',
+        title: 'Sample dispatch date changed',
+        message,
+        data: {
+          sampleRequestId: request.id,
+          oldEstimatedDispatchDate: oldLabel,
+          newEstimatedDispatchDate: newLabel,
+          remark,
+          requestUrl: getRequestUrl(request),
+        },
+        sendEmail: false,
+      })
+    } catch {
+      // Notifications are best-effort; the date change must not be rolled back.
+    }
+  }
 }
 
 async function sendTakenUpMail(
@@ -463,7 +502,7 @@ export async function updateSampleRequest(
     where: {
       id: requestId,
       organizationId: actor.organizationId,
-      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+      ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any),
     },
     include: { items: true },
   })
@@ -683,6 +722,8 @@ export async function changeSampleDispatchDateAction(
       throw error
     })
 
+  await notifyDispatchDateChange(existing, oldDate, newDate, remark)
+
   let mail: SampleRequestMailResult = {}
   try {
     mail = await sendDispatchDateChangeMail(existing, oldDate, newDate, remark, actor)
@@ -761,7 +802,7 @@ export async function dispatchSampleAction(
     where: {
       id: requestId,
       organizationId: actor.organizationId,
-      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+      ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any),
     },
     include: {
       items: true,
@@ -899,7 +940,7 @@ export async function markSampleReachedAction(
     where: {
       id: requestId,
       organizationId: actor.organizationId,
-      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+      ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any),
     },
   })
   if (!existing) throw new Error('Sample request not found or not accessible')
@@ -968,7 +1009,7 @@ export async function rejectSampleAction(
     where: {
       id: requestId,
       organizationId: actor.organizationId,
-      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+      ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any),
     },
     include: { items: true },
   })
@@ -1029,7 +1070,7 @@ export async function cancelSampleAction(
     where: {
       id: requestId,
       organizationId: actor.organizationId,
-      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+      ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any),
     },
     include: { items: true },
   })
@@ -1092,7 +1133,7 @@ export async function getSampleRequestsPage(
 
   const where: Record<string, unknown> = {
     organizationId: actor.organizationId,
-    ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any),
   }
 
   if (filters.status) where.status = filters.status
@@ -1136,7 +1177,7 @@ export async function getSampleRequestsPage(
         items: true,
         events: true,
         requestedBy: { select: { id: true, name: true, email: true } },
-        deal: { select: { id: true, name: true } },
+        deal: { select: { id: true, name: true, projectId: true } },
       },
       orderBy: { createdAt: 'desc' },
       skip: (pageNum - 1) * size,
@@ -1160,7 +1201,7 @@ export async function getSampleStatusCounts(
 ): Promise<SampleStatusCounts> {
   const where: Record<string, unknown> = {
     organizationId: actor.organizationId,
-    ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any),
   }
 
   if (filters.period && filters.period !== 'all') {
@@ -1215,10 +1256,14 @@ export async function getSampleRequestsForDeal(dealId: string, actor: ChangeDeal
     where: {
       dealId,
       organizationId: actor.organizationId,
-      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+      ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any),
       status: { notIn: ['CANCELLED', 'REJECTED'] },
     },
-    include: { items: true, events: true },
+    include: {
+      items: true,
+      events: true,
+      deal: { select: { id: true, name: true, projectId: true } },
+    },
     orderBy: { createdAt: 'desc' },
   }) as Promise<SampleRequestWithRelations[]>
 }

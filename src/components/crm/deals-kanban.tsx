@@ -147,7 +147,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search projects by name, company, contact..."
+          placeholder="Search projects by name, company, contact, project ID..."
           className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] pl-9 pr-3 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]"
         />
       </div>
@@ -292,6 +292,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
                         <Building2 className="h-3 w-3" />
                         <span className="truncate">{deal.company}</span>
                       </p>
+                      <p className="mt-1 font-mono text-[10px] text-[var(--color-text-muted)]">{deal.projectId != null ? `PRJ-${String(deal.projectId).padStart(6, '0')}` : '—'}</p>
 
                       <div className="flex items-center justify-between mt-3">
                         <span className="text-sm font-semibold text-[var(--color-text-main)]">{formatCurrency(deal.value)}</span>

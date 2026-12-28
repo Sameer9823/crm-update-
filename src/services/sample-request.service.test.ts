@@ -816,6 +816,16 @@ describe('Sample Request Service', () => {
         cc: 'requester@test.com',
         subject: 'Sample dispatch date updated: SR-000001 - Test Customer',
       }))
+      expect(mockCreateNotification).toHaveBeenCalledWith(expect.objectContaining({
+        userId: 'owner-1',
+        type: 'SAMPLE_UPDATE',
+        title: 'Sample dispatch date changed',
+      }))
+      expect(mockCreateNotification).toHaveBeenCalledWith(expect.objectContaining({
+        userId: 'user-1',
+        type: 'SAMPLE_UPDATE',
+        title: 'Sample dispatch date changed',
+      }))
     })
 
     it('adds an estimated dispatch date when none is set', async () => {

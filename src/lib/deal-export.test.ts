@@ -9,10 +9,11 @@ import { toCSV, CSV_BOM } from '@/lib/csv'
 import ExcelJS from 'exceljs'
 
 describe('Deal export columns', () => {
-  it('has exactly 25 columns in the specified order with correct headers', () => {
-    expect(DEAL_EXPORT_COLUMNS).toHaveLength(27)
+  it('has exactly 28 columns in the specified order with correct headers', () => {
+    expect(DEAL_EXPORT_COLUMNS).toHaveLength(28)
     const expectedHeaders = [
       'No',
+      'Project ID',
       'Date',
       'Customer Name',
       'City',
@@ -52,6 +53,7 @@ describe('Deal export columns', () => {
   it('maps a raw deal row correctly', () => {
     const raw = {
       name: 'Deal 1',
+      projectId: 42,
       company: { name: 'Acme Corp' },
       contact: { name: 'Rahul Sharma', phone: '+91 98765 43210', email2: 'rahul.personal@acme.com', phone2: '+91 98765 43211' },
       meetingDate: '2026-10-01',
@@ -81,6 +83,7 @@ describe('Deal export columns', () => {
 
     const row = toExportRow(raw as any, 0)
     expect(row.no).toBe(1)
+    expect(row.projectId).toBe('PRJ-000042')
     expect(row.customerName).toBe('Acme Corp')
     expect(row.city).toBe('Mumbai')
     expect(row.country).toBe('India')
@@ -274,8 +277,8 @@ describe('Deal export workbook', () => {
     const dealsSheet = wb.getWorksheet('Projects')
     const dataRow = dealsSheet!.getRow(3)
 
-    const pincodeCell = dataRow.getCell(6)
-    const contactCell = dataRow.getCell(8)
+    const pincodeCell = dataRow.getCell(7)
+    const contactCell = dataRow.getCell(9)
 
     expect(pincodeCell.value).toBe('0123')
     expect(pincodeCell.numFmt).toBe('@')

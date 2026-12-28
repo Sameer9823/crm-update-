@@ -25,7 +25,7 @@ export function AutoApprove({ token }: { token: string }) {
   return (
     <form method="post" action={`/api/samples/approval/${encodeURIComponent(token)}`}>
       <input type="hidden" name="decision" value="approve" />
-      <button type="submit" className="w-full rounded-md bg-slate-900 px-4 py-3 text-sm font-medium text-white">
+      <button type="submit" className="w-full rounded-md bg-[#5A3420] px-4 py-3 text-sm font-medium text-white">
         Approve request
       </button>
     </form>

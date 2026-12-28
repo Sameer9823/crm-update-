@@ -83,7 +83,15 @@ type DealRow = Awaited<ReturnType<typeof fetchDeals>>[number]
 
 const DEALS_KANBAN_LIMIT = 500
 
+function parseProjectIdSearch(search: string): number | undefined {
+  const trimmed = search.trim()
+  const match = /^PRJ-(\d+)$/i.exec(trimmed)
+  const digits = match ? match[1] : /^\d+$/.test(trimmed) ? trimmed : null
+  return digits ? Number(digits) : undefined
+}
+
 async function fetchDeals(organizationId: string, scopeFilter: Prisma.DealWhereInput, search?: string, limit = DEALS_KANBAN_LIMIT) {
+  const projectIdSearch = search ? parseProjectIdSearch(search) : undefined
   return prisma.deal.findMany({
     where: {
       organizationId,
@@ -103,12 +111,14 @@ async function fetchDeals(organizationId: string, scopeFilter: Prisma.DealWhereI
               { city: { contains: search, mode: 'insensitive' as const } },
               { country: { contains: search, mode: 'insensitive' as const } },
               { pinCode: { contains: search, mode: 'insensitive' as const } },
+              ...(projectIdSearch !== undefined ? [{ projectId: { equals: projectIdSearch } }] : []),
             ],
           }
         : {}),
     },
     select: {
       id: true,
+      projectId: true,
       name: true,
       company: { select: { name: true } },
       owner: { select: { name: true } },
@@ -182,6 +192,7 @@ function mapDeal(row: DealRow, docCounts?: Map<string, { documents: number; spec
   const so = soCounts?.get(row.id) ?? { salesOrders: 0, proformaInvoices: 0 }
   return {
     id: row.id,
+    projectId: row.projectId,
     quotationId: quotationId ?? undefined,
     name: row.name,
     company: row.company?.name ?? '—',
@@ -280,7 +291,7 @@ export async function getDeals(search?: string): Promise<Deal[]> {
   return rows.map((row) => mapDeal(row, docCounts, soCounts))
 }
 
-export type DealSortKey = 'name' | 'value' | 'lastActivityAt' | 'createdAt'
+export type DealSortKey = 'name' | 'value' | 'lastActivityAt' | 'createdAt' | 'projectId'
 
 export interface DealQuery {
   search?: string
@@ -305,6 +316,7 @@ const SORT_FIELD: Record<DealSortKey, string> = {
   value: 'value',
   lastActivityAt: 'lastActivityAt',
   createdAt: 'createdAt',
+  projectId: 'projectId',
 }
 
 /**
@@ -319,6 +331,7 @@ export async function getDealsPage(query: DealQuery = {}): Promise<DealPage> {
   const sortKey = query.sortKey ?? 'lastActivityAt'
   const sortDir = query.sortDir ?? 'desc'
   const search = query.search?.trim()
+  const projectIdSearch = search ? parseProjectIdSearch(search) : undefined
 
   const where: Prisma.DealWhereInput = {
     organizationId: session.user.organizationId,
@@ -338,6 +351,7 @@ export async function getDealsPage(query: DealQuery = {}): Promise<DealPage> {
             { city: { contains: search, mode: 'insensitive' as const } },
             { country: { contains: search, mode: 'insensitive' as const } },
             { pinCode: { contains: search, mode: 'insensitive' as const } },
+            ...(projectIdSearch !== undefined ? [{ projectId: { equals: projectIdSearch } }] : []),
           ],
         }
       : {}),
@@ -349,6 +363,7 @@ export async function getDealsPage(query: DealQuery = {}): Promise<DealPage> {
       where,
       select: {
         id: true,
+        projectId: true,
         name: true,
         company: { select: { name: true } },
         owner: { select: { name: true } },

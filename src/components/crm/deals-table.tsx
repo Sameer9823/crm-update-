@@ -16,6 +16,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { SavedViewsMenu } from '@/components/crm/saved-views-menu'
 import { MailLink } from '@/components/ui/mail-link'
 import { DEAL_PIPELINE_STAGES, getStageLabel } from '@/lib/deal-pipeline'
+
 import { DealRowActions } from '@/components/crm/deal-row-actions'
 import { QuotationViewDialog } from '@/components/quotes/quotation-view-dialog'
 import {
@@ -202,7 +203,7 @@ export function DealsTable({
                 aria-label="Select all projects on this page"
               />
             </TableHead>
-            <TableHead className="min-w-[56px] text-center font-mono whitespace-nowrap">SR</TableHead>
+            <SortableHeader label="Project ID" sortKey="projectId" activeKey={sortKey} dir={sortDir} onClick={toggleSort} className="min-w-[120px] whitespace-nowrap" />
             <SortableHeader label="Project" sortKey="name" activeKey={sortKey} dir={sortDir} onClick={toggleSort} className="min-w-[180px] whitespace-nowrap" />
             <TableHead className="min-w-[170px] whitespace-nowrap">Company</TableHead>
             <TableHead className="min-w-[120px] whitespace-nowrap">Location</TableHead>
@@ -220,7 +221,7 @@ export function DealsTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {deals.map((deal: Deal, index: number) => (
+          {deals.map((deal: Deal) => (
             <TableRow
               key={deal.id}
               className={`hover:bg-[var(--color-bg-hover)] transition-colors ${
@@ -236,8 +237,8 @@ export function DealsTable({
                   aria-label={`Select ${deal.name}`}
                 />
               </TableCell>
-              <TableCell className="min-w-[56px] text-center font-mono text-xs text-[var(--color-text-muted)]">
-                {rangeStart + index}
+              <TableCell className="min-w-[120px] font-mono text-xs text-[var(--color-text-muted)]">
+                {deal.projectId != null ? `PRJ-${String(deal.projectId).padStart(6, '0')}` : '—'}
               </TableCell>
               <TableCell className="min-w-[180px]">
                 <div className="min-w-[12rem]">

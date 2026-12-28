@@ -23,7 +23,7 @@ export default async function QuotationViewPage({ params }: QuotationViewPagePro
 
   const deal = await prisma.deal.findFirst({
     where: { id: quotation.dealId, organizationId: session.user.organizationId },
-    select: { id: true, name: true, stage: true, value: true },
+    select: { id: true, name: true, stage: true, value: true, projectId: true },
   })
 
   if (!deal) notFound()
@@ -33,6 +33,7 @@ export default async function QuotationViewPage({ params }: QuotationViewPagePro
     name: deal.name,
     stage: deal.stage,
     value: deal.value ? Number(deal.value) : deal.value,
+    projectId: deal.projectId,
   }
 
   return (

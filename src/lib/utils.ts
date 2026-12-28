@@ -21,6 +21,13 @@ export function formatNumber(num: number): string {
   return new Intl.NumberFormat('en-IN').format(num)
 }
 
+export function formatProjectId(projectId: number | string | null | undefined): string {
+  if (projectId === null || projectId === undefined || projectId === '') return '—'
+  const numeric = typeof projectId === 'number' ? projectId : Number(projectId)
+  if (!Number.isFinite(numeric)) return String(projectId)
+  return `PRJ-${String(numeric).padStart(6, '0')}`
+}
+
 export function formatDate(date: Date | string, options: Intl.DateTimeFormatOptions = {
   day: '2-digit',
   month: '2-digit',

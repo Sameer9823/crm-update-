@@ -35,6 +35,7 @@ import {
   takeUpSampleRequestSchema,
   changeSampleDispatchDateSchema,
 } from '@/lib/sample-request-dates'
+import { formatProjectId } from '@/lib/utils'
 
 const itemSchema = z.object({
   id: z.string().optional(),
@@ -468,10 +469,11 @@ export async function exportSampleRequestsAction(
       groupName: params.groupName,
     }
     const data = await getSampleRequestsPage(filters, 1, 10000, actor)
-    const header = ['ID', 'Requested date', 'Est. dispatch', 'Customer', 'Item', 'Status', 'Quantity', 'Contact person', 'Sales person', 'Location']
+    const header = ['ID', 'Project ID', 'Requested date', 'Est. dispatch', 'Customer', 'Item', 'Status', 'Quantity', 'Contact person', 'Sales person', 'Location']
     const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`
     const rows = data.requests.map((r: any) => [
       getSampleRequestDisplayId(r.number),
+      r.deal ? formatProjectId(r.deal.projectId) : '',
       new Date(r.requestedDate).toISOString().slice(0, 10),
       r.estimatedDispatchDate ? new Date(r.estimatedDispatchDate).toISOString().slice(0, 10) : '',
       r.customerName,
@@ -534,7 +536,7 @@ export async function getSampleRequestPrefillAction(
     const deal = (await prisma.deal.findFirst({
       where: { id: dealId, organizationId },
       select: {
-        id: true, name: true, stage: true, companyId: true, contactId: true, ownerId: true,
+        id: true, projectId: true, name: true, stage: true, companyId: true, contactId: true, ownerId: true,
         city: true, productsDiscussed: true, customProductNames: true,
         company: { select: { id: true, name: true, country: true } },
         contact: { select: { id: true, name: true, email: true, companyId: true } },
@@ -626,6 +628,7 @@ export async function getSampleRequestPrefillAction(
         dealId: deal.id,
         dealName: deal.name,
         dealStage: deal.stage,
+        dealProjectId: deal.projectId,
         companyId: deal.companyId ?? undefined,
         contactId: deal.contactId ?? undefined,
         customerName: deal.company?.name ?? '',

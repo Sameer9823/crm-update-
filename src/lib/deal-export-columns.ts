@@ -1,5 +1,5 @@
 import { getStageLabel } from '@/lib/deal-pipeline'
-import { formatFns } from '@/lib/utils'
+import { formatFns, formatProjectId } from '@/lib/utils'
 
 export interface DealExportColumn {
   key: keyof DealExportRow
@@ -13,6 +13,7 @@ export interface DealExportColumn {
 
 export interface DealExportRow {
   no: number
+  projectId: string
   date: string | null
   customerName: string
   city: string
@@ -51,6 +52,15 @@ export const DEAL_EXPORT_COLUMNS: DealExportColumn[] = [
     width: 6,
     type: 'number',
     accessor: (r) => r.no,
+  },
+  {
+    key: 'projectId',
+    header: 'Project ID',
+    group: 'Basic Info',
+    width: 14,
+    wrap: true,
+    type: 'text',
+    accessor: (r) => r.projectId,
   },
   {
     key: 'date',
@@ -307,6 +317,7 @@ export function toExportRow(deal: Record<string, unknown>, index: number): DealE
 
   return {
     no: index + 1,
+    projectId: formatProjectId(deal.projectId as number | string | null | undefined),
     date: formatDateOrText(deal.meetingDate as string | null | undefined),
     customerName,
     city: (deal.city as string) || EMPTY,
