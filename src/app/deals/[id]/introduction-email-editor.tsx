@@ -49,7 +49,7 @@ export function IntroductionEmailEditor({ deal, currentUserId }: IntroductionEma
             </div>
           </div>
           <div className="text-xs text-[var(--color-text-muted)]">
-            Click &ldquo;Edit&rdquo; to customize the email content that will be sent when this deal reaches INTRODUCTION stage.
+            Click &ldquo;Edit&rdquo; to customize the email content that will be sent when this project reaches INTRODUCTION stage.
           </div>
           <Button variant="outline" size="sm" onClick={() => setIsEditing(true)} className="gap-1.5">
             <span className="h-3.5 w-3.5">✏️</span> Edit

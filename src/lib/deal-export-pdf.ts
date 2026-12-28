@@ -19,7 +19,7 @@ export function buildDealExportPdf(input: {
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(14)
-  doc.text('Deals Export', margin, margin + 8)
+  doc.text('Projects Export', margin, margin + 8)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9)
   doc.text(input.organizationName || 'Organization', margin, margin + 24)

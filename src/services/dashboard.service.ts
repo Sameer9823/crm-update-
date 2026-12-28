@@ -485,7 +485,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     kpis: [
       {
         id: 'total-leads',
-        label: 'Total Leads',
+        label: 'Total Project Leads',
         value: String(totalLeadsCount),
         rawValue: totalLeadsCount,
         trendLabel: pctChange(leadTrend).label,
@@ -495,7 +495,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
       },
       {
         id: 'active-deals',
-        label: 'Active Deals',
+        label: 'Active Projects',
         value: String(activeDealsCount),
         rawValue: activeDealsCount,
         trendLabel: pctChange(dealTrend).label,
@@ -525,7 +525,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
       },
       {
         id: 'won-deals',
-        label: 'Won Deals (This Month)',
+        label: 'Won Projects (This Month)',
         value: formatCompactCurrency(wonValue),
         rawValue: wonValue,
         trendLabel: pctChange(wonTrend).label,
@@ -542,7 +542,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
       const total = dealsByStage.reduce((sum, d) => sum + d._count._all, 0)
       return total ? ((won / total) * 100).toFixed(1) + '%' : '0%'
     })(),
-    conversionTrend: 'of all deals in pipeline',
+    conversionTrend: 'of all projects in pipeline',
 
     aiSummary: {
       title: 'Workspace Insight',
@@ -551,26 +551,26 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
           ? followUpsDueTodayCount + ' follow-up' + (followUpsDueTodayCount === 1 ? '' : 's') + ' due today.' + (topOpenDeal ? ' ' + (topOpenDeal.company?.name ?? '—') + ' is your highest-value open opportunity.' : '')
           : topOpenDeal
             ? 'No follow-ups due today. ' + (topOpenDeal.company?.name ?? '—') + ' is your highest-value open opportunity.'
-            : 'No follow-ups due today. Add some leads and deals to see insights here.',
+            : 'No follow-ups due today. Add some project leads and projects to see insights here.',
     },
     aiInsights: [
       {
         id: 'high-priority',
         icon: 'flame',
-        title: 'High Priority Leads',
-        description: highPriorityLeadsCount + ' lead' + (highPriorityLeadsCount === 1 ? '' : 's') + ' scoring 80+',
+        title: 'High Priority Project Leads',
+        description: highPriorityLeadsCount + ' project lead' + (highPriorityLeadsCount === 1 ? '' : 's') + ' scoring 80+',
       },
       {
         id: 'stuck-pipeline',
         icon: 'clock',
         title: 'Stuck in Pipeline',
-        description: stuckDeals + ' deal' + (stuckDeals === 1 ? '' : 's') + ' stuck in negotiation > 15 days',
+        description: stuckDeals + ' project' + (stuckDeals === 1 ? '' : 's') + ' stuck in negotiation > 15 days',
       },
       {
         id: 'top-opportunity',
         icon: 'deal',
         title: 'Top Open Opportunity',
-        description: topOpenDeal ? topOpenDeal.name + ' — ' + formatCompactCurrency(Number(topOpenDeal.value)) : 'No open deals yet',
+        description: topOpenDeal ? topOpenDeal.name + ' — ' + formatCompactCurrency(Number(topOpenDeal.value)) : 'No open projects yet',
       },
     ],
 

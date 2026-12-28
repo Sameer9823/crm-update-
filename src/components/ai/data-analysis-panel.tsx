@@ -11,7 +11,7 @@ import { AiCharts } from './ai-charts'
 import { buildAiReport } from '@/lib/report-engine/builders/ai-report'
 
 const DATA_ANALYSIS_PROMPTS = [
-  'Which deals are most at risk of slipping this month?',
+  'Which projects are most at risk of slipping this month?',
   'What lead source is converting best right now?',
   'Where is the pipeline getting stuck?',
   'Summarize this week vs last week in one paragraph.',
@@ -167,7 +167,7 @@ export function DataAnalysisPanel({ aiConfigured }: { aiConfigured: boolean }) {
         <input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder={uploaded.length ? 'Ask about the uploaded file — e.g. "summarise this sheet and flag anomalies"' : 'Ask a question about your leads, deals, or pipeline...'}
+          placeholder={uploaded.length ? 'Ask about the uploaded file — e.g. "summarise this sheet and flag anomalies"' : 'Ask a question about your project leads, projects, or pipeline...'}
           disabled={!aiConfigured || loading}
           className="flex-1 h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] disabled:opacity-50"
         />

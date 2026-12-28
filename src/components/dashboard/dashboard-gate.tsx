@@ -16,7 +16,7 @@ export function DashboardGate() {
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Button asChild variant="outline" className="border-[var(--color-border)] bg-[var(--color-bg-card)] text-[var(--color-text-main)] hover:bg-[var(--color-bg-hover)]">
-          <Link href="/deals?view=leads">Go to Leads</Link>
+          <Link href="/deals?view=leads">Go to Project Leads</Link>
         </Button>
         <Button asChild className="bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-text-on-primary)]">
           <Link href="/files/my-files">Go to My Files</Link>

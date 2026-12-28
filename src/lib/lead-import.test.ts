@@ -75,6 +75,19 @@ describe('mapLeadHeaders', () => {
     expect(mapping['Pin Code']).toBe('pinCode')
     expect(unmappedHeaders).toEqual(['No'])
   })
+
+  it('maps project name and source aliases', () => {
+    const { mapping, missingRequired, unmappedHeaders } = mapLeadHeaders([
+      'Project Name',
+      'Project Source',
+      'Customer Name',
+    ])
+    expect(missingRequired).toEqual([])
+    expect(mapping['Project Name']).toBe('name')
+    expect(mapping['Project Source']).toBe('source')
+    expect(mapping['Customer Name']).toBe('company')
+    expect(unmappedHeaders).toEqual([])
+  })
 })
 
 describe('normalizeLeadRow', () => {

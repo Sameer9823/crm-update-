@@ -34,17 +34,17 @@ export function buildDashboardReport(opts: {
         type: 'bar',
         data: m.pipeline.map((s) => ({ stage: s.name, count: s.count })) as unknown as Record<string, unknown>[],
         xKey: 'stage',
-        series: [{ key: 'count', label: 'Deals' }],
+        series: [{ key: 'count', label: 'Projects' }],
       },
       {
-        title: 'Leads by Source',
+        title: 'Project Leads by Source',
         type: 'donut',
         data: m.leadSources.map((s) => ({ source: s.name, count: s.count })) as unknown as Record<string, unknown>[],
         xKey: 'source',
-        series: [{ key: 'count', label: 'Leads' }],
+        series: [{ key: 'count', label: 'Project Leads' }],
       },
       {
-        title: 'Deals by Country',
+        title: 'Projects by Country',
         type: 'donut',
         data: (m.countryDeals?.slices ?? []).map((s) => ({
           country: s.name,
@@ -55,7 +55,7 @@ export function buildDashboardReport(opts: {
           isNotSpecified: s.isNotSpecified,
         })) as unknown as Record<string, unknown>[],
         xKey: 'country',
-        series: [{ key: 'count', label: 'Deals' }],
+        series: [{ key: 'count', label: 'Projects' }],
       },
     ],
     insights: m.aiInsights.map((ins) => ({

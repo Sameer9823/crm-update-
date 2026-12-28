@@ -10,8 +10,8 @@ export function buildSalesReport(opts: {
   const metrics: ReportMetric[] = [
     { label: 'TOTAL REVENUE WON', value: d.totalWonValue, tone: 'success' },
     { label: 'WIN RATE', value: d.winRate, tone: d.winRate === '—' ? 'default' : 'info' },
-    { label: 'AVG. DEAL SIZE', value: d.avgDealSize, tone: 'default' },
-    { label: 'DEALS WON', value: String(d.dealCount), tone: 'default' },
+    { label: 'AVG. PROJECT SIZE', value: d.avgDealSize, tone: 'default' },
+    { label: 'PROJECTS WON', value: String(d.dealCount), tone: 'default' },
   ]
 
   return {
@@ -41,14 +41,14 @@ export function buildSalesReport(opts: {
     ],
     tables: [
       {
-        title: 'Rep Leaderboard — Won Deals',
+        title: 'Rep Leaderboard — Won Projects',
         columns: [
           { key: 'name', header: 'Rep' },
-          { key: 'wonCount', header: 'Deals Won', align: 'right', format: 'number' },
+          { key: 'wonCount', header: 'Projects Won', align: 'right', format: 'number' },
           { key: 'wonValue', header: 'Revenue', align: 'right', format: 'currency' },
         ],
         rows: d.ownerLeaderboard as unknown as Record<string, unknown>[],
-        emptyMessage: 'No won deals yet.',
+        emptyMessage: 'No won projects yet.',
       },
     ],
   }

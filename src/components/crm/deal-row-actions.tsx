@@ -82,11 +82,11 @@ export function DealRowActions({
       } else {
         const result = await deleteDealAction(deal.id)
         if (result.success) router.refresh()
-        else toast.error(result.error ?? 'Failed to delete deal')
+        else toast.error(result.error ?? 'Failed to delete project')
       }
       setConfirmOpen(false)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete deal')
+      toast.error(err instanceof Error ? err.message : 'Failed to delete project')
     }
   }
 

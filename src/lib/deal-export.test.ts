@@ -131,7 +131,7 @@ describe('Deal export columns', () => {
 })
 
 describe('Deal export workbook', () => {
-  it('has exactly the sheets Summary, Deals, Notes in that order', async () => {
+  it('has exactly the sheets Summary, Projects, Notes in that order', async () => {
     const rows = [
       toExportRow({
         name: 'Deal 1',
@@ -173,10 +173,10 @@ describe('Deal export workbook', () => {
     const wb = new ExcelJS.Workbook()
     await wb.xlsx.load(buffer)
     const sheetNames = wb.worksheets.map((ws) => ws.name)
-    expect(sheetNames).toEqual(['Summary', 'Deals', 'Notes'])
+    expect(sheetNames).toEqual(['Summary', 'Projects', 'Notes'])
   })
 
-  it('writes the 27 headers in row 2 of the Deals sheet', async () => {
+  it('writes the 27 headers in row 2 of the Projects sheet', async () => {
     const rows = [
       toExportRow({
         name: 'Deal 1',
@@ -217,7 +217,7 @@ describe('Deal export workbook', () => {
 
     const wb = new ExcelJS.Workbook()
     await wb.xlsx.load(buffer)
-    const dealsSheet = wb.getWorksheet('Deals')
+    const dealsSheet = wb.getWorksheet('Projects')
     expect(dealsSheet).toBeDefined()
 
     const headerRow = dealsSheet!.getRow(2)
@@ -271,7 +271,7 @@ describe('Deal export workbook', () => {
 
     const wb = new ExcelJS.Workbook()
     await wb.xlsx.load(buffer)
-    const dealsSheet = wb.getWorksheet('Deals')
+    const dealsSheet = wb.getWorksheet('Projects')
     const dataRow = dealsSheet!.getRow(3)
 
     const pincodeCell = dataRow.getCell(6)
@@ -283,7 +283,7 @@ describe('Deal export workbook', () => {
     expect(contactCell.numFmt).toBe('@')
   })
 
-  it('summary total equals deals data row count', async () => {
+  it('summary total equals projects data row count', async () => {
     const rows = [
       toExportRow({
         name: 'Deal 1',
@@ -359,7 +359,7 @@ describe('Deal export workbook', () => {
     summarySheet!.eachRow({ includeEmpty: false }, (row) => {
       const cellA = row.getCell(1)
       const cellB = row.getCell(2)
-      if (String(cellA.value).includes('Total deals exported')) {
+      if (String(cellA.value).includes('Total projects exported')) {
         totalValue = String(cellB.value ?? '')
       }
     })

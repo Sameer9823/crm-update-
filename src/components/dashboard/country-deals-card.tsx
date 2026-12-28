@@ -147,7 +147,7 @@ export function CountryDealsCard({ countryDeals }: { countryDeals?: CountryDeals
 
   const dataKey = metric === 'deals' ? 'count' : 'value'
   const centerTotal = metric === 'deals' ? String(totalDeals) : formatCompactCurrency(totalValue)
-  const centerLabel = metric === 'deals' ? 'Total Deals' : 'Total Value'
+  const centerLabel = metric === 'deals' ? 'Total Projects' : 'Total Value'
 
   const showChart = slices.length > 0
   const showMap = markers.length > 0
@@ -155,7 +155,7 @@ export function CountryDealsCard({ countryDeals }: { countryDeals?: CountryDeals
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-base font-semibold">Deals by Country</CardTitle>
+        <CardTitle className="text-base font-semibold">Projects by Country</CardTitle>
         <div className="flex items-center bg-[var(--color-bg-hover)] rounded-md p-0.5 text-xs">
           <button
             type="button"
@@ -165,7 +165,7 @@ export function CountryDealsCard({ countryDeals }: { countryDeals?: CountryDeals
               metric === 'deals' ? 'bg-[var(--color-primary)] text-[var(--color-text-on-primary)]' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]',
             )}
           >
-            Deals
+            Projects
           </button>
           <button
             type="button"
@@ -182,7 +182,7 @@ export function CountryDealsCard({ countryDeals }: { countryDeals?: CountryDeals
 
       <CardContent>
         {totalDeals === 0 ? (
-          <div className="py-8 text-center text-[var(--color-text-muted)]">No deals recorded yet.</div>
+          <div className="py-8 text-center text-[var(--color-text-muted)]">No projects recorded yet.</div>
         ) : (
           <div className="flex flex-col xl:flex-row items-stretch gap-6">
             {/* Donut + legend */}
@@ -213,7 +213,7 @@ export function CountryDealsCard({ countryDeals }: { countryDeals?: CountryDeals
                   </div>
                 )}
               {metric === 'value' && totalValue === 0 && (
-                <span className="text-[11px] text-[var(--color-text-muted)] mt-2">No deal value recorded.</span>
+                <span className="text-[11px] text-[var(--color-text-muted)] mt-2">No project value recorded.</span>
               )}
 
               <div className="flex-1 min-w-0 space-y-2.5 mt-4 xl:mt-0">
@@ -248,7 +248,7 @@ export function CountryDealsCard({ countryDeals }: { countryDeals?: CountryDeals
                     style={{ pointerEvents: 'none' }}
                   >
                     {unlocatedDeals > 0
-                      ? `${unlocatedDeals} deals could not be placed on the map — no recognised country.`
+                      ? `${unlocatedDeals} projects could not be placed on the map — no recognised country.`
                       : 'No plottable countries.'}
                   </div>
                 </div>
@@ -258,7 +258,7 @@ export function CountryDealsCard({ countryDeals }: { countryDeals?: CountryDeals
         )}
 
         <div className="mt-3 text-xs text-[var(--color-text-muted)]">
-          {unlocatedDeals} deals not plotted on the map.
+          {unlocatedDeals} projects not plotted on the map.
         </div>
       </CardContent>
     </Card>

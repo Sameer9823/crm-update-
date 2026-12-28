@@ -99,13 +99,13 @@ export interface LeadImportOptions {
 // ---------------------------------------------------------------------------
 
 export const LEAD_IMPORT_HEADER_ALIASES: Record<string, string[]> = {
-  name: ['name', 'leadname', 'contactname', 'contact', 'fullname', 'clientname'],
+  name: ['name', 'leadname', 'projectname', 'contactname', 'contact', 'fullname', 'clientname', 'project'],
   company: ['company', 'companyname', 'organisation', 'organization', 'account', 'customer', 'customername', 'firm'],
   email: ['email', 'emailaddress', 'mail', 'contactemail'],
   email2: ['email2', 'emailaddress2', 'emailaddress 2', 'mail2', 'contactemail2', 'secondaryemail', 'alternateemail'],
   phone: ['phone', 'phonenumber', 'mobile', 'mobilenumber', 'contactnumber', 'telephone', 'tel'],
   phone2: ['phone2', 'phonenumber2', 'phone number2', 'phone2', 'secondaryphone', 'alternatephone', 'mobile2', 'mobilenumber2'],
-  source: ['source', 'leadsource', 'leadsrc'],
+  source: ['source', 'leadsource', 'projectsource', 'leadsrc'],
   segment: ['segment', 'category', 'productsdiscussed', 'product', 'productcategory'],
   status: ['status', 'leadstatus', 'stage'],
   score: ['score', 'leadscore', 'rating'],

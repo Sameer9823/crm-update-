@@ -22,14 +22,14 @@ export function ImportDealsDialog({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-[var(--color-text-main)] font-semibold flex items-center gap-2">
             <Upload className="h-4 w-4 text-[var(--color-primary)]" />
-            Import deals from Excel or CSV
+            Import projects from Excel or CSV
           </h3>
           <button onClick={onClose} className="text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         </div>
         <p className="text-xs text-[var(--color-text-muted)] mb-4">
-          Every row becomes a deal. Only <span className="text-[var(--color-text-main)]">Name</span> is required —
+          Every row becomes a project. Only <span className="text-[var(--color-text-main)]">Name</span> is required —
           other columns are matched flexibly (e.g. &ldquo;Customer Name&rdquo;, &ldquo;Contact Person&rdquo;,
           &ldquo;Products Discussed&rdquo;, &ldquo;CDA Status / date&rdquo;, &ldquo;Next Follow-up&rdquo;).
           Rows land at <span className="text-[var(--color-text-main)]">NEW</span> unless a Status column maps
@@ -89,7 +89,7 @@ function ImportResultPanel({ result }: { result: NonNullable<ReturnType<typeof u
         <>
           <p className="text-sm text-[var(--color-success)] flex items-center gap-1.5">
             <CheckCircle2 className="h-4 w-4" />
-            Imported {result.created} deal{result.created === 1 ? '' : 's'}
+            Imported {result.created} project{result.created === 1 ? '' : 's'}
             {result.skipped > 0 ? `, skipped ${result.skipped}` : ''}.
           </p>
           {result.warnings.length > 0 && (

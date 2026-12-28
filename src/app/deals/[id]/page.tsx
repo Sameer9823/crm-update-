@@ -16,7 +16,7 @@ import { DealDetailForm } from './deal-detail-form'
 import type { UserOption } from '@/services/user.service'
 import { isOk } from '@/lib/result'
 
-export const metadata = { title: 'Deal Detail | Kawman ExAct' }
+export const metadata = { title: 'Project Detail | Kawman ExAct' }
 
 export default async function DealDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -37,7 +37,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <MainLayout>
-      <div className="space-y-6 max-w-4xl">
+      <div className="space-y-4 max-w-5xl">
         <PageHeader
           title={deal.name}
           subtitle={`${deal.company} · ${formatCurrency(deal.value)}`}

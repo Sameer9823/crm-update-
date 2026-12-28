@@ -47,7 +47,7 @@ interface NavLeaf {
   badge?: 'New'
   permission?: string
   /** Extra path prefixes that should also light this item up. Used when a
-   *  segment absorbed another route (e.g. /leads lives under Deals & Pipeline). */
+   *  segment absorbed another route (e.g. /leads lives under Projects &amp; Pipeline). */
   matchPrefixes?: string[]
 }
 
@@ -80,7 +80,7 @@ const NAV_GROUPS: NavGroup[] = [
       { name: 'Companies', href: '/companies', icon: Building2 },
       { name: 'Contacts', href: '/contacts', icon: User },
       {
-        name: 'Deals & Pipeline',
+        name: 'Projects & Pipeline',
         href: '/deals',
         icon: Handshake,
         matchPrefixes: ['/leads'],

@@ -109,14 +109,14 @@ async function queueEmailNotification(
       const { html, text } = LeadAssignedTemplate(data as unknown as LeadAssignedTemplateProps)
       emailHtml = html
       emailText = text
-      subject = `New Lead Assigned: ${data.leadName}`
+      subject = `New Project Lead Assigned: ${data.leadName}`
       break
     }
     case 'deal-stage-changed': {
       const { html, text } = DealStageChangedTemplate(data as unknown as DealStageChangedTemplateProps)
       emailHtml = html
       emailText = text
-      subject = `Deal Updated: ${data.dealName}`
+      subject = `Project Updated: ${data.dealName}`
       break
     }
     case 'daily-report-reminder': {
@@ -294,7 +294,7 @@ export async function notifyLeadAssigned(args: {
     organizationId,
     userId,
     type: 'NEW_LEAD',
-    title: 'New Lead Assigned',
+    title: 'New Project Lead Assigned',
     message: `${assignedByName} assigned you "${leadName}"${leadCompany ? ` at ${leadCompany}` : ''}`,
     data: { leadId, leadName, leadCompany, assignedByName, leadUrl },
     sendEmail: true,
@@ -333,7 +333,7 @@ export async function notifyDealStageChanged(args: {
     organizationId,
     userId,
     type: 'DEAL_UPDATED',
-    title: 'Deal Stage Updated',
+    title: 'Project Stage Updated',
     message: `${changedByName} moved "${dealName}" from ${stageLabels[fromStage] || fromStage} to ${stageLabels[toStage] || toStage}`,
     data: { dealId, dealName, dealValue, currency, fromStage, toStage, changedByName, dealUrl },
     sendEmail: true,

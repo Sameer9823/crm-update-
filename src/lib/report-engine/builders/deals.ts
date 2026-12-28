@@ -2,7 +2,7 @@ import type { UniversalReportDefinition, ReportColumn } from '../types'
 import type { Deal } from '@/types/crm'
 
 const COLUMNS: ReportColumn[] = [
-  { key: 'name', header: 'Deal Name', width: 28 },
+  { key: 'name', header: 'Project Name', width: 28 },
   { key: 'company', header: 'Company', width: 24 },
   { key: 'contactPerson', header: 'Contact Person', width: 18 },
   { key: 'contact', header: 'Contact', width: 18 },
@@ -45,9 +45,9 @@ export function buildDealsReport(opts: {
   filters?: Record<string, string>
 }): UniversalReportDefinition {
   return {
-    name: 'Deals-Pipeline',
-    title: 'Deals & Pipeline Report',
-    subtitle: `${opts.deals.length} deals — full export`,
+    name: 'Projects-Pipeline',
+    title: 'Projects & Pipeline Report',
+    subtitle: `${opts.deals.length} projects — full export`,
     filters: opts.filters,
     metadata: {
       generatedAt: new Date().toISOString(),

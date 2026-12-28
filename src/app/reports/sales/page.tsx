@@ -23,8 +23,8 @@ export default async function SalesReportsPage() {
   const stats = [
     { label: 'Total revenue won', value: data.totalWonValue, icon: DollarSign },
     { label: 'Win rate', value: data.winRate, icon: Percent },
-    { label: 'Avg. deal size', value: data.avgDealSize, icon: TrendingUp },
-    { label: 'Deals won', value: String(data.dealCount), icon: Trophy },
+    { label: 'Avg. project size', value: data.avgDealSize, icon: TrendingUp },
+    { label: 'Projects won', value: String(data.dealCount), icon: Trophy },
   ]
 
   return (
@@ -51,15 +51,15 @@ export default async function SalesReportsPage() {
          <RevenueChart data={data.revenueByMonth} />
 
          <Card className="p-4 bg-[var(--color-bg-card)] border-[var(--color-border)]">
-           <h3 className="text-sm font-medium text-[var(--color-text-main)] mb-3">Rep leaderboard (won deals)</h3>
+           <h3 className="text-sm font-medium text-[var(--color-text-main)] mb-3">Rep leaderboard (won projects)</h3>
            {data.ownerLeaderboard.length === 0 ? (
-             <p className="text-sm text-[var(--color-text-muted)]">No won deals yet.</p>
+             <p className="text-sm text-[var(--color-text-muted)]">No won projects yet.</p>
            ) : (
              <table className="w-full text-sm">
                <thead>
                  <tr className="text-left text-[var(--color-text-muted)] text-xs uppercase tracking-wide border-b border-[var(--color-border)]">
                    <th className="py-2 font-medium">Rep</th>
-                   <th className="py-2 font-medium">Deals won</th>
+                   <th className="py-2 font-medium">Projects won</th>
                    <th className="py-2 font-medium">Revenue</th>
                  </tr>
                </thead>

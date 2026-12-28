@@ -13,7 +13,6 @@ import { AiUpload, type UploadedFileInfo } from '@/components/ai/ai-upload'
 const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED']
 const UOM_OPTIONS = ['kg', 'g', 'L', 'ml', 'pcs', 'm', 'cm', 'mm', 'sqft', 'sqm', 'ton', 'Other'] as const
 const PROJECT_TYPE_OPTIONS = ['New Construction', 'Renovation', 'Maintenance', 'Expansion', 'Retrofit', 'Greenfield', 'Brownfield', 'Other'] as const
-const PURPOSE_OPTIONS = ['Procurement', 'R&D', 'Production', 'Quality Control', 'Testing', 'Manufacturing', 'Supply Chain', 'Other'] as const
 const LOCATION_OPTIONS = ['Chennai', 'Mumbai', 'Other'] as const
 const APPLICATION_OPTIONS = [
   'Nutraceutical',
@@ -43,8 +42,8 @@ const SEGMENT_LABEL: Record<string, string> = {
 }
 const LOA_STATUS_OPTIONS = ['DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'EXPIRED']
 
-const inputClass = 'h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500'
-const textareaClass = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500'
+const inputClass = 'h-8 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500'
+const textareaClass = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500'
 const optionClass = 'bg-white text-gray-900'
 
 const mockCompanies = [
@@ -59,7 +58,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
   return (
     <div className="space-y-1.5">
       <label className="block space-y-1.5">
-        <span className="text-sm text-gray-500">{label}</span>
+        <span className="text-xs text-gray-500">{label}</span>
         {children}
       </label>
       {error && <p className="text-xs text-red-500">{error}</p>}
@@ -77,18 +76,18 @@ export default function DemoDealFormPage() {
   const [competitorFiles, setCompetitorFiles] = useState<UploadedFileInfo[]>([])
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-6xl mx-auto px-4 space-y-6">
+    <div className="min-h-screen bg-gray-50 py-6">
+      <div className="max-w-6xl mx-auto px-4 space-y-4">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">New Deal Form (Demo)</h1>
+          <h1 className="text-3xl font-bold text-gray-900">New Project Form (Demo)</h1>
           <p className="text-gray-500 mt-2">Complete form with all sections - Pipeline, Core (multi-entry), Contacts, Competitor, Tracking</p>
         </div>
 
         <form className="space-y-6" onSubmit={e => e.preventDefault()}>
           {/* Pipeline */}
-          <Card className="bg-white border-gray-200 p-5 space-y-4">
+          <Card className="bg-white border-gray-200 p-4 space-y-3">
             <h2 className="text-sm font-medium text-gray-900">Pipeline</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="Stage">
                 <select className={inputClass}>
                   {STAGES.map(s => <option key={s} value={s} className={optionClass}>{s === 'APPROACH_ANALYSE' ? 'APPROACH & ANALYSE' : s}</option>)}
@@ -112,7 +111,7 @@ export default function DemoDealFormPage() {
           </Card>
 
           {/* Core */}
-          <Card className="bg-white border-gray-200 p-5 space-y-4">
+          <Card className="bg-white border-gray-200 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-medium text-gray-900">Core</h2>
               <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => setCoreEntries(prev => [...prev, { id: Date.now().toString(), productsDiscussed: [], customProductNames: [], segment: '', qtyYr: '', uom: '', customUom: '', pricePerQty: '', projectType: '', customProjectType: '', purposeOfProject: '', customPurpose: '', application: '', customApplication: '', comments: '', amount: '' }])}>
@@ -120,7 +119,7 @@ export default function DemoDealFormPage() {
               </Button>
             </div>
             {coreEntries.map((entry, index) => (
-              <div key={entry.id} className="rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-4">
+              <div key={entry.id} className="rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-900">Entry #{index + 1}</span>
                   {coreEntries.length > 1 && (
@@ -129,13 +128,18 @@ export default function DemoDealFormPage() {
                     </Button>
                   )}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2 space-y-1.5">
+                    <Field label="Project Name *">
+                      <Input name={`coreEntries.${entry.id}.name`} placeholder="Enter project name" required />
+                    </Field>
+                  </div>
+                  <div className="sm:col-span-2">
                     <ProductDropdown
                       name={`coreEntries.${entry.id}.productsDiscussed`}
                       defaultValue={[]}
                       defaultCustomProductNames={[]}
-                      label="Lead / Deal *"
+                      label="Products Discussed *"
                       required
                       placeholder="Select products..."
                     />
@@ -158,9 +162,6 @@ export default function DemoDealFormPage() {
                   <Field label="Project Type">
                     <SelectWithOther name="projectType" options={PROJECT_TYPE_OPTIONS} placeholder="Select Project Type" />
                   </Field>
-                  <Field label="Purpose of Project">
-                    <SelectWithOther name="purposeOfProject" options={PURPOSE_OPTIONS} placeholder="Select Purpose" />
-                  </Field>
                   <Field label="Application">
                     <SelectWithOther name="application" options={APPLICATION_OPTIONS} placeholder="Select Application" />
                   </Field>
@@ -178,7 +179,7 @@ export default function DemoDealFormPage() {
           </Card>
 
           {/* Contacts */}
-          <Card className="bg-white border-gray-200 p-5 space-y-4">
+          <Card className="bg-white border-gray-200 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-medium text-gray-900">Contacts</h2>
               <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => setContacts(prev => [...prev, { id: Date.now().toString(), contactName: '', designation: '', department: '', email: '', phone: '' }])}>
@@ -186,7 +187,7 @@ export default function DemoDealFormPage() {
               </Button>
             </div>
             {contacts.map((contact, index) => (
-              <div key={contact.id} className="rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-3">
+              <div key={contact.id} className="rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-900">Contact #{index + 1}</span>
                   {contacts.length > 1 && (
@@ -217,10 +218,10 @@ export default function DemoDealFormPage() {
           </Card>
 
           {/* Competitor */}
-          <Card className="bg-white border-gray-200 p-5 space-y-4">
+          <Card className="bg-white border-gray-200 p-4 space-y-3">
             <h2 className="text-sm font-medium text-gray-900">Competitor</h2>
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Competitor Name">
                   <Input placeholder="e.g. Acme Nutraceuticals, BioGenix" />
                 </Field>
@@ -260,9 +261,9 @@ export default function DemoDealFormPage() {
           </Card>
 
           {/* Tracking */}
-          <Card className="bg-white border-gray-200 p-5 space-y-4">
+          <Card className="bg-white border-gray-200 p-4 space-y-3">
             <h2 className="text-sm font-medium text-gray-900">Tracking</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="sm:col-span-2">
                 <Field label="Remark">
                   <textarea rows={2} className={textareaClass} placeholder="Contact No.: 9326886243" />
@@ -282,7 +283,7 @@ export default function DemoDealFormPage() {
           {/* Submit */}
           <div className="flex justify-end pt-4">
             <Button type="button" className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-              Create deal (Demo)
+              Create project (Demo)
             </Button>
           </div>
         </form>

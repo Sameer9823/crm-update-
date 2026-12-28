@@ -153,7 +153,7 @@ export function DealsTable({
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search deals by name, company, contact..."
+            placeholder="Search projects by name, company, contact..."
             className="pl-9"
           />
         </div>
@@ -170,7 +170,7 @@ export function DealsTable({
           ))}
         </select>
         <span className="text-xs text-[var(--color-text-muted)] sm:ml-auto">
-          {total === 0 ? '0 deals' : `${rangeStart}–${rangeEnd} of ${total} deals`}
+          {total === 0 ? '0 projects' : `${rangeStart}–${rangeEnd} of ${total} projects`}
         </span>
         {/* `view` is part of the filter state: this table lives at
             /deals?view=list, so re-applying a view has to keep the tab. */}
@@ -199,11 +199,11 @@ export function DealsTable({
                 checked={allSelected}
                 onChange={toggleAll}
                 className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] accent-[var(--color-primary)] shrink-0"
-                aria-label="Select all deals on this page"
+                aria-label="Select all projects on this page"
               />
             </TableHead>
             <TableHead className="min-w-[56px] text-center font-mono whitespace-nowrap">SR</TableHead>
-            <SortableHeader label="Deal" sortKey="name" activeKey={sortKey} dir={sortDir} onClick={toggleSort} className="min-w-[180px] whitespace-nowrap" />
+            <SortableHeader label="Project" sortKey="name" activeKey={sortKey} dir={sortDir} onClick={toggleSort} className="min-w-[180px] whitespace-nowrap" />
             <TableHead className="min-w-[170px] whitespace-nowrap">Company</TableHead>
             <TableHead className="min-w-[120px] whitespace-nowrap">Location</TableHead>
             <TableHead className="min-w-[200px] whitespace-nowrap">Products</TableHead>
@@ -319,15 +319,15 @@ export function DealsTable({
             <TableRow>
               <TableCell colSpan={9} className="px-4 py-10 text-center">
                 {hasActiveFilters ? (
-                  <span className="text-[var(--color-text-muted)]">No deals match your filters.</span>
+                  <span className="text-[var(--color-text-muted)]">No projects match your filters.</span>
                 ) : (
                   <span className="flex flex-col items-center gap-3">
-                    <span className="text-[var(--color-text-muted)]">No deals yet.</span>
+                    <span className="text-[var(--color-text-muted)]">No projects yet.</span>
                     <Link
                       href="/deals/new"
                       className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
                     >
-                      Create your first deal
+                      Create your first project
                     </Link>
                   </span>
                 )}
@@ -468,7 +468,7 @@ function BulkActionBar({
         <ConfirmDialog
           open={confirmOpen}
           onOpenChange={setConfirmOpen}
-          title={`Delete ${selectedIds.length} deal(s)?`}
+          title={`Delete ${selectedIds.length} project(s)?`}
           description="This cannot be undone."
           confirmLabel="Delete"
           variant="destructive"

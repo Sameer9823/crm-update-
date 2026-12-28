@@ -40,9 +40,9 @@ export function buildLeadsReport(opts: {
   filters?: Record<string, string>
 }): UniversalReportDefinition {
   return {
-    name: 'Leads',
-    title: 'Leads Report',
-    subtitle: `${opts.leads.length} leads — scoped to your organization and permissions`,
+    name: 'Project Leads',
+    title: 'Project Leads Report',
+    subtitle: `${opts.leads.length} project leads — scoped to your organization and permissions`,
     filters: opts.filters,
     metadata: {
       generatedAt: new Date().toISOString(),

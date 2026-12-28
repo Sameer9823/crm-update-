@@ -21,8 +21,8 @@ export function AIReportReadyTemplate({
   const typeLabels: Record<string, string> = {
     daily_summary: 'Daily Summary',
     team_management: 'Team Management Report',
-    deal_analysis: 'Deal Analysis',
-    lead_scoring: 'Lead Scoring Report',
+    deal_analysis: 'Project Analysis',
+    lead_scoring: 'Project Lead Scoring Report',
     custom: 'Custom Report',
   }
 
