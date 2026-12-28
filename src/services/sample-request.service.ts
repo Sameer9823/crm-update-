@@ -10,6 +10,9 @@ import { SampleRequestDispatchedTemplate } from '@/lib/email/templates'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
 import { canTransition } from '@/lib/sample-request'
 import { isSampleApprovalRequired } from '@/lib/sample-request'
+import { getDispatchDuration, parseDateOnly, toDateOnlyString, todayInIndia } from '@/lib/sample-request-dates'
+import { SampleRequestTakenUpTemplate, SampleRequestDispatchDateChangedTemplate } from '@/lib/email/templates'
+import type { SampleRequestDetails } from '@/lib/email/templates/sample-request-utils'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
 import { createNotification } from '@/services/notification.service'
@@ -67,6 +70,11 @@ export interface UpdateSampleRequestInput {
     batchCount?: number
     price?: number
   }>
+}
+
+export interface TakeUpSampleRequestInput {
+  estimatedDispatchDate: Date | string
+  remark?: string
 }
 
 export interface SampleRequestFilters {
@@ -161,9 +169,148 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#039;')
 }
 
-function calculateAmount(quantity: number, price?: number): number | null {
+function calculateAmount(quantity: number, price?: number, batchCount: number = 1): number | null {
   if (price === undefined || price === null) return null
-  return Math.round(quantity * price * 100) / 100
+  return Math.round(quantity * batchCount * price * 100) / 100
+}
+
+interface SampleRequestWithMailRelations extends SampleRequestWithRelations {
+  deal?: { owner?: { id: string; name: string | null; email: string | null } | null } | null
+  requestedBy?: { id: string; name: string | null; email: string | null } | null
+}
+
+interface SampleRequestMailResult {
+  warning?: string
+}
+
+function assertDispatchDateNotPast(date: Date): void {
+  if (getDispatchDuration(date, todayInIndia()).days < 0) {
+    throw new Error('Estimated dispatch date cannot be in the past')
+  }
+}
+
+async function loadSampleRequestForMail(
+  requestId: string,
+  actor: ChangeDealStageActor
+): Promise<SampleRequestWithMailRelations | null> {
+  return prisma.sampleRequest.findFirst({
+    where: {
+      id: requestId,
+      organizationId: actor.organizationId,
+      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
+    },
+    include: {
+      items: { orderBy: { createdAt: 'asc' } },
+      deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
+      requestedBy: { select: { id: true, name: true, email: true } },
+    },
+  }) as Promise<SampleRequestWithMailRelations | null>
+}
+
+function getSampleRequestMailRecipients(request: SampleRequestWithMailRelations): { to?: string; cc?: string } {
+  const ownerEmail = request.deal?.owner?.email ?? undefined
+  const requesterEmail = request.requestedBy?.email ?? undefined
+  const to = ownerEmail || requesterEmail
+  const cc = ownerEmail && requesterEmail && ownerEmail !== requesterEmail ? requesterEmail : undefined
+  return { to, cc }
+}
+
+function getSampleRequestDetails(request: SampleRequestWithMailRelations): SampleRequestDetails {
+  const itemTotal = request.items.reduce((sum, item) => sum + Number(item.amount ?? 0), 0)
+  const total = request.projectPrice != null ? Number(request.projectPrice) : itemTotal
+
+  return {
+    requestId: getSampleRequestDisplayId(request.number),
+    customerName: request.customerName,
+    customerLocation: request.customerLocation,
+    contactName: request.contactName,
+    salesPersonName: request.deal?.owner?.name ?? request.requestedBy?.name ?? '-',
+    requestedDate: request.requestedDate,
+    validityDate: request.validityDate,
+    expectedDeliveryDate: request.expectedDeliveryDate,
+    items: request.items.map((item) => ({
+      productName: item.productName,
+      quantity: Number(item.quantity),
+      uom: item.uom,
+      batchCount: item.batchCount,
+      price: item.price != null ? Number(item.price) : null,
+      amount: item.amount != null ? Number(item.amount) : null,
+    })),
+    instructions: request.instructions,
+    deliveryAddress: request.deliveryAddress,
+    projectQuantity: request.projectQuantity != null ? Number(request.projectQuantity) : null,
+    projectPrice: request.projectPrice != null ? Number(request.projectPrice) : null,
+    total,
+  }
+}
+
+function getRequestUrl(request: SampleRequestWithMailRelations): string {
+  return `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/samples/${request.id}`
+}
+
+async function sendTakenUpMail(
+  request: SampleRequestWithMailRelations,
+  input: { estimatedDispatchDate: Date | string; remark?: string },
+  actor: ChangeDealStageActor
+): Promise<SampleRequestMailResult> {
+  const { to, cc } = getSampleRequestMailRecipients(request)
+  if (!to) return { warning: 'No sales person or requester email is available to notify.' }
+
+  const duration = getDispatchDuration(input.estimatedDispatchDate)
+  const template = SampleRequestTakenUpTemplate({
+    ...getSampleRequestDetails(request),
+    takenUpBy: actor.name ?? 'Sample team',
+    estimatedDispatchDate: input.estimatedDispatchDate,
+    durationLabel: duration.label,
+    note: input.remark ?? null,
+    requestUrl: getRequestUrl(request),
+  })
+
+  const sent = await sendEmail({
+    to,
+    cc,
+    subject: `Sample in process: ${getSampleRequestDisplayId(request.number)} - ${request.customerName}`,
+    html: template.html,
+    text: template.text,
+  })
+
+  if (!sent.delivered) {
+    return { warning: 'The sample request was taken up, but the notification email could not be sent. Use Resend to try again.' }
+  }
+  return {}
+}
+
+async function sendDispatchDateChangeMail(
+  request: SampleRequestWithMailRelations,
+  oldEstimatedDispatchDate: Date | string | null,
+  newEstimatedDispatchDate: Date | string,
+  remark: string,
+  actor: ChangeDealStageActor
+): Promise<SampleRequestMailResult> {
+  const { to, cc } = getSampleRequestMailRecipients(request)
+  if (!to) return { warning: 'No sales person or requester email is available to notify.' }
+
+  const template = SampleRequestDispatchDateChangedTemplate({
+    ...getSampleRequestDetails(request),
+    changedBy: actor.name ?? 'Sample team',
+    oldEstimatedDispatchDate,
+    newEstimatedDispatchDate,
+    remark,
+    requestUrl: getRequestUrl(request),
+  })
+
+  const sent = await sendEmail({
+    to,
+    cc,
+    subject: `Sample dispatch date updated: ${getSampleRequestDisplayId(request.number)} - ${request.customerName}`,
+    html: template.html,
+    text: template.text,
+  })
+
+  if (!sent.delivered) {
+    return { warning: 'The estimated dispatch date was updated, but the notification email could not be sent. Use Resend to try again.' }
+  }
+  return {}
 }
 
 export async function createSampleRequest(
@@ -218,6 +365,9 @@ export async function createSampleRequest(
     if (item.quantity <= 0) {
       throw new Error('Item quantity must be greater than 0')
     }
+    if (item.batchCount != null && item.batchCount <= 0) {
+      throw new Error('Number of batches must be greater than 0')
+    }
   }
 
   const initialStatus: SampleStatus = isSampleApprovalRequired() ? 'PENDING_APPROVAL' : 'REQUESTED'
@@ -236,9 +386,9 @@ export async function createSampleRequest(
             supplierGroup: item.supplierGroup,
             quantity: item.quantity,
             uom: item.uom,
-            batchCount: item.batchCount ?? 1,
-            price: item.price,
-            amount: calculateAmount(item.quantity, item.price),
+batchCount: item.batchCount ?? 1,
+          price: item.price,
+          amount: calculateAmount(item.quantity, item.price, item.batchCount ?? 1),
           })),
         },
       },
@@ -341,6 +491,9 @@ export async function updateSampleRequest(
       if (item.quantity <= 0) {
         throw new Error('Item quantity must be greater than 0')
       }
+      if (item.batchCount != null && item.batchCount <= 0) {
+        throw new Error('Number of batches must be greater than 0')
+      }
     }
   }
 
@@ -363,34 +516,34 @@ export async function updateSampleRequest(
           supplierGroup: item.supplierGroup,
           quantity: item.quantity,
           uom: item.uom,
-          batchCount: item.batchCount ?? 1,
+batchCount: item.batchCount ?? 1,
           price: item.price,
-          amount: calculateAmount(item.quantity, item.price),
+          amount: calculateAmount(item.quantity, item.price, item.batchCount ?? 1),
         })),
       })
+
+      await tx.sampleRequestEvent.create({
+        data: {
+          sampleRequestId: requestId,
+          organizationId: actor.organizationId,
+          fromStatus: existing.status,
+          toStatus: existing.status,
+          actorId: actor.id,
+          actorName: actor.name ?? 'Unknown',
+          note: 'Sample request updated',
+        },
+      })
+
+      await tx.activity.create({
+        data: {
+          type: 'SAMPLE_REQUEST_UPDATED',
+          description: `${actor.name} updated sample request ${getSampleRequestDisplayId(existing.number)}`,
+          organizationId: actor.organizationId,
+          actorId: actor.id,
+          dealId: existing.dealId,
+        },
+      })
     }
-
-    await tx.sampleRequestEvent.create({
-      data: {
-        sampleRequestId: requestId,
-        organizationId: actor.organizationId,
-        fromStatus: existing.status,
-        toStatus: existing.status,
-        actorId: actor.id,
-        actorName: actor.name ?? 'Unknown',
-        note: 'Sample request updated',
-      },
-    })
-
-    await tx.activity.create({
-      data: {
-        type: 'SAMPLE_REQUEST_UPDATED',
-        description: `${actor.name} updated sample request ${getSampleRequestDisplayId(existing.number)}`,
-        organizationId: actor.organizationId,
-        actorId: actor.id,
-        dealId: existing.dealId,
-      },
-    })
 
     return request
   })
@@ -405,24 +558,26 @@ export async function updateSampleRequest(
 
 export async function takeUpSampleAction(
   requestId: string,
+  input: TakeUpSampleRequestInput,
   actor: ChangeDealStageActor
-): Promise<SampleRequestWithRelations> {
-  const existing = await prisma.sampleRequest.findFirst({
-    where: {
-      id: requestId,
-      organizationId: actor.organizationId,
-      ...ownerScopeWhere<Record<string, unknown>>(actor as any),
-    },
-  })
+): Promise<SampleRequestWithRelations & { mailWarning?: string }> {
+  const existing = await loadSampleRequestForMail(requestId, actor)
   if (!existing) throw new Error('Sample request not found or not accessible')
+
+  const dispatchDate = parseDateOnly(toDateOnlyString(input.estimatedDispatchDate))
+  if (!dispatchDate) throw new Error('Invalid estimated dispatch date')
+  assertDispatchDateNotPast(dispatchDate)
 
   const validation = canTransition(existing.status, 'TEAM_IN_PROCESS', actor.roles as RoleType[])
   if (!validation.ok) throw new Error(validation.error)
 
-  const result = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     const request = await tx.sampleRequest.update({
       where: { id: requestId },
-      data: { status: 'TEAM_IN_PROCESS' },
+      data: {
+        status: 'TEAM_IN_PROCESS',
+        estimatedDispatchDate: dispatchDate,
+      },
       include: { items: true },
     })
 
@@ -434,14 +589,14 @@ export async function takeUpSampleAction(
         toStatus: 'TEAM_IN_PROCESS',
         actorId: actor.id,
         actorName: actor.name ?? 'Unknown',
-        note: 'Sample request taken up by sample team',
+        note: `Sample request taken up by sample team; estimated dispatch ${toDateOnlyString(dispatchDate)}`,
       },
     })
 
     await tx.activity.create({
       data: {
         type: 'SAMPLE_REQUEST_TAKEN_UP',
-        description: `${actor.name} took up sample request ${getSampleRequestDisplayId(existing.number)}`,
+        description: `${actor.name} took up sample request ${getSampleRequestDisplayId(existing.number)} (estimated dispatch ${toDateOnlyString(dispatchDate)})`,
         organizationId: actor.organizationId,
         actorId: actor.id,
         dealId: existing.dealId,
@@ -451,12 +606,150 @@ export async function takeUpSampleAction(
     return request
   })
 
+  let mail: SampleRequestMailResult = {}
+  try {
+    mail = await sendTakenUpMail(existing, input, actor)
+  } catch {
+    mail = { warning: 'The sample request was taken up, but the notification email could not be sent. Use Resend to try again.' }
+  }
+
   const full = await prisma.sampleRequest.findUnique({
     where: { id: requestId },
     include: { items: true, events: true },
   })
 
-  return full!
+  return { ...full!, mailWarning: mail.warning }
+}
+
+export async function changeSampleDispatchDateAction(
+  requestId: string,
+  input: { estimatedDispatchDate: Date | string; remark: string },
+  actor: ChangeDealStageActor
+): Promise<SampleRequestWithRelations & { mailWarning?: string }> {
+  const existing = await loadSampleRequestForMail(requestId, actor)
+  if (!existing) throw new Error('Sample request not found or not accessible')
+
+  if (existing.status !== 'TEAM_IN_PROCESS') {
+    throw new Error('Estimated dispatch date can only be changed while the sample is in process')
+  }
+
+  const allowedRoles: RoleType[] = ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN']
+  if (!allowedRoles.some((role) => actor.roles.includes(role))) {
+    throw new Error('Insufficient permissions to change the estimated dispatch date')
+  }
+
+  const newDate = parseDateOnly(toDateOnlyString(input.estimatedDispatchDate))
+  if (!newDate) throw new Error('Invalid estimated dispatch date')
+  assertDispatchDateNotPast(newDate)
+
+  const oldDate = existing.estimatedDispatchDate
+  const remark = input.remark.trim()
+  if (!remark) throw new Error('Remark is required')
+
+  await prisma.$transaction(async (tx) => {
+    const request = await tx.sampleRequest.update({
+      where: { id: requestId, estimatedDispatchDate: oldDate },
+      data: { estimatedDispatchDate: newDate },
+      include: { items: true },
+    })
+
+    await tx.sampleRequestEvent.create({
+      data: {
+        sampleRequestId: requestId,
+        organizationId: actor.organizationId,
+        fromStatus: 'TEAM_IN_PROCESS',
+        toStatus: 'TEAM_IN_PROCESS',
+        actorId: actor.id,
+        actorName: actor.name ?? 'Unknown',
+        note: `Estimated dispatch date changed from ${oldDate ? toDateOnlyString(oldDate) : 'null'} to ${toDateOnlyString(newDate)}: ${remark}`,
+      },
+    })
+
+    await tx.activity.create({
+      data: {
+        type: 'SAMPLE_REQUEST_DISPATCH_DATE_CHANGED',
+        description: `${actor.name} changed the estimated dispatch date for sample request ${getSampleRequestDisplayId(existing.number)} from ${oldDate ? toDateOnlyString(oldDate) : 'not set'} to ${toDateOnlyString(newDate)}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
+
+    return request
+  }).catch((error) => {
+      if (error && typeof error === 'object' && 'code' in error && (error as { code?: string }).code === 'P2025') {
+        throw new Error('The estimated dispatch date was changed by someone else. Refresh and try again.')
+      }
+      throw error
+    })
+
+  let mail: SampleRequestMailResult = {}
+  try {
+    mail = await sendDispatchDateChangeMail(existing, oldDate, newDate, remark, actor)
+  } catch {
+    mail = { warning: 'The estimated dispatch date was updated, but the notification email could not be sent. Use Resend to try again.' }
+  }
+
+  const full = await prisma.sampleRequest.findUnique({
+    where: { id: requestId },
+    include: { items: true, events: true },
+  })
+
+  return { ...full!, mailWarning: mail.warning }
+}
+
+export async function resendTakeUpMailAction(
+  requestId: string,
+  actor: ChangeDealStageActor
+): Promise<{ success: boolean; warning?: string; error?: string }> {
+  const existing = await loadSampleRequestForMail(requestId, actor)
+  if (!existing) return { success: false, error: 'Sample request not found or not accessible' }
+  if (existing.status !== 'TEAM_IN_PROCESS') return { success: false, error: 'The sample request is no longer in process' }
+  if (!existing.estimatedDispatchDate) return { success: false, error: 'No estimated dispatch date is set for this request' }
+
+  try {
+    const mail = await sendTakenUpMail(existing, { estimatedDispatchDate: existing.estimatedDispatchDate }, actor)
+    return { success: true, warning: mail.warning }
+  } catch {
+    return { success: false, error: 'The notification email could not be sent. Please check the email configuration and try again.' }
+  }
+}
+
+export async function resendDispatchDateChangeMailAction(
+  requestId: string,
+  actor: ChangeDealStageActor
+): Promise<{ success: boolean; warning?: string; error?: string }> {
+  const existing = await loadSampleRequestForMail(requestId, actor)
+  if (!existing) return { success: false, error: 'Sample request not found or not accessible' }
+
+  const event = await prisma.sampleRequestEvent.findFirst({
+    where: {
+      sampleRequestId: requestId,
+      organizationId: actor.organizationId,
+      note: { startsWith: 'Estimated dispatch date changed from' },
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+  if (!event) return { success: false, error: 'No dispatch date change was found to resend' }
+
+  const match = event.note?.match(/^Estimated dispatch date changed from (null|\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2}): ([\s\S]*)$/)
+  if (!match) return { success: false, error: 'The dispatch date change details are no longer available' }
+
+  const oldDate = match[1] === 'null' ? null : new Date(`${match[1]}T00:00:00.000Z`)
+  const newDate = new Date(`${match[2]}T00:00:00.000Z`)
+  const remark = match[3]
+
+  try {
+    const mail = await sendDispatchDateChangeMail(existing, oldDate, newDate, remark, {
+      id: actor.id,
+      name: event.actorName || actor.name,
+      organizationId: actor.organizationId,
+      roles: actor.roles,
+    })
+    return { success: true, warning: mail.warning }
+  } catch {
+    return { success: false, error: 'The notification email could not be sent. Please check the email configuration and try again.' }
+  }
 }
 
 export async function dispatchSampleAction(

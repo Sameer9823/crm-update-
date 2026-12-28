@@ -116,8 +116,9 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
 
   const computeAmount = (item: any) => {
     const qty = Number(item?.quantity ?? 0)
+    const batches = item?.batchCount === '' || item?.batchCount == null ? 1 : Number(item.batchCount)
     const price = Number(item?.price ?? 0)
-    return (qty * price).toFixed(2)
+    return (qty * batches * price).toFixed(2)
   }
 
   const onSubmit = async (data: SampleRequestFormValues) => {
@@ -347,9 +348,10 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
                     <td className="p-2"><Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} aria-label="Remove item"><Trash2 className="h-4 w-4" /></Button></td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
+                </tbody>
+                </table>
           </div>
+          <p className="text-xs text-muted-foreground">Amount = Qty × No. of batch × Price</p>
         </div>
       </div>
 

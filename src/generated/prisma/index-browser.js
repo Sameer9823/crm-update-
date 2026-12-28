@@ -991,6 +991,7 @@ exports.Prisma.SampleRequestScalarFieldEnum = {
   requestedDate: 'requestedDate',
   validityDate: 'validityDate',
   expectedDeliveryDate: 'expectedDeliveryDate',
+  estimatedDispatchDate: 'estimatedDispatchDate',
   instructions: 'instructions',
   deliveryAddress: 'deliveryAddress',
   selfDelivery: 'selfDelivery',

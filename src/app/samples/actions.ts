@@ -13,6 +13,9 @@ import {
   createSampleRequest,
   updateSampleRequest,
   takeUpSampleAction as svcTakeUpSampleAction,
+  changeSampleDispatchDateAction as svcChangeSampleDispatchDateAction,
+  resendTakeUpMailAction as svcResendTakeUpMailAction,
+  resendDispatchDateChangeMailAction as svcResendDispatchDateChangeMailAction,
   dispatchSampleAction as svcDispatchSampleAction,
   markSampleReachedAction as svcMarkSampleReachedAction,
   rejectSampleAction as svcRejectSampleAction,
@@ -28,6 +31,10 @@ import {
 import { sendForApproval } from '@/services/sample-approval.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
+import {
+  takeUpSampleRequestSchema,
+  changeSampleDispatchDateSchema,
+} from '@/lib/sample-request-dates'
 
 const itemSchema = z.object({
   id: z.string().optional(),
@@ -159,18 +166,75 @@ export async function updateSampleRequestAction(
   }
 }
 
-export async function takeUpSampleAction(requestId: string): Promise<{ success: boolean; error?: string }> {
+export async function takeUpSampleAction(
+  requestId: string,
+  input: { estimatedDispatchDate: string; remark?: string }
+): Promise<{ success: boolean; error?: string; warning?: string }> {
   try {
     await validateCsrf()
     await assertPermission(PERMISSIONS['samples.manage'].name)
 
     const actor = await getActor()
-    await svcTakeUpSampleAction(requestId, actor)
+    const parsed = takeUpSampleRequestSchema.safeParse(input)
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input' }
+    }
+
+    const result = await svcTakeUpSampleAction(requestId, parsed.data, actor)
 
     revalidatePath('/samples')
-    return { success: true }
+    return { success: true, warning: result.mailWarning }
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : 'Failed to take up sample request' }
+  }
+}
+
+export async function changeSampleDispatchDateAction(
+  requestId: string,
+  input: { estimatedDispatchDate: string; remark: string }
+): Promise<{ success: boolean; error?: string; warning?: string }> {
+  try {
+    await validateCsrf()
+    await assertPermission(PERMISSIONS['samples.manage'].name)
+
+    const actor = await getActor()
+    const parsed = changeSampleDispatchDateSchema.safeParse(input)
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input' }
+    }
+
+    const result = await svcChangeSampleDispatchDateAction(requestId, parsed.data, actor)
+
+    revalidatePath('/samples')
+    return { success: true, warning: result.mailWarning }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to change estimated dispatch date' }
+  }
+}
+
+export async function resendTakeUpMailAction(
+  requestId: string
+): Promise<{ success: boolean; error?: string; warning?: string }> {
+  try {
+    await validateCsrf()
+    await assertPermission(PERMISSIONS['samples.manage'].name)
+    const actor = await getActor()
+    return await svcResendTakeUpMailAction(requestId, actor)
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to resend the sample request email' }
+  }
+}
+
+export async function resendDispatchDateChangeMailAction(
+  requestId: string
+): Promise<{ success: boolean; error?: string; warning?: string }> {
+  try {
+    await validateCsrf()
+    await assertPermission(PERMISSIONS['samples.manage'].name)
+    const actor = await getActor()
+    return await svcResendDispatchDateChangeMailAction(requestId, actor)
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to resend the dispatch date email' }
   }
 }
 
@@ -318,6 +382,33 @@ export interface SampleRequestsPageParams {
   pageSize?: number
 }
 
+function isPrismaDecimal(value: any): boolean {
+  return value != null
+    && typeof value === 'object'
+    && typeof value.toNumber === 'function'
+    && typeof value.toFixed === 'function'
+    && !(value instanceof Date)
+    && !(value instanceof Map)
+    && !(value instanceof Set)
+}
+
+function serializePlain(value: any): any {
+  if (value === null || value === undefined) return value
+  if (value instanceof Date) return value
+  if (Array.isArray(value)) return value.map(serializePlain)
+  if (isPrismaDecimal(value)) return value.toNumber()
+  if (typeof value === 'object') {
+    const result: Record<string, any> = {}
+    for (const [key, child] of Object.entries(value)) result[key] = serializePlain(child)
+    return result
+  }
+  return value
+}
+
+function serializeSampleRequestForClient<T extends Record<string, any>>(request: T): T {
+  return serializePlain(request) as T
+}
+
 export async function getSampleRequestsPageAction(
   params: SampleRequestsPageParams = {}
 ): Promise<{ requests: any[]; total: number; page: number; pageSize: number; pageCount: number }> {
@@ -333,7 +424,8 @@ export async function getSampleRequestsPageAction(
       groupName: params.groupName,
       search: params.search,
     }
-    return getSampleRequestsPage(filters, params.page ?? 1, params.pageSize ?? 25, actor)
+    const data = await getSampleRequestsPage(filters, params.page ?? 1, params.pageSize ?? 25, actor)
+    return { ...data, requests: data.requests.map(serializeSampleRequestForClient) }
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch sample requests')
   }
@@ -376,11 +468,12 @@ export async function exportSampleRequestsAction(
       groupName: params.groupName,
     }
     const data = await getSampleRequestsPage(filters, 1, 10000, actor)
-    const header = ['ID', 'Requested date', 'Customer', 'Item', 'Status', 'Quantity', 'Contact person', 'Sales person', 'Location']
+    const header = ['ID', 'Requested date', 'Est. dispatch', 'Customer', 'Item', 'Status', 'Quantity', 'Contact person', 'Sales person', 'Location']
     const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`
     const rows = data.requests.map((r: any) => [
       getSampleRequestDisplayId(r.number),
       new Date(r.requestedDate).toISOString().slice(0, 10),
+      r.estimatedDispatchDate ? new Date(r.estimatedDispatchDate).toISOString().slice(0, 10) : '',
       r.customerName,
       r.items?.map((i: any) => i.productName).join('; '),
       r.status,
@@ -398,7 +491,7 @@ export async function exportSampleRequestsAction(
 export async function getSampleRequestsForDealAction(dealId: string): Promise<any[]> {
   try {
     const actor = await getActor()
-    return getSampleRequestsForDeal(dealId, actor)
+    return (await getSampleRequestsForDeal(dealId, actor)).map(serializeSampleRequestForClient)
   } catch (err) {
     throw new Error(err instanceof Error ? err.message : 'Failed to fetch sample requests for deal')
   }
@@ -422,7 +515,7 @@ export async function getSampleRequestAction(
       },
     })
     if (!request) return { success: false, error: 'Sample request not found.' }
-    return { success: true, data: request }
+    return { success: true, data: serializeSampleRequestForClient(request) }
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : 'Failed to load sample request' }
   }
@@ -547,7 +640,7 @@ export async function getSampleRequestPrefillAction(
         contacts: mergedContacts,
         companies: mergedCompanies,
         users: mergedUsers,
-        products,
+        products: serializePlain(products),
         existingRequestId: existing?.id,
       },
     }
