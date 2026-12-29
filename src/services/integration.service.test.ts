@@ -10,9 +10,14 @@ const mocks = vi.hoisted(() => ({
   webhookDeliveryCreate: vi.fn(),
   webhookDeliveryUpdate: vi.fn(),
   fetch: vi.fn(),
+  dnsLookup: vi.fn(),
 }))
 
 vi.mock('@/lib/session', () => ({ requireApiSession: mocks.requireApiSession }))
+vi.mock('dns/promises', () => ({
+  __esModule: true,
+  default: { lookup: mocks.dnsLookup },
+}))
 vi.mock('@/lib/db', () => ({
   prisma: {
     integration: {
@@ -65,6 +70,7 @@ beforeEach(() => {
     status: 200,
     text: vi.fn().mockResolvedValue('ok'),
   })
+  mocks.dnsLookup.mockResolvedValue([{ address: '93.184.216.34', family: 4 }])
 })
 
 afterEach(() => {
@@ -222,5 +228,108 @@ describe('integration access', () => {
 
     await expect(getWebhookDeliveries('int-1')).rejects.toThrow('You do not have permission to do this.')
     expect(mocks.integrationFindFirst).not.toHaveBeenCalled()
+  })
+
+  describe('webhook security', () => {
+    const setupIntegration = () => {
+      mocks.integrationFindFirst.mockResolvedValue({
+        id: 'int-1',
+        name: 'Ops webhook',
+        config: { url: 'https://example.com/hook' },
+      })
+    }
+
+    it('rejects non-HTTPS URLs', async () => {
+      mocks.integrationFindFirst.mockResolvedValue({
+        id: 'int-1',
+        name: 'Ops webhook',
+        config: { url: 'http://example.com/hook' },
+      })
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('must use HTTPS')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
+    it('does not follow redirects', async () => {
+      setupIntegration()
+      mocks.fetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        text: vi.fn().mockResolvedValue('ok'),
+      })
+
+      await expect(testWebhookIntegration('int-1')).resolves.toEqual({
+        success: true,
+        message: 'Test webhook sent successfully',
+      })
+      expect(mocks.fetch).toHaveBeenCalledWith(
+        'https://example.com/hook',
+        expect.objectContaining({ redirect: 'manual' })
+      )
+    })
+
+    it('refuses localhost addresses', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: '127.0.0.1', family: 4 }])
+      setupIntegration()
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('restricted address')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
+    it('refuses IPv6 loopback', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: '::1', family: 6 }])
+      setupIntegration()
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('restricted address')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
+    it('refuses private 10.x addresses', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: '10.0.0.1', family: 4 }])
+      setupIntegration()
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('restricted address')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
+    it('refuses private 172.16.x addresses', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: '172.16.0.1', family: 4 }])
+      setupIntegration()
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('restricted address')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
+    it('refuses private 192.168.x addresses', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: '192.168.1.1', family: 4 }])
+      setupIntegration()
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('restricted address')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
+    it('refuses link-local 169.254.x addresses', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: '169.254.0.1', family: 4 }])
+      setupIntegration()
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('restricted address')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
+    it('allows public IP addresses', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: '93.184.216.34', family: 4 }])
+      setupIntegration()
+      mocks.fetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        text: vi.fn().mockResolvedValue('ok'),
+      })
+
+      await expect(testWebhookIntegration('int-1')).resolves.toEqual({
+        success: true,
+        message: 'Test webhook sent successfully',
+      })
+      expect(mocks.fetch).toHaveBeenCalled()
+    })
   })
 })

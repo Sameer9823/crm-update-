@@ -1,5 +1,6 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
+import { getStartOfDayInKolkata } from '@/lib/date'
 import { isMissedStatus } from '@/lib/daily-report-status'
 import { requireApiSession } from '@/lib/session'
 import type { Prisma } from '@/generated/prisma'
@@ -83,19 +84,16 @@ export interface EmployeeProfileData {
 }
 
 function startOfDay(d = new Date()): Date {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
+  return getStartOfDayInKolkata(d)
 }
 
 function endOfDay(d = new Date()): Date {
-  const x = new Date(d)
-  x.setHours(23, 59, 59, 999)
-  return x
+  const start = getStartOfDayInKolkata(d)
+  return new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
 }
 
 function daysAgo(n: number): Date {
-  const d = startOfDay()
+  const d = getStartOfDayInKolkata()
   d.setDate(d.getDate() - n)
   return d
 }
@@ -147,7 +145,7 @@ export async function getTodayReportDraft(targetUserId?: string): Promise<Result
     include: { user: { select: { id: true, name: true, email: true } }, aiReport: { select: { id: true, content: true } } },
   })
 
-  const [followUpsCompleted, activityCount, distinctLeadIds, activeSessions, visitReportsCount, checkInsCount, filesUploadedCount] = await Promise.all([
+  const [followUpsCompleted, activityCount, distinctLeadIds, activeSessions, visitReportsCount, checkInsCount] = await Promise.all([
     prisma.followUp.count({ where: { organizationId, ownerId: userId, status: 'COMPLETED', completedAt: { gte: today, lt: tomorrow } } }),
     prisma.activity.count({ where: { organizationId, actorId: userId, createdAt: { gte: today, lt: tomorrow } } }),
     prisma.activity.findMany({
@@ -163,7 +161,6 @@ export async function getTodayReportDraft(targetUserId?: string): Promise<Result
     }),
     prisma.visitReport.count({ where: { createdById: userId, createdAt: { gte: today, lt: tomorrow } } }),
     prisma.checkIn.count({ where: { userId, createdAt: { gte: today, lt: tomorrow } } }),
-    (prisma as any).file.count({ where: { organizationId, userId, createdAt: { gte: today, lt: tomorrow } } }),
   ])
 
   const leadsWorkedOnCount = new Set(distinctLeadIds.map((r) => r.leadId).filter(Boolean)).size
@@ -207,7 +204,7 @@ export async function getTodayReportDraft(targetUserId?: string): Promise<Result
     tasksCompletedCount: followUpsCompleted,
     crmRecordsUpdatedCount: activityCount,
     leadsWorkedOnCount,
-    filesUploadedCount,
+filesUploadedCount: 0,
     activeWorkingTimeMinutes,
     visitReportsCount,
     checkInsCount,

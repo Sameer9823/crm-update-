@@ -410,7 +410,7 @@ export async function decideQuotationApproval(
       if (user) approverActor = user
     }
 
-    const outcome = await prisma.$transaction(async (tx): Promise<{ ok: boolean }> => {
+    const outcome = await prisma.$transaction(async (tx): Promise<{ ok: boolean; error?: string }> => {
       const updated = await tx.quotation.updateMany({
         where: {
           id: quotation.id,
@@ -469,31 +469,31 @@ export async function decideQuotationApproval(
         },
       })
 
+      // Advance deal stage inside the same transaction for approve decisions.
+      if (decision === 'approve' && quotation.deal) {
+        const stageActor: ChangeDealStageActor = {
+          id: approverActor?.id ?? quotation.createdBy.id,
+          name: approverActor?.name ?? quotation.createdBy.name ?? 'System',
+          organizationId: quotation.organizationId,
+          roles: ['ADMIN'],
+        }
+        const stageResult = await advanceDealStage({ dealId: quotation.deal.id, toStage: 'APPROVED', actor: stageActor, tx })
+        if (!stageResult.success) {
+          return { ok: false, error: stageResult.error ?? 'Failed to advance the deal to APPROVED.' }
+        }
+      }
+
       return { ok: true }
     })
 
     if (!outcome.ok) {
-      return { success: false, error: 'This approval link is no longer valid or has already been used.' }
+      return { success: false, error: (outcome as { error?: string }).error ?? 'This approval link is no longer valid or has already been used.' }
     }
 
     const details = toDetails(quotation as unknown as QuotationApprovalRecord, null)
     const quotationUrl = `${baseUrl}/quotes/${quotation.id}`
 
     if (decision === 'approve') {
-      // Atomic: advance deal stage inside same transaction context via nested call
-      if (quotation.deal) {
-        const actor: ChangeDealStageActor = {
-          id: approverActor?.id ?? quotation.createdBy.id,
-          name: approverActor?.name ?? quotation.createdBy.name ?? 'System',
-          organizationId: quotation.organizationId,
-          roles: ['ADMIN'],
-        }
-        const stageResult = await advanceDealStage({ dealId: quotation.deal.id, toStage: 'APPROVED', actor })
-        if (!stageResult.success) {
-          return { success: false, error: stageResult.error ?? 'Failed to advance the deal to APPROVED.' }
-        }
-      }
-
       const to = quotation.approvalFromEmail ?? quotation.createdBy.email
       if (to) {
         await sendEmail({

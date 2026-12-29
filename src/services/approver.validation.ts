@@ -13,8 +13,10 @@ export async function resolveApprovalManager(input: {
     throw new Error('Manager email cannot be the sender or quotation creator.')
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email },
+  const user = await prisma.user.findFirst({
+    where: {
+      email: { equals: email, mode: 'insensitive' },
+    },
     select: {
       id: true,
       name: true,

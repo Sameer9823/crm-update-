@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   sendEmail: vi.fn(),
   findFirst: vi.fn(),
+  findFirstUser: vi.fn(),
   update: vi.fn(),
   updateMany: vi.fn(),
   createEvent: vi.fn(),
@@ -15,7 +16,7 @@ vi.mock('@/lib/db', () => ({
   prisma: {
     sampleRequest: { findFirst: mocks.findFirst, update: mocks.update, updateMany: mocks.updateMany },
     sampleRequestEvent: { create: mocks.createEvent },
-    user: { findUnique: mocks.userFindUnique },
+    user: { findUnique: mocks.userFindUnique, findFirst: mocks.findFirstUser },
     $transaction: mocks.transaction,
   },
 }))
@@ -92,6 +93,7 @@ const actor = {
 describe('sample approval mail flow', () => {
   beforeEach(() => {
     mocks.findFirst.mockReset()
+    mocks.findFirstUser.mockReset()
     mocks.update.mockReset()
     mocks.updateMany.mockReset()
     mocks.createEvent.mockReset()
@@ -99,6 +101,14 @@ describe('sample approval mail flow', () => {
     mocks.sendEmail.mockReset()
     mocks.userFindUnique.mockReset()
     mocks.userFindUnique.mockResolvedValue({
+      id: 'user-approver',
+      name: 'Manager',
+      email: 'manager@example.com',
+      status: 'ACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
+    })
+    mocks.findFirstUser.mockResolvedValue({
       id: 'user-approver',
       name: 'Manager',
       email: 'manager@example.com',
@@ -311,6 +321,14 @@ describe('sample approval mail flow', () => {
       organizationId: 'org-1',
       roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'SALES' } }],
     })
+    mocks.findFirstUser.mockResolvedValue({
+      id: 'user-approver',
+      name: 'Sales',
+      email: 'manager@example.com',
+      status: 'ACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'SALES' } }],
+    })
 
     const result = await sendForApproval('req-1', {
       managerEmail: 'manager@example.com',
@@ -326,6 +344,14 @@ describe('sample approval mail flow', () => {
   it('blocks approval when the approver is no longer active', async () => {
     mocks.findFirst.mockResolvedValue(makeRequest())
     mocks.userFindUnique.mockResolvedValue({
+      id: 'user-approver',
+      name: 'Manager',
+      email: 'manager@example.com',
+      status: 'INACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
+    })
+    mocks.findFirstUser.mockResolvedValue({
       id: 'user-approver',
       name: 'Manager',
       email: 'manager@example.com',

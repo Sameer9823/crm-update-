@@ -206,7 +206,7 @@ export async function sendForApproval(
     await resolveApprovalManager({
       managerEmail,
       organizationId: request.organizationId,
-      blockedEmails: [actor.email, request.requestedBy.email],
+      blockedEmails: [actor.email, request.requestedBy.email].filter((e): e is string => Boolean(e)),
     })
 
     const token = newToken()

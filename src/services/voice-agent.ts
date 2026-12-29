@@ -2,6 +2,7 @@ import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { z } from 'zod'
+import { getStartOfDayInKolkata } from '@/lib/date'
 import { openai, createClient, defineAgent, runAgent as sdkRunAgent } from 'samai-sdk'
 import type { RunResult, ToolDefinition } from 'samai-sdk'
 import type { Session } from '@/lib/auth'
@@ -37,9 +38,7 @@ export function buildVoiceScopeFilters(): VoiceScopeFilters {
 }
 
 const startOfDay = (d: Date = new Date()): Date => {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
+  return getStartOfDayInKolkata(d)
 }
 
 // ============================================================

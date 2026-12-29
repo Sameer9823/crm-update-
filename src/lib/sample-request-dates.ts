@@ -59,14 +59,26 @@ const estimatedDispatchDateField = z
   .trim()
   .min(1, 'Estimated dispatch date is required')
   .refine((value) => parseDateOnly(value) !== null, 'Enter a valid date')
-  .refine((value) => isDispatchDateAllowed(value), 'Estimated dispatch date cannot be in the past')
 
-export const takeUpSampleRequestSchema = z.object({
-  estimatedDispatchDate: estimatedDispatchDateField,
-  remark: z.string().trim().max(500).optional().transform((value) => (value === '' ? undefined : value)),
-})
+export function makeTakeUpSampleRequestSchema(today: Date = todayInIndia()) {
+  return z.object({
+    estimatedDispatchDate: estimatedDispatchDateField,
+    remark: z.string().trim().max(500).optional().transform((value) => (value === '' ? undefined : value)),
+  }).refine(
+    (data) => isDispatchDateAllowed(data.estimatedDispatchDate, today),
+    { message: 'Estimated dispatch date cannot be in the past', path: ['estimatedDispatchDate'] }
+  )
+}
 
-export const changeSampleDispatchDateSchema = z.object({
-  estimatedDispatchDate: estimatedDispatchDateField,
-  remark: z.string().trim().min(1, 'Remark is required').max(500),
-})
+export function makeChangeSampleDispatchDateSchema(today: Date = todayInIndia()) {
+  return z.object({
+    estimatedDispatchDate: estimatedDispatchDateField,
+    remark: z.string().trim().min(1, 'Remark is required').max(500),
+  }).refine(
+    (data) => isDispatchDateAllowed(data.estimatedDispatchDate, today),
+    { message: 'Estimated dispatch date cannot be in the past', path: ['estimatedDispatchDate'] }
+  )
+}
+
+export const takeUpSampleRequestSchema = makeTakeUpSampleRequestSchema()
+export const changeSampleDispatchDateSchema = makeChangeSampleDispatchDateSchema()

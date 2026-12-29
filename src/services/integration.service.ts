@@ -1,6 +1,38 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
+import dns from 'dns/promises'
+
+function isPrivateOrLocalhostIp(ip: string): boolean {
+  // IPv4 loopback
+  if (ip === '127.0.0.1' || ip.startsWith('127.')) return true
+  // IPv6 loopback
+  if (ip === '::1' || ip === '0:0:0:0:0:0:0:1') return true
+  // IPv4 link-local 169.254.0.0/16
+  if (ip.startsWith('169.254.')) return true
+  // IPv4 private 10.0.0.0/8
+  if (ip.startsWith('10.')) return true
+  // IPv4 private 172.16.0.0/12
+  if (ip.startsWith('172.')) {
+    const parts = ip.split('.')
+    if (parts.length === 4) {
+      const second = Number(parts[1])
+      if (!isNaN(second) && second >= 16 && second <= 31) return true
+    }
+  }
+  // IPv4 private 192.168.0.0/16
+  if (ip.startsWith('192.168.')) return true
+  return false
+}
+
+async function resolveHostname(hostname: string): Promise<string[]> {
+  try {
+    const result = await dns.lookup(hostname, { all: true })
+    return result.map((entry) => entry.address)
+  } catch {
+    return []
+  }
+}
 
 export interface IntegrationItem {
   id: string
@@ -123,12 +155,47 @@ interface WebhookDeliveryResult {
   error: string | null
 }
 
-async function deliverWebhook(input: { url: string; event: string; payload: unknown }): Promise<WebhookDeliveryResult> {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 10_000)
+async function validateWebhookUrl(url: string): Promise<{ valid: boolean; error?: string; urlObj?: URL }> {
+  let urlObj: URL
   try {
-    const response = await fetch(input.url, {
+    urlObj = new URL(url)
+  } catch {
+    return { valid: false, error: 'Invalid webhook URL' }
+  }
+
+  // HTTPS only
+  if (urlObj.protocol !== 'https:') {
+    return { valid: false, error: 'Webhook URL must use HTTPS' }
+  }
+
+  // Resolve IP and refuse localhost, private, and link-local addresses
+  const ips = await resolveHostname(urlObj.hostname)
+  for (const ip of ips) {
+    if (isPrivateOrLocalhostIp(ip)) {
+      return { valid: false, error: `Webhook URL resolves to a restricted address (${ip})` }
+    }
+  }
+
+  return { valid: true, urlObj }
+}
+
+async function deliverWebhook(input: { url: string; event: string; payload: unknown }): Promise<WebhookDeliveryResult> {
+  const validation = await validateWebhookUrl(input.url)
+  if (!validation.valid) {
+    return {
+      success: false,
+      responseStatus: null,
+      responseBody: null,
+      error: validation.error ?? null,
+    }
+  }
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 5_000)
+  try {
+    const response = await fetch(validation.urlObj!.href, {
       method: 'POST',
+      redirect: 'manual',
       headers: {
         'Content-Type': 'application/json',
         'X-Kawman-Event': input.event,
@@ -178,6 +245,11 @@ export async function testWebhookIntegration(integrationId: string): Promise<{ s
 
   if (!url) {
     throw new Error('Webhook URL not configured')
+  }
+
+  const validation = await validateWebhookUrl(url)
+  if (!validation.valid) {
+    throw new Error(validation.error)
   }
 
   const payload = {

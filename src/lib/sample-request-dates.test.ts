@@ -3,8 +3,8 @@ import {
   getDispatchDuration,
   isDispatchDateAllowed,
   parseDateOnly,
-  takeUpSampleRequestSchema,
-  changeSampleDispatchDateSchema,
+  makeTakeUpSampleRequestSchema,
+  makeChangeSampleDispatchDateSchema,
   toDateOnlyString,
   todayInIndia,
 } from './sample-request-dates'
@@ -50,24 +50,24 @@ describe('sample request date helpers', () => {
   })
 
   it('validates take-up input with an optional remark', () => {
-    const accepted = takeUpSampleRequestSchema.safeParse({
+    const accepted = makeTakeUpSampleRequestSchema(today).safeParse({
       estimatedDispatchDate: '2026-12-29',
       remark: '  ',
     })
     expect(accepted.success).toBe(true)
     if (accepted.success) expect(accepted.data.remark).toBeUndefined()
 
-    expect(takeUpSampleRequestSchema.safeParse({ estimatedDispatchDate: '2026-12-27' }).success).toBe(false)
-    expect(takeUpSampleRequestSchema.safeParse({ estimatedDispatchDate: '' }).success).toBe(false)
-    expect(takeUpSampleRequestSchema.safeParse({ estimatedDispatchDate: 'not-a-date' }).success).toBe(false)
+    expect(makeTakeUpSampleRequestSchema(today).safeParse({ estimatedDispatchDate: '2026-12-27' }).success).toBe(false)
+    expect(makeTakeUpSampleRequestSchema(today).safeParse({ estimatedDispatchDate: '' }).success).toBe(false)
+    expect(makeTakeUpSampleRequestSchema(today).safeParse({ estimatedDispatchDate: 'not-a-date' }).success).toBe(false)
   })
 
   it('requires a remark when changing the dispatch date', () => {
-    expect(changeSampleDispatchDateSchema.safeParse({
+    expect(makeChangeSampleDispatchDateSchema(today).safeParse({
       estimatedDispatchDate: '2026-12-29',
       remark: 'Stock arrived',
     }).success).toBe(true)
-    expect(changeSampleDispatchDateSchema.safeParse({
+    expect(makeChangeSampleDispatchDateSchema(today).safeParse({
       estimatedDispatchDate: '2026-12-29',
       remark: '',
     }).success).toBe(false)

@@ -1,6 +1,7 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
+import { getStartOfDayInKolkata, formatKolkataDate } from '@/lib/date'
 import { generateCompletion, isAIConfigured, type AIChatMessage } from '@/lib/ai'
 import { getRecordScope } from '@/lib/record-scope'
 import type { Session } from '@/lib/auth'
@@ -28,8 +29,7 @@ function scopeFilterForAI(user: Session['user']): { ownerFilter: Prisma.LeadWher
 
 async function buildOrgContext(organizationId: string, user?: Session['user']): Promise<string> {
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+  const today = getStartOfDayInKolkata(new Date())
   const tomorrow = new Date(today)
   tomorrow.setDate(tomorrow.getDate() + 1)
   const weekStart = new Date(today)
@@ -717,11 +717,9 @@ export async function generateFieldSalesDailySummary(opts?: { date?: Date }): Pr
   const session = await requireApiSession()
   const organizationId = session.user.organizationId
   const day = opts?.date ?? new Date()
-  const start = new Date(day)
-  start.setHours(0, 0, 0, 0)
-  const end = new Date(start)
-  end.setDate(end.getDate() + 1)
-  const dateLabel = start.toISOString().slice(0, 10)
+  const start = getStartOfDayInKolkata(day)
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
+  const dateLabel = formatKolkataDate(day)
 
   try {
     const [visitReports, dailyReport, checkIns, visitsToday, openDeals] = await Promise.all([

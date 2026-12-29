@@ -142,7 +142,7 @@ async function copyQuoteToSalesDocument(
   input: CreateSalesDocumentInput,
   actor: { id: string; name: string | null; organizationId: string; roles: string[] },
   seq: number,
-  tx: any
+  tx: Prisma.TransactionClient
 ): Promise<{ document: any; items: any[] }> {
   const db = tx ?? prisma
   const number = formatNumber(seq, type)
@@ -256,7 +256,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
   }
 
   let lastError: unknown
-  let result: SalesDocumentWithItems
+  let result: SalesDocumentWithItems | undefined = undefined
   for (let attempt = 0; attempt < 3; attempt++) {
     const maxSeq = await prisma.salesDocument.aggregate({
       where: { organizationId: session.user.organizationId },
@@ -334,10 +334,12 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
         err != null &&
         (err as { code?: string }).code === 'P2002' &&
         Array.isArray((err as { meta?: { target?: unknown } }).meta?.target) &&
-        (err as { meta: { target: unknown } }).meta.target.includes('seq')
+        ((err as { meta?: { target?: unknown } }).meta?.target as unknown[]).includes('seq')
       if (!isSeqConflict || attempt === 2) throw err
     }
   }
+
+  if (!result) throw lastError
 
   await logAudit({
     organizationId: session.user.organizationId,

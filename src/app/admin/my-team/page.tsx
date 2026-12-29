@@ -12,41 +12,36 @@ import { TeamProductivityChart } from './productivity-chart'
 import { TeamSummaryPanel } from './team-summary-panel'
 import { TeamDateFilter } from './team-date-filter'
 import { isOk } from '@/lib/result'
+import { getStartOfDayInKolkata } from '@/lib/date'
 
 export const metadata = { title: 'My Team | Kawman ExAct' }
+
+function endOfDay(d: Date): Date {
+  return new Date(d.getTime() + 24 * 60 * 60 * 1000 - 1)
+}
 
 function parseDateRange(searchParams: Record<string, string | string[] | undefined>): { from?: Date; to?: Date; preset: string } {
   const rawPreset = typeof searchParams.preset === 'string' ? searchParams.preset : undefined
   const rawFrom = typeof searchParams.from === 'string' ? searchParams.from : undefined
   const rawTo = typeof searchParams.to === 'string' ? searchParams.to : undefined
   if (rawPreset === 'today') {
-    const d = new Date()
-    d.setHours(0, 0, 0, 0)
-    const to = new Date(d)
-    to.setHours(23, 59, 59, 999)
-    return { from: d, to, preset: 'today' }
+    const from = getStartOfDayInKolkata(new Date())
+    return { from, to: endOfDay(from), preset: 'today' }
   }
   if (rawPreset === 'yesterday') {
-    const d = new Date()
-    d.setHours(0, 0, 0, 0)
-    d.setDate(d.getDate() - 1)
-    const to = new Date(d)
-    to.setHours(23, 59, 59, 999)
-    return { from: d, to, preset: 'yesterday' }
+    const from = getStartOfDayInKolkata(new Date())
+    from.setDate(from.getDate() - 1)
+    return { from, to: endOfDay(from), preset: 'yesterday' }
   }
   if (rawPreset === 'week') {
-    const to = new Date()
-    to.setHours(23, 59, 59, 999)
-    const from = new Date()
-    from.setHours(0, 0, 0, 0)
+    const to = endOfDay(getStartOfDayInKolkata(new Date()))
+    const from = getStartOfDayInKolkata(new Date())
     from.setDate(from.getDate() - 6)
     return { from, to, preset: 'week' }
   }
   if (rawPreset === 'month') {
-    const to = new Date()
-    to.setHours(23, 59, 59, 999)
-    const from = new Date()
-    from.setHours(0, 0, 0, 0)
+    const to = endOfDay(getStartOfDayInKolkata(new Date()))
+    const from = getStartOfDayInKolkata(new Date())
     from.setDate(1)
     return { from, to, preset: 'month' }
   }
@@ -54,10 +49,8 @@ function parseDateRange(searchParams: Record<string, string | string[] | undefin
     return { from: rawFrom ? new Date(rawFrom) : undefined, to: rawTo ? new Date(rawTo) : undefined, preset: 'custom' }
   }
   // default This Week
-  const to = new Date()
-  to.setHours(23, 59, 59, 999)
-  const from = new Date()
-  from.setHours(0, 0, 0, 0)
+  const to = endOfDay(getStartOfDayInKolkata(new Date()))
+  const from = getStartOfDayInKolkata(new Date())
   from.setDate(from.getDate() - 6)
   return { from, to, preset: 'week' }
 }
