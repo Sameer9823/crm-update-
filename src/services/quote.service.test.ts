@@ -9,15 +9,28 @@ const mocks = vi.hoisted(() => ({
   dealEmailCreate: vi.fn(),
   logAudit: vi.fn(),
   generateQuotePDF: vi.fn(),
+  organizationFindUnique: vi.fn(),
+  billingBranchFindFirst: vi.fn(),
+  termsTemplateFindFirst: vi.fn(),
+  dealFindUnique: vi.fn(),
+  quotationFindUnique: vi.fn(),
+  quotationItemDeleteMany: vi.fn(),
+  quotationItemCreateMany: vi.fn(),
 }))
 
 vi.mock('@/lib/db', () => ({
   prisma: {
-    quotation: { findFirst: mocks.findFirst, update: mocks.update },
+    quotation: { findFirst: mocks.findFirst, update: mocks.update, findUnique: mocks.quotationFindUnique },
+    quotationItem: { deleteMany: mocks.quotationItemDeleteMany, createMany: mocks.quotationItemCreateMany },
     activity: { create: mocks.activityCreate },
     dealEmail: { create: mocks.dealEmailCreate },
+    organization: { findUnique: mocks.organizationFindUnique },
+    billingBranch: { findFirst: mocks.billingBranchFindFirst },
+    termsTemplate: { findFirst: mocks.termsTemplateFindFirst },
+    deal: { findUnique: mocks.dealFindUnique },
     $transaction: vi.fn(async (callback: any) => callback({
       quotation: { update: mocks.update },
+      quotationItem: { deleteMany: mocks.quotationItemDeleteMany, createMany: mocks.quotationItemCreateMany },
       activity: { create: mocks.activityCreate },
       dealEmail: { create: mocks.dealEmailCreate },
     })),
@@ -38,7 +51,7 @@ vi.mock('@/services/notification.service', () => ({
   createNotification: vi.fn(),
 }))
 
-import { sendQuotationMail } from '@/services/quote.service'
+import { sendQuotationMail, updateQuotation } from '@/services/quote.service'
 
 const baseTime = new Date('2026-12-25T10:00:00.000Z')
 
@@ -102,9 +115,24 @@ describe('sendQuotationMail client send flow', () => {
     mocks.dealEmailCreate.mockReset()
     mocks.logAudit.mockReset()
 
+    mocks.organizationFindUnique.mockReset()
+    mocks.billingBranchFindFirst.mockReset()
+    mocks.termsTemplateFindFirst.mockReset()
+    mocks.dealFindUnique.mockReset()
+    mocks.quotationFindUnique.mockReset()
+    mocks.quotationItemDeleteMany.mockReset()
+    mocks.quotationItemCreateMany.mockReset()
+
     mocks.update.mockResolvedValue({})
     mocks.sendEmail.mockResolvedValue({ delivered: true })
     mocks.generateQuotePDF.mockResolvedValue(new Uint8Array([1, 2, 3, 4]))
+    mocks.organizationFindUnique.mockResolvedValue({ name: 'Kawman ExAct', gstin: null })
+    mocks.billingBranchFindFirst.mockResolvedValue(null)
+    mocks.termsTemplateFindFirst.mockResolvedValue(null)
+    mocks.dealFindUnique.mockResolvedValue({ company: { state: 'Maharashtra', gstin: null, country: 'India' } })
+    mocks.quotationFindUnique.mockResolvedValue(makeQuotation({ status: 'REQUESTED' }))
+    mocks.quotationItemDeleteMany.mockResolvedValue({ count: 1 })
+    mocks.quotationItemCreateMany.mockResolvedValue({ count: 1 })
   })
 
   it('blocks client mail when quotation is not APPROVED', async () => {
@@ -187,5 +215,65 @@ describe('sendQuotationMail client send flow', () => {
     const mail = mocks.sendEmail.mock.calls[0][0]
     expect(mail.html).not.toContain('<script>')
     expect(mail.html).toContain('&lt;script&gt;')
+  })
+})
+
+describe('updateQuotation approval link cancellation', () => {
+  beforeEach(() => {
+    mocks.findFirst.mockReset()
+    mocks.update.mockReset()
+    mocks.quotationItemDeleteMany.mockReset()
+    mocks.quotationItemCreateMany.mockReset()
+    mocks.organizationFindUnique.mockReset()
+    mocks.dealFindUnique.mockReset()
+    mocks.billingBranchFindFirst.mockReset()
+    mocks.termsTemplateFindFirst.mockReset()
+    mocks.quotationFindUnique.mockReset()
+    mocks.update.mockResolvedValue({})
+    mocks.organizationFindUnique.mockResolvedValue({ name: 'Kawman ExAct', gstin: null })
+    mocks.dealFindUnique.mockResolvedValue({ company: { state: 'Maharashtra', gstin: null, country: 'India' } })
+    mocks.billingBranchFindFirst.mockResolvedValue(null)
+    mocks.termsTemplateFindFirst.mockResolvedValue(null)
+    mocks.quotationFindUnique.mockResolvedValue(makeQuotation({ status: 'REQUESTED' }))
+    mocks.quotationItemDeleteMany.mockResolvedValue({ count: 1 })
+    mocks.quotationItemCreateMany.mockResolvedValue({ count: 1 })
+  })
+
+  const liveApproval = {
+    approvalTokenHash: 'token-hash',
+    approvalTokenExpiresAt: new Date('2026-12-30T00:00:00Z'),
+    approvalSentAt: new Date('2026-12-20T00:00:00Z'),
+    approverEmail: 'manager@example.com',
+    approvalFromEmail: 'salesperson@example.com',
+  }
+
+  it('cancels the approval link when line items or prices change', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation({ status: 'REQUESTED', ...liveApproval }))
+
+    await updateQuotation('quote-1', {
+      items: [
+        { productId: 'prod-1', productName: 'New Widget', quantity: 3, unit: 'pcs', unitPrice: 700, gstRate: 18 },
+      ],
+    }, actor)
+
+    const data = mocks.update.mock.calls[0][0].data
+    expect(data.approvalTokenHash).toBeNull()
+    expect(data.approvalTokenExpiresAt).toBeNull()
+    expect(data.approvalSentAt).toBeNull()
+    expect(data.approverEmail).toBeNull()
+    expect(data.approvalFromEmail).toBeNull()
+    expect(mocks.quotationItemDeleteMany).toHaveBeenCalledWith({ where: { quotationId: 'quote-1' } })
+    expect(mocks.quotationItemCreateMany).toHaveBeenCalledTimes(1)
+  })
+
+  it('cancels the approval link on any other edit', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation({ status: 'REQUESTED', ...liveApproval }))
+
+    await updateQuotation('quote-1', { customerName: 'Updated Customer' }, actor)
+
+    const data = mocks.update.mock.calls[0][0].data
+    expect(data.approvalTokenHash).toBeNull()
+    expect(data.approvalSentAt).toBeNull()
+    expect(data.approverEmail).toBeNull()
   })
 })
