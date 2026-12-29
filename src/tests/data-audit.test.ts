@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import {
   assertReadOnlySelect,
+  buildPoolOptions,
   normaliseOrgName,
   levenshtein,
   gstinIsValid,
@@ -126,5 +127,20 @@ describe('--schema option', () => {
   it('returns null when not provided', () => {
     process.argv = ['node', 'script']
     expect(parseSchemaOption()).toBeNull()
+  })
+})
+
+describe('data-audit pool options', () => {
+  it('does not include public in the search_path', () => {
+    const opts = buildPoolOptions('postgres://user:pass@localhost:5432/db', 'app')
+    expect(opts.options).toBe('-c search_path=app')
+    expect(opts.options).not.toContain('public')
+  })
+
+  it('omits options when no schema is provided', () => {
+    expect(buildPoolOptions('postgres://user:pass@localhost:5432/db', null)).toEqual({
+      connectionString: 'postgres://user:pass@localhost:5432/db',
+      max: 5,
+    })
   })
 })

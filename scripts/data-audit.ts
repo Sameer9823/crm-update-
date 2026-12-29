@@ -1601,6 +1601,12 @@ export function parseSchemaOption(): string | null {
   return name
 }
 
+export function buildPoolOptions(url: string, schemaOption: string | null): pg.PoolConfig {
+  const poolOptions: pg.PoolConfig = { connectionString: url, max: 5 }
+  if (schemaOption) poolOptions.options = `-c search_path=${schemaOption}`
+  return poolOptions
+}
+
 /** Pure guard decision: fail when Organization is missing, <half tables exist, or all zero rows. */
 export function shouldAuditEmptyDatabase(opts: { missingOrganization: boolean; presentRequired: number; required: number; allZero: boolean }): boolean {
   return opts.missingOrganization || opts.presentRequired < opts.required / 2 || opts.allZero
@@ -1728,8 +1734,7 @@ async function main(): Promise<void> {
   }
 
   const schemaOption = parseSchemaOption()
-  const poolOptions: pg.PoolConfig = { connectionString: url, max: 5 }
-  if (schemaOption) poolOptions.options = `-c search_path=${schemaOption},public`
+  const poolOptions = buildPoolOptions(url, schemaOption)
   const pool = new pg.Pool(poolOptions)
   const start = Date.now()
   console.log(`[data-audit] Schema in use: ${schemaOption ?? '(default search_path)'}`)
