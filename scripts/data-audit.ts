@@ -13,14 +13,17 @@
  *    `withReadOnlyTransaction` and is the only non-SELECT the script issues.
  *  - No INSERT/UPDATE/DELETE/DDL/DCL is ever constructed.
  *
- * Reads DATABASE_URL from .env. Refuses to connect unless --confirm-db is
- * passed (prints the host only — never credentials — so you can verify it is
- * your DEV database before connecting).
+ * Reads AUDIT_DATABASE_URL from .env.audit (never .env / DATABASE_URL).
+ * Refuses to connect unless --confirm-db is passed (prints the host only —
+ * never credentials — so you can verify it is your DEV database before
+ * connecting). If the database looks empty or has no CRM schema, it prints a
+ * schema table count and exits non-zero instead of writing a report.
  *
  * Usage:
  *   npx tsx scripts/data-audit.ts            # prints host, refuses to connect
  *   npx tsx scripts/data-audit.ts --confirm-db  # runs the audit
- *   npm run audit:data -- --confirm-db
+ *   npx tsx scripts/data-audit.ts --confirm-db --schema=app
+ *   npm run audit:data -- --confirm-db [--schema=app]
  *
  * Output: docs/data-audit/SUMMARY.md + one CSV per list. Nothing is committed.
  */
@@ -423,16 +426,32 @@ interface FetchResult {
   users: UserRow[]
 }
 
-async function fetchAll(runner: ReadOnlyRunner): Promise<{ result: FetchResult; gaps: string[] }> {
-  const gaps: string[] = []
-  async function safe<T>(sql: string, label: string): Promise<T[]> {
-    try {
-      return await runner.select<T>(sql)
-    } catch (e) {
-      gaps.push(`${label}: ${(e as Error).message}`)
-      return []
-    }
+/**
+ * Runs a single statement in its own read-only transaction (BEGIN;
+ * SET TRANSACTION READ ONLY; COMMIT/ROLLBACK). One missing table or column
+ * therefore never aborts the remaining measures.
+ */
+async function runReadOnlyQuery<T>(pool: pg.Pool, sql: string, label: string, gaps: string[]): Promise<T[]> {
+  assertReadOnlySelect(sql)
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    await client.query('SET TRANSACTION READ ONLY')
+    const result = await client.query(sql)
+    await client.query('COMMIT')
+    return result.rows as T[]
+  } catch (e) {
+    try { await client.query('ROLLBACK') } catch {}
+    gaps.push(`${label}: ${(e as Error).message}`)
+    return []
+  } finally {
+    client.release()
   }
+}
+
+async function fetchAll(pool: pg.Pool): Promise<{ result: FetchResult; gaps: string[] }> {
+  const gaps: string[] = []
+  const safe = async <T>(sql: string, label: string): Promise<T[]> => runReadOnlyQuery<T>(pool, sql, label, gaps)
   const orgs = await safe<OrgRow>(SQL_ORGS, 'Organization')
   const companies = await safe<CompanyRow>(SQL_COMPANIES, 'Company')
   const contacts = await safe<ContactRow>(SQL_CONTACTS, 'Contact')
@@ -1326,8 +1345,8 @@ interface AuditResults {
   schemaGaps: string[]
 }
 
-async function runAudit(runner: ReadOnlyRunner): Promise<AuditResults> {
-  const { result: f, gaps } = await fetchAll(runner)
+async function runAudit(pool: pg.Pool): Promise<AuditResults> {
+  const { result: f, gaps } = await fetchAll(pool)
   const idx = buildIndexes(f)
   const missingLinksRows = missingLinks(f, idx, f.orgs)
   const { rows: copied, details: driftDetails } = copiedAndDrifted(f, idx, f.orgs)
@@ -1377,11 +1396,15 @@ function writeCsv(name: string, header: string[], rows: unknown[][]): void {
   writeFileSync(join(OUT_DIR, name), lines.join('\n') + '\n', 'utf8')
 }
 
-function fmtPct(pctValue: number): string {
-  return pctValue === 0 ? '0%' : pctValue >= 99.999 ? '100%' : `${pctValue.toFixed(1)}%`
+export function fmtPct(count: number, total: number): string {
+  if (total === 0) return 'no data'
+  const p = pct(count, total)
+  if (p === 0) return '0%'
+  if (p >= 99.999) return '100%'
+  return `${p.toFixed(1)}%`
 }
 
-function writeReports(results: AuditResults, durationMs: number, dbHost: string): void {
+function writeReports(results: AuditResults, durationMs: number, dbHost: string, schema: string | null): void {
   mkdirSync(OUT_DIR, { recursive: true })
 
   const { missingLinks, copied, companyDupStats, companyDupPairs, contactDupStats, contactDupPairs, productDupStats, productDupPairs, employeeDupStats, typedNames, usage, orgs, totals, f, idx } = results
@@ -1392,6 +1415,7 @@ function writeReports(results: AuditResults, durationMs: number, dbHost: string)
   md.push('READ-ONLY audit. No schema, migration, data or UI changes were made. Every database session opened with `SET TRANSACTION READ ONLY` and every data statement was validated as SELECT-only before execution.')
   md.push('')
   md.push(`- Database host: ${dbHost} (credentials never logged)`)
+  md.push(`- Schema in use: ${schema ?? '(default search_path)'}`)
   md.push(`- Duration: ${(durationMs / 1000).toFixed(2)}s`)
   md.push(`- Organizations: ${orgs.length} | Companies: ${totals.companies} | Contacts: ${totals.contacts} | Products: ${totals.products} | Users: ${totals.users}`)
   md.push(`- Deals: ${totals.deals} | Deal items: ${totals.dealItems} | Sample requests: ${totals.sampleRequests} | Sample items: ${totals.sampleItems}`)
@@ -1413,7 +1437,7 @@ function writeReports(results: AuditResults, durationMs: number, dbHost: string)
   md.push('| Measure | Organization | Count | Total | % |')
   md.push('|---|---|---:|---:|---:|')
   for (const r of missingLinks) {
-    md.push(`| ${r.label} | ${r.orgName} | ${r.count} | ${r.total} | ${fmtPct(r.pct)} |`)
+    md.push(`| ${r.label} | ${r.orgName} | ${r.count} | ${r.total} | ${fmtPct(r.count, r.total)} |`)
   }
   md.push('')
 
@@ -1424,7 +1448,7 @@ function writeReports(results: AuditResults, durationMs: number, dbHost: string)
   md.push('| Field | Organization | Deals with link | Field filled | Drifted | Drift % |')
   md.push('|---|---|---:|---:|---:|---:|')
   for (const r of copied) {
-    md.push(`| ${r.field} | ${r.orgName} | ${r.dealsWithLink} | ${r.dealsFieldFilled} | ${r.drifted} | ${fmtPct(r.driftPct)} |`)
+    md.push(`| ${r.field} | ${r.orgName} | ${r.dealsWithLink} | ${r.dealsFieldFilled} | ${r.drifted} | ${fmtPct(r.drifted, r.dealsFieldFilled)} |`)
   }
   md.push('')
 
@@ -1476,7 +1500,7 @@ function writeReports(results: AuditResults, durationMs: number, dbHost: string)
   md.push('| Measure | Organization | Unused | Total | % |')
   md.push('|---|---|---:|---:|---:|')
   for (const r of usage) {
-    md.push(`| ${r.label} | ${r.orgName} | ${r.unused} | ${r.total} | ${fmtPct(r.pct)} |`)
+    md.push(`| ${r.label} | ${r.orgName} | ${r.unused} | ${r.total} | ${fmtPct(r.unused, r.total)} |`)
   }
   md.push('')
 
@@ -1517,7 +1541,7 @@ function writeReports(results: AuditResults, durationMs: number, dbHost: string)
     md.push('No significant findings.')
   } else {
     for (const [i, w] of top10.entries()) {
-      md.push(`${i + 1}. ${w.label} — ${w.count} of ${w.total} (${fmtPct(w.pct)}).`)
+      md.push(`${i + 1}. ${w.label} — ${w.count} of ${w.total} (${fmtPct(w.count, w.total)}).`)
     }
   }
   md.push('')
@@ -1529,10 +1553,10 @@ function writeReports(results: AuditResults, durationMs: number, dbHost: string)
   const contactNoCompany = missingLinks.find((r) => r.label === 'Contact: companyId missing' && r.orgName === 'ALL ORGANIZATIONS')
   const salesTxOrphan = missingLinks.find((r) => r.label === 'SalesTransaction: productId missing with otherProductName filled' && r.orgName === 'ALL ORGANIZATIONS')
   md.push('- Product revenue is understated: every deal/sales line without a linked product is invisible to product-level reporting.')
-  if (dealLineNoProduct) md.push(`- ${fmtPct(dealLineNoProduct.pct)} of deal line items have no linked product, so product revenue and margins are understated by at least that share.`)
-  if (dealNoCompany) md.push(`- ${fmtPct(dealNoCompany.pct)} of deals have no company, so company-level attribution, territory and GST reporting are incomplete for that share of the pipeline.`)
-  if (contactNoCompany) md.push(`- ${fmtPct(contactNoCompany.pct)} of contacts have no company, so contact-to-company rollups and account-based reporting are broken for those records.`)
-  if (salesTxOrphan) md.push(`- ${fmtPct(salesTxOrphan.pct)} of sales transactions carry a typed product name instead of a linked product, so those sales cannot be attributed to a catalogue product.`)
+  if (dealLineNoProduct && dealLineNoProduct.total > 0) md.push(`- ${fmtPct(dealLineNoProduct.count, dealLineNoProduct.total)} of deal line items have no linked product, so product revenue and margins are understated by at least that share.`)
+  if (dealNoCompany && dealNoCompany.total > 0) md.push(`- ${fmtPct(dealNoCompany.count, dealNoCompany.total)} of deals have no company, so company-level attribution, territory and GST reporting are incomplete for that share of the pipeline.`)
+  if (contactNoCompany && contactNoCompany.total > 0) md.push(`- ${fmtPct(contactNoCompany.count, contactNoCompany.total)} of contacts have no company, so contact-to-company rollups and account-based reporting are broken for those records.`)
+  if (salesTxOrphan && salesTxOrphan.total > 0) md.push(`- ${fmtPct(salesTxOrphan.count, salesTxOrphan.total)} of sales transactions carry a typed product name instead of a linked product, so those sales cannot be attributed to a catalogue product.`)
   md.push('- Duplicate companies/contacts/products split reporting across multiple master rows, inflating counts and understating per-master performance.')
   md.push('- Drifted deal fields mean deal-level snapshots disagree with the master contact/company records they were copied from.')
   md.push('')
@@ -1564,6 +1588,107 @@ function writeReports(results: AuditResults, durationMs: number, dbHost: string)
 // ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
+
+const REQUIRED_TABLES = ['Organization', 'Company', 'Contact', 'Product', 'Deal', 'DealItem', 'SampleRequest', 'SampleItem', 'Quotation', 'QuotationItem', 'SalesDocumentItem', 'SalesTransaction', 'SalesDocument', 'Lead', 'User']
+
+export function parseSchemaOption(): string | null {
+  const arg = process.argv.find((a) => a.startsWith('--schema='))
+  if (!arg) return null
+  const name = arg.slice('--schema='.length).trim()
+  if (!/^[a-z_][a-z0-9_]*$/i.test(name)) {
+    throw new Error(`Invalid --schema value: ${name}. Expected a plain SQL identifier matching /^[a-z_][a-z0-9_]*$/i.`)
+  }
+  return name
+}
+
+/** Pure guard decision: fail when Organization is missing, <half tables exist, or all zero rows. */
+export function shouldAuditEmptyDatabase(opts: { missingOrganization: boolean; presentRequired: number; required: number; allZero: boolean }): boolean {
+  return opts.missingOrganization || opts.presentRequired < opts.required / 2 || opts.allZero
+}
+
+/** Counts non-system tables per schema (names and counts only). */
+async function listSchemaTableCounts(pool: pg.Pool): Promise<Array<{ schema: string; count: number }>> {
+  const client = await pool.connect()
+  try {
+    const r = await client.query(`
+      SELECT n.nspname AS schema, count(*)::int AS tables
+      FROM pg_tables t
+      JOIN pg_namespace n ON n.nspname = t.schemaname
+      WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
+        AND n.nspname NOT LIKE 'pg\\_%'
+      GROUP BY n.nspname
+      ORDER BY n.nspname`)
+    return r.rows.map((x: { schema: string; tables: number }) => ({ schema: x.schema, count: x.tables }))
+  } finally {
+    client.release()
+  }
+}
+
+/** Guards against auditing an empty or wrong schema. */
+async function checkEmptyDatabase(pool: pg.Pool, schemaName: string | null): Promise<{ empty: boolean; reason: string; missing: string[]; schemas: Array<{ schema: string; count: number }> }> {
+  const schemas = await listSchemaTableCounts(pool)
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    await client.query('SET TRANSACTION READ ONLY')
+    const present: string[] = []
+    for (const t of REQUIRED_TABLES) {
+      const r = await client.query(`SELECT (to_regclass($1) IS NOT NULL) AS ok`, [`"${t}"`])
+      if (r.rows[0].ok) present.push(t)
+    }
+    const missing = REQUIRED_TABLES.filter((t) => !present.includes(t))
+    const rowCounts: Record<string, number> = {}
+    for (const t of present) {
+      const r = await client.query(`SELECT count(*)::int AS c FROM "${t}"`)
+      rowCounts[t] = r.rows[0].c
+    }
+    await client.query('COMMIT')
+    const half = REQUIRED_TABLES.length / 2
+    const allZero = present.length > 0 && Object.values(rowCounts).every((c) => c === 0)
+    if (shouldAuditEmptyDatabase({ missingOrganization: missing.includes('Organization'), presentRequired: present.length, required: REQUIRED_TABLES.length, allZero })) {
+      const reasons: string[] = []
+      if (missing.includes('Organization')) reasons.push('Organization table is missing')
+      if (present.length < half) reasons.push(`only ${present.length} of ${REQUIRED_TABLES.length} required tables exist (< half)`)
+      if (allZero) reasons.push('all required tables contain 0 rows')
+      return {
+        empty: true,
+        reason: `This database has no CRM data in schema ${schemaName ?? '(default search_path)'}. Wrong branch, database or schema? (${reasons.join('; ')})`,
+        missing,
+        schemas,
+      }
+    }
+    return { empty: false, reason: '', missing, schemas }
+  } catch (e) {
+    try { await client.query('ROLLBACK') } catch {}
+    return { empty: true, reason: `Could not verify schema: ${(e as Error).message}`, missing: REQUIRED_TABLES, schemas }
+  } finally {
+    client.release()
+  }
+}
+
+function writeEmptySummary(schemas: Array<{ schema: string; count: number }>, missing: string[], schema: string | null): void {
+  mkdirSync(OUT_DIR, { recursive: true })
+  const lines: string[] = []
+  lines.push('# Data Audit — WARNING: no CRM data found')
+  lines.push('')
+  lines.push('> **This database has no CRM data in schema ' + (schema ?? '(default search_path)') + '. Wrong branch, database or schema?**')
+  lines.push('> The normal report was NOT written because the guard detected an empty or wrong-schema database.')
+  lines.push('')
+  lines.push('## Schema gap report')
+  lines.push('')
+  lines.push(missing.length > 0 ? 'Missing required tables:' : 'No missing required tables detected.')
+  lines.push('')
+  if (missing.length > 0) for (const m of missing) lines.push(`- ${m}: relation "${m}" does not exist`)
+  lines.push('')
+  lines.push('## Schemas and table counts')
+  lines.push('')
+  lines.push('| Schema | Non-system tables |')
+  lines.push('|---|---:|')
+  for (const s of schemas) lines.push(`| ${s.schema} | ${s.count} |`)
+  lines.push('')
+  lines.push('Nothing was written to the database. The audit exited non-zero.')
+  writeFileSync(join(OUT_DIR, 'SUMMARY.md'), lines.join('\n') + '\n', 'utf8')
+}
 
 function readAuditEnv(): string {
   const env = readFileSync(join(process.cwd(), '.env.audit'), 'utf8')
@@ -1602,19 +1727,36 @@ async function main(): Promise<void> {
     process.exit(0)
   }
 
-  const pool = new pg.Pool({ connectionString: url, max: 5 })
+  const schemaOption = parseSchemaOption()
+  const poolOptions: pg.PoolConfig = { connectionString: url, max: 5 }
+  if (schemaOption) poolOptions.options = `-c search_path=${schemaOption},public`
+  const pool = new pg.Pool(poolOptions)
   const start = Date.now()
-  const results = await withReadOnlyTransaction(pool, async (runner) => {
-    return runAudit(runner)
-  })
+  console.log(`[data-audit] Schema in use: ${schemaOption ?? '(default search_path)'}`)
+
+  const schemas = await listSchemaTableCounts(pool)
+  console.log('[data-audit] Non-system schemas and table counts:')
+  for (const s of schemas) console.log(`  ${s.schema}: ${s.count} table(s)`)
+
+  const emptiness = await checkEmptyDatabase(pool, schemaOption)
+  if (emptiness.empty) {
+    console.error(`[data-audit] ${emptiness.reason}`)
+    console.error('[data-audit] Schemas and table counts:')
+    for (const s of emptiness.schemas) console.error(`  ${s.schema}: ${s.count} table(s)`)
+    writeEmptySummary(emptiness.schemas, emptiness.missing, schemaOption)
+    console.error('[data-audit] SUMMARY.md contains only a warning banner + schema gap report. Exiting non-zero.')
+    await pool.end()
+    process.exit(1)
+  }
+
+  const results = await runAudit(pool)
   const durationMs = Date.now() - start
   await pool.end()
 
-  writeReports(results, durationMs, dbHost)
+  writeReports(results, durationMs, dbHost, schemaOption)
 
   const all = (label: string, count: number, total: number) => {
-    const p = pct(count, total)
-    console.log(`  ${label}: ${count}/${total} (${fmtPct(p)})`)
+    console.log(`  ${label}: ${count}/${total} (${total === 0 ? 'no data' : fmtPct(count, total)})`)
   }
   console.log(`[data-audit] Audit complete in ${(durationMs / 1000).toFixed(2)}s against ${dbHost}`)
   const dealNoCompany = results.missingLinks.find((r) => r.label === 'Deal: companyId missing' && r.orgName === 'ALL ORGANIZATIONS')
@@ -1637,9 +1779,12 @@ async function main(): Promise<void> {
 }
 
 function isThisFile(): boolean {
-  const argv1 = process.argv[1]
-  if (!argv1) return false
-  return argv1.endsWith('scripts/data-audit.ts') || argv1.endsWith('scripts/data-audit.js')
+  if (process.env.VITEST) return false
+  try {
+    return import.meta.url.includes('data-audit')
+  } catch {
+    return true
+  }
 }
 
 if (isThisFile()) {

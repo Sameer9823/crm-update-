@@ -1,10 +1,17 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import {
   assertReadOnlySelect,
   normaliseOrgName,
   levenshtein,
   gstinIsValid,
+  fmtPct,
+  parseSchemaOption,
+  shouldAuditEmptyDatabase,
 } from '../../scripts/data-audit'
+
+afterEach(() => {
+  process.argv = process.argv.slice(0, 2)
+})
 
 describe('normaliseOrgName', () => {
   it('lowercases and removes punctuation and stop words', () => {
@@ -72,5 +79,52 @@ describe('assertReadOnlySelect', () => {
 
   it('rejects statements hiding writes inside string literals', () => {
     expect(() => assertReadOnlySelect("SELECT 'INSERT INTO foo'")).not.toThrow()
+  })
+})
+
+describe('empty database guard', () => {
+  it('fails when Organization is missing', () => {
+    expect(shouldAuditEmptyDatabase({ missingOrganization: true, presentRequired: 15, required: 15, allZero: false })).toBe(true)
+  })
+
+  it('fails when fewer than half required tables exist', () => {
+    expect(shouldAuditEmptyDatabase({ missingOrganization: false, presentRequired: 5, required: 15, allZero: false })).toBe(true)
+  })
+
+  it('fails when every row count is zero', () => {
+    expect(shouldAuditEmptyDatabase({ missingOrganization: false, presentRequired: 15, required: 15, allZero: true })).toBe(true)
+  })
+
+  it('passes when everything is present and non-empty', () => {
+    expect(shouldAuditEmptyDatabase({ missingOrganization: false, presentRequired: 15, required: 15, allZero: false })).toBe(false)
+  })
+
+  it('prints no data instead of a percentage when total is 0', () => {
+    expect(fmtPct(0, 0)).toBe('no data')
+    expect(fmtPct(5, 0)).toBe('no data')
+    expect(fmtPct(0, 10)).toBe('0%')
+  })
+})
+
+describe('--schema option', () => {
+  it('accepts a plain identifier', () => {
+    process.argv = ['node', 'script', '--schema=app']
+    expect(parseSchemaOption()).toBe('app')
+    process.argv = ['node', 'script', '--schema=my_schema2']
+    expect(parseSchemaOption()).toBe('my_schema2')
+  })
+
+  it('rejects anything that is not a plain identifier', () => {
+    process.argv = ['node', 'script', '--schema=bad name']
+    expect(() => parseSchemaOption()).toThrow()
+    process.argv = ['node', 'script', '--schema=1abc']
+    expect(() => parseSchemaOption()).toThrow()
+    process.argv = ['node', 'script', '--schema=semi;drop']
+    expect(() => parseSchemaOption()).toThrow()
+  })
+
+  it('returns null when not provided', () => {
+    process.argv = ['node', 'script']
+    expect(parseSchemaOption()).toBeNull()
   })
 })
