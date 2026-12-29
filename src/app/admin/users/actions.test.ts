@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   userUpdate: vi.fn(),
   sessionDeleteMany: vi.fn(),
   userRoleDeleteMany: vi.fn(),
+  $transaction: vi.fn(),
 }))
 
 vi.mock('@/lib/session', () => ({ requireApiSession: mocks.requireApiSession }))
@@ -33,6 +34,7 @@ vi.mock('@/lib/db', () => ({
     userRole: { create: mocks.userRoleCreate, deleteMany: mocks.userRoleDeleteMany },
     role: { findUnique: mocks.roleFindUnique },
     session: { deleteMany: mocks.sessionDeleteMany },
+    $transaction: mocks.$transaction,
   },
 }))
 vi.mock('@/lib/audit-log', () => ({ logAudit: mocks.logAudit }))
@@ -73,6 +75,13 @@ beforeEach(() => {
   mocks.logAudit.mockResolvedValue({})
   mocks.sendUserInviteEmail.mockResolvedValue(undefined)
   mocks.revalidatePath.mockReturnValue(undefined)
+  mocks.$transaction.mockImplementation((callback: any) =>
+    callback({
+      user: { update: mocks.userUpdate },
+      session: { deleteMany: mocks.sessionDeleteMany },
+      userRole: { deleteMany: mocks.userRoleDeleteMany, create: mocks.userRoleCreate },
+    })
+  )
 })
 
 describe('user management is SUPER_ADMIN-only', () => {
@@ -116,5 +125,6 @@ describe('user management is SUPER_ADMIN-only', () => {
       })
     )
     expect(mocks.userRoleCreate).toHaveBeenCalledWith({ data: { userId: 'user-2', roleId: 'role-admin' } })
+    expect(mocks.$transaction).toHaveBeenCalledTimes(1)
   })
 })

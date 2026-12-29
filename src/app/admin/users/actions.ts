@@ -155,26 +155,28 @@ export async function updateUserAction(id: string, _prev: UserFormState, formDat
   const role = await prisma.role.findUnique({ where: { name: data.role } })
   if (!role) return { error: 'That role does not exist.' }
 
-  await prisma.user.update({
-    where: { id },
-    data: {
-      name: data.name,
-      designation: data.designation || null,
-      phone: data.phone || null,
-      departmentId: data.departmentId || null,
-      teamId: data.teamId || null,
-      status: data.status,
-    },
+  const result = await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id },
+      data: {
+        name: data.name,
+        designation: data.designation || null,
+        phone: data.phone || null,
+        departmentId: data.departmentId || null,
+        teamId: data.teamId || null,
+        status: data.status,
+      },
+    })
+
+    // Revoke all sessions when the user is no longer ACTIVE so they cannot
+    // continue operating under a deactivated/suspended/invited account.
+    if (data.status !== 'ACTIVE') {
+      await tx.session.deleteMany({ where: { userId: id } })
+    }
+
+    await tx.userRole.deleteMany({ where: { userId: id } })
+    await tx.userRole.create({ data: { userId: id, roleId: role.id } })
   })
-
-  // Revoke all sessions when the user is no longer ACTIVE so they cannot
-  // continue operating under a deactivated/suspended/invited account.
-  if (data.status !== 'ACTIVE') {
-    await prisma.session.deleteMany({ where: { userId: id } })
-  }
-
-  await prisma.userRole.deleteMany({ where: { userId: id } })
-  await prisma.userRole.create({ data: { userId: id, roleId: role.id } })
 
   await logAudit({
     organizationId: session.user.organizationId,
