@@ -42,9 +42,12 @@ export interface UserFormState {
   success?: boolean
 }
 
-async function assertPermission(permission: string) {
+async function assertSuperAdmin() {
   const session = await requireApiSession()
-  if (!(session.user.permissions as string[]).includes(permission)) throw new Error('You do not have permission to do this.')
+  const roles = (session.user.roles ?? []) as string[]
+  if (!roles.some((role) => role.toUpperCase() === 'SUPER_ADMIN')) {
+    throw new Error('Only a SUPER_ADMIN can do this.')
+  }
   return session
 }
 
@@ -57,7 +60,7 @@ function generateTempPassword(): string {
 
 export async function createUserAction(_prev: UserFormState, formData: FormData): Promise<UserFormState> {
   await validateCsrf()
-  const session = await assertPermission('users.create')
+  const session = await assertSuperAdmin()
   const parsed = createUserSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {}
@@ -137,7 +140,7 @@ export async function createUserAction(_prev: UserFormState, formData: FormData)
 
 export async function updateUserAction(id: string, _prev: UserFormState, formData: FormData): Promise<UserFormState> {
   await validateCsrf()
-  const session = await assertPermission('users.update')
+  const session = await assertSuperAdmin()
   const parsed = updateUserSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {}
@@ -189,7 +192,7 @@ export async function updateUserAction(id: string, _prev: UserFormState, formDat
 
 export async function deleteUserAction(id: string): Promise<{ success?: boolean; error?: string }> {
   await validateCsrf()
-  const session = await assertPermission('users.delete')
+  const session = await assertSuperAdmin()
   if (id === session.user.id) return { error: "You can't delete your own account." }
   const target = await prisma.user.findFirst({ where: { id, organizationId: session.user.organizationId } })
   if (!target) return { error: 'User not found.' }
