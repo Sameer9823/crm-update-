@@ -152,7 +152,7 @@ describe('quotation approval mail flow', () => {
 
     const update = mocks.update.mock.calls[0][0]
     expect(update.data.approverEmail).toBe('manager@example.com')
-    expect(update.data.approverUserId).toBeNull()
+    expect(update.data.approverUserId).toBe('user-approver')
     expect(update.data.approvalFromEmail).toBe('admin@example.com')
     expect(update.data.approvalTokenHash).toBe(createHash('sha256').update(token).digest('hex'))
     expect(update.data.approvalTokenHash).not.toBe(token)
@@ -197,6 +197,48 @@ describe('quotation approval mail flow', () => {
 
     expect(sent.success).toBe(false)
     expect(sent.error).toContain('quotation creator')
+    expect(mocks.sendEmail).not.toHaveBeenCalled()
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+
+  it('blocks sending when the approver is inactive', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation())
+    mocks.userFindUnique.mockResolvedValue({
+      id: 'user-approver',
+      name: 'Manager',
+      email: 'manager@example.com',
+      status: 'INACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
+    })
+
+    const sent = await sendForApproval('quote-1', {
+      managerEmail: 'manager@example.com',
+    }, actor)
+
+    expect(sent.success).toBe(false)
+    expect(sent.error).toContain('active user')
+    expect(mocks.sendEmail).not.toHaveBeenCalled()
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+
+  it('blocks sending when the approver does not have a manager role', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation())
+    mocks.userFindUnique.mockResolvedValue({
+      id: 'user-approver',
+      name: 'Sales',
+      email: 'manager@example.com',
+      status: 'ACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'SALES' } }],
+    })
+
+    const sent = await sendForApproval('quote-1', {
+      managerEmail: 'manager@example.com',
+    }, actor)
+
+    expect(sent.success).toBe(false)
+    expect(sent.error).toContain('manager role')
     expect(mocks.sendEmail).not.toHaveBeenCalled()
     expect(mocks.update).not.toHaveBeenCalled()
   })
@@ -304,6 +346,25 @@ describe('quotation approval mail flow', () => {
     expect(mocks.advanceDealStage).not.toHaveBeenCalled()
   })
 
+  it('blocks approval when the approver is no longer active', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation({ approvalTokenHash: createHash('sha256').update('token-1').digest('hex') }))
+    mocks.userFindUnique.mockResolvedValue({
+      id: 'user-approver',
+      name: 'Manager',
+      email: 'manager@example.com',
+      status: 'INACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
+    })
+
+    const result = await decideQuotationApproval('token-1', 'approve')
+
+    expect(result.success).toBe(false)
+    expect(result.error).toContain('not an active user')
+    expect(mocks.updateMany).not.toHaveBeenCalled()
+    expect(mocks.sendEmail).not.toHaveBeenCalled()
+  })
+
   it('blocks an expired approval token', async () => {
     mocks.findFirst.mockResolvedValue(makeQuotation({
       approvalTokenExpiresAt: new Date(Date.now() - 1000),
@@ -358,6 +419,14 @@ describe('quotation approval mail flow', () => {
 describe('getQuotationApprovalByToken', () => {
   beforeEach(() => {
     mocks.findFirst.mockReset()
+    mocks.userFindUnique.mockResolvedValue({
+      id: 'user-approver',
+      name: 'Manager',
+      email: 'manager@example.com',
+      status: 'ACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
+    })
   })
 
   it('returns a requestable quotation and null for invalid tokens', async () => {
