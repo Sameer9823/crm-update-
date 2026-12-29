@@ -255,74 +255,89 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
     throw new Error(`Deal is ${deal.stage}. Reopen the deal first before creating a sales document.`)
   }
 
-  const maxSeq = await prisma.salesDocument.aggregate({
-    where: { organizationId: session.user.organizationId },
-    _max: { seq: true },
-  })
-  const nextSeq = (maxSeq._max.seq ?? 0) + 1
-
-  const result = await prisma.$transaction(async (tx) => {
-    const { document } = await copyQuoteToSalesDocument(quotation, input.type, input, actor, nextSeq, tx)
-
-    if (deal.stage !== 'WON') {
-      const stageResult = await changeDealStage({
-        dealId: deal.id,
-        toStage: 'WON',
-        reason: `Marked Won via ${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number}`,
-        actor,
-        tx,
-      })
-      if (!stageResult.success) {
-        throw new Error(`Failed to advance deal to WON: ${stageResult.error}`)
-      }
-    }
-
-    const dealValueDiff = deal.value !== document.taxableTotal.toNumber()
-    if (dealValueDiff) {
-      await tx.deal.update({
-        where: { id: deal.id },
-        data: { value: document.taxableTotal },
-      })
-      await tx.activity.create({
-        data: {
-          type: 'DEAL_UPDATED',
-          description: `Deal value changed from ${Number(deal.value).toLocaleString('en-IN')} to ${document.taxableTotal.toNumber().toLocaleString('en-IN')} by ${document.number}`,
-          organizationId: actor.organizationId,
-          actorId: actor.id,
-          dealId: deal.id,
-        },
-      })
-    }
-
-    await tx.notification.create({
-      data: {
-        type: 'DEAL_UPDATED',
-        title: `${input.type} Created`,
-        message: `${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number} created for ${deal.name}`,
-        data: { dealId: deal.id, documentId: document.id, documentNumber: document.number },
-        isRead: false,
-        organizationId: actor.organizationId,
-        userId: deal.ownerId,
-      },
+  let lastError: unknown
+  let result: SalesDocumentWithItems
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const maxSeq = await prisma.salesDocument.aggregate({
+      where: { organizationId: session.user.organizationId },
+      _max: { seq: true },
     })
+    const nextSeq = (maxSeq._max.seq ?? 0) + 1
 
-    const fullDocument = await tx.salesDocument.findUnique({
-      where: { id: document.id },
-      include: {
-        items: {
-          include: { product: { select: { id: true, name: true, variant: true, unit: true } } },
-          orderBy: { sort: 'asc' },
-        },
-        deal: { select: { id: true, name: true, stage: true, value: true, ownerId: true } },
-        quotation: { select: { id: true, quotationNumber: true, status: true } },
-        createdBy: { select: { id: true, name: true } },
-        cancelledBy: { select: { id: true, name: true } },
-        billingBranch: { select: { id: true, name: true } },
-      },
-    })
+    try {
+      result = await prisma.$transaction(async (tx) => {
+        const { document } = await copyQuoteToSalesDocument(quotation, input.type, input, actor, nextSeq, tx)
 
-    return fullDocument!
-  })
+        if (deal.stage !== 'WON') {
+          const stageResult = await changeDealStage({
+            dealId: deal.id,
+            toStage: 'WON',
+            reason: `Marked Won via ${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number}`,
+            actor,
+            tx,
+          })
+          if (!stageResult.success) {
+            throw new Error(`Failed to advance deal to WON: ${stageResult.error}`)
+          }
+        }
+
+        const dealValueDiff = deal.value !== document.taxableTotal.toNumber()
+        if (dealValueDiff) {
+          await tx.deal.update({
+            where: { id: deal.id },
+            data: { value: document.taxableTotal },
+          })
+          await tx.activity.create({
+            data: {
+              type: 'DEAL_UPDATED',
+              description: `Deal value changed from ${Number(deal.value).toLocaleString('en-IN')} to ${document.taxableTotal.toNumber().toLocaleString('en-IN')} by ${document.number}`,
+              organizationId: actor.organizationId,
+              actorId: actor.id,
+              dealId: deal.id,
+            },
+          })
+        }
+
+        await tx.notification.create({
+          data: {
+            type: 'DEAL_UPDATED',
+            title: `${input.type} Created`,
+            message: `${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number} created for ${deal.name}`,
+            data: { dealId: deal.id, documentId: document.id, documentNumber: document.number },
+            isRead: false,
+            organizationId: actor.organizationId,
+            userId: deal.ownerId,
+          },
+        })
+
+        const fullDocument = await tx.salesDocument.findUnique({
+          where: { id: document.id },
+          include: {
+            items: {
+              include: { product: { select: { id: true, name: true, variant: true, unit: true } } },
+              orderBy: { sort: 'asc' },
+            },
+            deal: { select: { id: true, name: true, stage: true, value: true, ownerId: true } },
+            quotation: { select: { id: true, quotationNumber: true, status: true } },
+            createdBy: { select: { id: true, name: true } },
+            cancelledBy: { select: { id: true, name: true } },
+            billingBranch: { select: { id: true, name: true } },
+          },
+        })
+
+        return fullDocument!
+      })
+      break
+    } catch (err) {
+      lastError = err
+      const isSeqConflict =
+        err != null &&
+        (err as { code?: string }).code === 'P2002' &&
+        Array.isArray((err as { meta?: { target?: unknown } }).meta?.target) &&
+        (err as { meta: { target: unknown } }).meta.target.includes('seq')
+      if (!isSeqConflict || attempt === 2) throw err
+    }
+  }
 
   await logAudit({
     organizationId: session.user.organizationId,

@@ -359,6 +359,37 @@ describe('createSalesDocument - creation guards', () => {
   })
 })
 
+describe('createSalesDocument - seq conflict retry', () => {
+  it('retries with a new sequence number when the seq is a duplicate', async () => {
+    const p2002 = new Error('Unique constraint failed on the fields: (`seq`)') as Error & { code?: string; meta?: { target?: string[] } }
+    p2002.code = 'P2002'
+    p2002.meta = { target: ['seq'] }
+
+    mockPrisma.salesDocument.aggregate
+      .mockResolvedValueOnce({ _max: { seq: 0 } })
+      .mockResolvedValue({ _max: { seq: 1 } })
+
+    mockPrisma.$transaction
+      .mockImplementationOnce(async () => {
+        throw p2002
+      })
+      .mockImplementationOnce(async (callback: any) => callback(vi.mocked(prisma)))
+
+    const createSpy = vi.spyOn(mockPrisma.salesDocument, 'create')
+
+    const result = await createSalesDocument({
+      quotationId: 'quotation-1',
+      type: 'SALES_ORDER',
+      docDate: new Date(),
+    })
+
+    expect(result).toBeDefined()
+    expect(createSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ seq: 2 }) })
+    )
+  })
+})
+
 describe('createSalesDocument - totals copied from quote', () => {
   it('copies intra-state totals exactly', async () => {
     expectedIsInterState = false

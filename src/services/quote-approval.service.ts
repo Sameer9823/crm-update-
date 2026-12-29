@@ -481,7 +481,6 @@ export async function decideQuotationApproval(
 
     if (decision === 'approve') {
       // Atomic: advance deal stage inside same transaction context via nested call
-      let stageWarning: string | undefined
       if (quotation.deal) {
         const actor: ChangeDealStageActor = {
           id: approverActor?.id ?? quotation.createdBy.id,
@@ -491,7 +490,7 @@ export async function decideQuotationApproval(
         }
         const stageResult = await advanceDealStage({ dealId: quotation.deal.id, toStage: 'APPROVED', actor })
         if (!stageResult.success) {
-          stageWarning = stageResult.error ?? 'The deal stage did not move to APPROVED.'
+          return { success: false, error: stageResult.error ?? 'Failed to advance the deal to APPROVED.' }
         }
       }
 
@@ -504,7 +503,7 @@ export async function decideQuotationApproval(
           text: `Quotation ${details.quotationId} approved. Approved by: ${approverActor?.name ?? quotation.approverEmail ?? 'Manager'}. View: ${quotationUrl}`,
         })
       }
-      return { success: true, status: 'APPROVED', warning: stageWarning }
+      return { success: true, status: 'APPROVED' }
     }
 
     const to = quotation.approvalFromEmail ?? quotation.createdBy.email

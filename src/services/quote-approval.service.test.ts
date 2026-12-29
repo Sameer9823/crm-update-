@@ -318,6 +318,17 @@ describe('quotation approval mail flow', () => {
     expect(mail.html).not.toContain('/approval/')
   })
 
+  it('fails approval when advancing the deal stage fails', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation({ approvalTokenHash: createHash('sha256').update('token-1').digest('hex') }))
+    mocks.advanceDealStage.mockResolvedValue({ success: false, error: 'Cannot move APPROVED to APPROVED' })
+
+    const result = await decideQuotationApproval('token-1', 'approve')
+
+    expect(result.success).toBe(false)
+    expect(result.error).toContain('APPROVED')
+    expect(mocks.sendEmail).not.toHaveBeenCalled()
+  })
+
   it('rejects and requires a reason', async () => {
     mocks.findFirst.mockResolvedValue(makeQuotation({ approvalTokenHash: createHash('sha256').update('token-1').digest('hex') }))
 
