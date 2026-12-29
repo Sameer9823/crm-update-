@@ -3,9 +3,8 @@
 import { formatCurrency } from '@/lib/utils'
 
 export interface QuotationDocumentItem {
-  productName: string
-  supplierGroup?: string | null
-  hsnCode?: string | null
+    productName: string
+    hsnCode?: string | null
   quantity: number
   unit: string
   unitPrice: number
@@ -95,7 +94,7 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
   const hasSellerEmail = Boolean(sellerEmail)
   const hasSellerGstin = Boolean(sellerGstin)
 
-  const hasSupplier = quotation.items.some((i) => Boolean(i.supplierGroup))
+  const hasSupplier = false
   const hasBank = Boolean(org.bankAccountName || org.bankName || org.bankBranch || org.bankAccountNo || org.bankIfsc)
   const hasPaymentTerm = Boolean(quotation.termsSnapshot)
 
@@ -104,8 +103,8 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
 
   const colDefs = [
     { key: 'sNo', label: 'S.No', width: '6%', align: 'center' as const },
-    { key: 'product', label: 'Product', width: hasSupplier ? '12%' : '24%', align: 'left' as const },
-    ...(hasSupplier ? [{ key: 'supplier', label: 'Supplier', width: '12%', align: 'left' as const }] : []),
+  { key: 'product', label: 'Product', width: '24%', align: 'left' as const },
+  ...(hasSupplier ? [{ key: 'supplier', label: 'Supplier', width: '12%', align: 'left' as const }] : []),
     { key: 'hsn', label: 'HSN/SAC', width: '10%', align: 'left' as const },
     { key: 'qty', label: 'Qty', width: '8%', align: 'right' as const },
     { key: 'uom', label: 'UOM', width: '7%', align: 'center' as const },
@@ -205,13 +204,8 @@ export function QuotationDocument({ quotation }: { quotation: QuotationDocumentD
                   {index + 1}
                 </td>
                 <td style={{ width: colWidths[1], textAlign: 'left', padding: '0.5rem 0.75rem' }} className="tabular-nums">
-                  {item.productName}
-                </td>
-                {hasSupplier && (
-                  <td style={{ width: colWidths[2], textAlign: 'left', padding: '0.5rem 0.75rem' }} className="tabular-nums">
-                    {item.supplierGroup ?? '—'}
-                  </td>
-                )}
+                 {item.productName}
+               </td>
                 <td style={{ width: colWidths[hasSupplier ? 3 : 2], textAlign: 'left', padding: '0.5rem 0.75rem', whiteSpace: 'nowrap' }} className="tabular-nums">
                   {item.hsnCode ?? '—'}
                 </td>

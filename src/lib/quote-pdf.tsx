@@ -3,6 +3,7 @@ import { readFileSync } from 'fs'
 import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer'
 import type { QuotationWithRelations } from '@/services/quote.service'
 import type { BillingBranch } from '@/generated/prisma'
+import { formatAddress } from '@/lib/address'
 
 export interface QuotePDFOrg {
   name?: string | null
@@ -71,11 +72,10 @@ type Align = 'left' | 'center' | 'right'
 interface Column { title: string; width: number; align: Align; value: (item: Item, index: number) => string }
 
 // One list drives both header and rows, so they cannot get out of line
-function columns(hasSupplier: boolean): Column[] {
+function columns(): Column[] {
   const cols: Column[] = [
     { title: 'S.No', width: 6, align: 'center', value: (_, i) => String(i + 1) },
-    { title: 'Product', width: hasSupplier ? 12 : 24, align: 'left', value: (it) => it.productName },
-    { title: 'Supplier', width: 12, align: 'left', value: (it) => it.supplierGroup ?? '—' },
+    { title: 'Product', width: 24, align: 'left', value: (it) => it.productName },
     { title: 'HSN/SAC', width: 10, align: 'center', value: (it) => it.hsnCode ?? '—' },
     { title: 'Qty', width: 7, align: 'right', value: (it) => Number(it.quantity).toLocaleString('en-IN', { maximumFractionDigits: 3 }) },
     { title: 'UOM', width: 6, align: 'center', value: (it) => it.unit ?? '' },
@@ -84,11 +84,11 @@ function columns(hasSupplier: boolean): Column[] {
     { title: 'GST Amt', width: 13, align: 'right', value: (it) => money(it.gstAmount) },
     { title: 'Amount', width: 16, align: 'right', value: (it) => money(it.totalAmount) },
   ]
-  return hasSupplier ? cols : cols.filter((c) => c.title !== 'Supplier')
+  return cols
 }
 
 function QuotationPdf({ quotation: q, organization: org, billingBranch, termsSnapshot, logo }: QuotePDFOptions & { logo: Buffer }) {
-  const cols = columns(q.items.some((i) => Boolean(i.supplierGroup)))
+  const cols = columns()
   const cell = (c: Column, text: string) => (
     <View key={c.title} style={[s.cell, { width: `${c.width}%` }]}>
       <Text style={{ textAlign: c.align }}>{text}</Text>
@@ -134,10 +134,32 @@ function QuotationPdf({ quotation: q, organization: org, billingBranch, termsSna
         <View style={s.box}>
           <Text style={s.label}>QUOTE TO</Text>
           <Text style={s.bold}>{q.customerName}</Text>
-          {[q.contactName, q.customerAddress, q.contactPhone && `Phone: ${q.contactPhone}`, q.customerGstin && `GSTIN: ${q.customerGstin}`]
+          {(() => {
+            const company = (q as any).company
+            const quoteTo = q.quoteToSnapshot ?? (company ? formatAddress(company) : q.customerAddress) ?? ''
+            return quoteTo ? quoteTo.split('\n').map((line) => <Text key={line}>{line}</Text>) : null
+          })()}
+          {[q.contactName, q.contactPhone && `Phone: ${q.contactPhone}`, q.customerGstin && `GSTIN: ${q.customerGstin}`]
             .filter(Boolean)
             .map((line) => <Text key={String(line)}>{line}</Text>)}
         </View>
+        {(q as any).deliveryAddressType === 'DIFFERENT' && (
+          <View style={s.box}>
+            <Text style={s.label}>DELIVER TO</Text>
+            {(() => {
+              const deliverTo = q.deliverToSnapshot ?? formatAddress({
+                address: q.deliveryAddress,
+                city: q.deliveryCity,
+                state: q.deliveryState,
+                country: q.deliveryCountry,
+                pinCode: q.deliveryPinCode,
+              })
+              return deliverTo ? deliverTo.split('\n').map((line) => <Text key={line}>{line}</Text>) : null
+            })()}
+            {q.deliveryRecipientName && <Text>{q.deliveryRecipientName}</Text>}
+            {q.deliveryRecipientPhone && <Text>Phone: {q.deliveryRecipientPhone}</Text>}
+          </View>
+        )}
 
         <View style={s.table}>
           <View style={[s.tr, s.head]} fixed>{cols.map((c) => cell(c, c.title))}</View>

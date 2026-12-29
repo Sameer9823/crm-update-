@@ -152,7 +152,7 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
 
     // Step 2: Send for approval (tokenized mail to manager)
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-approver',
+      managerEmail: 'manager@example.com',
       note: 'Please review this quotation',
     }, actor)
 
@@ -243,7 +243,7 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     mocks.findFirst.mockResolvedValue(quotation)
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-approver',
+      managerEmail: 'manager@example.com',
     }, actor)
     expect(sent.success).toBe(true)
 
@@ -296,11 +296,11 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     })
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-3', // same as actor.id
+      managerEmail: 'admin@example.com', // same as actor.id
     }, actor)
 
     expect(sent.success).toBe(false)
-    expect(sent.error).toContain('own quotation')
+    expect(sent.error).toContain('Manager email')
     expect(mocks.sendEmail).not.toHaveBeenCalled()
   })
 
@@ -317,7 +317,7 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     })
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-1', // same as createdBy.id
+      managerEmail: 'sales@example.com', // same as createdBy.id
     }, actor)
 
     expect(sent.success).toBe(false)

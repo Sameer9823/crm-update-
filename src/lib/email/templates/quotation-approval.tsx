@@ -20,6 +20,8 @@ export interface QuotationApprovalTemplateProps {
   customerName: string
   customerLocation?: string | null
   customerState?: string | null
+  quoteTo?: string | null
+  deliverTo?: string | null
   salespersonName?: string | null
   items: Array<{
     productName: string
@@ -58,6 +60,8 @@ export function QuotationApprovalTemplate({
   customerName,
   customerLocation,
   customerState,
+  quoteTo,
+  deliverTo,
   salespersonName,
   items,
   subtotal,
@@ -98,9 +102,11 @@ export function QuotationApprovalTemplate({
           <tr><td style="padding:4px 0;color:#6B5D50;">Date</td><td style="padding:4px 0;">${escapeHtml(fmtDate(quotationDate))}</td></tr>
           <tr><td style="padding:4px 0;color:#6B5D50;">Validity</td><td style="padding:4px 0;">${escapeHtml(fmtDate(validityDate))}</td></tr>
           <tr><td style="padding:4px 0;color:#6B5D50;">Customer</td><td style="padding:4px 0;font-weight:600;">${escapeHtml(customerName)}</td></tr>
-          ${customerLocation ? `<tr><td style="padding:4px 0;color:#6B5D50;">Location</td><td style="padding:4px 0;">${escapeHtml(customerLocation)}</td></tr>` : ''}
-          ${customerState ? `<tr><td style="padding:4px 0;color:#6B5D50;">State</td><td style="padding:4px 0;">${escapeHtml(customerState)}</td></tr>` : ''}
-          ${salespersonName ? `<tr><td style="padding:4px 0;color:#6B5D50;">Salesperson</td><td style="padding:4px 0;">${escapeHtml(salespersonName)}</td></tr>` : ''}
+           ${customerLocation ? `<tr><td style="padding:4px 0;color:#6B5D50;">Location</td><td style="padding:4px 0;">${escapeHtml(customerLocation)}</td></tr>` : ''}
+           ${customerState ? `<tr><td style="padding:4px 0;color:#6B5D50;">State</td><td style="padding:4px 0;">${escapeHtml(customerState)}</td></tr>` : ''}
+           ${quoteTo ? `<tr><td style="padding:4px 0;color:#6B5D50;">Quote To</td><td style="padding:4px 0;white-space:pre-line;">${escapeHtml(quoteTo)}</td></tr>` : ''}
+           ${deliverTo ? `<tr><td style="padding:4px 0;color:#6B5D50;">Deliver To</td><td style="padding:4px 0;white-space:pre-line;">${escapeHtml(deliverTo)}</td></tr>` : ''}
+           ${salespersonName ? `<tr><td style="padding:4px 0;color:#6B5D50;">Salesperson</td><td style="padding:4px 0;">${escapeHtml(salespersonName)}</td></tr>` : ''}
         </table>
       </div>
 

@@ -4,6 +4,7 @@ import { createHash, randomBytes } from 'crypto'
 import { prisma } from '@/lib/db'
 import { sendEmail } from '@/lib/email'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
+import { formatAddress } from '@/lib/address'
 import type { SampleRequest, SampleStatus } from '@/generated/prisma'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
@@ -42,6 +43,7 @@ export interface ApprovalRequestRecord {
   organizationId: string
   customerName: string
   customerLocation: string | null
+  customerAddress?: string | null
   contactName: string | null
   requestedDate: Date
   validityDate: Date
@@ -143,6 +145,7 @@ function toDetails(request: ApprovalRequestRecord, note?: string | null): Sample
     requestId: getSampleRequestDisplayId(request.number),
     customerName: request.customerName,
     customerLocation: request.customerLocation,
+    customerAddress: formatAddress((request as any).company ?? (request as any).deal?.company ?? null),
     contactName: request.contactName,
     salesPersonName: request.deal?.owner?.name ?? request.requestedBy?.name ?? '-',
     requestedDate: request.requestedDate,
@@ -171,11 +174,12 @@ async function loadRequest(requestId: string, actor?: ChangeDealStageActor): Pro
       id: requestId,
       ...(actor ? { organizationId: actor.organizationId, ...ownerScopeWhere<Record<string, unknown>>(actor as any) } : {}),
     },
-    include: {
-      items: { orderBy: { createdAt: 'asc' } },
-      deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
-      requestedBy: { select: { id: true, name: true, email: true } },
-    },
+      include: {
+        items: { orderBy: { createdAt: 'asc' } },
+        deal: { include: { owner: { select: { id: true, name: true, email: true } }, company: { select: { address: true, city: true, state: true, country: true, pinCode: true } } } },
+        requestedBy: { select: { id: true, name: true, email: true } },
+        company: { select: { address: true, city: true, state: true, country: true, pinCode: true } },
+      },
   })
   return request as unknown as ApprovalRequestRecord | null
 }
@@ -210,9 +214,11 @@ export async function sendForApproval(
       rejectUrl: confirmationUrl(token, 'reject'),
     })
 
+    const isRevised = Boolean(request.approvalContentUpdatedAt)
+    const subjectPrefix = isRevised ? 'Revised: ' : ''
     const result = await sendEmail({
       to: managerEmail,
-      subject: `Approval needed: Sample Request ${details.requestId} - ${details.customerName}`,
+      subject: `${subjectPrefix}Approval needed: Sample Request ${details.requestId} - ${details.customerName}`,
       html: template.html,
       text: template.text,
       replyTo: request.requestedBy?.email || undefined,
@@ -318,7 +324,7 @@ items: { orderBy: { createdAt: 'asc' } },
         },
         data: decision === 'approve'
           ? {
-              status: 'REQUESTED',
+              status: 'APPROVED',
               approvalDecisionAt: decidedAt,
               approvedAt: decidedAt,
               approvedByName: approverName,
@@ -344,7 +350,7 @@ items: { orderBy: { createdAt: 'asc' } },
           sampleRequestId: request.id,
           organizationId: request.organizationId,
           fromStatus: 'PENDING_APPROVAL',
-          toStatus: decision === 'approve' ? 'REQUESTED' : 'REJECTED',
+          toStatus: decision === 'approve' ? 'APPROVED' : 'REJECTED',
           actorId: request.requestedById,
           actorName: approverName,
           note: decision === 'approve'
@@ -366,7 +372,7 @@ items: { orderBy: { createdAt: 'asc' } },
     if (decision === 'approve') {
       const teamEmails = request.teamEmails?.length ? request.teamEmails : await getSampleTeamEmails(request.organizationId)
       if (teamEmails.length === 0) {
-        return { success: true, status: 'REQUESTED', warning: 'Approved, but no team emails were available to notify.' }
+        return { success: true, status: 'APPROVED', warning: 'Approved, but no team emails were available to notify.' }
       }
 
       const template = SampleRequestTeamTemplate({
@@ -384,9 +390,9 @@ items: { orderBy: { createdAt: 'asc' } },
       })
 
       if (!sent.delivered) {
-        return { success: true, status: 'REQUESTED', warning: 'Approved, but the team notification email could not be sent.' }
+        return { success: true, status: 'APPROVED', warning: 'Approved, but the team notification email could not be sent.' }
       }
-      return { success: true, status: 'REQUESTED' }
+      return { success: true, status: 'APPROVED' }
     }
 
     const to = request.deal?.owner?.email || request.requestedBy?.email
@@ -429,12 +435,15 @@ export async function getApprovalRequestByToken(token: string): Promise<Approval
   const request = await prisma.sampleRequest.findFirst({
     where: { approvalTokenHash: hashToken(trimmed) },
     include: {
-items: { orderBy: { createdAt: 'asc' } },
-      deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
+      items: { orderBy: { createdAt: 'asc' } },
+      deal: { include: { owner: { select: { id: true, name: true, email: true } }, company: { select: { address: true, city: true, state: true, country: true, pinCode: true } } } },
       requestedBy: { select: { id: true, name: true, email: true } },
+      company: { select: { address: true, city: true, state: true, country: true, pinCode: true } },
     },
   })
-  return request as unknown as ApprovalPageData | null
+  if (!request) return null
+  const customerAddress = formatAddress((request as any).company ?? (request as any).deal?.company ?? null)
+  return { ...request, customerAddress } as unknown as ApprovalPageData
 }
 
 export function isApprovalStale(request: {

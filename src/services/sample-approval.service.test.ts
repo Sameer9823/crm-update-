@@ -111,14 +111,14 @@ describe('sample approval mail flow', () => {
 
     const result = await decideApproval('token-1', 'approve')
 
-    expect(result).toMatchObject({ success: true, status: 'REQUESTED' })
+    expect(result).toMatchObject({ success: true, status: 'APPROVED' })
     const update = mocks.updateMany.mock.calls[0][0]
     expect(update.where).toEqual(expect.objectContaining({
       id: 'req-1',
       approvalTokenHash: createHash('sha256').update('token-1').digest('hex'),
       status: 'PENDING_APPROVAL',
     }))
-    expect(update.data.status).toBe('REQUESTED')
+    expect(update.data.status).toBe('APPROVED')
     expect(update.data.approvalTokenHash).toBeNull()
     expect(update.data.approvalTokenExpiresAt).toBeNull()
     expect(update.data.approvedByName).toBe('Manager manager@example.com')
@@ -127,7 +127,7 @@ describe('sample approval mail flow', () => {
 
     expect(mocks.createEvent).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({
-        toStatus: 'REQUESTED',
+        toStatus: 'APPROVED',
         actorName: 'Manager manager@example.com',
         note: 'Approved by manager via email',
       }),
@@ -199,7 +199,7 @@ describe('sample approval mail flow', () => {
     expect(first.success).toBe(true)
 
     mocks.findFirst.mockResolvedValue(makeRequest({
-      status: 'REQUESTED',
+      status: 'APPROVED',
       approvalDecisionAt: new Date(),
       approvalTokenHash: null,
     }))
@@ -275,7 +275,7 @@ describe('sample approval mail flow', () => {
 
     const decision = await decideApproval(token as string, 'approve')
     expect(decision.success).toBe(true)
-    expect(decision.status).toBe('REQUESTED')
+    expect(decision.status).toBe('APPROVED')
   })
 
   it('does not mail when the conditional update changes no rows', async () => {

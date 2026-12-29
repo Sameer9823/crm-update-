@@ -114,6 +114,9 @@ export function DealRowActions({
       setReason('')
       return
     }
+    if (stage === 'WON') {
+      if (!window.confirm('Close this project as Won?')) return
+    }
     applyStage(stage)
   }
 

@@ -213,6 +213,83 @@ describe('createDealAction', () => {
       }),
     )
   })
+
+  it('saves address fields on a newly created company and sets Deal.location', async () => {
+    mockFindOrCreateCompanyByName.mockResolvedValue({ id: 'comp-new', name: 'Acme' })
+
+    const result = await createDealAction({} as DealFormState, formData({
+      name: 'Test Deal',
+      value: '1000',
+      company: 'Acme',
+      address: '123 Main St',
+      city: 'Chennai',
+      state: 'Tamil Nadu',
+      country: 'India',
+      pinCode: '600001',
+    }))
+
+    expect(mockFindOrCreateCompanyByName).toHaveBeenCalledWith({
+      name: 'Acme',
+      organizationId: 'org-A',
+      ownerId: 'user-1',
+      address: '123 Main St',
+      city: 'Chennai',
+      state: 'Tamil Nadu',
+      country: 'India',
+      pinCode: '600001',
+      canUpdateCompany: false,
+    })
+    expect(mockDealCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          companyId: 'comp-new',
+          location: 'Chennai, India',
+        }),
+      }),
+    )
+    expect(result.success).toBe(true)
+  })
+
+  it('passes canUpdateCompany true when the user can manage assignments', async () => {
+    mockCanManageAssignments.mockReturnValue(true)
+    mockFindOrCreateCompanyByName.mockResolvedValue({ id: 'comp-existing', name: 'Acme' })
+
+    await createDealAction({} as DealFormState, formData({
+      name: 'Test Deal',
+      value: '1000',
+      company: 'Acme',
+      city: 'Chennai',
+      country: 'India',
+    }))
+
+    expect(mockFindOrCreateCompanyByName).toHaveBeenCalledWith(
+      expect.objectContaining({ canUpdateCompany: true }),
+    )
+  })
+
+  it('passes canUpdateCompany false and leaves companyId null when the user cannot manage assignments', async () => {
+    mockCanManageAssignments.mockReturnValue(false)
+    mockFindOrCreateCompanyByName.mockResolvedValue(null)
+
+    await createDealAction({} as DealFormState, formData({
+      name: 'Test Deal',
+      value: '1000',
+      company: 'Acme',
+    }))
+
+    expect(mockFindOrCreateCompanyByName).toHaveBeenCalledWith(
+      expect.objectContaining({ canUpdateCompany: false }),
+    )
+    expect(mockDealCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          companyId: null,
+          location: null,
+        }),
+      }),
+    )
+  })
+
 })
 
 describe('updateDealAction', () => {

@@ -17,6 +17,7 @@ interface ProductDropdownProps {
   required?: boolean
   disabled?: boolean
   onChange?: (products: string[]) => void
+  single?: boolean
 }
 
 export function ProductDropdown({
@@ -29,6 +30,7 @@ export function ProductDropdown({
   required = false,
   disabled = false,
   onChange,
+  single = false,
 }: ProductDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [showOtherInput, setShowOtherInput] = useState(false)
@@ -119,6 +121,11 @@ export function ProductDropdown({
   }
 
   const handleSelectStandard = (product: string) => {
+    if (single) {
+      setSelectedProducts([product])
+      setIsOpen(false)
+      return
+    }
     setSelectedProducts((prev) =>
       prev.includes(product) ? prev.filter((p) => p !== product) : [...prev, product]
     )
@@ -170,37 +177,15 @@ export function ProductDropdown({
           {selectedProducts.length === 0 && customProductNames.length === 0 ? (
             <span className="text-[var(--color-text-muted)]">{placeholder}</span>
           ) : (
-            <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto flex-1">
-              {selectedStandardProducts.map((product) => (
-                <Badge
-                  key={product}
-                  variant="neutral"
-                  className="gap-1 h-5 px-2 py-0.5 text-xs"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleRemoveStandard(product)
-                  }}
-                >
-                  <span className="truncate max-w-[180px]">{product}</span>
-                  <X className="h-3 w-3 cursor-pointer hover:text-[var(--color-danger)]" />
-                </Badge>
-              ))}
-              {hasOther &&
-                customProductNames.map((customName, index) => (
-                  <Badge
-                    key={`custom-${index}`}
-                    variant="neutral"
-                    className="gap-1 h-5 px-2 py-0.5 text-xs"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleRemoveCustom(index)
-                    }}
-                  >
-                    <span className="truncate max-w-[180px]">{customName}</span>
-                    <X className="h-3 w-3 cursor-pointer hover:text-[var(--color-danger)]" />
-                  </Badge>
-                ))}
-            </div>
+            <span
+              className="truncate flex-1 text-xs"
+              title={[...selectedStandardProducts, ...customProductNames].join(', ')}
+            >
+              {[...selectedStandardProducts, ...customProductNames][0]}
+              {[...selectedStandardProducts, ...customProductNames].length > 1
+                ? ` +${[...selectedStandardProducts, ...customProductNames].length - 1}`
+                : ''}
+            </span>
           )}
           <ChevronDown
             className={`h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-transform ${isOpen ? 'rotate-180' : ''}`}

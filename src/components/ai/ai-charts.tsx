@@ -23,7 +23,7 @@ export function AiCharts({ charts }: { charts: AIChartSpec[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {charts.map((c, idx) => (
-        <div key={`${c.title}-${idx}`} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+        <div key={`${c.title}-${idx}`} className="rounded-xl border var(--color-border) bg-white/[0.02] p-3">
           <div className="text-xs font-medium text-white/70 mb-2 truncate">{c.title}</div>
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -84,3 +84,4 @@ export function AiCharts({ charts }: { charts: AIChartSpec[] }) {
     </div>
   )
 }
+

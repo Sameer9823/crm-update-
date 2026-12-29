@@ -121,7 +121,7 @@ export function EmployeeTabs({ profile, aiConfigured, employeeReports }: { profi
         <Card className="p-5 bg-[#0a111c]/80 border-white/[0.08]">
           {!aiConfigured && <div className="flex items-center gap-2 text-sm text-amber-200 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 mb-3"><AlertTriangle className="h-4 w-4" /> Configure OPENAI_API_KEY or GOOGLE_GENERATIVE_AI_API_KEY to use AI summaries.</div>}
           {employeeReports.length === 0 ? <p className="text-sm text-white/40">No AI summaries for this employee yet. Generate one from Daily Reports.</p> : (
-            <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-white/5 overflow-hidden">
+            <div className="divide-y divide-[var(--color-border)] rounded-xl border border-white/10 bg-white/5 overflow-hidden">
               {employeeReports.map((r) => (
                 <Link key={r.id} href={`/ai/reports/${r.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-white/5 transition-colors">
                   <div><p className="text-sm text-white font-medium">{r.title}</p><p className="text-xs text-white/40">{r.generatedByName}</p></div>

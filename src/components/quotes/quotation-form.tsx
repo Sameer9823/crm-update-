@@ -13,10 +13,13 @@ import { DatePicker } from '@/components/ui/date-picker'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
+import { AddressFields } from '@/components/crm/address-fields'
+import { formatAddress } from '@/lib/address'
 import { format, parseISO } from 'date-fns'
 import { TotalsDisplay } from './totals-display'
 import { CONTRACT_TYPES, FREIGHT_OPTIONS, SOURCE_OPTIONS, UOM_OPTIONS } from '@/lib/quote-options'
 import { recalculateForDb, determineInterState } from '@/lib/quote-calc'
+import { getStateCode } from '@/lib/state-codes'
 import type { Deal } from '@/types/crm'
 
 const itemSchema = z.object({
@@ -52,9 +55,29 @@ const createQuotationSchema = z.object({
   termsTemplateId: z.string().optional(),
   items: z.array(itemSchema).min(1, 'At least one item is required'),
   termsSnapshot: z.string().optional(),
+  // Delivery address choice
+  deliveryAddressType: z.enum(['COMPANY', 'DIFFERENT']).optional(),
+  delivery: z.object({
+    country: z.string().optional().or(z.literal('')),
+    address: z.string().optional().or(z.literal('')),
+    city: z.string().optional().or(z.literal('')),
+    state: z.string().optional().or(z.literal('')),
+    pinCode: z.string().optional().or(z.literal('')),
+  }).optional(),
+  deliveryRecipientName: z.string().optional().or(z.literal('')),
+  deliveryRecipientPhone: z.string().optional().or(z.literal('')),
 }).refine(
   (data) => new Date(data.validityDate) >= new Date(data.quotationDate),
   { message: 'Validity date must not be before quotation date', path: ['validityDate'] }
+).refine(
+  (data) => {
+    if (data.deliveryAddressType === 'DIFFERENT') {
+      const d = data.delivery ?? {}
+      return Boolean(d.country?.trim()) && Boolean(d.address?.trim()) && Boolean(d.city?.trim())
+    }
+    return true
+  },
+  { message: 'Country, address and city are required for a different delivery address', path: ['delivery'] }
 )
 
 type FormData = z.infer<typeof createQuotationSchema>
@@ -106,6 +129,7 @@ export function QuotationForm({
     igstAmount: number
     isInterState: boolean
   } | null>(null)
+  const [gstWarning, setGstWarning] = useState<string | null>(null)
 
   const isEdit = Boolean(quotationId)
 
@@ -126,8 +150,8 @@ export function QuotationForm({
           customerName: initialData.customerName ?? deal.company,
           customerLocation: initialData.customerLocation ?? deal.city ?? undefined,
           customerGstin: initialData.customerGstin ?? undefined,
-          customerAddress: initialData.customerAddress ?? undefined,
-          customerState: initialData.customerState ?? undefined,
+          customerAddress: initialData.customerAddress ?? (deal as any)?.companyAddress ?? undefined,
+          customerState: initialData.customerState ?? (deal as any)?.companyState ?? undefined,
           contactName: initialData.contactName ?? (deal as any)?.contactPerson ?? undefined,
           contactEmail: initialData.contactEmail ?? (deal as any)?.contactEmail ?? undefined,
           contactPhone: initialData.contactPhone ?? (deal as any)?.contactMobile ?? undefined,
@@ -141,6 +165,16 @@ export function QuotationForm({
           termsTemplateId: initialData.termsTemplateId ?? (termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.id ?? termsTemplates[0]?.id ?? undefined) : undefined),
           items: [],
           termsSnapshot: initialData.termsSnapshot ?? (termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.lines.join('\n') ?? termsTemplates[0]?.lines.join('\n') ?? '') : ''),
+          deliveryAddressType: initialData.deliveryAddressType ?? 'COMPANY',
+          delivery: {
+            country: initialData.delivery?.country ?? undefined,
+            address: initialData.delivery?.address ?? undefined,
+            city: initialData.delivery?.city ?? undefined,
+            state: initialData.delivery?.state ?? undefined,
+            pinCode: initialData.delivery?.pinCode ?? undefined,
+          },
+          deliveryRecipientName: initialData.deliveryRecipientName ?? undefined,
+          deliveryRecipientPhone: initialData.deliveryRecipientPhone ?? undefined,
         }
       : {
           dealId: deal.id,
@@ -161,12 +195,18 @@ export function QuotationForm({
           termsTemplateId: termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.id ?? termsTemplates[0]?.id ?? undefined) : undefined,
           items: [],
           termsSnapshot: termsTemplates.length > 0 ? (termsTemplates.find(t => t.isDefault)?.lines.join('\n') ?? termsTemplates[0]?.lines.join('\n') ?? '') : '',
+          deliveryAddressType: 'COMPANY',
+          delivery: {},
+          deliveryRecipientName: undefined,
+          deliveryRecipientPhone: undefined,
         },
   })
 
   const watchedItems = watch('items')
   const watchedBillingBranchId = watch('billingBranchId')
   const watchedCustomerState = watch('customerState')
+  const watchedDeliveryType = watch('deliveryAddressType')
+  const watchedDeliveryState = watch('delivery')?.state
 
   // Recalculate totals when items or billing branch changes
   useEffect(() => {
@@ -178,9 +218,27 @@ export function QuotationForm({
     // Find selected billing branch
     const billingBranch = billingBranches.find(b => b.id === watchedBillingBranchId)
     const sellerState = billingBranch?.state
-    const customerState = watchedCustomerState ?? deal.city
+    // GST state: delivery state when a different delivery address is chosen,
+    // otherwise the company/customer state.
+    const customerState =
+      watchedDeliveryType === 'DIFFERENT' && watchedDeliveryState
+        ? watchedDeliveryState
+        : watchedCustomerState ?? deal.city
+    const customerCountry =
+      watchedDeliveryType === 'DIFFERENT'
+        ? (watch('delivery')?.country ?? 'India')
+        : ((deal as any)?.companyCountry ?? 'India')
 
-    const { isInterState } = determineInterState(sellerState ?? null, customerState ?? null)
+    // Compare state codes, not typed text
+    const sellerCode = getStateCode('India', sellerState ?? null)
+    const customerCode = getStateCode(customerCountry, customerState ?? null)
+    const { isInterState, warning, isExport } = determineInterState(
+      sellerCode ?? sellerState,
+      customerCode ?? customerState,
+      'India',
+      customerCountry
+    )
+    setGstWarning(warning ?? null)
 
     const lineInputs = items.map(item => ({
       quantity: item.quantity,
@@ -273,25 +331,42 @@ export function QuotationForm({
     setError(null)
     setSuccess(null)
     setIsSubmitting(true)
+    // Block saving for Indian customers when GST state is missing
+    if (gstWarning && /Missing/.test(gstWarning)) {
+      setError(gstWarning)
+      setIsSubmitting(false)
+      return
+    }
 
     try {
       const url = isEdit ? `/api/quotes/${quotationId}` : '/api/quotes'
       const method = isEdit ? 'PATCH' : 'POST'
+      const { delivery, deliveryAddressType, ...restData } = data
+      const d = delivery ?? {}
+      const bodyData = {
+        ...restData,
+        deliveryAddressType,
+        deliveryAddress: d.address ?? undefined,
+        deliveryCity: d.city ?? undefined,
+        deliveryState: d.state ?? undefined,
+        deliveryCountry: d.country ?? undefined,
+        deliveryPinCode: d.pinCode ?? undefined,
+        deliveryRecipientName: restData.deliveryRecipientName ?? undefined,
+        deliveryRecipientPhone: restData.deliveryRecipientPhone ?? undefined,
+        items: items.map(item => ({
+          productId: item.productId,
+          productName: item.productName,
+          hsnCode: item.hsnCode,
+          quantity: item.quantity,
+          unit: item.unit,
+          unitPrice: item.unitPrice,
+          gstRate: item.gstRate,
+        })),
+      }
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...data,
-          items: items.map(item => ({
-            productId: item.productId,
-            productName: item.productName,
-            hsnCode: item.hsnCode,
-            quantity: item.quantity,
-            unit: item.unit,
-            unitPrice: item.unitPrice,
-            gstRate: item.gstRate,
-          })),
-        }),
+        body: JSON.stringify(bodyData),
       })
 
       const result = await response.json()
@@ -438,6 +513,85 @@ export function QuotationForm({
               />
             </div>
           </div>
+
+          {/* Delivery Address */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Delivery Address</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-[var(--color-text-muted)]">Delivery address type</Label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="deliveryAddressType"
+                    value="COMPANY"
+                    checked={watch('deliveryAddressType') === 'COMPANY' || watch('deliveryAddressType') === undefined}
+                    onChange={() => setValue('deliveryAddressType', 'COMPANY')}
+                    className="h-4 w-4 text-[var(--color-primary)]"
+                  />
+                  <Label className="text-sm cursor-pointer select-none">Company address (default)</Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="deliveryAddressType"
+                    value="DIFFERENT"
+                    checked={watch('deliveryAddressType') === 'DIFFERENT'}
+                    onChange={() => setValue('deliveryAddressType', 'DIFFERENT')}
+                    className="h-4 w-4 text-[var(--color-primary)]"
+                  />
+                  <Label className="text-sm cursor-pointer select-none">Different address</Label>
+                </div>
+                {watch('deliveryAddressType') === 'DIFFERENT' && (
+                  <div className="pt-2">
+                    <Button type="button" size="sm" variant="outline" onClick={() => {
+                      const company = (deal as any)?.company
+                      if (company) {
+                        setValue('delivery.country', company.country ?? '')
+                        setValue('delivery.address', company.address ?? '')
+                        setValue('delivery.city', company.city ?? '')
+                        setValue('delivery.state', company.state ?? '')
+                        setValue('delivery.pinCode', company.pinCode ?? '')
+                      }
+                    }}>
+                      Copy company address
+                    </Button>
+                    <AddressFields
+                      prefix="delivery"
+                      values={watch('delivery')}
+                      onChange={(field, value) => setValue(field as any, value)}
+                      required
+                    />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                      <div className="space-y-1">
+                        <Label htmlFor="deliveryRecipientName">Recipient Name</Label>
+                        <Input
+                          id="deliveryRecipientName"
+                          {...register('deliveryRecipientName')}
+                          placeholder="Recipient name"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="deliveryRecipientPhone">Recipient Phone</Label>
+                        <Input
+                          id="deliveryRecipientPhone"
+                          {...register('deliveryRecipientPhone')}
+                          placeholder="+91-9876543210"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+              {gstWarning && (
+                <div className="rounded-md border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/10 p-3 text-xs text-[var(--color-danger)]">
+                  {gstWarning}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Dates & Sales Person */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

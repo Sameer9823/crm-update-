@@ -18,8 +18,9 @@ export interface BaseTemplateProps {
   footer?: string
 }
 
-function ctaButton(text: string, url: string, bg = BROWN): string {
-  return `<a href="${url}" style="display:inline-block;background:${bg};color:#ffffff;padding:14px 28px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:600;">${text}</a>`
+function ctaButton(text: string, url: string, bg = BROWN, color = '#ffffff', border?: string): string {
+  const borderStyle = border ? `border:1px solid ${border};` : ''
+  return `<a href="${url}" style="display:inline-block;background:${bg};color:${color};${borderStyle}padding:14px 28px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:600;">${text}</a>`
 }
 
 export function BaseTemplate({ title, preheader, children, cta, secondaryCta, footer }: BaseTemplateProps): string {
@@ -27,7 +28,7 @@ export function BaseTemplate({ title, preheader, children, cta, secondaryCta, fo
   const ctaHtml = buttons.length
     ? `<p style="margin:24px 0;text-align:center;">
         <span style="display:inline-block;margin:0 8px;">${ctaButton(buttons[0].text, buttons[0].url)}</span>
-        ${buttons[1] ? `<span style="display:inline-block;margin:0 8px;">${ctaButton(buttons[1].text, buttons[1].url, '#ffffff')}</span>` : ''}
+        ${buttons[1] ? `<span style="display:inline-block;margin:0 8px;">${ctaButton(buttons[1].text, buttons[1].url, '#ffffff', '#B91C1C', '#B91C1C')}</span>` : ''}
       </p>`
     : ''
 

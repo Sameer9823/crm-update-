@@ -107,7 +107,7 @@ export function BusinessCardScanner() {
 
       {showScanner && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-xl border border-white/10 bg-[#0a111c] p-5 shadow-xl">
+          <div className="w-full max-w-md rounded-xl border var(--color-border) bg-[#0a111c] p-5 shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-white">Scan Business Card</h3>
               <button
@@ -121,7 +121,7 @@ export function BusinessCardScanner() {
             <div className="space-y-4">
               {cameraActive ? (
                 <>
-                  <div className="relative overflow-hidden rounded-lg border border-white/10 bg-black">
+                  <div className="relative overflow-hidden rounded-lg border var(--color-border) bg-black">
                     <video
                       ref={videoRef}
                       autoPlay
@@ -144,7 +144,7 @@ export function BusinessCardScanner() {
                       size="sm"
                       variant="outline"
                       onClick={stopCamera}
-                      className="h-8 border-white/10"
+                      className="h-8 var(--color-border)"
                     >
                       <X className="h-3.5 w-3.5" />
                     </Button>
@@ -166,7 +166,7 @@ export function BusinessCardScanner() {
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="flex-1 gap-1.5 h-8 text-xs border-white/10"
+                      className="flex-1 gap-1.5 h-8 text-xs var(--color-border)"
                       onClick={openGallery}
                     >
                       <Upload className="h-3.5 w-3.5" /> Gallery
@@ -194,3 +194,4 @@ export function BusinessCardScanner() {
     </div>
   )
 }
+

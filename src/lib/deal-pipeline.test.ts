@@ -16,11 +16,13 @@ const OPEN_STAGES_LOCAL = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUES
 const TERMINAL_STAGES_LOCAL = ['WON', 'LOST', 'REJECTED'] as const
 
 describe('deal-pipeline transitions', () => {
-  it('every open stage can move to every other open stage', () => {
+  it('every open stage can move to later open stages (forward only)', () => {
+    const stageIndex = (s: string) => OPEN_STAGES.indexOf(s as any)
     for (const from of OPEN_STAGES) {
       const allowed = getAllowedNextStages(from)
       for (const to of OPEN_STAGES) {
         if (to === from) continue
+        if (stageIndex(to) <= stageIndex(from)) continue // backward move not allowed
         expect(allowed).toContain(to)
         expect(canMoveToStage(from, to)).toBe(true)
       }
@@ -48,24 +50,15 @@ describe('deal-pipeline transitions', () => {
     }
   })
 
-  it('terminal stages can only reopen to PROJECT_OPPORTUNITY', () => {
+  it('terminal stages cannot reopen to any stage', () => {
     for (const from of TERMINAL_STAGES) {
       const allowed = getAllowedNextStages(from)
-      expect(allowed).toEqual(['PROJECT_OPPORTUNITY'])
-      expect(canMoveToStage(from, 'PROJECT_OPPORTUNITY')).toBe(false) // no admin role
-      expect(canMoveToStage(from, 'WON')).toBe(false)
-      expect(canMoveToStage(from, 'LOST')).toBe(false)
-      expect(canMoveToStage(from, 'REJECTED')).toBe(false)
-      expect(canMoveToStage(from, 'NEW')).toBe(false)
-    }
-  })
-
-  it('terminal stages can reopen to PROJECT_OPPORTUNITY with ADMIN role', () => {
-    for (const from of TERMINAL_STAGES) {
-      expect(canMoveToStage(from, 'PROJECT_OPPORTUNITY', ['ADMIN'])).toBe(true)
-      expect(canMoveToStage(from, 'PROJECT_OPPORTUNITY', ['SUPER_ADMIN'])).toBe(true)
-      expect(canMoveToStage(from, 'PROJECT_OPPORTUNITY', ['SALES_EXECUTIVE'])).toBe(false)
-      expect(canMoveToStage(from, 'PROJECT_OPPORTUNITY', [])).toBe(false)
+      expect(allowed).toEqual([])
+      for (const to of [...OPEN_STAGES, 'WON', 'LOST', 'REJECTED']) {
+        expect(canMoveToStage(from, to)).toBe(false)
+        expect(canMoveToStage(from, to, ['ADMIN'])).toBe(false)
+        expect(canMoveToStage(from, to, ['SUPER_ADMIN'])).toBe(false)
+      }
     }
   })
 
@@ -93,13 +86,13 @@ describe('deal-pipeline transitions', () => {
     }
   })
 
-  it('STAGE_TRANSITIONS covers all open→open, open→terminal, terminal→reopen', () => {
+  it('STAGE_TRANSITIONS covers all forward open→open, open→terminal', () => {
     // Open → open (excluding self): 6 × 5 = 30
     // Open → WON: 6
     // Open → LOST: 6
     // Open → REJECTED: 6
     // Terminal → PROJECT_OPPORTUNITY: 3
-    const expectedCount = 30 + 6 + 6 + 6 + 3
+    const expectedCount = 33
     expect(STAGE_TRANSITIONS.length).toBe(expectedCount)
   })
 
@@ -123,12 +116,9 @@ describe('deal-pipeline transitions', () => {
     }
   })
 
-  it('allowedRoles only present on terminal→reopen rules', () => {
+  it('no rules have allowedRoles (no reopening allowed)', () => {
     for (const rule of STAGE_TRANSITIONS) {
-      if (rule.allowedRoles) {
-        expect(TERMINAL_STAGES).toContain(rule.from)
-        expect(rule.to).toBe('PROJECT_OPPORTUNITY')
-      }
+      expect(rule.allowedRoles).toBeUndefined()
     }
   })
 

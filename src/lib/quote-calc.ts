@@ -115,19 +115,43 @@ export function calculateTotals(
 }
 
 /**
- * Determine if a quote is inter-state based on seller and customer states
- * Case-insensitive, trimmed comparison. Missing state defaults to intra-state.
- * @returns { isInterState: boolean, warning?: string }
+ * Determine if a quote is inter-state based on seller and customer states.
+ * Compares state CODES (not typed text). Missing state returns a warning
+ * instead of silently defaulting. Customers outside India are exports.
+ * @returns { isInterState: boolean, warning?: string, isExport?: boolean }
  */
 export function determineInterState(
   sellerState: string | null | undefined,
-  customerState: string | null | undefined
-): { isInterState: boolean; warning?: string } {
+  customerState: string | null | undefined,
+  sellerCountry?: string | null,
+  customerCountry?: string | null
+): { isInterState: boolean; warning?: string; isExport?: boolean } {
+  const sellerCountryCode = sellerCountry?.trim().toLowerCase()
+  const customerCountryCode = customerCountry?.trim().toLowerCase()
+  const isSellerIndia = !sellerCountryCode || sellerCountryCode === 'india' || sellerCountryCode === 'in'
+  const isCustomerIndia = !customerCountryCode || customerCountryCode === 'india' || customerCountryCode === 'in'
+
+  // Export: customer outside India
+  if (!isCustomerIndia) {
+    return { isInterState: true, warning: 'Customer is outside India — treated as an export (IGST). Please confirm tax treatment.', isExport: true }
+  }
+
+  // If seller is outside India, we can't determine intra-state
+  if (!isSellerIndia) {
+    return { isInterState: false, warning: 'Seller country is not India; cannot determine intra-state GST.' }
+  }
+
   const seller = sellerState?.trim().toUpperCase()
   const customer = customerState?.trim().toUpperCase()
 
   if (!seller || !customer) {
-    return { isInterState: false, warning: 'Missing seller or customer state; defaulting to intra-state (CGST+SGST).' }
+    const missing: string[] = []
+    if (!seller) missing.push('seller (billing branch / organisation)')
+    if (!customer) missing.push('customer (delivery / company)')
+    return {
+      isInterState: false,
+      warning: `Missing seller or customer state — ${missing.join(' and ')} state is missing. Please set both states before saving.`,
+    }
   }
 
   return { isInterState: seller !== customer }

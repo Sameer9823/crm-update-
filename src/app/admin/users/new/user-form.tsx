@@ -34,7 +34,7 @@ export function NewUserForm({
           login.
         </p>
         <div className="flex items-center gap-2">
-          <code className="flex-1 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white font-mono">
+          <code className="flex-1 rounded-lg border var(--color-border) bg-black/30 px-3 py-2 text-sm text-white font-mono">
             {state.tempPassword}
           </code>
           <Button
@@ -131,3 +131,4 @@ function Field({ label, error, children }: { label: string; error?: string; chil
     </div>
   )
 }
+

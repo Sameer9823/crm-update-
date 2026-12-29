@@ -13,6 +13,8 @@ export interface QuotationMailTemplateProps {
   customerName: string
   totalAmount: number | string | null
   message?: string | null
+  quoteTo?: string | null
+  deliverTo?: string | null
 }
 
 export function QuotationMailTemplate({
@@ -20,6 +22,8 @@ export function QuotationMailTemplate({
   customerName,
   totalAmount,
   message,
+  quoteTo,
+  deliverTo,
 }: QuotationMailTemplateProps): { html: string; text: string } {
   const safeMessage = String(message ?? '')
     .replace(/&/g, '&amp;')
@@ -38,6 +42,8 @@ export function QuotationMailTemplate({
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
           <tr><td style="padding:4px 0;color:#6B5D50;width:35%;">Quotation</td><td style="padding:4px 0;font-weight:600;">${escapeHtml(quotationNumber)}</td></tr>
           <tr><td style="padding:4px 0;color:#6B5D50;">Customer</td><td style="padding:4px 0;font-weight:600;">${escapeHtml(customerName)}</td></tr>
+          ${quoteTo ? `<tr><td style="padding:4px 0;color:#6B5D50;">Quote To</td><td style="padding:4px 0;white-space:pre-line;">${escapeHtml(quoteTo)}</td></tr>` : ''}
+          ${deliverTo ? `<tr><td style="padding:4px 0;color:#6B5D50;">Deliver To</td><td style="padding:4px 0;white-space:pre-line;">${escapeHtml(deliverTo)}</td></tr>` : ''}
           <tr><td style="padding:4px 0;color:#6B5D50;">Total</td><td style="padding:4px 0;font-weight:600;color:#5A3420;">${money(totalAmount)}</td></tr>
         </table>
       </div>
@@ -47,7 +53,7 @@ export function QuotationMailTemplate({
 
   const text = TextTemplate({
     title: `Quotation ${quotationNumber}`,
-    children: `Dear ${customerName},\n\n${safeMessage.replace(/<[^>]+>/g, ' ') || 'Please find the quotation attached for your review.'}\n\nQuotation: ${quotationNumber}\nCustomer: ${customerName}\nTotal: ${money(totalAmount)}\n\nThe full quotation, including line items and terms, is attached as a PDF.`,
+    children: `Dear ${customerName},\n\n${safeMessage.replace(/<[^>]+>/g, ' ') || 'Please find the quotation attached for your review.'}\n\nQuotation: ${quotationNumber}\nCustomer: ${customerName}\n${quoteTo ? `Quote To: ${quoteTo}\n` : ''}${deliverTo ? `Deliver To: ${deliverTo}\n` : ''}Total: ${money(totalAmount)}\n\nThe full quotation, including line items and terms, is attached as a PDF.`,
   })
 
   return { html, text }

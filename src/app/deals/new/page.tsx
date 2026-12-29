@@ -20,10 +20,10 @@ export default async function NewDealPage() {
   const canAssign = canManageAssignments(session.user)
   const currentUser: UserOption = { id: session.user.id, name: session.user.name ?? 'Me' }
   // Include IDs so the form can sync location/contacts for existing companies.
-  const companies = companyOptions.map((c) => ({ id: c.id, name: c.name }))
+  const companies = companyOptions.map((c) => ({ id: c.id, name: c.name, city: c.city, address: c.address, state: c.state, country: c.country, pinCode: c.pinCode }))
   return (
     <MainLayout>
-      <div className="space-y-4 max-w-5xl">
+      <div className="space-y-3 max-w-5xl">
         <PageHeader title="New Project" subtitle="Add an opportunity to your pipeline" />
         <DealForm owners={owners} canAssign={canAssign} currentUser={currentUser} companies={companies} />
       </div>

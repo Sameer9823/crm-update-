@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { MainLayout } from '@/components/layout'
 import { SampleRequestForm } from '@/components/samples/sample-request-form'
-import { getSampleRequestAction, getSampleRequestPrefillAction, changeSampleDispatchDateAction, resendDispatchDateChangeMailAction } from '@/app/samples/actions'
+import { SampleRequestView } from '@/components/samples/sample-request-view'
+import { getSampleRequestAction, getSampleRequestPrefillAction, changeSampleDispatchDateAction, resendDispatchDateChangeMailAction, dispatchSampleAction, takeUpSampleAction, markSampleReachedAction, rejectSampleAction, cancelSampleAction } from '@/app/samples/actions'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
+import { formatAddress } from '@/lib/address'
 import { Mail, Pencil, CalendarDays, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -23,6 +25,13 @@ export default function SampleRequestDetailPage() {
   const [editing, setEditing] = useState(false)
   const [sendApproval, setSendApproval] = useState<any>(null)
   const [dateChange, setDateChange] = useState(false)
+  const [dispatchOpen, setDispatchOpen] = useState(false)
+  const [dispatchInput, setDispatchInput] = useState({ docketNo: '', courierName: '', transportMode: 'ROAD', dispatchedAt: toDateOnlyString(todayInIndia()) })
+  const [takeupOpen, setTakeupOpen] = useState(false)
+  const [reachedOpen, setReachedOpen] = useState(false)
+  const [rejectOpen, setRejectOpen] = useState(false)
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const permissions = ['samples.manage', 'samples.update', 'samples.create']
 
   const load = async () => {
     const result = await getSampleRequestAction(id)
@@ -41,6 +50,65 @@ export default function SampleRequestDetailPage() {
     }
     setPrefill(result.data)
     setEditing(true)
+  }
+
+  const handleAction = async (action: { id: string; type: string; request?: any }) => {
+    if (!detail) return
+    switch (action.type) {
+      case 'edit': startEdit(); break
+      case 'change-date': setDateChange(true); break
+      case 'dispatch': setDispatchOpen(true); break
+      case 'takeup': setTakeupOpen(true); break
+      case 'reached': {
+        if (window.confirm('Mark this sample request as reached?')) {
+          const res = await markSampleReachedAction(detail.id)
+          if (res.success) { toast.success('Marked reached'); void load() }
+          else toast.error(res.error ?? 'Failed')
+        }
+        break
+      }
+      case 'reject': {
+        const reason = window.prompt('Rejection reason *')
+        if (reason != null && reason.trim()) {
+          const res = await rejectSampleAction(detail.id, reason.trim())
+          if (res.success) { toast.success('Rejected'); void load() }
+          else toast.error(res.error ?? 'Failed')
+        }
+        break
+      }
+      case 'cancel': {
+        const reason = window.prompt('Cancellation reason *')
+        if (reason != null && reason.trim()) {
+          const res = await cancelSampleAction(detail.id, reason.trim())
+          if (res.success) { toast.success('Cancelled'); void load() }
+          else toast.error(res.error ?? 'Failed')
+        }
+        break
+      }
+    }
+  }
+
+  const submitDispatch = async () => {
+    const res = await dispatchSampleAction(detail.id, {
+      docketNo: dispatchInput.docketNo,
+      courierName: dispatchInput.courierName,
+      transportMode: dispatchInput.transportMode,
+      dispatchedAt: new Date(dispatchInput.dispatchedAt),
+    })
+    if (res.success) {
+      toast.success(res.warning ? 'Dispatched (' + res.warning + ')' : 'Dispatched')
+      setDispatchOpen(false)
+      void load()
+    } else toast.error(res.error ?? 'Failed to dispatch')
+  }
+
+  const submitTakeup = async () => {
+    const date = window.prompt('Estimated dispatch date (YYYY-MM-DD)', detail.estimatedDispatchDate ? String(detail.estimatedDispatchDate).slice(0, 10) : '')
+    if (date) {
+      const res = await takeUpSampleAction(detail.id, { estimatedDispatchDate: date })
+      if (res.success) { toast.success(res.warning ? 'Taken up (' + res.warning + ')' : 'Taken up'); void load() }
+      else toast.error(res.error ?? 'Failed to take up')
+    }
   }
 
   if (!detail) return <div className="p-6 text-sm text-muted-foreground">Loading...</div>
@@ -62,78 +130,16 @@ export default function SampleRequestDetailPage() {
 
   return (
     <MainLayout>
-      <div className="p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-semibold">Sample Request #{detail.number}</h1>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Badge variant={detail.status === 'PENDING_APPROVAL' ? 'warning' : detail.status === 'REQUESTED' ? 'info' : 'neutral'}>
-                {detail.status.replace(/_/g, ' ')}
-              </Badge>
-              <span className="text-sm text-muted-foreground">
-                {detail.approvalSentAt ? 'Sent to manager' : 'Not sent'}
-              </span>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => router.push(`/deals/${detail.dealId}`)}>Open project</Button>
-            {canSendForApproval && (
-              <Button onClick={() => setSendApproval(detail)}>
-                <Mail className="mr-2 h-4 w-4" />
-                {detail.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}
-              </Button>
-            )}
-            {['REQUESTED', 'PENDING_APPROVAL'].includes(detail.status) && (
-              <Button variant="outline" onClick={startEdit}>
-                <Pencil className="mr-2 h-4 w-4" />
-                Edit
-              </Button>
-            )}
-            {detail.status === 'TEAM_IN_PROCESS' && (
-              <Button variant="outline" onClick={() => setDateChange(true)}>
-                <CalendarDays className="mr-2 h-4 w-4" />
-                {detail.estimatedDispatchDate ? 'Change date' : 'Add date'}
-              </Button>
-            )}
-            <Button variant="outline" onClick={() => window.print()}>Print</Button>
-            <Button variant="outline" onClick={() => router.push('/samples')}>Back</Button>
-          </div>
-        </div>
-
-        <div className="rounded-md border p-4 text-sm">
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-            <div><span className="text-muted-foreground">Manager: </span>{detail.managerEmail ?? '-'}</div>
-            <div><span className="text-muted-foreground">Team: </span>{detail.teamEmails?.length ? detail.teamEmails.join(', ') : '-'}</div>
-            <div><span className="text-muted-foreground">Approval sent: </span>{detail.approvalSentAt ? format(new Date(detail.approvalSentAt), 'dd/MM/yyyy HH:mm') : '-'}</div>
-            <div><span className="text-muted-foreground">Token expires: </span>{detail.approvalTokenExpiresAt ? format(new Date(detail.approvalTokenExpiresAt), 'dd/MM/yyyy HH:mm') : '-'}</div>
-            <div><span className="text-muted-foreground">Decision: </span>{detail.approvalDecisionAt ? format(new Date(detail.approvalDecisionAt), 'dd/MM/yyyy HH:mm') : 'Pending'}</div>
-            {detail.approvedByName && <div><span className="text-muted-foreground">Approved by: </span>{detail.approvedByName}</div>}
-          </div>
-          {isStale && (
-            <div className="mt-2 rounded-md bg-red-50 p-2 text-red-900">
-              This request was edited after the approval mail was sent. Resend the approval mail before deciding.
-            </div>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <div><div className="text-xs text-muted-foreground">Customer name</div><div>{detail.customerName}</div></div>
-          <div><div className="text-xs text-muted-foreground">Location</div><div>{detail.customerLocation ?? '-'}</div></div>
-          <div><div className="text-xs text-muted-foreground">Sales person</div><div>{detail.requestedBy?.name ?? '-'}</div></div>
-          <div><div className="text-xs text-muted-foreground">Contact person</div><div>{detail.contactName ?? '-'}</div></div>
-          <div><div className="text-xs text-muted-foreground">Requested date</div><div>{detail.requestedDate ? new Date(detail.requestedDate).toLocaleDateString() : '-'}</div></div>
-          <div><div className="text-xs text-muted-foreground">Est. dispatch</div><div>{detail.estimatedDispatchDate ? `${format(new Date(detail.estimatedDispatchDate), 'dd/MM/yyyy')} · ${estimatedDispatch?.label}${estimatedDispatch?.overdue ? ' (Overdue)' : ''}` : 'Not set'}</div></div>
-          <div><div className="text-xs text-muted-foreground">Expected delivery</div><div>{detail.expectedDeliveryDate ? new Date(detail.expectedDeliveryDate).toLocaleDateString() : '-'}</div></div>
-        </div>
-        <table className="w-full text-sm border">
-          <thead className="bg-muted"><tr><th className="p-2 text-left">SNo</th><th className="p-2 text-left">Product</th><th className="p-2 text-left">Supplier group</th><th className="p-2 text-left">Quantity</th><th className="p-2 text-left">UOM</th><th className="p-2 text-left">No. of batch</th><th className="p-2 text-left">Price</th><th className="p-2 text-left">Amount</th></tr></thead>
-          <tbody>{detail.items?.map((i: any, idx: number) => (
-            <tr key={i.id}><td className="p-2">{idx + 1}</td><td className="p-2">{i.productName}</td><td className="p-2">{i.supplierGroup ?? '-'}</td><td className="p-2">{i.quantity}</td><td className="p-2">{i.uom}</td><td className="p-2">{i.batchCount}</td><td className="p-2">{i.price ?? '-'}</td><td className="p-2">{i.amount ?? '-'}</td></tr>
-          ))}</tbody>
-        </table>
-        <div><div className="text-xs text-muted-foreground">Instructions</div><p>{detail.instructions ?? '-'}</p></div>
-        <div><div className="text-xs text-muted-foreground">Timeline</div><ul className="space-y-1">{(detail.events ?? []).map((e: any) => <li key={e.id}>{new Date(e.createdAt).toLocaleString()} — {e.actorName}: {e.fromStatus ?? '—'} → {e.toStatus} {e.note ? `(${e.note})` : ''}</li>)}</ul></div>
-      </div>
+      <SampleRequestView
+        detail={detail}
+        permissions={permissions}
+        isPage
+        onClose={() => setSendApproval(null)}
+        onOpenProject={() => router.push('/deals/' + detail.dealId)}
+        onPrint={() => window.print()}
+        onOpenAction={handleAction}
+        onSendApproval={(request) => setSendApproval(request)}
+      />
       {editing && prefill && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center p-4 overflow-y-auto">
           <div className="w-full max-w-5xl bg-[var(--color-bg-card)] rounded-xl border shadow-xl my-8">
@@ -161,6 +167,33 @@ export default function SampleRequestDetailPage() {
           onSaved={() => { setDateChange(false); void load() }}
           onWarning={() => void load()}
         />
+      )}
+      {dispatchOpen && detail && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setDispatchOpen(false)}>
+          <div className="w-full max-w-md bg-white rounded-xl border shadow-xl p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-semibold">Dispatch</h3>
+            <div><label className="text-xs block">Docket number</label><Input value={dispatchInput.docketNo} onChange={(e) => setDispatchInput({ ...dispatchInput, docketNo: e.target.value })} className="mt-1" /></div>
+            <div><label className="text-xs block">Courier name</label><Input value={dispatchInput.courierName} onChange={(e) => setDispatchInput({ ...dispatchInput, courierName: e.target.value })} className="mt-1" /></div>
+            <div><label className="text-xs block">Transport mode</label><select value={dispatchInput.transportMode} onChange={(e) => setDispatchInput({ ...dispatchInput, transportMode: e.target.value })} className="mt-1 w-full rounded-md border p-2"><option>ROAD</option><option>AIR</option><option>RAIL</option><option>SELF</option></select></div>
+            <div><label className="text-xs block">Dispatched date</label><Input type="date" value={dispatchInput.dispatchedAt} onChange={(e) => setDispatchInput({ ...dispatchInput, dispatchedAt: e.target.value })} className="mt-1" /></div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setDispatchOpen(false)}>Cancel</Button>
+              <Button onClick={submitDispatch}>Dispatch</Button>
+            </div>
+          </div>
+        </div>
+      )}
+      {takeupOpen && detail && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setTakeupOpen(false)}>
+          <div className="w-full max-w-md bg-white rounded-xl border shadow-xl p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-semibold">Take up</h3>
+            <p className="text-sm text-muted-foreground">Set the estimated dispatch date.</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setTakeupOpen(false)}>Cancel</Button>
+              <Button onClick={submitTakeup}>Take up</Button>
+            </div>
+          </div>
+        </div>
       )}
     </MainLayout>
   )

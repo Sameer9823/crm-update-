@@ -37,14 +37,14 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <MainLayout>
-      <div className="space-y-4 max-w-5xl">
+      <div className="space-y-3 max-w-5xl">
         <PageHeader
           title={deal.name}
           subtitle={`${deal.company} · ${formatProjectId(deal.projectId)} · ${formatCurrency(deal.value)}`}
           action={
             <>
               {canCreateFieldVisit && (
-                <Button asChild variant="outline" size="sm" className="gap-1.5 border-white/10">
+                <Button asChild variant="outline" size="sm" className="gap-1.5 border-[var(--color-border)]">
                   <Link href={`/field-sales/new?deal=${deal.id}`}>
                     <MapPin className="h-4 w-4" />
                     Field visit
@@ -52,7 +52,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
                 </Button>
               )}
               {!['WON', 'LOST', 'REJECTED'].includes(deal.stage) && (
-                <Button asChild variant="outline" size="sm" className="gap-1.5 border-white/10">
+                <Button asChild variant="outline" size="sm" className="gap-1.5 border-[var(--color-border)]">
                   <Link href={`/deals/${deal.id}/introduction`}>
                     <Send className="h-4 w-4" />
                     Introduction Mail

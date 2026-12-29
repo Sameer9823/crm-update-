@@ -120,7 +120,7 @@ async function fetchDeals(organizationId: string, scopeFilter: Prisma.DealWhereI
       id: true,
       projectId: true,
       name: true,
-      company: { select: { name: true } },
+      company: { select: { name: true, address: true, city: true, state: true, country: true, pinCode: true } },
       owner: { select: { name: true } },
       contact: { select: { name: true } },
       value: true,
@@ -365,7 +365,7 @@ export async function getDealsPage(query: DealQuery = {}): Promise<DealPage> {
         id: true,
         projectId: true,
         name: true,
-        company: { select: { name: true } },
+        company: { select: { name: true, address: true, city: true, state: true, country: true, pinCode: true } },
         owner: { select: { name: true } },
         contact: { select: { name: true } },
         value: true,
@@ -495,7 +495,7 @@ export async function getDealsForExport(filters: { stage?: string; search?: stri
     where,
     include: {
       owner: { select: { name: true } },
-      company: { select: { name: true } },
+      company: { select: { name: true, address: true, city: true, state: true, country: true, pinCode: true } },
       contact: { select: { name: true, phone: true, email: true, mobile: true, phone2: true, email2: true } },
     },
     orderBy: { createdAt: 'desc' },
@@ -519,6 +519,12 @@ export interface DealDetail extends Deal {
   organizationId: string
   ownerId: string
   companyId: string | null
+  companyName: string | null
+  companyAddress: string | null
+  companyCity: string | null
+  companyState: string | null
+  companyCountry: string | null
+  companyPin: string | null
   contactId: string
   notes: string
   contactEmail: string | null
@@ -563,7 +569,7 @@ export async function getDealById(id: string): Promise<DealDetail | null> {
     where: { id, organizationId: session.user.organizationId, ...scopeWhere(session.user) },
     include: {
       owner: { select: { name: true } },
-      company: { select: { name: true } },
+      company: { select: { name: true, address: true, city: true, state: true, country: true, pinCode: true } },
       contact: { select: { name: true, email: true, mobile: true } },
       items: {
         orderBy: { createdAt: 'asc' },
@@ -586,15 +592,21 @@ export async function getDealById(id: string): Promise<DealDetail | null> {
   })
   if (!row) return null
   return {
-    ...mapDeal(row),
+    ...mapDeal(row as any),
     organizationId: row.organizationId,
     ownerId: row.ownerId,
     companyId: row.companyId,
+    companyName: (row as any).company?.name ?? null,
+    companyAddress: (row as any).company?.address ?? null,
+    companyCity: (row as any).company?.city ?? null,
+    companyState: (row as any).company?.state ?? null,
+    companyCountry: (row as any).company?.country ?? null,
+    companyPin: (row as any).company?.pinCode ?? null,
     contactId: row.contactId ?? '',
     notes: row.notes ?? '',
-    contactEmail: row.contact?.email ?? row.email ?? null,
-    contactMobile: row.contact?.mobile ?? row.phone ?? null,
-    items: row.items?.map((it) => ({
+    contactEmail: (row as any).contact?.email ?? row.email ?? null,
+    contactMobile: (row as any).contact?.mobile ?? row.phone ?? null,
+    items: (row as any).items?.map((it: any) => ({
         id: it.id,
         productId: it.productId,
         productName: it.product ? productOptionLabel({ name: it.product.name, variant: it.product.variant }) : null,

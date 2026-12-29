@@ -28,7 +28,7 @@ export function NewActionDropdown() {
           New
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 bg-[#0d1622] border-white/10">
+      <DropdownMenuContent align="end" className="w-56 bg-[#0d1622] var(--color-border)">
         {ACTIONS.map((action) => (
           <DropdownMenuItem key={action.href} asChild className="text-white/75 hover:bg-white/5 focus:bg-white/5">
             <Link href={action.href} className="flex items-center gap-2 w-full">
@@ -41,3 +41,4 @@ export function NewActionDropdown() {
     </DropdownMenu>
   )
 }
+

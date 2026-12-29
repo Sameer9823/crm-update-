@@ -83,9 +83,8 @@ export interface SalesDocumentItemWithProduct {
   id: string
   salesDocumentId: string
   productId: string | null
-  productName: string
-  supplierGroup: string | null
-  hsnCode: string | null
+    productName: string
+    hsnCode: string | null
   quantity: Prisma.Decimal
   uom: string
   unitPrice: Prisma.Decimal
@@ -191,7 +190,6 @@ async function copyQuoteToSalesDocument(
       salesDocumentId: document.id,
       productId: item.productId ?? null,
       productName: item.productName,
-      supplierGroup: item.supplierGroup ?? null,
       hsnCode: item.hsnCode ?? null,
       quantity: item.quantity,
       uom: item.unit,
@@ -686,7 +684,6 @@ async function generateSalesDocumentPDF(doc: any): Promise<Uint8Array> {
     quotationNumber: doc.quotation?.quotationNumber,
     items: doc.items.map((item: any) => ({
       productName: item.productName,
-      supplierGroup: item.supplierGroup,
       hsnCode: item.hsnCode,
       quantity: item.quantity,
       uom: item.uom,

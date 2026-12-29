@@ -55,7 +55,39 @@ export function IntroductionMailForm({ deal, contacts, companies, dealCompanyId,
   const [attachments, setAttachments] = useState<File[]>([])
   const [existingAttachments, setExistingAttachments] = useState<any[]>([])
 
-  const coreEntries = deal.items ?? []
+  const BRAND_GENERIC_MAP: Record<string, string> = {
+  'CafRelExAct™': 'Caffeine',
+  'AsparExAct™': 'Aspartame',
+  'NacExAct™ 85%': 'N-Acetyl L-Cystine',
+  'AlphaExAct™ 75%': 'Alpha-Lipoic Acid',
+}
+
+const [genericNames, setGenericNames] = useState<Record<string, string>>(() => {
+  const initial: Record<string, string> = {}
+  const all = [
+    ...(Array.isArray(deal.productsDiscussed) ? deal.productsDiscussed : []),
+    ...(Array.isArray(deal.customProductNames) ? deal.customProductNames : []),
+  ].filter((p: string) => p && p.trim() && p.trim().toLowerCase() !== 'other')
+  const saved = (deal.genericNames as Record<string, string>) ?? {}
+  all.forEach((p: string) => {
+    const key = p.trim()
+    initial[key] = BRAND_GENERIC_MAP[key] || saved[key] || ''
+  })
+  return initial
+})
+
+// Build product list from deal.productsDiscussed and customProductNames, not deal.items
+const allProducts = [
+  ...(Array.isArray(deal.productsDiscussed) ? deal.productsDiscussed : []),
+  ...(Array.isArray(deal.customProductNames) ? deal.customProductNames : []),
+].filter((p: string) => p && p.trim() && p.trim().toLowerCase() !== 'other')
+
+const productsWithGeneric = allProducts.map((p: string) => ({
+  product: p.trim(),
+  genericName: genericNames[p.trim()] || '',
+}))
+
+const coreEntries = deal.items ?? []
   const competitorFiles = deal.competitorFiles ?? []
 
   // Update customerCompanyId when customerName changes (find matching company)
@@ -94,7 +126,7 @@ Best regards,
       .replace(/{{CustomerName}}/g, deal.company ?? '')
       .replace(/{{ContactName}}/g, dealContactName || (deal.contact ?? ''))
       .replace(/{{OpportunityName}}/g, deal.name)
-      .replace(/{{ProductName}}/g, deal.items?.map((i: any) => i.productName).join(', ') ?? '')
+      .replace(/{{ProductName}}/g, productsWithGeneric.map((p) => p.genericName ? `${p.product} (${p.genericName})` : p.product).join(', ') ?? '')
       .replace(/{{SalespersonName}}/g, deal.owner?.name ?? '')
       .replace(/{{OrganizationName}}/g, 'Kawman ExAct')
   }
@@ -181,9 +213,10 @@ Best regards,
         body: JSON.stringify({
           to: validToContacts,
           cc: validCcContacts,
-          comments: comments,
-          documentIds: allDocumentIds,
-        }),
+           comments: comments,
+           documentIds: allDocumentIds,
+           genericNames: genericNames,
+         }),
       })
 
       const data = await response.json()
@@ -243,6 +276,40 @@ Best regards,
             </div>
           </div>
 
+          {productsWithGeneric.length > 0 && (
+            <>
+              <div className="my-2 h-px bg-[var(--color-border)]"></div>
+              <h4 className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-3">Products</h4>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-[var(--color-border)]">
+                      <th className="text-left py-2 px-3 text-[var(--color-text-muted)]">Product</th>
+                      <th className="text-left py-2 px-3 text-[var(--color-text-muted)]">Generic Name</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {productsWithGeneric.map((p, i) => (
+                      <tr key={i} className="border-b border-[var(--color-border)]">
+                        <td className="py-2 px-3 text-[var(--color-text-main)]">{p.product}</td>
+                        <td className="py-2 px-3">
+                           <input
+                             type="text"
+                             placeholder="Enter generic name"
+                             className={`w-full rounded border ${p.genericName ? 'border-[var(--color-border)]' : 'border-[var(--color-danger)]'} bg-[var(--color-bg-input)] px-2 py-1 text-sm text-[var(--color-text-main)]`}
+                             value={genericNames[p.product] || ''}
+                             onChange={(e) => {
+                               setGenericNames(prev => ({ ...prev, [p.product]: e.target.value }))
+                             }}
+                           />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
           {coreEntries.length > 0 && (
             <>
               <div className="my-2 h-px bg-[var(--color-border)]"></div>
@@ -518,7 +585,7 @@ Best regards,
         <Button variant="outline" onClick={handleSaveDraft} disabled={isSavingDraft}>
           <Save className="h-4 w-4 mr-2" /> Save as Draft
         </Button>
-        <Button onClick={() => handleSubmit(false)} disabled={isSubmitting}>
+        <Button onClick={() => handleSubmit(false)} disabled={isSubmitting || productsWithGeneric.some(p => !p.genericName)}>
           <Send className="h-4 w-4 mr-2" /> Send Introduction Mail
         </Button>
       </div>

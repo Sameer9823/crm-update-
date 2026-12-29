@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import { AddressFields } from '@/components/crm/address-fields'
 import { createCompanyAction, type CompanyFormState } from '../actions'
 import type { UserOption } from '@/services/user.service'
 
@@ -46,12 +47,9 @@ export function CompanyForm({ owners, canAssign, currentUser }: { owners: UserOp
         <Field label="Email 2" error={state.fieldErrors?.email2}>
           <Input name="email2" type="email" placeholder="accounts@acme.com" />
         </Field>
-        <Field label="City" error={state.fieldErrors?.city}>
-          <Input name="city" placeholder="Mumbai" />
-        </Field>
-        <Field label="State" error={state.fieldErrors?.state}>
-          <Input name="state" placeholder="Maharashtra" />
-        </Field>
+        <div className="sm:col-span-2">
+          <AddressFields defaultValue={{ country: 'India' }} errors={state.fieldErrors ?? {}} />
+        </div>
         <Field label="Employees" error={state.fieldErrors?.employees}>
           <Input name="employees" type="number" min={0} placeholder="150" />
         </Field>

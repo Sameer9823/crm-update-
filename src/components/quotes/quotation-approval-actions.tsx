@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { formatAddress } from '@/lib/address'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 
@@ -140,6 +141,16 @@ export function QuotationApprovalActions({ quotation, token, preSelectAction }: 
             <div><span className="text-slate-500">Quote Date:</span> {fmtDate(quotation.quotationDate)}</div>
             <div><span className="text-slate-500">Validity:</span> {fmtDate(quotation.validityDate)}</div>
             <div><span className="text-slate-500">Delivery Date:</span> {fmtDate(quotation.deliveryDate)}</div>
+            <div className="md:col-span-2"><span className="text-slate-500">Quote To:</span> <span className="whitespace-pre-line">{quotation.quoteToSnapshot ?? formatAddress(quotation.company ?? null) ?? '-'}</span></div>
+            {quotation.deliveryAddressType === 'DIFFERENT' && (
+              <div className="md:col-span-2"><span className="text-slate-500">Deliver To:</span> <span className="whitespace-pre-line">{quotation.deliverToSnapshot ?? formatAddress({
+                address: quotation.deliveryAddress,
+                city: quotation.deliveryCity,
+                state: quotation.deliveryState,
+                country: quotation.deliveryCountry,
+                pinCode: quotation.deliveryPinCode,
+              }) ?? '-'}</span></div>
+            )}
           </div>
         )}
 

@@ -1,5 +1,4 @@
-export function escapeHtml(value: unknown): string {
-  return String(value ?? '')
+export function escapeHtml(value: unknown): string {  return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -41,6 +40,7 @@ export interface SampleRequestDetails {
   requestId: string
   customerName: string
   customerLocation?: string | null
+  customerAddress?: string | null
   contactName?: string | null
   salesPersonName?: string | null
   requestedDate: Date | string
@@ -56,36 +56,40 @@ export interface SampleRequestDetails {
   organizationName?: string
 }
 
-export function itemsTableHtml(items: SampleItemDetails[], showPrices = false): string {
-  const rows = items.map((item) => `
-        <tr>
-          <td style="padding:10px;border:1px solid #E7DED2;word-break:break-word;">${escapeHtml(item.productName)}</td>
-          <td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${escapeHtml(item.quantity)}</td>
-          <td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${escapeHtml(item.uom)}</td>
-          <td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${escapeHtml(item.batchCount ?? 1)}</td>
-          ${showPrices ? `<td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${money(item.price)}</td>` : ''}
-          ${showPrices ? `<td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${money(item.amount)}</td>` : ''}
-        </tr>
-      `).join('')
+export function itemsTableHtml(items: SampleItemDetails[], options: { showPrices?: boolean; showTotals?: boolean; columns?: 'full' | 'products-only' } = {}): string {
+  const { showPrices = false, showTotals = false, columns = 'full' } = options
+  const showMoney = showPrices || showTotals
+  const showQtyUom = columns !== 'products-only'
 
   return `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;font-size:14px;">
       <thead>
         <tr style="background:#F5F1EA;">
           <th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;">Product</th>
-          <th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;">Qty</th>
-          <th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;">UOM</th>
-          <th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;">Batches</th>
-          ${showPrices ? '<th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;">Price</th>' : ''}
-          ${showPrices ? '<th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;">Amount</th>' : ''}
+          ${showQtyUom ? '<th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;white-space:nowrap;">Qty</th>' : ''}
+          ${showQtyUom ? '<th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;white-space:nowrap;">UOM</th>' : ''}
+          <th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;white-space:nowrap;">Batches</th>
+          ${showPrices ? '<th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;white-space:nowrap;">Price</th>' : ''}
+          ${showPrices ? '<th align="left" style="padding:10px;border:1px solid #E7DED2;font-size:13px;white-space:nowrap;">Amount</th>' : ''}
         </tr>
       </thead>
-      <tbody>${rows || `<tr><td colspan="${showPrices ? 6 : 4}" style="padding:12px;border:1px solid #E7DED2;color:#6B5D50;">No items</td></tr>`}</tbody>
+      <tbody>
+        ${items.map((item) => `
+          <tr>
+            <td style="padding:10px;border:1px solid #E7DED2;word-break:break-word;">${escapeHtml(item.productName)}</td>
+            ${showQtyUom ? `<td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${escapeHtml(item.quantity)}</td>` : ''}
+            ${showQtyUom ? `<td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${escapeHtml(item.uom)}</td>` : ''}
+            <td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${escapeHtml(item.batchCount ?? 1)}</td>
+            ${showPrices ? `<td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${money(item.price)}</td>` : ''}
+            ${showPrices ? `<td style="padding:10px;border:1px solid #E7DED2;white-space:nowrap;">${money(item.amount)}</td>` : ''}
+          </tr>
+        `).join('') || `<tr><td colspan="${showQtyUom ? (showPrices ? 6 : 4) : (showPrices ? 3 : 2)}" style="padding:12px;border:1px solid #E7DED2;color:#6B5D50;">No items</td></tr>`}
+      </tbody>
     </table>
   `
 }
 
-export function requestDetailsHtml(details: SampleRequestDetails, options: { showPrices?: boolean; showTotals?: boolean } = {}): string {
+export function requestDetailsHtml(details: SampleRequestDetails, options: { showPrices?: boolean; showTotals?: boolean; columns?: 'full' | 'products-only' } = {}): string {
   const { showPrices = false, showTotals = false } = options
   const showMoney = showPrices || showTotals
 
@@ -98,8 +102,8 @@ export function requestDetailsHtml(details: SampleRequestDetails, options: { sho
           <td style="padding:6px 0;font-weight:600;word-break:break-word;">${escapeHtml(details.customerName)}</td>
         </tr>
         <tr>
-          <td style="padding:6px 0;color:#6B5D50;vertical-align:top;">Location</td>
-          <td style="padding:6px 0;word-break:break-word;">${escapeHtml(details.customerLocation ?? '-')}</td>
+          <td style="padding:6px 0;color:#6B5D50;vertical-align:top;">Customer address</td>
+          <td style="padding:6px 0;word-break:break-word;white-space:pre-wrap;">${escapeHtml(details.customerAddress || details.customerLocation || '-')}</td>
         </tr>
         <tr>
           <td style="padding:6px 0;color:#6B5D50;vertical-align:top;">Contact</td>
@@ -126,7 +130,7 @@ export function requestDetailsHtml(details: SampleRequestDetails, options: { sho
       </table>
 
       <p style="margin:20px 0 8px;font-size:16px;"><strong>Items</strong></p>
-      ${itemsTableHtml(details.items, showPrices)}
+      ${itemsTableHtml(details.items, { showPrices, columns: 'full' })}
 
       ${details.instructions ? `<p style="margin:16px 0 0;"><strong>Instructions:</strong><br><span style="white-space:pre-wrap;">${escapeHtml(details.instructions)}</span></p>` : ''}
       ${details.deliveryAddress ? `<p style="margin:12px 0 0;"><strong>Delivery address:</strong><br><span style="white-space:pre-wrap;">${escapeHtml(details.deliveryAddress)}</span></p>` : ''}

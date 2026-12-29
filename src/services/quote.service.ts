@@ -11,6 +11,9 @@ import { advanceDealStage } from '@/services/deal-stage.service'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
 import { recalculateForDb, determineInterState } from '@/lib/quote-calc'
 import { generateQuotePDF } from '@/lib/quote-pdf'
+import { formatAddress } from '@/lib/address'
+import { getStateCode } from '@/lib/state-codes'
+import { getStateNameFromGstin } from '@/lib/gstin-state'
 
 export interface QuotationWithRelations extends Quotation {
   items: QuotationItem[]
@@ -58,6 +61,16 @@ export interface CreateQuotationInput {
     unitPrice: number
     gstRate: number
   }>
+  termsSnapshot?: string
+  // Delivery address choice
+  deliveryAddressType?: string
+  deliveryAddress?: string | null
+  deliveryCity?: string | null
+  deliveryState?: string | null
+  deliveryCountry?: string | null
+  deliveryPinCode?: string | null
+  deliveryRecipientName?: string | null
+  deliveryRecipientPhone?: string | null
 }
 
 export interface UpdateQuotationInput {
@@ -84,6 +97,16 @@ export interface UpdateQuotationInput {
     unitPrice: number
     gstRate: number
   }>
+  termsSnapshot?: string
+  // Delivery address choice
+  deliveryAddressType?: string | null
+  deliveryAddress?: string | null
+  deliveryCity?: string | null
+  deliveryState?: string | null
+  deliveryCountry?: string | null
+  deliveryPinCode?: string | null
+  deliveryRecipientName?: string | null
+  deliveryRecipientPhone?: string | null
 }
 
 export interface QuotationFilters {
@@ -214,11 +237,44 @@ export async function createQuotation(
     if (!termsTemplate) throw new Error('Terms template not found')
   }
 
-  // Determine inter-state
-  const customerState = deal.company?.state ?? quotationData.customerLocation
-  const { isInterState, warning } = determineInterState(
-    billingBranch?.state ?? null,
-    customerState ?? null
+  // Determine the customer state used for GST: delivery state when a different
+  // delivery address is chosen, otherwise the company/customer state.
+  const deliveryAddressType = quotationData.deliveryAddressType ?? 'COMPANY'
+  // Seller state: selected billing branch -> default/only billing branch -> org GSTIN
+  let sellerState = billingBranch?.state ?? null
+  if (!sellerState) {
+    const defaultBranch = await prisma.billingBranch.findFirst({
+      where: { organizationId: actor.organizationId, isActive: true },
+      orderBy: { createdAt: 'asc' },
+    })
+    sellerState = defaultBranch?.state ?? null
+    if (!sellerState) {
+      const anyBranch = await prisma.billingBranch.findFirst({ where: { organizationId: actor.organizationId } })
+      sellerState = anyBranch?.state ?? null
+    }
+  }
+  if (!sellerState && organization?.gstin) {
+    sellerState = getStateNameFromGstin(organization.gstin)
+  }
+  // Customer state: delivery -> company -> company GSTIN
+  let resolvedCustomerState =
+    deliveryAddressType === 'DIFFERENT' && quotationData.deliveryState
+      ? quotationData.deliveryState
+      : deal.company?.state ?? quotationData.customerLocation
+  if (!resolvedCustomerState && deal.company?.gstin) {
+    resolvedCustomerState = getStateNameFromGstin(deal.company.gstin) ?? undefined
+  }
+  const resolvedCustomerCountry =
+    deliveryAddressType === 'DIFFERENT'
+      ? quotationData.deliveryCountry ?? 'India'
+      : deal.company?.country ?? 'India'
+  const sellerCode = getStateCode('India', sellerState)
+  const customerCode = getStateCode(resolvedCustomerCountry, resolvedCustomerState)
+  const { isInterState } = determineInterState(
+    sellerCode ?? sellerState,
+    customerCode ?? resolvedCustomerState,
+    'India',
+    resolvedCustomerCountry
   )
 
   // Recalculate totals server-side
@@ -267,6 +323,14 @@ export async function createQuotation(
         termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
         requestedAt: new Date(),
         quotationNumber,
+        deliveryAddressType: deliveryAddressType,
+        deliveryAddress: quotationData.deliveryAddress ?? null,
+        deliveryCity: quotationData.deliveryCity ?? null,
+        deliveryState: quotationData.deliveryState ?? null,
+        deliveryCountry: quotationData.deliveryCountry ?? null,
+        deliveryPinCode: quotationData.deliveryPinCode ?? null,
+        deliveryRecipientName: quotationData.deliveryRecipientName ?? null,
+        deliveryRecipientPhone: quotationData.deliveryRecipientPhone ?? null,
         items: {
           create: totals.lines.map((line, index) => ({
             productId: items[index].productId,
@@ -352,7 +416,7 @@ export async function updateQuotation(
       organizationId: actor.organizationId,
       ...ownerScopeWhere<Record<string, unknown>>(actor as any),
     },
-    include: { items: true },
+    include: { items: true, company: true },
   })
   if (!existing) throw new Error('Quotation not found or not accessible')
 
@@ -403,15 +467,38 @@ export async function updateQuotation(
     termsTemplate = await getTermsTemplate(existing.termsTemplateId, actor.organizationId)
   }
 
-  // Determine inter-state (use existing customer state if not changing)
+  // Determine inter-state (use existing customer state if not changing).
+  // When a different delivery address is chosen, use its state for GST.
   const deal = await prisma.deal.findUnique({
     where: { id: existing.dealId },
     include: { company: true },
   })
-  const customerState = deal?.company?.state ?? existing.customerLocation
+  const deliveryAddressType = updateData.deliveryAddressType ?? existing.deliveryAddressType ?? 'COMPANY'
+  const resolvedDeliveryState = updateData.deliveryState ?? existing.deliveryState
+  let resolvedCustomerState =
+    deliveryAddressType === 'DIFFERENT' && resolvedDeliveryState
+      ? resolvedDeliveryState
+      : deal?.company?.state ?? updateData.customerLocation ?? existing.customerLocation
+  if (!resolvedCustomerState && deal?.company?.gstin) {
+    resolvedCustomerState = getStateNameFromGstin(deal.company.gstin)
+  }
+  const resolvedCustomerCountry =
+    deliveryAddressType === 'DIFFERENT'
+      ? updateData.deliveryCountry ?? existing.deliveryCountry ?? 'India'
+      : deal?.company?.country ?? 'India'
+  // Seller state resolution
+  let sellerState = billingBranch?.state ?? null
+  if (!sellerState) {
+    const org = await prisma.organization.findUnique({ where: { id: actor.organizationId }, select: { gstin: true } })
+    if (org?.gstin) sellerState = getStateNameFromGstin(org.gstin)
+  }
+  const sellerCode = getStateCode('India', sellerState)
+  const customerCode = getStateCode(resolvedCustomerCountry, resolvedCustomerState)
   const { isInterState } = determineInterState(
-    billingBranch?.state ?? null,
-    customerState ?? null
+    sellerCode ?? billingBranch?.state,
+    customerCode ?? resolvedCustomerState,
+    'India',
+    resolvedCustomerCountry
   )
 
   // Recalculate totals server-side
@@ -431,23 +518,38 @@ export async function updateQuotation(
   }))
   const totals = recalculateForDb(lineInputs, isInterState)
 
+  // If the delivery address changes on a quotation that already has an approval
+  // link sent, cancel the link so it must be re-sent for approval.
+  const addressChanged =
+    updateData.deliveryAddressType !== undefined && updateData.deliveryAddressType !== existing.deliveryAddressType ||
+    updateData.deliveryAddress !== undefined && updateData.deliveryAddress !== existing.deliveryAddress ||
+    updateData.deliveryCity !== undefined && updateData.deliveryCity !== existing.deliveryCity ||
+    updateData.deliveryState !== undefined && updateData.deliveryState !== existing.deliveryState ||
+    updateData.deliveryCountry !== undefined && updateData.deliveryCountry !== existing.deliveryCountry ||
+    updateData.deliveryPinCode !== undefined && updateData.deliveryPinCode !== existing.deliveryPinCode
+
+  const clearApproval = addressChanged && existing.status === 'REQUESTED' && Boolean(existing.approvalTokenHash)
+
   const result = await prisma.$transaction(async (tx) => {
     const quotation = await tx.quotation.update({
       where: { id: quotationId },
       data: {
-        ...updateData,
+        ...(updateData as any),
         subtotal: totals.subtotal,
         gstAmount: totals.gstAmount,
         totalAmount: totals.totalAmount,
         isInterState,
         sellerSnapshot: buildSellerSnapshot(organization, billingBranch),
         termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
-        approverEmail: null,
-        approvalFromEmail: null,
-        approvalTokenHash: null,
-        approvalTokenExpiresAt: null,
-        approvalSentAt: null,
-        sentAt: null,
+        ...(clearApproval
+          ? {
+              approverEmail: null,
+              approvalFromEmail: null,
+              approvalTokenHash: null,
+              approvalTokenExpiresAt: null,
+              approvalSentAt: null,
+            }
+          : {}),
       },
       include: { items: true },
     })
@@ -511,7 +613,7 @@ export async function approveQuotation(
       organizationId: actor.organizationId,
       ...ownerScopeWhere<Record<string, unknown>>(actor as any),
     },
-    include: { items: true },
+    include: { items: true, company: true },
   })
   if (!existing) throw new Error('Quotation not found or not accessible')
 
@@ -537,6 +639,20 @@ export async function approveQuotation(
           approvalTokenExpiresAt: null,
           approvalSentAt: null,
           approvalDecisionAt: new Date(),
+          ...(existing.quoteToSnapshot === null
+            ? { quoteToSnapshot: formatAddress(existing.company) ?? null }
+            : {}),
+          ...(existing.deliverToSnapshot === null && existing.deliveryAddressType === 'DIFFERENT'
+            ? {
+                deliverToSnapshot: [
+                  existing.deliveryAddress,
+                  existing.deliveryCity,
+                  existing.deliveryState,
+                  existing.deliveryCountry,
+                  existing.deliveryPinCode,
+                ].filter(Boolean).join(', ') ?? null,
+              }
+            : {}),
         },
         include: { items: true },
     })
@@ -605,7 +721,7 @@ export async function rejectQuotation(
       organizationId: actor.organizationId,
       ...ownerScopeWhere<Record<string, unknown>>(actor as any),
     },
-    include: { items: true },
+    include: { items: true, company: true },
   })
   if (!existing) throw new Error('Quotation not found or not accessible')
 
@@ -693,7 +809,7 @@ export async function sendQuotationMail(
       organizationId: actor.organizationId,
       ...ownerScopeWhere<Record<string, unknown>>(actor as any),
     },
-    include: { items: true, organization: true, billingBranch: true },
+    include: { items: true, organization: true, billingBranch: true, company: true },
   })
   if (!existing) throw new Error('Quotation not found or not accessible')
 
@@ -703,6 +819,30 @@ export async function sendQuotationMail(
 
   const to = toEmail ?? existing.contactEmail
   if (!to) throw new Error('Recipient email is required to send quotation')
+
+  // Populate address snapshots on first send so the sent quotation keeps its
+  // saved address even if the company address changes later.
+  if (existing.quoteToSnapshot === null || (existing.deliverToSnapshot === null && existing.deliveryAddressType === 'DIFFERENT')) {
+    await prisma.quotation.update({
+      where: { id: quotationId },
+      data: {
+        ...(existing.quoteToSnapshot === null
+          ? { quoteToSnapshot: formatAddress(existing.company) ?? null }
+          : {}),
+        ...(existing.deliverToSnapshot === null && existing.deliveryAddressType === 'DIFFERENT'
+          ? {
+              deliverToSnapshot: [
+                existing.deliveryAddress,
+                existing.deliveryCity,
+                existing.deliveryState,
+                existing.deliveryCountry,
+                existing.deliveryPinCode,
+              ].filter(Boolean).join(', ') ?? null,
+            }
+          : {}),
+      },
+    })
+  }
 
   const organization = existing.organization
   const billingBranch = existing.billingBranch
@@ -734,6 +874,18 @@ export async function sendQuotationMail(
     customerName: existing.customerName,
     totalAmount: Number(existing.totalAmount),
     message: emailMessage,
+    quoteTo: existing.quoteToSnapshot ?? existing.customerAddress ?? null,
+    deliverTo:
+      existing.deliveryAddressType === 'DIFFERENT'
+        ? existing.deliverToSnapshot ??
+          formatAddress({
+            address: existing.deliveryAddress,
+            city: existing.deliveryCity,
+            state: existing.deliveryState,
+            country: existing.deliveryCountry,
+            pinCode: existing.deliveryPinCode,
+          })
+        : null,
   })
 
   const result = await sendEmail({
@@ -943,6 +1095,7 @@ export async function getQuotationById(id: string, actor?: { organizationId: str
       items: true,
       deal: { select: { id: true, name: true, stage: true, value: true } },
       organization: { select: { name: true, logo: true, address: true, phone: true, email: true, gstin: true } },
+      company: { select: { id: true, name: true, address: true, city: true, state: true, country: true, pinCode: true, gstin: true } },
     },
   })
 }

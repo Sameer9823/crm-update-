@@ -84,11 +84,11 @@ export function TeamSummaryPanel({
       <div>
         <h3 className="text-sm font-semibold text-white/70 mb-3">Recent team summaries</h3>
         {initialReports.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-white/5 py-8 text-center">
+          <div className="rounded-xl border var(--color-border) bg-white/5 py-8 text-center">
             <p className="text-white/40 text-sm">No team summaries yet</p>
           </div>
         ) : (
-          <div className="rounded-xl border border-white/10 bg-white/5 divide-y divide-white/10 overflow-hidden">
+          <div className="rounded-xl border var(--color-border) bg-white/5 divide-y divide-white/10 overflow-hidden">
             {initialReports.map((r) => (
               <Link key={r.id} href={`/ai/reports/${r.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-white/5 transition-colors">
                 <div className="min-w-0">
@@ -104,3 +104,4 @@ export function TeamSummaryPanel({
     </div>
   )
 }
+

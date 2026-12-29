@@ -130,7 +130,7 @@ export default async function ActivityPage({
               <a
                 href={`/api/admin/audit-logs/export?${qs.toString()}`}
                 download
-                className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/[0.08] hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-md border var(--color-border) bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/[0.08] hover:text-white"
               >
                 <Download className="h-3.5 w-3.5" /> CSV
               </a>
@@ -140,10 +140,10 @@ export default async function ActivityPage({
         />
 
         <form className="flex flex-wrap gap-2 items-end bg-white/[0.03] border border-white/[0.06] rounded-xl p-3">
-          <label className="text-xs text-white/50">From <input name="from" type="date" defaultValue={from ?? ''} className="ml-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs text-white" /></label>
-          <label className="text-xs text-white/50">To <input name="to" type="date" defaultValue={to ?? ''} className="ml-1 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs text-white" /></label>
+          <label className="text-xs text-white/50">From <input name="from" type="date" defaultValue={from ?? ''} className="ml-1 rounded-md border var(--color-border) bg-white/5 px-2 py-1 text-xs text-white" /></label>
+          <label className="text-xs text-white/50">To <input name="to" type="date" defaultValue={to ?? ''} className="ml-1 rounded-md border var(--color-border) bg-white/5 px-2 py-1 text-xs text-white" /></label>
           <label className="text-xs text-white/50">Action
-            <select name="action" defaultValue={action ?? ''} className="ml-1 rounded-md border border-white/10 bg-[#0a111c] px-2 py-1 text-xs text-white">
+            <select name="action" defaultValue={action ?? ''} className="ml-1 rounded-md border var(--color-border) bg-[#0a111c] px-2 py-1 text-xs text-white">
               <option value="">All</option>
               {ACTIONS.map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
@@ -188,8 +188,8 @@ export default async function ActivityPage({
           <div className="flex items-center justify-between text-xs text-white/40">
             <span>Page {page} of {pageCount} · {total} total</span>
             <div className="flex gap-2">
-              {page > 1 && <a href={`/admin/activity?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).map(([k,v]) => [k, first(v as string | string[] | undefined) ?? ''])), page: String(page-1)}).toString()}`} className="rounded-md border border-white/10 px-2 py-1 hover:bg-white/5 text-white/60">Prev</a>}
-              {page < pageCount && <a href={`/admin/activity?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).map(([k,v]) => [k, first(v as string | string[] | undefined) ?? ''])), page: String(page+1)}).toString()}`} className="rounded-md border border-white/10 px-2 py-1 hover:bg-white/5 text-white/60">Next</a>}
+              {page > 1 && <a href={`/admin/activity?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).map(([k,v]) => [k, first(v as string | string[] | undefined) ?? ''])), page: String(page-1)}).toString()}`} className="rounded-md border var(--color-border) px-2 py-1 hover:bg-white/5 text-white/60">Prev</a>}
+              {page < pageCount && <a href={`/admin/activity?${new URLSearchParams({ ...Object.fromEntries(Object.entries(params).map(([k,v]) => [k, first(v as string | string[] | undefined) ?? ''])), page: String(page+1)}).toString()}`} className="rounded-md border var(--color-border) px-2 py-1 hover:bg-white/5 text-white/60">Next</a>}
             </div>
           </div>
         )}
@@ -197,3 +197,4 @@ export default async function ActivityPage({
     </MainLayout>
   )
 }
+

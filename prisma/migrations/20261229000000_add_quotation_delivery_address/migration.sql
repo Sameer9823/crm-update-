@@ -1,0 +1,10 @@
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "deliveryAddressType" TEXT NOT NULL DEFAULT 'COMPANY';
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "deliveryAddress" TEXT;
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "deliveryCity" TEXT;
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "deliveryState" TEXT;
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "deliveryCountry" TEXT;
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "deliveryPinCode" TEXT;
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "deliveryRecipientName" TEXT;
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "deliveryRecipientPhone" TEXT;
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "quoteToSnapshot" TEXT;
+ALTER TABLE "Quotation" ADD COLUMN IF NOT EXISTS "deliverToSnapshot" TEXT;

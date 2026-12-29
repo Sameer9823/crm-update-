@@ -16,6 +16,7 @@ const schema = z.object({
   cc: z.array(z.email()).max(MAX_RECIPIENTS).optional().default([]),
   comments: z.string().optional(),
   documentIds: z.array(z.string().min(1)).max(MAX_ATTACHMENTS).optional().default([]),
+  genericNames: z.record(z.string(), z.string()).optional().default({}),
 }).strict()
 
 function escapeHtml(text: string): string {
@@ -45,11 +46,11 @@ export async function POST(
         company: { select: { name: true } },
         contact: { select: { name: true, email: true } },
         owner: { select: { name: true, email: true } },
-        items: {
-          include: {
-            product: { select: { name: true, variant: true } }
-          }
-        },
+         items: {
+           include: {
+             product: { select: { name: true, variant: true } }
+           }
+         },
       },
     })
 
@@ -63,7 +64,7 @@ export async function POST(
       return NextResponse.json({ error: 'Invalid request', issues: parsed.error.flatten().fieldErrors }, { status: 400 })
     }
 
-    const { to, cc, comments, documentIds } = parsed.data
+    const { to, cc, comments, documentIds, genericNames } = parsed.data
 
     const documents = await prisma.dealDocument.findMany({
       where: {
@@ -108,11 +109,33 @@ export async function POST(
       })
     }
 
-    const products = deal.items.map(item => {
-      const productName = item.product?.name ?? 'Unknown Product'
-      const variant = item.product?.variant
-      return variant ? `${productName} (${variant})` : productName
+    const allProducts = [
+      ...(Array.isArray(deal.productsDiscussed) ? deal.productsDiscussed : []),
+      ...(Array.isArray(deal.customProductNames) ? deal.customProductNames : []),
+    ].filter((p: string) => p && p.trim() && p.trim().toLowerCase() !== 'other')
+
+    const savedGenericNames = (deal.genericNames as Record<string, string>) ?? {}
+    const BRAND_GENERIC_MAP: Record<string, string> = {
+      'CafRelExAct™': 'Caffeine',
+      'AsparExAct™': 'Aspartame',
+      'NacExAct™ 85%': 'N-Acetyl L-Cystine',
+      'AlphaExAct™ 75%': 'Alpha-Lipoic Acid',
+    }
+
+    const products = allProducts.map((p: string) => {
+      const productName = p.trim()
+      const genericName = genericNames?.[productName] || savedGenericNames?.[productName] || BRAND_GENERIC_MAP[productName] || ''
+      return genericName ? `${productName} (${genericName})` : productName
     })
+
+    // Save generic names to deal
+    const mergedGenericNames = { ...savedGenericNames, ...genericNames }
+    if (Object.keys(genericNames).length > 0) {
+      await prisma.deal.update({
+        where: { id: deal.id },
+        data: { genericNames: mergedGenericNames },
+      })
+    }
 
     const organization = await prisma.organization.findUnique({
       where: { id: session.user.organizationId },

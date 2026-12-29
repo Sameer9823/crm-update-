@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Building2, Calendar, Search, AlertCircle, Mail } from 'lucide-react'
 import { cn, formatCurrency } from '@/lib/utils'
 import type { Deal, DealStage, DealPriority } from '@/types/crm'
+import { toast } from 'sonner'
 import { changeDealStageAction, deleteDealAction } from '@/app/deals/actions'
 import { getDefaultSubStatus } from '@/lib/deal-pipeline'
 import { DeleteRowButton } from '@/components/crm/delete-row-button'
@@ -102,6 +103,7 @@ export function DealsKanban({ deals: initialDeals }: { deals: Deal[] }) {
           if (result.success) {
             setDeals((prev) => prev.map((deal) => (deal.id === dealId ? { ...deal, stage: stage as DealStage } : deal)))
           } else {
+            toast.error(result.error ?? 'Cannot move to this stage')
             setDeals((prev) => prev.map((deal) => (deal.id === dealId ? { ...deal, stage: previousStage as DealStage } : deal)))
           }
         } catch {

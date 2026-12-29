@@ -969,7 +969,7 @@ describe('Sample Request Service', () => {
       expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
         to: 'owner@test.com',
         cc: 'requester@test.com',
-        subject: 'Sample dispatched: SR-000001 - Test Customer',
+        subject: 'Your sample has been dispatched - SR-000001 | Kawman ExAct',
       }))
     })
 

@@ -86,7 +86,7 @@ export function SavedViewsMenu({ page, paramKeys }: { page: string; paramKeys: s
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 z-20 w-64 rounded-xl border border-white/10 bg-[#0a111c] shadow-xl p-2">
+          <div className="absolute right-0 top-full mt-2 z-20 w-64 rounded-xl border var(--color-border) bg-[#0a111c] shadow-xl p-2">
             {views === null ? (
               <p className="px-2 py-3 text-xs text-white/40">Loading…</p>
             ) : views.length === 0 && !saving ? (
@@ -154,3 +154,4 @@ export function SavedViewsMenu({ page, paramKeys }: { page: string; paramKeys: s
     </div>
   )
 }
+

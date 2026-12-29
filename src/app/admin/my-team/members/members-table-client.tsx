@@ -127,7 +127,7 @@ export default function MembersTableClient({
                           <Check className="h-3.5 w-3.5" />
                         </span>
                       ) : (
-                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.04] text-white/30 border border-white/10" title="Not submitted today" aria-label="Not submitted today">
+                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.04] text-white/30 border var(--color-border)" title="Not submitted today" aria-label="Not submitted today">
                           <X className="h-3.5 w-3.5" />
                         </span>
                       )}
@@ -148,3 +148,4 @@ export default function MembersTableClient({
     </div>
   )
 }
+

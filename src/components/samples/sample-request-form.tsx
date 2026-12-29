@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { X, Plus, Trash2, Loader2, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { AddressFields } from '@/components/crm/address-fields'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
@@ -15,10 +16,9 @@ import { createSampleRequestAction, updateSampleRequestAction } from '@/app/samp
 import { toast } from 'sonner'
 
 const itemSchema = z.object({
-  productId: z.string().optional(),
-  productName: z.string().min(1, 'Product name is required'),
-  supplierGroup: z.string().optional(),
-  quantity: z.coerce.number().gt(0, 'Quantity must be greater than 0'),
+    productId: z.string().optional(),
+    productName: z.string().min(1, 'Product name is required'),
+    quantity: z.coerce.number().gt(0, 'Quantity must be greater than 0'),
   uom: z.string().min(1, 'UOM is required'),
   batchCount: z.coerce.number().int().min(1).default(1),
   price: z.coerce.number().min(0).optional(),
@@ -37,6 +37,13 @@ const baseSchema = z.object({
   expectedDeliveryDate: z.string().optional(),
   instructions: z.string().optional(),
   deliveryAddress: z.string().optional(),
+  deliveryAddressType: z.string().default('COMPANY'),
+  deliveryRecipientName: z.string().optional(),
+  deliveryRecipientPhone: z.string().optional(),
+  deliveryCountry: z.string().optional(),
+  deliveryState: z.string().optional(),
+  deliveryCity: z.string().optional(),
+  deliveryPinCode: z.string().optional(),
   selfDelivery: z.boolean().default(false),
   projectQuantity: z.coerce.number().min(0).optional(),
   projectPrice: z.coerce.number().min(0).optional(),
@@ -56,6 +63,7 @@ export interface SampleRequestFormProps {
   request?: any
   onSuccess?: () => void
   onClose: () => void
+  disabled?: boolean
 }
 
 const UOM_OPTIONS = ['kg', 'g', 'L', 'ml', 'pcs', 'm', 'm2', 'm3', 'ton', 'bag', 'drum', 'box']
@@ -66,12 +74,13 @@ function toDateInput(value?: string | Date | null): string {
   return isNaN(d.getTime()) ? '' : d.toISOString().split('T')[0]
 }
 
-function defaultItems(prefill: any): any[] {
+function defaultItems(prefill: any, request?: any): any[] {
   if (prefill?.items?.length) return prefill.items
+  if (request?.items?.length) return request.items
   return [{ productName: '', quantity: 1, uom: 'kg', batchCount: 1 }]
 }
 
-export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }: SampleRequestFormProps) {
+export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, disabled = false }: SampleRequestFormProps) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -85,22 +94,29 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
   } = useForm<SampleRequestFormValues>({
     resolver: zodResolver(formSchema) as any,
     defaultValues: {
-      dealId: prefill?.dealId ?? request?.dealId ?? '',
-      companyId: prefill?.companyId ?? request?.companyId ?? '',
-      contactId: prefill?.contactId ?? request?.contactId ?? '',
-      customerName: prefill?.customerName ?? request?.customerName ?? '',
-      customerLocation: prefill?.customerLocation ?? request?.customerLocation ?? '',
-      contactName: prefill?.contactName ?? request?.contactName ?? '',
-      salesPersonId: prefill?.salesPersonId ?? '',
-      requestedDate: toDateInput(prefill?.requestedDate ?? request?.requestedDate) || toDateInput(new Date()),
-      validityDate: toDateInput(prefill?.validityDate ?? request?.validityDate) || toDateInput(new Date(Date.now() + 30 * 86400000)),
-      expectedDeliveryDate: toDateInput(prefill?.expectedDeliveryDate ?? request?.expectedDeliveryDate),
-      instructions: prefill?.instructions ?? request?.instructions ?? '',
-      deliveryAddress: prefill?.deliveryAddress ?? request?.deliveryAddress ?? '',
-      selfDelivery: prefill?.selfDelivery ?? request?.selfDelivery ?? false,
-      projectQuantity: prefill?.projectQuantity ?? request?.projectQuantity ?? undefined,
-      projectPrice: prefill?.projectPrice ?? request?.projectPrice ?? undefined,
-      items: defaultItems(prefill),
+      dealId: request?.dealId ?? prefill?.dealId ?? '',
+      companyId: request?.companyId ?? prefill?.companyId ?? '',
+      contactId: request?.contactId ?? prefill?.contactId ?? '',
+      customerName: request?.customerName ?? prefill?.customerName ?? '',
+      customerLocation: request?.customerLocation ?? prefill?.customerLocation ?? '',
+      contactName: request?.contactName ?? prefill?.contactName ?? '',
+      salesPersonId: request?.salesPersonId ?? prefill?.salesPersonId ?? '',
+      requestedDate: toDateInput(request?.requestedDate ?? prefill?.requestedDate) || toDateInput(new Date()),
+      validityDate: toDateInput(request?.validityDate ?? prefill?.validityDate) || toDateInput(new Date(Date.now() + 30 * 86400000)),
+      expectedDeliveryDate: toDateInput(request?.expectedDeliveryDate ?? prefill?.expectedDeliveryDate),
+      instructions: request?.instructions ?? prefill?.instructions ?? '',
+      deliveryAddress: request?.deliveryAddress ?? prefill?.deliveryAddress ?? '',
+      deliveryAddressType: request?.deliveryAddressType ?? prefill?.deliveryAddressType ?? 'COMPANY',
+      deliveryRecipientName: request?.deliveryRecipientName ?? prefill?.deliveryRecipientName ?? '',
+      deliveryRecipientPhone: request?.deliveryRecipientPhone ?? prefill?.deliveryRecipientPhone ?? '',
+      deliveryCountry: request?.deliveryCountry ?? prefill?.deliveryCountry ?? '',
+      deliveryState: request?.deliveryState ?? prefill?.deliveryState ?? '',
+      deliveryCity: request?.deliveryCity ?? prefill?.deliveryCity ?? '',
+      deliveryPinCode: request?.deliveryPinCode ?? prefill?.deliveryPinCode ?? '',
+      selfDelivery: request?.selfDelivery ?? prefill?.selfDelivery ?? false,
+      projectQuantity: request?.projectQuantity ?? prefill?.projectQuantity ?? undefined,
+      projectPrice: request?.projectPrice ?? prefill?.projectPrice ?? undefined,
+      items: defaultItems(prefill, request),
     },
   })
 
@@ -125,11 +141,10 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
     setError(null)
     setSubmitting(true)
     try {
-      const items = data.items.map((item) => ({
-        productId: item.productId || undefined,
-        productName: item.productName,
-        supplierGroup: item.supplierGroup || undefined,
-        quantity: Number(item.quantity),
+    const items = data.items.map((item) => ({
+      productId: item.productId || undefined,
+      productName: item.productName,
+      quantity: Number(item.quantity),
         uom: item.uom,
         batchCount: Number(item.batchCount),
         price: item.price === undefined || item.price === null ? undefined : Number(item.price),
@@ -172,6 +187,7 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col max-h-[90vh]">
       <div className="flex items-center justify-between p-6 pb-2">
         <h2 className="text-xl font-semibold">{mode === 'create' ? 'Create Sample Request' : 'Edit Sample Request'}</h2>
+        <input type="hidden" {...register('dealId')} />
         <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close">
           <X className="h-5 w-5" />
         </Button>
@@ -271,8 +287,62 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
         <Label>Instructions</Label>
         <Textarea {...register('instructions')} rows={2} />
 
-        <Label>Delivery address</Label>
-        <Textarea {...register('deliveryAddress')} rows={2} />
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label>Delivery address</Label>
+            <div className="flex gap-2">
+              <label className="flex items-center gap-1 text-sm cursor-pointer">
+                <input type="radio" name="deliveryAddressType" value="COMPANY" onChange={(e) => {
+                  setValue('deliveryAddressType', e.target.value)
+                  if (e.target.value === 'COMPANY') {
+                    setValue('deliveryAddress', '')
+                    setValue('deliveryRecipientName', '')
+                    setValue('deliveryRecipientPhone', '')
+                    setValue('deliveryCountry', '')
+                    setValue('deliveryState', '')
+                    setValue('deliveryCity', '')
+                    setValue('deliveryPinCode', '')
+                  }
+                }} defaultChecked />
+                Company address
+              </label>
+              <label className="flex items-center gap-1 text-sm cursor-pointer">
+                <input type="radio" name="deliveryAddressType" value="DIFFERENT" onChange={(e) => setValue('deliveryAddressType', e.target.value)} />
+                Different address
+              </label>
+            </div>
+          </div>
+
+          {watch('deliveryAddressType') === 'DIFFERENT' && (
+            <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-card)] p-4">
+              <AddressFields
+                prefix="delivery"
+                values={{
+                  country: watch('deliveryCountry') ?? '',
+                  address: watch('deliveryAddress') ?? '',
+                  city: watch('deliveryCity') ?? '',
+                  state: watch('deliveryState') ?? '',
+                  pinCode: watch('deliveryPinCode') ?? '',
+                }}
+                onChange={(field, value) => {
+                  const key = `delivery${field.charAt(0).toUpperCase()}${field.slice(1)}` as any
+                  setValue(key, value)
+                }}
+                disabled={disabled}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                <div>
+                  <Label>Recipient name</Label>
+                  <Input {...register('deliveryRecipientName')} placeholder="Recipient name" className="mt-1" />
+                </div>
+                <div>
+                  <Label>Recipient phone</Label>
+                  <Input {...register('deliveryRecipientPhone')} placeholder="Phone" className="mt-1" />
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
 
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" {...register('selfDelivery')} />
@@ -312,9 +382,8 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
                           setValue(`items.${index}.productId`, v)
                           const p = (prefill?.products ?? []).find((x: any) => x.id === v)
                           if (p) {
-                            setValue(`items.${index}.productName`, p.name + (p.variant ? ` (${p.variant})` : ''))
-                            setValue(`items.${index}.supplierGroup`, p.supplierGroup ?? '')
-                            setValue(`items.${index}.uom`, p.unit ?? 'kg')
+    setValue(`items.${index}.productName`, p.name + (p.variant ? ` (${p.variant})` : ''))
+    setValue(`items.${index}.uom`, p.unit ?? 'kg')
                             setValue(`items.${index}.price`, p.defaultUnitPrice != null ? Number(p.defaultUnitPrice) : undefined)
                           }
                         }}
@@ -339,7 +408,9 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose }
                     <td className="p-2">
                       <Select value={watch(`items.${index}.uom`) as string} onValueChange={(v) => setValue(`items.${index}.uom`, v)}>
                         <SelectTrigger className="w-20"><SelectValue /></SelectTrigger>
-                        <SelectContent>{UOM_OPTIONS.map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
+                        <SelectContent>
+                          {[...new Set([...UOM_OPTIONS, prefill?.projectUom].filter(Boolean))].map((u) => <SelectItem key={u} value={u}>{u}</SelectItem>)}
+                        </SelectContent>
                       </Select>
                     </td>
                     <td className="p-2"><Input type="number" {...register(`items.${index}.batchCount`)} className="w-20" /></td>

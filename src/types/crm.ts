@@ -64,9 +64,12 @@ export interface Company {
    phone2: string
    email: string
    email2: string
-   city: string
-   state: string
-   employees: number
+    city: string
+    state: string
+    country: string
+    address: string
+    pinCode: string
+    employees: number
    revenue: number
    owner: string
    ownerInitials: string

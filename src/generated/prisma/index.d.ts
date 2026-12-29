@@ -126,7 +126,7 @@ export type DealSubStatusHistory = $Result.DefaultSelection<Prisma.$DealSubStatu
 export type DealItem = $Result.DefaultSelection<Prisma.$DealItemPayload>
 /**
  * Model Product
- * Product catalog — the organisation's sellable products, reused by the
+ * Product catalog â€” the organisation's sellable products, reused by the
  * sales entry form dropdowns and matched by the lead importer's
  * "Products Discussed" column. Scoped per organization.
  */
@@ -137,7 +137,7 @@ export type Product = $Result.DefaultSelection<Prisma.$ProductPayload>
  * share `groupId`, `invoiceNumber` and `invoiceKey`; `lineNumber` is the
  * 1-based position of the line within its group and is unique per invoice.
  * 
- * No user / customer / product names are denormalised here — read them
+ * No user / customer / product names are denormalised here â€” read them
  * through `salesperson`, `customer` and `product` relations.
  * 
  * Exactly one of `productId` / `otherProductName` is set (enforced in zod and
@@ -493,6 +493,7 @@ export type QuotationStatus = (typeof QuotationStatus)[keyof typeof QuotationSta
 
 export const SampleStatus: {
   REQUESTED: 'REQUESTED',
+  APPROVED: 'APPROVED',
   PENDING_APPROVAL: 'PENDING_APPROVAL',
   TEAM_IN_PROCESS: 'TEAM_IN_PROCESS',
   DISPATCHED: 'DISPATCHED',
@@ -28189,6 +28190,7 @@ export namespace Prisma {
     city: string | null
     state: string | null
     country: string | null
+    pinCode: string | null
     employees: number | null
     revenue: Decimal | null
     status: string | null
@@ -28212,6 +28214,7 @@ export namespace Prisma {
     city: string | null
     state: string | null
     country: string | null
+    pinCode: string | null
     employees: number | null
     revenue: Decimal | null
     status: string | null
@@ -28235,6 +28238,7 @@ export namespace Prisma {
     city: number
     state: number
     country: number
+    pinCode: number
     employees: number
     revenue: number
     status: number
@@ -28270,6 +28274,7 @@ export namespace Prisma {
     city?: true
     state?: true
     country?: true
+    pinCode?: true
     employees?: true
     revenue?: true
     status?: true
@@ -28293,6 +28298,7 @@ export namespace Prisma {
     city?: true
     state?: true
     country?: true
+    pinCode?: true
     employees?: true
     revenue?: true
     status?: true
@@ -28316,6 +28322,7 @@ export namespace Prisma {
     city?: true
     state?: true
     country?: true
+    pinCode?: true
     employees?: true
     revenue?: true
     status?: true
@@ -28426,6 +28433,7 @@ export namespace Prisma {
     city: string | null
     state: string | null
     country: string | null
+    pinCode: string | null
     employees: number | null
     revenue: Decimal | null
     status: string
@@ -28468,6 +28476,7 @@ export namespace Prisma {
     city?: boolean
     state?: boolean
     country?: boolean
+    pinCode?: boolean
     employees?: boolean
     revenue?: boolean
     status?: boolean
@@ -28504,6 +28513,7 @@ export namespace Prisma {
     city?: boolean
     state?: boolean
     country?: boolean
+    pinCode?: boolean
     employees?: boolean
     revenue?: boolean
     status?: boolean
@@ -28529,6 +28539,7 @@ export namespace Prisma {
     city?: boolean
     state?: boolean
     country?: boolean
+    pinCode?: boolean
     employees?: boolean
     revenue?: boolean
     status?: boolean
@@ -28554,6 +28565,7 @@ export namespace Prisma {
     city?: boolean
     state?: boolean
     country?: boolean
+    pinCode?: boolean
     employees?: boolean
     revenue?: boolean
     status?: boolean
@@ -28566,7 +28578,7 @@ export namespace Prisma {
     email2?: boolean
   }
 
-  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "industry" | "website" | "phone" | "email" | "address" | "city" | "state" | "country" | "employees" | "revenue" | "status" | "gstin" | "organizationId" | "ownerId" | "createdAt" | "updatedAt" | "phone2" | "email2", ExtArgs["result"]["company"]>
+  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "industry" | "website" | "phone" | "email" | "address" | "city" | "state" | "country" | "pinCode" | "employees" | "revenue" | "status" | "gstin" | "organizationId" | "ownerId" | "createdAt" | "updatedAt" | "phone2" | "email2", ExtArgs["result"]["company"]>
   export type CompanyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     activities?: boolean | Company$activitiesArgs<ExtArgs>
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -28618,6 +28630,7 @@ export namespace Prisma {
       city: string | null
       state: string | null
       country: string | null
+      pinCode: string | null
       employees: number | null
       revenue: Prisma.Decimal | null
       status: string
@@ -29073,6 +29086,7 @@ export namespace Prisma {
     readonly city: FieldRef<"Company", 'String'>
     readonly state: FieldRef<"Company", 'String'>
     readonly country: FieldRef<"Company", 'String'>
+    readonly pinCode: FieldRef<"Company", 'String'>
     readonly employees: FieldRef<"Company", 'Int'>
     readonly revenue: FieldRef<"Company", 'Decimal'>
     readonly status: FieldRef<"Company", 'String'>
@@ -31442,6 +31456,7 @@ export namespace Prisma {
     department: number
     email: number
     genericName: number
+    genericNames: number
     grade: number
     keyDiscussionPoints: number
     lastActivityAt: number
@@ -31687,6 +31702,7 @@ export namespace Prisma {
     department?: true
     email?: true
     genericName?: true
+    genericNames?: true
     grade?: true
     keyDiscussionPoints?: true
     lastActivityAt?: true
@@ -31851,6 +31867,7 @@ export namespace Prisma {
     department: string | null
     email: string | null
     genericName: string | null
+    genericNames: JsonValue | null
     grade: string | null
     keyDiscussionPoints: string | null
     lastActivityAt: Date | null
@@ -31947,6 +31964,7 @@ export namespace Prisma {
     department?: boolean
     email?: boolean
     genericName?: boolean
+    genericNames?: boolean
     grade?: boolean
     keyDiscussionPoints?: boolean
     lastActivityAt?: boolean
@@ -32041,6 +32059,7 @@ export namespace Prisma {
     department?: boolean
     email?: boolean
     genericName?: boolean
+    genericNames?: boolean
     grade?: boolean
     keyDiscussionPoints?: boolean
     lastActivityAt?: boolean
@@ -32123,6 +32142,7 @@ export namespace Prisma {
     department?: boolean
     email?: boolean
     genericName?: boolean
+    genericNames?: boolean
     grade?: boolean
     keyDiscussionPoints?: boolean
     lastActivityAt?: boolean
@@ -32205,6 +32225,7 @@ export namespace Prisma {
     department?: boolean
     email?: boolean
     genericName?: boolean
+    genericNames?: boolean
     grade?: boolean
     keyDiscussionPoints?: boolean
     lastActivityAt?: boolean
@@ -32251,7 +32272,7 @@ export namespace Prisma {
     rejectedAt?: boolean
   }
 
-  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "introductionEmailContent" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "department" | "email" | "genericName" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "phone2" | "email2" | "competitorName" | "competitorProduct" | "competitorNotes" | "competitorFiles" | "branch" | "competitorDetails" | "competitorPdfUrl" | "customApplication" | "customProjectType" | "customPurpose" | "inProcessSubStatus" | "location" | "pricePerQty" | "projectType" | "purposeOfProject" | "qtyYr" | "specsUrl" | "subStatus" | "uom" | "rejectedReason" | "rejectedAt", ExtArgs["result"]["deal"]>
+  export type DealOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "projectId" | "name" | "value" | "probability" | "stage" | "expectedClose" | "priority" | "notes" | "introductionEmailContent" | "organizationId" | "ownerId" | "companyId" | "contactId" | "leadId" | "createdAt" | "updatedAt" | "closedAt" | "segment" | "paymentStatus" | "lostReason" | "lostAt" | "cdaStatus" | "contactPerson" | "customProductNames" | "customerRequirement" | "designation" | "department" | "email" | "genericName" | "genericNames" | "grade" | "keyDiscussionPoints" | "lastActivityAt" | "loaStatus" | "meetingAt" | "meetingDate" | "meetingMode" | "nextFollowUp" | "phone" | "productsDiscussed" | "purposeOfVisit" | "remark" | "rndFeedback" | "samplingStatus" | "score" | "source" | "application" | "applicationOther" | "city" | "country" | "pinCode" | "phone2" | "email2" | "competitorName" | "competitorProduct" | "competitorNotes" | "competitorFiles" | "branch" | "competitorDetails" | "competitorPdfUrl" | "customApplication" | "customProjectType" | "customPurpose" | "inProcessSubStatus" | "location" | "pricePerQty" | "projectType" | "purposeOfProject" | "qtyYr" | "specsUrl" | "subStatus" | "uom" | "rejectedReason" | "rejectedAt", ExtArgs["result"]["deal"]>
   export type DealInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     activities?: boolean | Deal$activitiesArgs<ExtArgs>
     company?: boolean | Deal$companyArgs<ExtArgs>
@@ -32337,6 +32358,7 @@ export namespace Prisma {
       department: string | null
       email: string | null
       genericName: string | null
+      genericNames: Prisma.JsonValue | null
       grade: string | null
       keyDiscussionPoints: string | null
       lastActivityAt: Date | null
@@ -32850,6 +32872,7 @@ export namespace Prisma {
     readonly department: FieldRef<"Deal", 'String'>
     readonly email: FieldRef<"Deal", 'String'>
     readonly genericName: FieldRef<"Deal", 'String'>
+    readonly genericNames: FieldRef<"Deal", 'Json'>
     readonly grade: FieldRef<"Deal", 'String'>
     readonly keyDiscussionPoints: FieldRef<"Deal", 'String'>
     readonly lastActivityAt: FieldRef<"Deal", 'DateTime'>
@@ -37677,7 +37700,7 @@ export namespace Prisma {
        */
       variant: string | null
       /**
-       * Unit the product is sold in — "kg" by default (ingredients sell by kg).
+       * Unit the product is sold in â€” "kg" by default (ingredients sell by kg).
        */
       unit: string
       defaultUnitPrice: Prisma.Decimal | null
@@ -39315,7 +39338,7 @@ export namespace Prisma {
       quantity: Prisma.Decimal
       unitPrice: Prisma.Decimal
       /**
-       * quantity x unitPrice — the TAXABLE value. Prices are GST-exclusive, so GST
+       * quantity x unitPrice â€” the TAXABLE value. Prices are GST-exclusive, so GST
        * is added on top of this figure rather than extracted from it.
        */
       totalAmount: Prisma.Decimal
@@ -39332,7 +39355,7 @@ export namespace Prisma {
        */
       advanceAmount: Prisma.Decimal | null
       /**
-       * Freight / logistics. Added after GST — it is a separate supply, not part
+       * Freight / logistics. Added after GST â€” it is a separate supply, not part
        * of the taxable base, so it is deliberately not taxed again.
        */
       freightAmount: Prisma.Decimal | null
@@ -65184,6 +65207,13 @@ export namespace Prisma {
     dueDate: Date | null
     paymentTerms: string | null
     deliveryAddress: string | null
+    deliveryAddressType: string | null
+    deliveryRecipientName: string | null
+    deliveryRecipientPhone: string | null
+    deliveryCountry: string | null
+    deliveryState: string | null
+    deliveryCity: string | null
+    deliveryPinCode: string | null
     remarks: string | null
     billingBranchId: string | null
     isInterState: boolean | null
@@ -65221,6 +65251,13 @@ export namespace Prisma {
     dueDate: Date | null
     paymentTerms: string | null
     deliveryAddress: string | null
+    deliveryAddressType: string | null
+    deliveryRecipientName: string | null
+    deliveryRecipientPhone: string | null
+    deliveryCountry: string | null
+    deliveryState: string | null
+    deliveryCity: string | null
+    deliveryPinCode: string | null
     remarks: string | null
     billingBranchId: string | null
     isInterState: boolean | null
@@ -65258,6 +65295,13 @@ export namespace Prisma {
     dueDate: number
     paymentTerms: number
     deliveryAddress: number
+    deliveryAddressType: number
+    deliveryRecipientName: number
+    deliveryRecipientPhone: number
+    deliveryCountry: number
+    deliveryState: number
+    deliveryCity: number
+    deliveryPinCode: number
     remarks: number
     billingBranchId: number
     isInterState: number
@@ -65312,6 +65356,13 @@ export namespace Prisma {
     dueDate?: true
     paymentTerms?: true
     deliveryAddress?: true
+    deliveryAddressType?: true
+    deliveryRecipientName?: true
+    deliveryRecipientPhone?: true
+    deliveryCountry?: true
+    deliveryState?: true
+    deliveryCity?: true
+    deliveryPinCode?: true
     remarks?: true
     billingBranchId?: true
     isInterState?: true
@@ -65349,6 +65400,13 @@ export namespace Prisma {
     dueDate?: true
     paymentTerms?: true
     deliveryAddress?: true
+    deliveryAddressType?: true
+    deliveryRecipientName?: true
+    deliveryRecipientPhone?: true
+    deliveryCountry?: true
+    deliveryState?: true
+    deliveryCity?: true
+    deliveryPinCode?: true
     remarks?: true
     billingBranchId?: true
     isInterState?: true
@@ -65386,6 +65444,13 @@ export namespace Prisma {
     dueDate?: true
     paymentTerms?: true
     deliveryAddress?: true
+    deliveryAddressType?: true
+    deliveryRecipientName?: true
+    deliveryRecipientPhone?: true
+    deliveryCountry?: true
+    deliveryState?: true
+    deliveryCity?: true
+    deliveryPinCode?: true
     remarks?: true
     billingBranchId?: true
     isInterState?: true
@@ -65511,6 +65576,13 @@ export namespace Prisma {
     dueDate: Date | null
     paymentTerms: string | null
     deliveryAddress: string | null
+    deliveryAddressType: string | null
+    deliveryRecipientName: string | null
+    deliveryRecipientPhone: string | null
+    deliveryCountry: string | null
+    deliveryState: string | null
+    deliveryCity: string | null
+    deliveryPinCode: string | null
     remarks: string | null
     billingBranchId: string | null
     isInterState: boolean
@@ -65568,6 +65640,13 @@ export namespace Prisma {
     dueDate?: boolean
     paymentTerms?: boolean
     deliveryAddress?: boolean
+    deliveryAddressType?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    deliveryCountry?: boolean
+    deliveryState?: boolean
+    deliveryCity?: boolean
+    deliveryPinCode?: boolean
     remarks?: boolean
     billingBranchId?: boolean
     isInterState?: boolean
@@ -65614,6 +65693,13 @@ export namespace Prisma {
     dueDate?: boolean
     paymentTerms?: boolean
     deliveryAddress?: boolean
+    deliveryAddressType?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    deliveryCountry?: boolean
+    deliveryState?: boolean
+    deliveryCity?: boolean
+    deliveryPinCode?: boolean
     remarks?: boolean
     billingBranchId?: boolean
     isInterState?: boolean
@@ -65658,6 +65744,13 @@ export namespace Prisma {
     dueDate?: boolean
     paymentTerms?: boolean
     deliveryAddress?: boolean
+    deliveryAddressType?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    deliveryCountry?: boolean
+    deliveryState?: boolean
+    deliveryCity?: boolean
+    deliveryPinCode?: boolean
     remarks?: boolean
     billingBranchId?: boolean
     isInterState?: boolean
@@ -65702,6 +65795,13 @@ export namespace Prisma {
     dueDate?: boolean
     paymentTerms?: boolean
     deliveryAddress?: boolean
+    deliveryAddressType?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    deliveryCountry?: boolean
+    deliveryState?: boolean
+    deliveryCity?: boolean
+    deliveryPinCode?: boolean
     remarks?: boolean
     billingBranchId?: boolean
     isInterState?: boolean
@@ -65724,7 +65824,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SalesDocumentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "dealId" | "quotationId" | "type" | "seq" | "number" | "status" | "docDate" | "customerPoNumber" | "customerPoDate" | "expectedDeliveryDate" | "dueDate" | "paymentTerms" | "deliveryAddress" | "remarks" | "billingBranchId" | "isInterState" | "customerName" | "customerGstin" | "customerAddress" | "customerState" | "sellerSnapshot" | "termsSnapshot" | "freightLabel" | "taxableTotal" | "gstTotal" | "grandTotal" | "createdById" | "cancelledById" | "cancelledAt" | "cancelledReason" | "sentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesDocument"]>
+  export type SalesDocumentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "dealId" | "quotationId" | "type" | "seq" | "number" | "status" | "docDate" | "customerPoNumber" | "customerPoDate" | "expectedDeliveryDate" | "dueDate" | "paymentTerms" | "deliveryAddress" | "deliveryAddressType" | "deliveryRecipientName" | "deliveryRecipientPhone" | "deliveryCountry" | "deliveryState" | "deliveryCity" | "deliveryPinCode" | "remarks" | "billingBranchId" | "isInterState" | "customerName" | "customerGstin" | "customerAddress" | "customerState" | "sellerSnapshot" | "termsSnapshot" | "freightLabel" | "taxableTotal" | "gstTotal" | "grandTotal" | "createdById" | "cancelledById" | "cancelledAt" | "cancelledReason" | "sentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["salesDocument"]>
   export type SalesDocumentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     cancelledBy?: boolean | SalesDocument$cancelledByArgs<ExtArgs>
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
@@ -65779,6 +65879,13 @@ export namespace Prisma {
       dueDate: Date | null
       paymentTerms: string | null
       deliveryAddress: string | null
+      deliveryAddressType: string | null
+      deliveryRecipientName: string | null
+      deliveryRecipientPhone: string | null
+      deliveryCountry: string | null
+      deliveryState: string | null
+      deliveryCity: string | null
+      deliveryPinCode: string | null
       remarks: string | null
       billingBranchId: string | null
       isInterState: boolean
@@ -66244,6 +66351,13 @@ export namespace Prisma {
     readonly dueDate: FieldRef<"SalesDocument", 'DateTime'>
     readonly paymentTerms: FieldRef<"SalesDocument", 'String'>
     readonly deliveryAddress: FieldRef<"SalesDocument", 'String'>
+    readonly deliveryAddressType: FieldRef<"SalesDocument", 'String'>
+    readonly deliveryRecipientName: FieldRef<"SalesDocument", 'String'>
+    readonly deliveryRecipientPhone: FieldRef<"SalesDocument", 'String'>
+    readonly deliveryCountry: FieldRef<"SalesDocument", 'String'>
+    readonly deliveryState: FieldRef<"SalesDocument", 'String'>
+    readonly deliveryCity: FieldRef<"SalesDocument", 'String'>
+    readonly deliveryPinCode: FieldRef<"SalesDocument", 'String'>
     readonly remarks: FieldRef<"SalesDocument", 'String'>
     readonly billingBranchId: FieldRef<"SalesDocument", 'String'>
     readonly isInterState: FieldRef<"SalesDocument", 'Boolean'>
@@ -68070,6 +68184,16 @@ export namespace Prisma {
     customerAddress: string | null
     customerState: string | null
     isInterState: boolean | null
+    deliveryAddressType: string | null
+    deliveryAddress: string | null
+    deliveryCity: string | null
+    deliveryState: string | null
+    deliveryCountry: string | null
+    deliveryPinCode: string | null
+    deliveryRecipientName: string | null
+    deliveryRecipientPhone: string | null
+    quoteToSnapshot: string | null
+    deliverToSnapshot: string | null
     approvedById: string | null
     approvedAt: Date | null
     rejectedById: string | null
@@ -68120,6 +68244,16 @@ export namespace Prisma {
     customerAddress: string | null
     customerState: string | null
     isInterState: boolean | null
+    deliveryAddressType: string | null
+    deliveryAddress: string | null
+    deliveryCity: string | null
+    deliveryState: string | null
+    deliveryCountry: string | null
+    deliveryPinCode: string | null
+    deliveryRecipientName: string | null
+    deliveryRecipientPhone: string | null
+    quoteToSnapshot: string | null
+    deliverToSnapshot: string | null
     approvedById: string | null
     approvedAt: Date | null
     rejectedById: string | null
@@ -68170,6 +68304,16 @@ export namespace Prisma {
     customerAddress: number
     customerState: number
     isInterState: number
+    deliveryAddressType: number
+    deliveryAddress: number
+    deliveryCity: number
+    deliveryState: number
+    deliveryCountry: number
+    deliveryPinCode: number
+    deliveryRecipientName: number
+    deliveryRecipientPhone: number
+    quoteToSnapshot: number
+    deliverToSnapshot: number
     sellerSnapshot: number
     approvedById: number
     approvedAt: number
@@ -68237,6 +68381,16 @@ export namespace Prisma {
     customerAddress?: true
     customerState?: true
     isInterState?: true
+    deliveryAddressType?: true
+    deliveryAddress?: true
+    deliveryCity?: true
+    deliveryState?: true
+    deliveryCountry?: true
+    deliveryPinCode?: true
+    deliveryRecipientName?: true
+    deliveryRecipientPhone?: true
+    quoteToSnapshot?: true
+    deliverToSnapshot?: true
     approvedById?: true
     approvedAt?: true
     rejectedById?: true
@@ -68287,6 +68441,16 @@ export namespace Prisma {
     customerAddress?: true
     customerState?: true
     isInterState?: true
+    deliveryAddressType?: true
+    deliveryAddress?: true
+    deliveryCity?: true
+    deliveryState?: true
+    deliveryCountry?: true
+    deliveryPinCode?: true
+    deliveryRecipientName?: true
+    deliveryRecipientPhone?: true
+    quoteToSnapshot?: true
+    deliverToSnapshot?: true
     approvedById?: true
     approvedAt?: true
     rejectedById?: true
@@ -68337,6 +68501,16 @@ export namespace Prisma {
     customerAddress?: true
     customerState?: true
     isInterState?: true
+    deliveryAddressType?: true
+    deliveryAddress?: true
+    deliveryCity?: true
+    deliveryState?: true
+    deliveryCountry?: true
+    deliveryPinCode?: true
+    deliveryRecipientName?: true
+    deliveryRecipientPhone?: true
+    quoteToSnapshot?: true
+    deliverToSnapshot?: true
     sellerSnapshot?: true
     approvedById?: true
     approvedAt?: true
@@ -68475,6 +68649,16 @@ export namespace Prisma {
     customerAddress: string | null
     customerState: string | null
     isInterState: boolean
+    deliveryAddressType: string
+    deliveryAddress: string | null
+    deliveryCity: string | null
+    deliveryState: string | null
+    deliveryCountry: string | null
+    deliveryPinCode: string | null
+    deliveryRecipientName: string | null
+    deliveryRecipientPhone: string | null
+    quoteToSnapshot: string | null
+    deliverToSnapshot: string | null
     sellerSnapshot: JsonValue | null
     approvedById: string | null
     approvedAt: Date | null
@@ -68545,6 +68729,16 @@ export namespace Prisma {
     customerAddress?: boolean
     customerState?: boolean
     isInterState?: boolean
+    deliveryAddressType?: boolean
+    deliveryAddress?: boolean
+    deliveryCity?: boolean
+    deliveryState?: boolean
+    deliveryCountry?: boolean
+    deliveryPinCode?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    quoteToSnapshot?: boolean
+    deliverToSnapshot?: boolean
     sellerSnapshot?: boolean
     approvedById?: boolean
     approvedAt?: boolean
@@ -68608,6 +68802,16 @@ export namespace Prisma {
     customerAddress?: boolean
     customerState?: boolean
     isInterState?: boolean
+    deliveryAddressType?: boolean
+    deliveryAddress?: boolean
+    deliveryCity?: boolean
+    deliveryState?: boolean
+    deliveryCountry?: boolean
+    deliveryPinCode?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    quoteToSnapshot?: boolean
+    deliverToSnapshot?: boolean
     sellerSnapshot?: boolean
     approvedById?: boolean
     approvedAt?: boolean
@@ -68668,6 +68872,16 @@ export namespace Prisma {
     customerAddress?: boolean
     customerState?: boolean
     isInterState?: boolean
+    deliveryAddressType?: boolean
+    deliveryAddress?: boolean
+    deliveryCity?: boolean
+    deliveryState?: boolean
+    deliveryCountry?: boolean
+    deliveryPinCode?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    quoteToSnapshot?: boolean
+    deliverToSnapshot?: boolean
     sellerSnapshot?: boolean
     approvedById?: boolean
     approvedAt?: boolean
@@ -68728,6 +68942,16 @@ export namespace Prisma {
     customerAddress?: boolean
     customerState?: boolean
     isInterState?: boolean
+    deliveryAddressType?: boolean
+    deliveryAddress?: boolean
+    deliveryCity?: boolean
+    deliveryState?: boolean
+    deliveryCountry?: boolean
+    deliveryPinCode?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    quoteToSnapshot?: boolean
+    deliverToSnapshot?: boolean
     sellerSnapshot?: boolean
     approvedById?: boolean
     approvedAt?: boolean
@@ -68745,7 +68969,7 @@ export namespace Prisma {
     approvalDecisionAt?: boolean
   }
 
-  export type QuotationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "dealId" | "quotationNumber" | "customerName" | "customerLocation" | "contactName" | "contactEmail" | "contactPhone" | "salespersonName" | "quotationDate" | "validityDate" | "deliveryDate" | "contractType" | "freightLabel" | "source" | "status" | "subtotal" | "gstAmount" | "totalAmount" | "createdAt" | "updatedAt" | "sentAt" | "organizationId" | "companyId" | "contactId" | "createdById" | "billingBranchId" | "termsTemplateId" | "termsSnapshot" | "customerGstin" | "customerAddress" | "customerState" | "isInterState" | "sellerSnapshot" | "approvedById" | "approvedAt" | "rejectedById" | "rejectedAt" | "rejectedReason" | "requestedAt" | "seq" | "approverEmail" | "approverUserId" | "approvalFromEmail" | "approvalTokenHash" | "approvalTokenExpiresAt" | "approvalSentAt" | "approvalDecisionAt", ExtArgs["result"]["quotation"]>
+  export type QuotationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "dealId" | "quotationNumber" | "customerName" | "customerLocation" | "contactName" | "contactEmail" | "contactPhone" | "salespersonName" | "quotationDate" | "validityDate" | "deliveryDate" | "contractType" | "freightLabel" | "source" | "status" | "subtotal" | "gstAmount" | "totalAmount" | "createdAt" | "updatedAt" | "sentAt" | "organizationId" | "companyId" | "contactId" | "createdById" | "billingBranchId" | "termsTemplateId" | "termsSnapshot" | "customerGstin" | "customerAddress" | "customerState" | "isInterState" | "deliveryAddressType" | "deliveryAddress" | "deliveryCity" | "deliveryState" | "deliveryCountry" | "deliveryPinCode" | "deliveryRecipientName" | "deliveryRecipientPhone" | "quoteToSnapshot" | "deliverToSnapshot" | "sellerSnapshot" | "approvedById" | "approvedAt" | "rejectedById" | "rejectedAt" | "rejectedReason" | "requestedAt" | "seq" | "approverEmail" | "approverUserId" | "approvalFromEmail" | "approvalTokenHash" | "approvalTokenExpiresAt" | "approvalSentAt" | "approvalDecisionAt", ExtArgs["result"]["quotation"]>
   export type QuotationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     company?: boolean | Quotation$companyArgs<ExtArgs>
     contact?: boolean | Quotation$contactArgs<ExtArgs>
@@ -68832,6 +69056,16 @@ export namespace Prisma {
       customerAddress: string | null
       customerState: string | null
       isInterState: boolean
+      deliveryAddressType: string
+      deliveryAddress: string | null
+      deliveryCity: string | null
+      deliveryState: string | null
+      deliveryCountry: string | null
+      deliveryPinCode: string | null
+      deliveryRecipientName: string | null
+      deliveryRecipientPhone: string | null
+      quoteToSnapshot: string | null
+      deliverToSnapshot: string | null
       sellerSnapshot: Prisma.JsonValue | null
       approvedById: string | null
       approvedAt: Date | null
@@ -69314,6 +69548,16 @@ export namespace Prisma {
     readonly customerAddress: FieldRef<"Quotation", 'String'>
     readonly customerState: FieldRef<"Quotation", 'String'>
     readonly isInterState: FieldRef<"Quotation", 'Boolean'>
+    readonly deliveryAddressType: FieldRef<"Quotation", 'String'>
+    readonly deliveryAddress: FieldRef<"Quotation", 'String'>
+    readonly deliveryCity: FieldRef<"Quotation", 'String'>
+    readonly deliveryState: FieldRef<"Quotation", 'String'>
+    readonly deliveryCountry: FieldRef<"Quotation", 'String'>
+    readonly deliveryPinCode: FieldRef<"Quotation", 'String'>
+    readonly deliveryRecipientName: FieldRef<"Quotation", 'String'>
+    readonly deliveryRecipientPhone: FieldRef<"Quotation", 'String'>
+    readonly quoteToSnapshot: FieldRef<"Quotation", 'String'>
+    readonly deliverToSnapshot: FieldRef<"Quotation", 'String'>
     readonly sellerSnapshot: FieldRef<"Quotation", 'Json'>
     readonly approvedById: FieldRef<"Quotation", 'String'>
     readonly approvedAt: FieldRef<"Quotation", 'DateTime'>
@@ -71212,6 +71456,13 @@ export namespace Prisma {
     estimatedDispatchDate: Date | null
     instructions: string | null
     deliveryAddress: string | null
+    deliveryAddressType: string | null
+    deliveryRecipientName: string | null
+    deliveryRecipientPhone: string | null
+    deliveryCountry: string | null
+    deliveryState: string | null
+    deliveryCity: string | null
+    deliveryPinCode: string | null
     selfDelivery: boolean | null
     projectQuantity: Decimal | null
     projectPrice: Decimal | null
@@ -71266,6 +71517,13 @@ export namespace Prisma {
     estimatedDispatchDate: Date | null
     instructions: string | null
     deliveryAddress: string | null
+    deliveryAddressType: string | null
+    deliveryRecipientName: string | null
+    deliveryRecipientPhone: string | null
+    deliveryCountry: string | null
+    deliveryState: string | null
+    deliveryCity: string | null
+    deliveryPinCode: string | null
     selfDelivery: boolean | null
     projectQuantity: Decimal | null
     projectPrice: Decimal | null
@@ -71320,6 +71578,13 @@ export namespace Prisma {
     estimatedDispatchDate: number
     instructions: number
     deliveryAddress: number
+    deliveryAddressType: number
+    deliveryRecipientName: number
+    deliveryRecipientPhone: number
+    deliveryCountry: number
+    deliveryState: number
+    deliveryCity: number
+    deliveryPinCode: number
     selfDelivery: number
     projectQuantity: number
     projectPrice: number
@@ -71389,6 +71654,13 @@ export namespace Prisma {
     estimatedDispatchDate?: true
     instructions?: true
     deliveryAddress?: true
+    deliveryAddressType?: true
+    deliveryRecipientName?: true
+    deliveryRecipientPhone?: true
+    deliveryCountry?: true
+    deliveryState?: true
+    deliveryCity?: true
+    deliveryPinCode?: true
     selfDelivery?: true
     projectQuantity?: true
     projectPrice?: true
@@ -71443,6 +71715,13 @@ export namespace Prisma {
     estimatedDispatchDate?: true
     instructions?: true
     deliveryAddress?: true
+    deliveryAddressType?: true
+    deliveryRecipientName?: true
+    deliveryRecipientPhone?: true
+    deliveryCountry?: true
+    deliveryState?: true
+    deliveryCity?: true
+    deliveryPinCode?: true
     selfDelivery?: true
     projectQuantity?: true
     projectPrice?: true
@@ -71497,6 +71776,13 @@ export namespace Prisma {
     estimatedDispatchDate?: true
     instructions?: true
     deliveryAddress?: true
+    deliveryAddressType?: true
+    deliveryRecipientName?: true
+    deliveryRecipientPhone?: true
+    deliveryCountry?: true
+    deliveryState?: true
+    deliveryCity?: true
+    deliveryPinCode?: true
     selfDelivery?: true
     projectQuantity?: true
     projectPrice?: true
@@ -71639,6 +71925,13 @@ export namespace Prisma {
     estimatedDispatchDate: Date | null
     instructions: string | null
     deliveryAddress: string | null
+    deliveryAddressType: string | null
+    deliveryRecipientName: string | null
+    deliveryRecipientPhone: string | null
+    deliveryCountry: string | null
+    deliveryState: string | null
+    deliveryCity: string | null
+    deliveryPinCode: string | null
     selfDelivery: boolean
     projectQuantity: Decimal | null
     projectPrice: Decimal | null
@@ -71713,6 +72006,13 @@ export namespace Prisma {
     estimatedDispatchDate?: boolean
     instructions?: boolean
     deliveryAddress?: boolean
+    deliveryAddressType?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    deliveryCountry?: boolean
+    deliveryState?: boolean
+    deliveryCity?: boolean
+    deliveryPinCode?: boolean
     selfDelivery?: boolean
     projectQuantity?: boolean
     projectPrice?: boolean
@@ -71777,6 +72077,13 @@ export namespace Prisma {
     estimatedDispatchDate?: boolean
     instructions?: boolean
     deliveryAddress?: boolean
+    deliveryAddressType?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    deliveryCountry?: boolean
+    deliveryState?: boolean
+    deliveryCity?: boolean
+    deliveryPinCode?: boolean
     selfDelivery?: boolean
     projectQuantity?: boolean
     projectPrice?: boolean
@@ -71838,6 +72145,13 @@ export namespace Prisma {
     estimatedDispatchDate?: boolean
     instructions?: boolean
     deliveryAddress?: boolean
+    deliveryAddressType?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    deliveryCountry?: boolean
+    deliveryState?: boolean
+    deliveryCity?: boolean
+    deliveryPinCode?: boolean
     selfDelivery?: boolean
     projectQuantity?: boolean
     projectPrice?: boolean
@@ -71899,6 +72213,13 @@ export namespace Prisma {
     estimatedDispatchDate?: boolean
     instructions?: boolean
     deliveryAddress?: boolean
+    deliveryAddressType?: boolean
+    deliveryRecipientName?: boolean
+    deliveryRecipientPhone?: boolean
+    deliveryCountry?: boolean
+    deliveryState?: boolean
+    deliveryCity?: boolean
+    deliveryPinCode?: boolean
     selfDelivery?: boolean
     projectQuantity?: boolean
     projectPrice?: boolean
@@ -71937,7 +72258,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SampleRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organizationId" | "dealId" | "companyId" | "contactId" | "requestedById" | "customerName" | "customerLocation" | "contactName" | "requestedDate" | "validityDate" | "expectedDeliveryDate" | "estimatedDispatchDate" | "instructions" | "deliveryAddress" | "selfDelivery" | "projectQuantity" | "projectPrice" | "status" | "rejectedReason" | "rejectedById" | "rejectedByName" | "rejectedByRole" | "rejectedAt" | "productApprovedById" | "productApprovedByName" | "productApprovedAt" | "productApprovalComment" | "branchApprovedById" | "branchApprovedByName" | "branchApprovedAt" | "branchApprovalComment" | "cancelledReason" | "docketNo" | "courierName" | "transportMode" | "dispatchedAt" | "dispatchedById" | "reachedAt" | "teamNotifiedAt" | "managerEmail" | "teamEmails" | "approvalTokenHash" | "approvalTokenExpiresAt" | "approvalSentAt" | "approvalContentUpdatedAt" | "approvalDecisionAt" | "approvedAt" | "approvedByName" | "createdAt" | "updatedAt", ExtArgs["result"]["sampleRequest"]>
+  export type SampleRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organizationId" | "dealId" | "companyId" | "contactId" | "requestedById" | "customerName" | "customerLocation" | "contactName" | "requestedDate" | "validityDate" | "expectedDeliveryDate" | "estimatedDispatchDate" | "instructions" | "deliveryAddress" | "deliveryAddressType" | "deliveryRecipientName" | "deliveryRecipientPhone" | "deliveryCountry" | "deliveryState" | "deliveryCity" | "deliveryPinCode" | "selfDelivery" | "projectQuantity" | "projectPrice" | "status" | "rejectedReason" | "rejectedById" | "rejectedByName" | "rejectedByRole" | "rejectedAt" | "productApprovedById" | "productApprovedByName" | "productApprovedAt" | "productApprovalComment" | "branchApprovedById" | "branchApprovedByName" | "branchApprovedAt" | "branchApprovalComment" | "cancelledReason" | "docketNo" | "courierName" | "transportMode" | "dispatchedAt" | "dispatchedById" | "reachedAt" | "teamNotifiedAt" | "managerEmail" | "teamEmails" | "approvalTokenHash" | "approvalTokenExpiresAt" | "approvalSentAt" | "approvalContentUpdatedAt" | "approvalDecisionAt" | "approvedAt" | "approvedByName" | "createdAt" | "updatedAt", ExtArgs["result"]["sampleRequest"]>
   export type SampleRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     items?: boolean | SampleRequest$itemsArgs<ExtArgs>
     company?: boolean | SampleRequest$companyArgs<ExtArgs>
@@ -71995,6 +72316,13 @@ export namespace Prisma {
       estimatedDispatchDate: Date | null
       instructions: string | null
       deliveryAddress: string | null
+      deliveryAddressType: string | null
+      deliveryRecipientName: string | null
+      deliveryRecipientPhone: string | null
+      deliveryCountry: string | null
+      deliveryState: string | null
+      deliveryCity: string | null
+      deliveryPinCode: string | null
       selfDelivery: boolean
       projectQuantity: Prisma.Decimal | null
       projectPrice: Prisma.Decimal | null
@@ -72478,6 +72806,13 @@ export namespace Prisma {
     readonly estimatedDispatchDate: FieldRef<"SampleRequest", 'DateTime'>
     readonly instructions: FieldRef<"SampleRequest", 'String'>
     readonly deliveryAddress: FieldRef<"SampleRequest", 'String'>
+    readonly deliveryAddressType: FieldRef<"SampleRequest", 'String'>
+    readonly deliveryRecipientName: FieldRef<"SampleRequest", 'String'>
+    readonly deliveryRecipientPhone: FieldRef<"SampleRequest", 'String'>
+    readonly deliveryCountry: FieldRef<"SampleRequest", 'String'>
+    readonly deliveryState: FieldRef<"SampleRequest", 'String'>
+    readonly deliveryCity: FieldRef<"SampleRequest", 'String'>
+    readonly deliveryPinCode: FieldRef<"SampleRequest", 'String'>
     readonly selfDelivery: FieldRef<"SampleRequest", 'Boolean'>
     readonly projectQuantity: FieldRef<"SampleRequest", 'Decimal'>
     readonly projectPrice: FieldRef<"SampleRequest", 'Decimal'>
@@ -75688,6 +76023,7 @@ export namespace Prisma {
     city: 'city',
     state: 'state',
     country: 'country',
+    pinCode: 'pinCode',
     employees: 'employees',
     revenue: 'revenue',
     status: 'status',
@@ -75760,6 +76096,7 @@ export namespace Prisma {
     department: 'department',
     email: 'email',
     genericName: 'genericName',
+    genericNames: 'genericNames',
     grade: 'grade',
     keyDiscussionPoints: 'keyDiscussionPoints',
     lastActivityAt: 'lastActivityAt',
@@ -76296,6 +76633,13 @@ export namespace Prisma {
     dueDate: 'dueDate',
     paymentTerms: 'paymentTerms',
     deliveryAddress: 'deliveryAddress',
+    deliveryAddressType: 'deliveryAddressType',
+    deliveryRecipientName: 'deliveryRecipientName',
+    deliveryRecipientPhone: 'deliveryRecipientPhone',
+    deliveryCountry: 'deliveryCountry',
+    deliveryState: 'deliveryState',
+    deliveryCity: 'deliveryCity',
+    deliveryPinCode: 'deliveryPinCode',
     remarks: 'remarks',
     billingBranchId: 'billingBranchId',
     isInterState: 'isInterState',
@@ -76375,6 +76719,16 @@ export namespace Prisma {
     customerAddress: 'customerAddress',
     customerState: 'customerState',
     isInterState: 'isInterState',
+    deliveryAddressType: 'deliveryAddressType',
+    deliveryAddress: 'deliveryAddress',
+    deliveryCity: 'deliveryCity',
+    deliveryState: 'deliveryState',
+    deliveryCountry: 'deliveryCountry',
+    deliveryPinCode: 'deliveryPinCode',
+    deliveryRecipientName: 'deliveryRecipientName',
+    deliveryRecipientPhone: 'deliveryRecipientPhone',
+    quoteToSnapshot: 'quoteToSnapshot',
+    deliverToSnapshot: 'deliverToSnapshot',
     sellerSnapshot: 'sellerSnapshot',
     approvedById: 'approvedById',
     approvedAt: 'approvedAt',
@@ -76432,6 +76786,13 @@ export namespace Prisma {
     estimatedDispatchDate: 'estimatedDispatchDate',
     instructions: 'instructions',
     deliveryAddress: 'deliveryAddress',
+    deliveryAddressType: 'deliveryAddressType',
+    deliveryRecipientName: 'deliveryRecipientName',
+    deliveryRecipientPhone: 'deliveryRecipientPhone',
+    deliveryCountry: 'deliveryCountry',
+    deliveryState: 'deliveryState',
+    deliveryCity: 'deliveryCity',
+    deliveryPinCode: 'deliveryPinCode',
     selfDelivery: 'selfDelivery',
     projectQuantity: 'projectQuantity',
     projectPrice: 'projectPrice',
@@ -78549,6 +78910,7 @@ export namespace Prisma {
     city?: StringNullableFilter<"Company"> | string | null
     state?: StringNullableFilter<"Company"> | string | null
     country?: StringNullableFilter<"Company"> | string | null
+    pinCode?: StringNullableFilter<"Company"> | string | null
     employees?: IntNullableFilter<"Company"> | number | null
     revenue?: DecimalNullableFilter<"Company"> | Decimal | DecimalJsLike | number | string | null
     status?: StringFilter<"Company"> | string
@@ -78584,6 +78946,7 @@ export namespace Prisma {
     city?: SortOrderInput | SortOrder
     state?: SortOrderInput | SortOrder
     country?: SortOrderInput | SortOrder
+    pinCode?: SortOrderInput | SortOrder
     employees?: SortOrderInput | SortOrder
     revenue?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -78622,6 +78985,7 @@ export namespace Prisma {
     city?: StringNullableFilter<"Company"> | string | null
     state?: StringNullableFilter<"Company"> | string | null
     country?: StringNullableFilter<"Company"> | string | null
+    pinCode?: StringNullableFilter<"Company"> | string | null
     employees?: IntNullableFilter<"Company"> | number | null
     revenue?: DecimalNullableFilter<"Company"> | Decimal | DecimalJsLike | number | string | null
     status?: StringFilter<"Company"> | string
@@ -78657,6 +79021,7 @@ export namespace Prisma {
     city?: SortOrderInput | SortOrder
     state?: SortOrderInput | SortOrder
     country?: SortOrderInput | SortOrder
+    pinCode?: SortOrderInput | SortOrder
     employees?: SortOrderInput | SortOrder
     revenue?: SortOrderInput | SortOrder
     status?: SortOrder
@@ -78688,6 +79053,7 @@ export namespace Prisma {
     city?: StringNullableWithAggregatesFilter<"Company"> | string | null
     state?: StringNullableWithAggregatesFilter<"Company"> | string | null
     country?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    pinCode?: StringNullableWithAggregatesFilter<"Company"> | string | null
     employees?: IntNullableWithAggregatesFilter<"Company"> | number | null
     revenue?: DecimalNullableWithAggregatesFilter<"Company"> | Decimal | DecimalJsLike | number | string | null
     status?: StringWithAggregatesFilter<"Company"> | string
@@ -78892,6 +79258,7 @@ export namespace Prisma {
     department?: StringNullableFilter<"Deal"> | string | null
     email?: StringNullableFilter<"Deal"> | string | null
     genericName?: StringNullableFilter<"Deal"> | string | null
+    genericNames?: JsonNullableFilter<"Deal">
     grade?: StringNullableFilter<"Deal"> | string | null
     keyDiscussionPoints?: StringNullableFilter<"Deal"> | string | null
     lastActivityAt?: DateTimeNullableFilter<"Deal"> | Date | string | null
@@ -78985,6 +79352,7 @@ export namespace Prisma {
     department?: SortOrderInput | SortOrder
     email?: SortOrderInput | SortOrder
     genericName?: SortOrderInput | SortOrder
+    genericNames?: SortOrderInput | SortOrder
     grade?: SortOrderInput | SortOrder
     keyDiscussionPoints?: SortOrderInput | SortOrder
     lastActivityAt?: SortOrderInput | SortOrder
@@ -79081,6 +79449,7 @@ export namespace Prisma {
     department?: StringNullableFilter<"Deal"> | string | null
     email?: StringNullableFilter<"Deal"> | string | null
     genericName?: StringNullableFilter<"Deal"> | string | null
+    genericNames?: JsonNullableFilter<"Deal">
     grade?: StringNullableFilter<"Deal"> | string | null
     keyDiscussionPoints?: StringNullableFilter<"Deal"> | string | null
     lastActivityAt?: DateTimeNullableFilter<"Deal"> | Date | string | null
@@ -79174,6 +79543,7 @@ export namespace Prisma {
     department?: SortOrderInput | SortOrder
     email?: SortOrderInput | SortOrder
     genericName?: SortOrderInput | SortOrder
+    genericNames?: SortOrderInput | SortOrder
     grade?: SortOrderInput | SortOrder
     keyDiscussionPoints?: SortOrderInput | SortOrder
     lastActivityAt?: SortOrderInput | SortOrder
@@ -79259,6 +79629,7 @@ export namespace Prisma {
     department?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     email?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     genericName?: StringNullableWithAggregatesFilter<"Deal"> | string | null
+    genericNames?: JsonNullableWithAggregatesFilter<"Deal">
     grade?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     keyDiscussionPoints?: StringNullableWithAggregatesFilter<"Deal"> | string | null
     lastActivityAt?: DateTimeNullableWithAggregatesFilter<"Deal"> | Date | string | null
@@ -81852,6 +82223,13 @@ export namespace Prisma {
     dueDate?: DateTimeNullableFilter<"SalesDocument"> | Date | string | null
     paymentTerms?: StringNullableFilter<"SalesDocument"> | string | null
     deliveryAddress?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryAddressType?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryRecipientName?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryRecipientPhone?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryCountry?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryState?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryCity?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryPinCode?: StringNullableFilter<"SalesDocument"> | string | null
     remarks?: StringNullableFilter<"SalesDocument"> | string | null
     billingBranchId?: StringNullableFilter<"SalesDocument"> | string | null
     isInterState?: BoolFilter<"SalesDocument"> | boolean
@@ -81897,6 +82275,13 @@ export namespace Prisma {
     dueDate?: SortOrderInput | SortOrder
     paymentTerms?: SortOrderInput | SortOrder
     deliveryAddress?: SortOrderInput | SortOrder
+    deliveryAddressType?: SortOrderInput | SortOrder
+    deliveryRecipientName?: SortOrderInput | SortOrder
+    deliveryRecipientPhone?: SortOrderInput | SortOrder
+    deliveryCountry?: SortOrderInput | SortOrder
+    deliveryState?: SortOrderInput | SortOrder
+    deliveryCity?: SortOrderInput | SortOrder
+    deliveryPinCode?: SortOrderInput | SortOrder
     remarks?: SortOrderInput | SortOrder
     billingBranchId?: SortOrderInput | SortOrder
     isInterState?: SortOrder
@@ -81945,6 +82330,13 @@ export namespace Prisma {
     dueDate?: DateTimeNullableFilter<"SalesDocument"> | Date | string | null
     paymentTerms?: StringNullableFilter<"SalesDocument"> | string | null
     deliveryAddress?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryAddressType?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryRecipientName?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryRecipientPhone?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryCountry?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryState?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryCity?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryPinCode?: StringNullableFilter<"SalesDocument"> | string | null
     remarks?: StringNullableFilter<"SalesDocument"> | string | null
     billingBranchId?: StringNullableFilter<"SalesDocument"> | string | null
     isInterState?: BoolFilter<"SalesDocument"> | boolean
@@ -81990,6 +82382,13 @@ export namespace Prisma {
     dueDate?: SortOrderInput | SortOrder
     paymentTerms?: SortOrderInput | SortOrder
     deliveryAddress?: SortOrderInput | SortOrder
+    deliveryAddressType?: SortOrderInput | SortOrder
+    deliveryRecipientName?: SortOrderInput | SortOrder
+    deliveryRecipientPhone?: SortOrderInput | SortOrder
+    deliveryCountry?: SortOrderInput | SortOrder
+    deliveryState?: SortOrderInput | SortOrder
+    deliveryCity?: SortOrderInput | SortOrder
+    deliveryPinCode?: SortOrderInput | SortOrder
     remarks?: SortOrderInput | SortOrder
     billingBranchId?: SortOrderInput | SortOrder
     isInterState?: SortOrder
@@ -82036,6 +82435,13 @@ export namespace Prisma {
     dueDate?: DateTimeNullableWithAggregatesFilter<"SalesDocument"> | Date | string | null
     paymentTerms?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
     deliveryAddress?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
+    deliveryAddressType?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
+    deliveryRecipientName?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
+    deliveryRecipientPhone?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
+    deliveryCountry?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
+    deliveryState?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
+    deliveryCity?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
+    deliveryPinCode?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
     remarks?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
     billingBranchId?: StringNullableWithAggregatesFilter<"SalesDocument"> | string | null
     isInterState?: BoolWithAggregatesFilter<"SalesDocument"> | boolean
@@ -82200,6 +82606,16 @@ export namespace Prisma {
     customerAddress?: StringNullableFilter<"Quotation"> | string | null
     customerState?: StringNullableFilter<"Quotation"> | string | null
     isInterState?: BoolFilter<"Quotation"> | boolean
+    deliveryAddressType?: StringFilter<"Quotation"> | string
+    deliveryAddress?: StringNullableFilter<"Quotation"> | string | null
+    deliveryCity?: StringNullableFilter<"Quotation"> | string | null
+    deliveryState?: StringNullableFilter<"Quotation"> | string | null
+    deliveryCountry?: StringNullableFilter<"Quotation"> | string | null
+    deliveryPinCode?: StringNullableFilter<"Quotation"> | string | null
+    deliveryRecipientName?: StringNullableFilter<"Quotation"> | string | null
+    deliveryRecipientPhone?: StringNullableFilter<"Quotation"> | string | null
+    quoteToSnapshot?: StringNullableFilter<"Quotation"> | string | null
+    deliverToSnapshot?: StringNullableFilter<"Quotation"> | string | null
     sellerSnapshot?: JsonNullableFilter<"Quotation">
     approvedById?: StringNullableFilter<"Quotation"> | string | null
     approvedAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
@@ -82262,6 +82678,16 @@ export namespace Prisma {
     customerAddress?: SortOrderInput | SortOrder
     customerState?: SortOrderInput | SortOrder
     isInterState?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryAddress?: SortOrderInput | SortOrder
+    deliveryCity?: SortOrderInput | SortOrder
+    deliveryState?: SortOrderInput | SortOrder
+    deliveryCountry?: SortOrderInput | SortOrder
+    deliveryPinCode?: SortOrderInput | SortOrder
+    deliveryRecipientName?: SortOrderInput | SortOrder
+    deliveryRecipientPhone?: SortOrderInput | SortOrder
+    quoteToSnapshot?: SortOrderInput | SortOrder
+    deliverToSnapshot?: SortOrderInput | SortOrder
     sellerSnapshot?: SortOrderInput | SortOrder
     approvedById?: SortOrderInput | SortOrder
     approvedAt?: SortOrderInput | SortOrder
@@ -82329,6 +82755,16 @@ export namespace Prisma {
     customerAddress?: StringNullableFilter<"Quotation"> | string | null
     customerState?: StringNullableFilter<"Quotation"> | string | null
     isInterState?: BoolFilter<"Quotation"> | boolean
+    deliveryAddressType?: StringFilter<"Quotation"> | string
+    deliveryAddress?: StringNullableFilter<"Quotation"> | string | null
+    deliveryCity?: StringNullableFilter<"Quotation"> | string | null
+    deliveryState?: StringNullableFilter<"Quotation"> | string | null
+    deliveryCountry?: StringNullableFilter<"Quotation"> | string | null
+    deliveryPinCode?: StringNullableFilter<"Quotation"> | string | null
+    deliveryRecipientName?: StringNullableFilter<"Quotation"> | string | null
+    deliveryRecipientPhone?: StringNullableFilter<"Quotation"> | string | null
+    quoteToSnapshot?: StringNullableFilter<"Quotation"> | string | null
+    deliverToSnapshot?: StringNullableFilter<"Quotation"> | string | null
     sellerSnapshot?: JsonNullableFilter<"Quotation">
     approvedById?: StringNullableFilter<"Quotation"> | string | null
     approvedAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
@@ -82389,6 +82825,16 @@ export namespace Prisma {
     customerAddress?: SortOrderInput | SortOrder
     customerState?: SortOrderInput | SortOrder
     isInterState?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryAddress?: SortOrderInput | SortOrder
+    deliveryCity?: SortOrderInput | SortOrder
+    deliveryState?: SortOrderInput | SortOrder
+    deliveryCountry?: SortOrderInput | SortOrder
+    deliveryPinCode?: SortOrderInput | SortOrder
+    deliveryRecipientName?: SortOrderInput | SortOrder
+    deliveryRecipientPhone?: SortOrderInput | SortOrder
+    quoteToSnapshot?: SortOrderInput | SortOrder
+    deliverToSnapshot?: SortOrderInput | SortOrder
     sellerSnapshot?: SortOrderInput | SortOrder
     approvedById?: SortOrderInput | SortOrder
     approvedAt?: SortOrderInput | SortOrder
@@ -82448,6 +82894,16 @@ export namespace Prisma {
     customerAddress?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
     customerState?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
     isInterState?: BoolWithAggregatesFilter<"Quotation"> | boolean
+    deliveryAddressType?: StringWithAggregatesFilter<"Quotation"> | string
+    deliveryAddress?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
+    deliveryCity?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
+    deliveryState?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
+    deliveryCountry?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
+    deliveryPinCode?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
+    deliveryRecipientName?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
+    deliveryRecipientPhone?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
+    quoteToSnapshot?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
+    deliverToSnapshot?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
     sellerSnapshot?: JsonNullableWithAggregatesFilter<"Quotation">
     approvedById?: StringNullableWithAggregatesFilter<"Quotation"> | string | null
     approvedAt?: DateTimeNullableWithAggregatesFilter<"Quotation"> | Date | string | null
@@ -82590,6 +83046,13 @@ export namespace Prisma {
     estimatedDispatchDate?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
     instructions?: StringNullableFilter<"SampleRequest"> | string | null
     deliveryAddress?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryAddressType?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryRecipientName?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryRecipientPhone?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryCountry?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryState?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryCity?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryPinCode?: StringNullableFilter<"SampleRequest"> | string | null
     selfDelivery?: BoolFilter<"SampleRequest"> | boolean
     projectQuantity?: DecimalNullableFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
     projectPrice?: DecimalNullableFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
@@ -82653,6 +83116,13 @@ export namespace Prisma {
     estimatedDispatchDate?: SortOrderInput | SortOrder
     instructions?: SortOrderInput | SortOrder
     deliveryAddress?: SortOrderInput | SortOrder
+    deliveryAddressType?: SortOrderInput | SortOrder
+    deliveryRecipientName?: SortOrderInput | SortOrder
+    deliveryRecipientPhone?: SortOrderInput | SortOrder
+    deliveryCountry?: SortOrderInput | SortOrder
+    deliveryState?: SortOrderInput | SortOrder
+    deliveryCity?: SortOrderInput | SortOrder
+    deliveryPinCode?: SortOrderInput | SortOrder
     selfDelivery?: SortOrder
     projectQuantity?: SortOrderInput | SortOrder
     projectPrice?: SortOrderInput | SortOrder
@@ -82720,6 +83190,13 @@ export namespace Prisma {
     estimatedDispatchDate?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
     instructions?: StringNullableFilter<"SampleRequest"> | string | null
     deliveryAddress?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryAddressType?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryRecipientName?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryRecipientPhone?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryCountry?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryState?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryCity?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryPinCode?: StringNullableFilter<"SampleRequest"> | string | null
     selfDelivery?: BoolFilter<"SampleRequest"> | boolean
     projectQuantity?: DecimalNullableFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
     projectPrice?: DecimalNullableFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
@@ -82782,6 +83259,13 @@ export namespace Prisma {
     estimatedDispatchDate?: SortOrderInput | SortOrder
     instructions?: SortOrderInput | SortOrder
     deliveryAddress?: SortOrderInput | SortOrder
+    deliveryAddressType?: SortOrderInput | SortOrder
+    deliveryRecipientName?: SortOrderInput | SortOrder
+    deliveryRecipientPhone?: SortOrderInput | SortOrder
+    deliveryCountry?: SortOrderInput | SortOrder
+    deliveryState?: SortOrderInput | SortOrder
+    deliveryCity?: SortOrderInput | SortOrder
+    deliveryPinCode?: SortOrderInput | SortOrder
     selfDelivery?: SortOrder
     projectQuantity?: SortOrderInput | SortOrder
     projectPrice?: SortOrderInput | SortOrder
@@ -82845,6 +83329,13 @@ export namespace Prisma {
     estimatedDispatchDate?: DateTimeNullableWithAggregatesFilter<"SampleRequest"> | Date | string | null
     instructions?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
     deliveryAddress?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    deliveryAddressType?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    deliveryRecipientName?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    deliveryRecipientPhone?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    deliveryCountry?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    deliveryState?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    deliveryCity?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
+    deliveryPinCode?: StringNullableWithAggregatesFilter<"SampleRequest"> | string | null
     selfDelivery?: BoolWithAggregatesFilter<"SampleRequest"> | boolean
     projectQuantity?: DecimalNullableWithAggregatesFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
     projectPrice?: DecimalNullableWithAggregatesFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
@@ -84911,6 +85402,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -84944,6 +85436,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -84977,6 +85470,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -85010,6 +85504,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -85043,6 +85538,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -85066,6 +85562,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -85087,6 +85584,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -85311,6 +85809,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -85404,6 +85903,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -85486,6 +85986,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -85579,6 +86080,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -85667,6 +86169,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -85738,6 +86241,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -85815,6 +86319,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -88615,6 +89120,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -88657,6 +89169,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -88693,6 +89212,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -88735,6 +89261,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -88774,6 +89307,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -88809,6 +89349,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -88844,6 +89391,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -89010,6 +89564,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -89070,6 +89634,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -89116,6 +89690,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89175,6 +89759,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89228,6 +89822,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -89272,6 +89876,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89320,6 +89934,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -89466,6 +90090,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -89528,6 +90159,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -89579,6 +90217,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -89641,6 +90286,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -89698,6 +90350,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -89747,6 +90406,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -89801,6 +90467,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -91560,6 +92233,7 @@ export namespace Prisma {
     city?: SortOrder
     state?: SortOrder
     country?: SortOrder
+    pinCode?: SortOrder
     employees?: SortOrder
     revenue?: SortOrder
     status?: SortOrder
@@ -91588,6 +92262,7 @@ export namespace Prisma {
     city?: SortOrder
     state?: SortOrder
     country?: SortOrder
+    pinCode?: SortOrder
     employees?: SortOrder
     revenue?: SortOrder
     status?: SortOrder
@@ -91611,6 +92286,7 @@ export namespace Prisma {
     city?: SortOrder
     state?: SortOrder
     country?: SortOrder
+    pinCode?: SortOrder
     employees?: SortOrder
     revenue?: SortOrder
     status?: SortOrder
@@ -91786,6 +92462,7 @@ export namespace Prisma {
     department?: SortOrder
     email?: SortOrder
     genericName?: SortOrder
+    genericNames?: SortOrder
     grade?: SortOrder
     keyDiscussionPoints?: SortOrder
     lastActivityAt?: SortOrder
@@ -93699,6 +94376,13 @@ export namespace Prisma {
     dueDate?: SortOrder
     paymentTerms?: SortOrder
     deliveryAddress?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryRecipientName?: SortOrder
+    deliveryRecipientPhone?: SortOrder
+    deliveryCountry?: SortOrder
+    deliveryState?: SortOrder
+    deliveryCity?: SortOrder
+    deliveryPinCode?: SortOrder
     remarks?: SortOrder
     billingBranchId?: SortOrder
     isInterState?: SortOrder
@@ -93744,6 +94428,13 @@ export namespace Prisma {
     dueDate?: SortOrder
     paymentTerms?: SortOrder
     deliveryAddress?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryRecipientName?: SortOrder
+    deliveryRecipientPhone?: SortOrder
+    deliveryCountry?: SortOrder
+    deliveryState?: SortOrder
+    deliveryCity?: SortOrder
+    deliveryPinCode?: SortOrder
     remarks?: SortOrder
     billingBranchId?: SortOrder
     isInterState?: SortOrder
@@ -93781,6 +94472,13 @@ export namespace Prisma {
     dueDate?: SortOrder
     paymentTerms?: SortOrder
     deliveryAddress?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryRecipientName?: SortOrder
+    deliveryRecipientPhone?: SortOrder
+    deliveryCountry?: SortOrder
+    deliveryState?: SortOrder
+    deliveryCity?: SortOrder
+    deliveryPinCode?: SortOrder
     remarks?: SortOrder
     billingBranchId?: SortOrder
     isInterState?: SortOrder
@@ -93951,6 +94649,16 @@ export namespace Prisma {
     customerAddress?: SortOrder
     customerState?: SortOrder
     isInterState?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryAddress?: SortOrder
+    deliveryCity?: SortOrder
+    deliveryState?: SortOrder
+    deliveryCountry?: SortOrder
+    deliveryPinCode?: SortOrder
+    deliveryRecipientName?: SortOrder
+    deliveryRecipientPhone?: SortOrder
+    quoteToSnapshot?: SortOrder
+    deliverToSnapshot?: SortOrder
     sellerSnapshot?: SortOrder
     approvedById?: SortOrder
     approvedAt?: SortOrder
@@ -94009,6 +94717,16 @@ export namespace Prisma {
     customerAddress?: SortOrder
     customerState?: SortOrder
     isInterState?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryAddress?: SortOrder
+    deliveryCity?: SortOrder
+    deliveryState?: SortOrder
+    deliveryCountry?: SortOrder
+    deliveryPinCode?: SortOrder
+    deliveryRecipientName?: SortOrder
+    deliveryRecipientPhone?: SortOrder
+    quoteToSnapshot?: SortOrder
+    deliverToSnapshot?: SortOrder
     approvedById?: SortOrder
     approvedAt?: SortOrder
     rejectedById?: SortOrder
@@ -94059,6 +94777,16 @@ export namespace Prisma {
     customerAddress?: SortOrder
     customerState?: SortOrder
     isInterState?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryAddress?: SortOrder
+    deliveryCity?: SortOrder
+    deliveryState?: SortOrder
+    deliveryCountry?: SortOrder
+    deliveryPinCode?: SortOrder
+    deliveryRecipientName?: SortOrder
+    deliveryRecipientPhone?: SortOrder
+    quoteToSnapshot?: SortOrder
+    deliverToSnapshot?: SortOrder
     approvedById?: SortOrder
     approvedAt?: SortOrder
     rejectedById?: SortOrder
@@ -94185,6 +94913,13 @@ export namespace Prisma {
     estimatedDispatchDate?: SortOrder
     instructions?: SortOrder
     deliveryAddress?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryRecipientName?: SortOrder
+    deliveryRecipientPhone?: SortOrder
+    deliveryCountry?: SortOrder
+    deliveryState?: SortOrder
+    deliveryCity?: SortOrder
+    deliveryPinCode?: SortOrder
     selfDelivery?: SortOrder
     projectQuantity?: SortOrder
     projectPrice?: SortOrder
@@ -94246,6 +94981,13 @@ export namespace Prisma {
     estimatedDispatchDate?: SortOrder
     instructions?: SortOrder
     deliveryAddress?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryRecipientName?: SortOrder
+    deliveryRecipientPhone?: SortOrder
+    deliveryCountry?: SortOrder
+    deliveryState?: SortOrder
+    deliveryCity?: SortOrder
+    deliveryPinCode?: SortOrder
     selfDelivery?: SortOrder
     projectQuantity?: SortOrder
     projectPrice?: SortOrder
@@ -94300,6 +95042,13 @@ export namespace Prisma {
     estimatedDispatchDate?: SortOrder
     instructions?: SortOrder
     deliveryAddress?: SortOrder
+    deliveryAddressType?: SortOrder
+    deliveryRecipientName?: SortOrder
+    deliveryRecipientPhone?: SortOrder
+    deliveryCountry?: SortOrder
+    deliveryState?: SortOrder
+    deliveryCity?: SortOrder
+    deliveryPinCode?: SortOrder
     selfDelivery?: SortOrder
     projectQuantity?: SortOrder
     projectPrice?: SortOrder
@@ -102893,6 +103642,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -102925,6 +103675,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -103100,6 +103851,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -103191,6 +103943,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -103887,6 +104640,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -103945,6 +104708,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -104019,6 +104792,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -104059,6 +104839,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -104182,6 +104969,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -104242,6 +105036,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -104841,6 +105642,7 @@ export namespace Prisma {
     city?: StringNullableFilter<"Company"> | string | null
     state?: StringNullableFilter<"Company"> | string | null
     country?: StringNullableFilter<"Company"> | string | null
+    pinCode?: StringNullableFilter<"Company"> | string | null
     employees?: IntNullableFilter<"Company"> | number | null
     revenue?: DecimalNullableFilter<"Company"> | Decimal | DecimalJsLike | number | string | null
     status?: StringFilter<"Company"> | string
@@ -104984,6 +105786,7 @@ export namespace Prisma {
     department?: StringNullableFilter<"Deal"> | string | null
     email?: StringNullableFilter<"Deal"> | string | null
     genericName?: StringNullableFilter<"Deal"> | string | null
+    genericNames?: JsonNullableFilter<"Deal">
     grade?: StringNullableFilter<"Deal"> | string | null
     keyDiscussionPoints?: StringNullableFilter<"Deal"> | string | null
     lastActivityAt?: DateTimeNullableFilter<"Deal"> | Date | string | null
@@ -105581,6 +106384,16 @@ export namespace Prisma {
     customerAddress?: StringNullableFilter<"Quotation"> | string | null
     customerState?: StringNullableFilter<"Quotation"> | string | null
     isInterState?: BoolFilter<"Quotation"> | boolean
+    deliveryAddressType?: StringFilter<"Quotation"> | string
+    deliveryAddress?: StringNullableFilter<"Quotation"> | string | null
+    deliveryCity?: StringNullableFilter<"Quotation"> | string | null
+    deliveryState?: StringNullableFilter<"Quotation"> | string | null
+    deliveryCountry?: StringNullableFilter<"Quotation"> | string | null
+    deliveryPinCode?: StringNullableFilter<"Quotation"> | string | null
+    deliveryRecipientName?: StringNullableFilter<"Quotation"> | string | null
+    deliveryRecipientPhone?: StringNullableFilter<"Quotation"> | string | null
+    quoteToSnapshot?: StringNullableFilter<"Quotation"> | string | null
+    deliverToSnapshot?: StringNullableFilter<"Quotation"> | string | null
     sellerSnapshot?: JsonNullableFilter<"Quotation">
     approvedById?: StringNullableFilter<"Quotation"> | string | null
     approvedAt?: DateTimeNullableFilter<"Quotation"> | Date | string | null
@@ -105664,6 +106477,13 @@ export namespace Prisma {
     dueDate?: DateTimeNullableFilter<"SalesDocument"> | Date | string | null
     paymentTerms?: StringNullableFilter<"SalesDocument"> | string | null
     deliveryAddress?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryAddressType?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryRecipientName?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryRecipientPhone?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryCountry?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryState?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryCity?: StringNullableFilter<"SalesDocument"> | string | null
+    deliveryPinCode?: StringNullableFilter<"SalesDocument"> | string | null
     remarks?: StringNullableFilter<"SalesDocument"> | string | null
     billingBranchId?: StringNullableFilter<"SalesDocument"> | string | null
     isInterState?: BoolFilter<"SalesDocument"> | boolean
@@ -105776,6 +106596,13 @@ export namespace Prisma {
     estimatedDispatchDate?: DateTimeNullableFilter<"SampleRequest"> | Date | string | null
     instructions?: StringNullableFilter<"SampleRequest"> | string | null
     deliveryAddress?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryAddressType?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryRecipientName?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryRecipientPhone?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryCountry?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryState?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryCity?: StringNullableFilter<"SampleRequest"> | string | null
+    deliveryPinCode?: StringNullableFilter<"SampleRequest"> | string | null
     selfDelivery?: BoolFilter<"SampleRequest"> | boolean
     projectQuantity?: DecimalNullableFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
     projectPrice?: DecimalNullableFilter<"SampleRequest"> | Decimal | DecimalJsLike | number | string | null
@@ -106296,6 +107123,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -106328,6 +107156,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -106503,6 +107332,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -106594,6 +107424,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -107126,6 +107957,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -107184,6 +108025,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -107240,6 +108091,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -107299,6 +108160,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedById?: string | null
@@ -107354,6 +108225,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -107413,6 +108294,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -107486,6 +108377,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -107527,6 +108425,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -107572,6 +108477,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -107613,6 +108525,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -107735,6 +108654,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -107796,6 +108722,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -107857,6 +108790,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -107917,6 +108857,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -114078,6 +115025,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -114169,6 +115117,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -114291,6 +115240,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -114323,6 +115273,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -114714,6 +115665,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -114746,6 +115698,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -115442,6 +116395,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -115533,6 +116487,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -115853,6 +116808,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -115911,6 +116876,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -116030,6 +117005,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -116090,6 +117072,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -116591,6 +117580,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -116623,6 +117613,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -116907,6 +117898,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -116998,6 +117990,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -117284,6 +118277,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -117342,6 +118345,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -117383,6 +118396,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -117443,6 +118463,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -117531,6 +118558,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -117563,6 +118591,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -117971,6 +119000,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -118003,6 +119033,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -118736,6 +119767,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -118794,6 +119835,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -118836,6 +119887,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -118876,6 +119934,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -118921,6 +119986,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -118981,6 +120053,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -119069,6 +120148,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -119101,6 +120181,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -119718,6 +120799,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -119810,6 +120892,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -120139,6 +121222,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -120231,6 +121315,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -120557,6 +121642,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -120649,6 +121735,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -120859,6 +121946,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -120951,6 +122039,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -121152,6 +122241,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -121244,6 +122334,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -121507,6 +122598,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -121599,6 +122691,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -122456,6 +123549,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -122488,6 +123582,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -122821,6 +123916,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -122853,6 +123949,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -123307,6 +124404,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -123339,6 +124437,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -123454,6 +124553,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -123546,6 +124646,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -123958,6 +125059,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -123990,6 +125092,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -124116,6 +125219,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -124208,6 +125312,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -125027,6 +126132,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -125059,6 +126165,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -125174,6 +126281,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -125266,6 +126374,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -125672,6 +126781,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -125704,6 +126814,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -125830,6 +126941,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -125922,6 +127034,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -126485,6 +127598,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -126517,6 +127631,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -126632,6 +127747,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -126724,6 +127840,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -127099,6 +128216,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -127131,6 +128249,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -127257,6 +128376,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -127349,6 +128469,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -127895,6 +129016,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -127927,6 +129049,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -128088,6 +129211,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -128120,6 +129244,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -132281,6 +133406,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -132373,6 +133499,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -132702,6 +133829,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -132794,6 +133922,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -133120,6 +134249,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -133212,6 +134342,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -133428,6 +134559,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -133520,6 +134652,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -133841,6 +134974,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -133899,6 +135042,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -133941,6 +135094,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -133982,6 +135142,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -134305,6 +135472,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -134363,6 +135540,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -134791,6 +135978,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -134883,6 +136071,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -135084,6 +136273,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -135143,6 +136342,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -135535,6 +136744,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -135627,6 +136837,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -135840,6 +137051,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -135898,6 +137119,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -136045,6 +137276,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -136086,6 +137324,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -136196,6 +137441,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -136237,6 +137489,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -136270,6 +137529,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -136302,6 +137562,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -136536,6 +137797,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -136628,6 +137890,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -137163,6 +138426,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -137203,6 +138473,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -137258,6 +138535,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -137290,6 +138568,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -137541,6 +138820,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -137633,6 +138913,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -138250,6 +139531,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedAt?: Date | string | null
@@ -138309,6 +139600,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -138429,6 +139730,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -138487,6 +139798,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -138554,6 +139875,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -138586,6 +139908,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -138701,6 +140024,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -138793,6 +140117,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -139275,6 +140600,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -139307,6 +140633,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -139433,6 +140760,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -139525,6 +140853,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -140031,6 +141360,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -140092,6 +141428,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -140217,6 +141560,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -140278,6 +141628,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -140561,6 +141918,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -140622,6 +141986,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -140932,6 +142303,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -140993,6 +142371,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -141110,6 +142495,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -141192,6 +142578,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -141489,6 +142876,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -141532,6 +142929,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -141604,6 +143008,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -141945,6 +143356,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -141977,6 +143389,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -142009,6 +143422,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -142184,6 +143598,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -142275,6 +143690,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -142362,6 +143778,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -143115,6 +144532,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -143172,6 +144599,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -143224,6 +144661,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -143287,6 +144734,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -143327,6 +144781,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -143365,6 +144826,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -143500,6 +144968,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -143560,6 +145035,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -143616,6 +145098,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -144101,6 +145590,7 @@ export namespace Prisma {
     city?: string | null
     state?: string | null
     country?: string | null
+    pinCode?: string | null
     employees?: number | null
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
@@ -144183,6 +145673,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -144424,6 +145915,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -144475,6 +145976,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: Date | string | null
     rejectedById?: string | null
@@ -144525,6 +146036,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -144568,6 +146089,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -144605,6 +146133,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -144677,6 +146212,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -144730,6 +146272,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -145118,6 +146667,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -145150,6 +146700,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -145182,6 +146733,7 @@ export namespace Prisma {
     city?: NullableStringFieldUpdateOperationsInput | string | null
     state?: NullableStringFieldUpdateOperationsInput | string | null
     country?: NullableStringFieldUpdateOperationsInput | string | null
+    pinCode?: NullableStringFieldUpdateOperationsInput | string | null
     employees?: NullableIntFieldUpdateOperationsInput | number | null
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
@@ -145357,6 +146909,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -145448,6 +147001,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -145535,6 +147089,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146108,6 +147663,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146165,6 +147730,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146217,6 +147792,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146261,6 +147846,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146319,6 +147914,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -146371,6 +147976,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -146414,6 +148029,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146472,6 +148097,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146524,6 +148159,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146586,6 +148231,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -146627,6 +148279,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -146665,6 +148324,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -146699,6 +148365,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -146740,6 +148413,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -146778,6 +148458,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -146912,6 +148599,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -146973,6 +148667,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -147029,6 +148730,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -147077,6 +148785,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -147137,6 +148852,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -147193,6 +148915,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -148064,6 +149793,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -148191,6 +149921,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -148282,6 +150013,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -148369,6 +150101,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -148531,6 +150264,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -148698,6 +150432,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -148765,6 +150509,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -148947,6 +150698,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -149038,6 +150790,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -149125,6 +150878,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -149472,6 +151226,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -149529,6 +151293,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -149581,6 +151355,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -149711,6 +151495,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -149771,6 +151562,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -149827,6 +151625,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -149908,6 +151713,7 @@ export namespace Prisma {
     department?: string | null
     email?: string | null
     genericName?: string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: string | null
     keyDiscussionPoints?: string | null
     lastActivityAt?: Date | string | null
@@ -150063,6 +151869,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -150096,6 +151912,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -150198,6 +152021,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150289,6 +152113,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150376,6 +152201,7 @@ export namespace Prisma {
     department?: NullableStringFieldUpdateOperationsInput | string | null
     email?: NullableStringFieldUpdateOperationsInput | string | null
     genericName?: NullableStringFieldUpdateOperationsInput | string | null
+    genericNames?: NullableJsonNullValueInput | InputJsonValue
     grade?: NullableStringFieldUpdateOperationsInput | string | null
     keyDiscussionPoints?: NullableStringFieldUpdateOperationsInput | string | null
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150687,6 +152513,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150744,6 +152580,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150796,6 +152642,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150824,6 +152680,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -150884,6 +152747,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -150940,6 +152810,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -151134,6 +153011,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -151166,6 +153053,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -151204,6 +153098,13 @@ export namespace Prisma {
     estimatedDispatchDate?: Date | string | null
     instructions?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     selfDelivery?: boolean
     projectQuantity?: Decimal | DecimalJsLike | number | string | null
     projectPrice?: Decimal | DecimalJsLike | number | string | null
@@ -151642,6 +153543,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -151699,6 +153610,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -151751,6 +153672,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -151781,6 +153712,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -151821,6 +153759,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -151859,6 +153804,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -151892,6 +153844,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -151952,6 +153911,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -152008,6 +153974,13 @@ export namespace Prisma {
     estimatedDispatchDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     instructions?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     selfDelivery?: BoolFieldUpdateOperationsInput | boolean
     projectQuantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     projectPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -152655,6 +154628,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -152688,6 +154671,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     isInterState?: boolean
     customerName: string
@@ -152736,6 +154726,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -152793,6 +154793,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -152845,6 +154855,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -152875,6 +154895,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -152916,6 +154943,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -152954,6 +154988,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -153008,6 +155049,16 @@ export namespace Prisma {
     customerAddress?: string | null
     customerState?: string | null
     isInterState?: boolean
+    deliveryAddressType?: string
+    deliveryAddress?: string | null
+    deliveryCity?: string | null
+    deliveryState?: string | null
+    deliveryCountry?: string | null
+    deliveryPinCode?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    quoteToSnapshot?: string | null
+    deliverToSnapshot?: string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: string | null
     approvedAt?: Date | string | null
@@ -153052,6 +155103,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     rejectedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -153109,6 +155170,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -153161,6 +155232,16 @@ export namespace Prisma {
     customerAddress?: NullableStringFieldUpdateOperationsInput | string | null
     customerState?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
+    deliveryAddressType?: StringFieldUpdateOperationsInput | string
+    deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    quoteToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
+    deliverToSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     sellerSnapshot?: NullableJsonNullValueInput | InputJsonValue
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     approvedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -153273,6 +155354,13 @@ export namespace Prisma {
     dueDate?: Date | string | null
     paymentTerms?: string | null
     deliveryAddress?: string | null
+    deliveryAddressType?: string | null
+    deliveryRecipientName?: string | null
+    deliveryRecipientPhone?: string | null
+    deliveryCountry?: string | null
+    deliveryState?: string | null
+    deliveryCity?: string | null
+    deliveryPinCode?: string | null
     remarks?: string | null
     billingBranchId?: string | null
     isInterState?: boolean
@@ -153356,6 +155444,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
     customerName?: StringFieldUpdateOperationsInput | string
@@ -153396,6 +155491,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean
@@ -153434,6 +155536,13 @@ export namespace Prisma {
     dueDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     paymentTerms?: NullableStringFieldUpdateOperationsInput | string | null
     deliveryAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryAddressType?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryRecipientPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCountry?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryState?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryCity?: NullableStringFieldUpdateOperationsInput | string | null
+    deliveryPinCode?: NullableStringFieldUpdateOperationsInput | string | null
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
     billingBranchId?: NullableStringFieldUpdateOperationsInput | string | null
     isInterState?: BoolFieldUpdateOperationsInput | boolean

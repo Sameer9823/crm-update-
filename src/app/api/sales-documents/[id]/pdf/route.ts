@@ -46,10 +46,9 @@ export async function GET(
       sellerSnapshot: doc.sellerSnapshot,
       dealName: doc.deal?.name,
       quotationNumber: doc.quotation?.quotationNumber,
-      items: doc.items.map((item: any) => ({
-        productName: item.productName,
-        supplierGroup: item.supplierGroup,
-        hsnCode: item.hsnCode,
+    items: doc.items.map((item: any) => ({
+      productName: item.productName,
+      hsnCode: item.hsnCode,
         quantity: item.quantity,
         uom: item.uom,
         unitPrice: item.unitPrice,

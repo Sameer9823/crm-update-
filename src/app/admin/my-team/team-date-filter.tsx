@@ -52,11 +52,12 @@ export function TeamDateFilter({ preset, from, to }: { preset: string; from?: st
         ))}
       </div>
       <div className="flex items-center gap-2 ml-auto">
-        <input id="team-from" type="date" defaultValue={from} className="h-8 rounded-md border border-white/10 bg-white/[0.04] px-2 text-sm text-white" />
+        <input id="team-from" type="date" defaultValue={from} className="h-8 rounded-md border var(--color-border) bg-white/[0.04] px-2 text-sm text-white" />
         <span className="text-white/40">—</span>
-        <input id="team-to" type="date" defaultValue={to} className="h-8 rounded-md border border-white/10 bg-white/[0.04] px-2 text-sm text-white" />
+        <input id="team-to" type="date" defaultValue={to} className="h-8 rounded-md border var(--color-border) bg-white/[0.04] px-2 text-sm text-white" />
         <Button size="sm" variant="outline" onClick={pushCustom}>Apply</Button>
       </div>
     </Card>
   )
 }
+

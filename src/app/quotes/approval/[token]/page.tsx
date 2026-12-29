@@ -14,7 +14,7 @@ export default async function QuotationApprovalPage({
 
   if (!quotation) {
     return (
-      <div className="max-w-xl mx-auto p-6 text-center">
+      <div className="approval-page max-w-xl mx-auto p-6 text-center">
         <h1 className="text-xl font-bold">Invalid or expired link</h1>
         <p className="text-sm text-[var(--color-text-muted)]">
           This approval link is no longer valid. Please ask the sender to send a new approval email.

@@ -127,14 +127,15 @@ describe('changeDealStage', () => {
     expect(mockTransaction).not.toHaveBeenCalled()
   })
 
-  it('allows an admin to reopen a terminal deal to PROJECT_OPPORTUNITY', async () => {
+  it('blocks all roles from reopening a terminal deal', async () => {
     mockDeal({ stage: 'LOST' })
     const admin = { ...actor, roles: ['ADMIN'] }
 
     const result = await changeDealStage({ dealId: 'deal-1', toStage: 'PROJECT_OPPORTUNITY', actor: admin })
 
-    expect(result.success).toBe(true)
-    expect(mockTransaction).toHaveBeenCalledTimes(1)
+    expect(result.success).toBe(false)
+    expect(result.error).toContain('Cannot move from LOST to PROJECT_OPPORTUNITY')
+    expect(mockTransaction).not.toHaveBeenCalled()
   })
 
   it('applies the transition atomically and logs the audit trail', async () => {
@@ -207,7 +208,7 @@ describe('changeDealStage', () => {
   it('clears in-process sub-status when leaving IN_PROCESS', async () => {
     mockDeal({ stage: 'IN_PROCESS', inProcessSubStatus: 'REACHED' })
 
-    const result = await changeDealStage({ dealId: 'deal-1', toStage: 'NEW', actor })
+    const result = await changeDealStage({ dealId: 'deal-1', toStage: 'APPROVED', actor })
 
     expect(result.success).toBe(true)
     const txData = mockDealUpdate.mock.calls[0][0] as { data: Record<string, unknown> }

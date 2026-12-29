@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { formatCurrency, formatProjectId } from '@/lib/utils'
+import { formatAddress } from '@/lib/address'
 import { usePermissions } from '@/lib/permissions'
 import { Plus, FileText, FileCode, ArrowRight, ExternalLink, Download, Mail, Check, X } from 'lucide-react'
 import Link from 'next/link'
@@ -383,18 +384,36 @@ export function QuotationViewClient({ quotation, deal }: QuotationViewClientProp
                   <p className="text-sm text-[var(--color-text-main)]">{quotation.contactPhone}</p>
                 </div>
               )}
-              {quotation.customerAddress && (
-                <div className="space-y-1.5">
-                  <label className="text-xs text-[var(--color-text-muted)]">Address</label>
-                  <p className="text-sm text-[var(--color-text-main)]">{quotation.customerAddress}</p>
-                </div>
-              )}
-              {quotation.customerState && (
-                <div className="space-y-1.5">
-                  <label className="text-xs text-[var(--color-text-muted)]">State</label>
-                  <p className="text-sm text-[var(--color-text-main)]">{quotation.customerState}</p>
-                </div>
-              )}
+               {quotation.customerAddress && (
+                 <div className="space-y-1.5">
+                   <label className="text-xs text-[var(--color-text-muted)]">Address</label>
+                   <p className="text-sm text-[var(--color-text-main)]">{quotation.customerAddress}</p>
+                 </div>
+               )}
+               {quotation.customerState && (
+                 <div className="space-y-1.5">
+                   <label className="text-xs text-[var(--color-text-muted)]">State</label>
+                   <p className="text-sm text-[var(--color-text-main)]">{quotation.customerState}</p>
+                 </div>
+               )}
+               <div className="space-y-1.5">
+                 <label className="text-xs text-[var(--color-text-muted)]">Quote To</label>
+                 <p className="text-sm text-[var(--color-text-main)] whitespace-pre-line">{quotation.quoteToSnapshot ?? (quotation.company ? formatAddress(quotation.company) : quotation.customerAddress) ?? '-'}</p>
+               </div>
+               {quotation.deliveryAddressType === 'DIFFERENT' && (
+                 <div className="space-y-1.5">
+                   <label className="text-xs text-[var(--color-text-muted)]">Deliver To</label>
+                   <p className="text-sm text-[var(--color-text-main)] whitespace-pre-line">{quotation.deliverToSnapshot ?? formatAddress({
+                     address: quotation.deliveryAddress,
+                     city: quotation.deliveryCity,
+                     state: quotation.deliveryState,
+                     country: quotation.deliveryCountry,
+                     pinCode: quotation.deliveryPinCode,
+                   })}</p>
+                   {quotation.deliveryRecipientName && <p className="text-sm text-[var(--color-text-main)]">{quotation.deliveryRecipientName}</p>}
+                   {quotation.deliveryRecipientPhone && <p className="text-sm text-[var(--color-text-main)]">Phone: {quotation.deliveryRecipientPhone}</p>}
+                 </div>
+               )}
               {quotation.customerGstin && (
                 <div className="space-y-1.5">
                   <label className="text-xs text-[var(--color-text-muted)]">GSTIN</label>

@@ -18,6 +18,7 @@ import {
   resendDispatchDateChangeMailAction as svcResendDispatchDateChangeMailAction,
   dispatchSampleAction as svcDispatchSampleAction,
   markSampleReachedAction as svcMarkSampleReachedAction,
+  resendDispatchSampleMail as svcResendDispatchSampleMail,
   rejectSampleAction as svcRejectSampleAction,
   cancelSampleAction as svcCancelSampleAction,
   getSampleRequestsPage,
@@ -39,10 +40,9 @@ import { formatProjectId } from '@/lib/utils'
 
 const itemSchema = z.object({
   id: z.string().optional(),
-  productId: z.string().optional(),
-  productName: z.string().min(1, 'Product name is required'),
-  supplierGroup: z.string().optional(),
-  quantity: z.coerce.number().gt(0, 'Quantity must be greater than 0'),
+    productId: z.string().optional(),
+    productName: z.string().min(1, 'Product name is required'),
+    quantity: z.coerce.number().gt(0, 'Quantity must be greater than 0'),
   uom: z.string().min(1, 'UOM is required'),
   batchCount: z.coerce.number().int().min(1).default(1),
   price: z.coerce.number().min(0).optional(),
@@ -97,6 +97,8 @@ const dispatchSchema = z.object({
   courierName: z.string().min(1, 'Courier name is required'),
   transportMode: z.string().min(1, 'Transport mode is required'),
   dispatchedAt: z.coerce.date(),
+  to: z.string().email('A valid contact email is required').optional(),
+  cc: z.string().email('Invalid CC email').optional().or(z.literal('')),
 })
 
 const reasonSchema = z.object({
@@ -241,8 +243,8 @@ export async function resendDispatchDateChangeMailAction(
 
 export async function dispatchSampleAction(
   requestId: string,
-  input: { docketNo: string; courierName: string; transportMode: string; dispatchedAt: Date }
-): Promise<{ success: boolean; error?: string }> {
+  input: { docketNo: string; courierName: string; transportMode: string; dispatchedAt: Date; to?: string; cc?: string }
+): Promise<{ success: boolean; error?: string; warning?: string }> {
   try {
     await validateCsrf()
     await assertPermission(PERMISSIONS['samples.manage'].name)
@@ -253,12 +255,28 @@ export async function dispatchSampleAction(
       return { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input' }
     }
 
-    await svcDispatchSampleAction(requestId, parsed.data, actor)
+    const result = await svcDispatchSampleAction(requestId, parsed.data, actor)
 
+    revalidatePath('/samples')
+    return { success: true, warning: result.mailWarning }
+  } catch (err) {
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to dispatch sample request' }
+  }
+}
+
+export async function resendDispatchMailAction(requestId: string): Promise<{ success: boolean; error?: string; warning?: string }> {
+  try {
+    await validateCsrf()
+    await assertPermission(PERMISSIONS['samples.manage'].name)
+    const actor = await getActor()
+    const res = await svcResendDispatchSampleMail(requestId, actor)
+    if (!res.success) {
+      return { success: false, error: res.error, warning: res.warning }
+    }
     revalidatePath('/samples')
     return { success: true }
   } catch (err) {
-    return { success: false, error: err instanceof Error ? err.message : 'Failed to dispatch sample request' }
+    return { success: false, error: err instanceof Error ? err.message : 'Failed to resend dispatch mail' }
   }
 }
 
@@ -537,8 +555,8 @@ export async function getSampleRequestPrefillAction(
       where: { id: dealId, organizationId },
       select: {
         id: true, projectId: true, name: true, stage: true, companyId: true, contactId: true, ownerId: true,
-        city: true, productsDiscussed: true, customProductNames: true,
-        company: { select: { id: true, name: true, country: true } },
+        city: true, productsDiscussed: true, customProductNames: true, qtyYr: true, uom: true, pricePerQty: true,
+        company: { select: { id: true, name: true, country: true, address: true, city: true, state: true, pinCode: true } },
         contact: { select: { id: true, name: true, email: true, companyId: true } },
         owner: { select: { id: true, name: true, email: true } },
       },
@@ -546,7 +564,7 @@ export async function getSampleRequestPrefillAction(
 
     const dealItems = await prisma.dealItem.findMany({
       where: { dealId, organizationId },
-      include: { product: { select: { id: true, name: true, variant: true, supplierGroup: true, unit: true, defaultUnitPrice: true } } },
+      include: { product: { select: { id: true, name: true, variant: true, unit: true, defaultUnitPrice: true } } },
       orderBy: { createdAt: 'asc' },
     })
     if (!deal) return { success: false, error: 'Deal not found.' }
@@ -578,22 +596,26 @@ export async function getSampleRequestPrefillAction(
     const products = await prisma.product.findMany({
       where: { organizationId, isActive: true },
       orderBy: { name: 'asc' },
-      select: { id: true, name: true, variant: true, supplierGroup: true, unit: true, defaultUnitPrice: true },
+      select: { id: true, name: true, variant: true, unit: true, defaultUnitPrice: true },
     })
     const existing = await prisma.sampleRequest.findFirst({
       where: { dealId, organizationId },
       orderBy: { createdAt: 'desc' },
       select: { id: true },
     })
+    const projectQtyYr = deal.qtyYr != null ? Number(deal.qtyYr) : 0
+    const projectPrice = deal.pricePerQty != null ? Number(deal.pricePerQty) : 0
+    const projectUom = (deal.uom ?? '').trim() || ''
     const items = dealItems && dealItems.length > 0
       ? (dealItems as any[]).map((it) => ({
           productId: it.productId ?? undefined,
           productName: it.product?.name ?? 'Product',
-          supplierGroup: it.product?.supplierGroup ?? it.supplierGroup ?? undefined,
           quantity: Number(it.quantity ?? 1),
-          uom: it.product?.unit ?? 'kg',
+          uom: it.uom ?? it.product?.unit ?? 'kg',
           batchCount: Number((it as any).batchCount ?? 1),
-          price: it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined,
+          price: projectPrice > 0
+            ? projectPrice
+            : (it.unitPrice != null ? Number(it.unitPrice) : (it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined)),
         }))
       : (() => {
           const norm = (s: string) => s.replace(/[™®]/g, '').trim().toLowerCase()
@@ -602,23 +624,24 @@ export async function getSampleRequestPrefillAction(
             .filter((n: string) => n && n.toLowerCase() !== 'other')
           return names.map((name) => {
             const match = products.find((p) => norm(p.name) === norm(name))
+            const qty = projectQtyYr > 0 ? projectQtyYr : 1
+            const uom = projectUom || match?.unit || 'kg'
+            const price = projectPrice > 0 ? projectPrice : (match?.defaultUnitPrice != null ? Number(match.defaultUnitPrice) : undefined)
             return match
               ? {
                   productId: match.id,
                   productName: match.name,
-                  supplierGroup: match.supplierGroup ?? undefined,
-                  quantity: 1,
-                  uom: match.unit ?? 'kg',
+                  quantity: qty,
+                  uom,
                   batchCount: 1,
-                  price: match.defaultUnitPrice != null ? Number(match.defaultUnitPrice) : undefined,
+                  price,
                 }
               : {
                   productName: name,
-                  supplierGroup: undefined,
-                  quantity: 1,
-                  uom: 'kg',
+                  quantity: qty,
+                  uom,
                   batchCount: 1,
-                  price: undefined,
+                  price,
                 }
           })
         })()
@@ -639,6 +662,7 @@ export async function getSampleRequestPrefillAction(
         requestedDate: new Date().toISOString(),
         validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         expectedDeliveryDate: undefined,
+        projectUom: projectUom || undefined,
         items,
         contacts: mergedContacts,
         companies: mergedCompanies,

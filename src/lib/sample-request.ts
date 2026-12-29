@@ -16,9 +16,8 @@ export const SAMPLE_STATUS_TRANSITIONS: SampleStatusTransitionRule[] = [
   { from: 'PENDING_APPROVAL', to: 'CANCELLED', requiredPermissions: ['ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
   { from: 'PENDING_APPROVAL', to: 'TEAM_IN_PROCESS', requiredPermissions: ['ADMIN', 'SUPER_ADMIN'], requiresReason: false, requiresDispatchFields: false },
 
-  // From REQUESTED
-
-  // From REQUESTED
+  // From REQUESTED / APPROVED
+  { from: 'APPROVED', to: 'TEAM_IN_PROCESS', requiredPermissions: ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN'], requiresReason: false, requiresDispatchFields: false },
   { from: 'REQUESTED', to: 'TEAM_IN_PROCESS', requiredPermissions: ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN'], requiresReason: false, requiresDispatchFields: false },
   { from: 'REQUESTED', to: 'REJECTED', requiredPermissions: ['SAMPLE_TEAM', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },
   { from: 'REQUESTED', to: 'CANCELLED', requiredPermissions: ['SAMPLE_TEAM', 'SALES_EXECUTIVE', 'SALES_MANAGER', 'ADMIN', 'SUPER_ADMIN'], requiresReason: true, requiresDispatchFields: false },

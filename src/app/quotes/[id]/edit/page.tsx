@@ -70,6 +70,17 @@ export default async function EditQuotationPage({
       gstRate: item.gstRate,
     })),
     termsSnapshot: quotation.termsSnapshot ?? undefined,
+    // Delivery address choice
+    deliveryAddressType: quotation.deliveryAddressType ?? undefined,
+    delivery: {
+      country: quotation.deliveryCountry ?? undefined,
+      address: quotation.deliveryAddress ?? undefined,
+      city: quotation.deliveryCity ?? undefined,
+      state: quotation.deliveryState ?? undefined,
+      pinCode: quotation.deliveryPinCode ?? undefined,
+    },
+    deliveryRecipientName: quotation.deliveryRecipientName ?? undefined,
+    deliveryRecipientPhone: quotation.deliveryRecipientPhone ?? undefined,
   }
 
   return (

@@ -5,14 +5,15 @@ import { prisma } from '@/lib/db'
 import { sendEmail } from '@/lib/email'
 import { QuotationApprovalTemplate } from '@/lib/email/templates/quotation-approval'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { formatAddress } from '@/lib/address'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
 
 export const APPROVAL_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 export interface SendQuotationApprovalInput {
-  approverUserId: string
-  cc?: string[]
+  managerEmail: string
+  cc?: string
   note?: string
 }
 
@@ -36,6 +37,17 @@ export interface QuotationApprovalRecord {
   customerName: string
   customerLocation: string | null
   customerState?: string | null
+  customerAddress?: string | null
+  deliveryAddressType?: string | null
+  deliveryAddress?: string | null
+  deliveryCity?: string | null
+  deliveryState?: string | null
+  deliveryCountry?: string | null
+  deliveryPinCode?: string | null
+  deliveryRecipientName?: string | null
+  deliveryRecipientPhone?: string | null
+  quoteToSnapshot?: string | null
+  deliverToSnapshot?: string | null
   contactName: string | null
   contactEmail: string | null
   salespersonName: string
@@ -129,6 +141,19 @@ function toDetails(record: QuotationApprovalRecord, note?: string | null) {
     customerName: record.customerName,
     customerLocation: record.customerLocation,
     customerState: record.customerState,
+    quoteTo: record.quoteToSnapshot ?? record.customerAddress ?? null,
+    deliverTo:
+      record.deliveryAddressType === 'DIFFERENT'
+        ? record.deliverToSnapshot ??
+          formatAddress({
+            address: record.deliveryAddress,
+            city: record.deliveryCity,
+            state: record.deliveryState,
+            country: record.deliveryCountry,
+            pinCode: record.deliveryPinCode,
+          }) ??
+          null
+        : null,
     contactName: record.contactName,
     salespersonName: record.salespersonName,
     quotationDate: record.quotationDate,
@@ -178,7 +203,7 @@ export async function sendForApproval(
   try {
     const quotation = await loadQuotation(quotationId, actor)
     if (!quotation) return { success: false, error: 'Quotation not found or not accessible.' }
-    if (quotation.status !== 'REQUESTED' && quotation.status !== 'DRAFT') {
+    if (quotation.status !== 'REQUESTED') {
       return { success: false, error: 'Only requested quotations can be sent for approval.' }
     }
     if (quotation.approvalDecisionAt) {
@@ -188,53 +213,30 @@ export async function sendForApproval(
       return { success: false, error: 'Your email address is not set.' }
     }
 
-    // Look up the chosen approver by user id
-    const approver = await prisma.user.findUnique({
-      where: { id: input.approverUserId },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        status: true,
-        organizationId: true,
-        roles: true,
-      },
-    })
-    if (!approver) {
-      return { success: false, error: 'Approver not found.' }
-    }
-    if (approver.organizationId !== actor.organizationId) {
-      return { success: false, error: 'Approver must belong to your organization.' }
-    }
-    if (approver.status !== 'ACTIVE') {
-      return { success: false, error: 'Approver must be an active user.' }
-    }
-    // Check permission via resource grants for quotes.approve (SUPER_ADMIN exempt)
-    const roleIds = (approver.roles as any[]).map((r: any) => r?.roleId).filter(Boolean)
-    const grants = await prisma.resourceGrant.findMany({
-      where: {
-        role: { id: { in: roleIds } },
-        permission: 'quotes.approve',
-      },
-    })
-    const isSuperAdmin = (approver.roles as any[]).some((r: any) => {
-      const roleName = typeof r === 'string' ? r : r?.name
-      return roleName === 'SUPER_ADMIN'
-    })
-    const hasQuotesApprove = grants.length > 0 || isSuperAdmin
-    if (!hasQuotesApprove) {
-      return { success: false, error: 'Approver does not have quotation approval permission.' }
-    }
-    if (approver.id === actor.id) {
-      return { success: false, error: 'You cannot approve your own quotation.' }
-    }
-    if (quotation.createdBy.id === approver.id) {
-      return { success: false, error: 'Approver cannot be the quotation creator.' }
+    // Validate To (manager email)
+    const managerEmail = validateEmail(input.managerEmail)
+
+    // Validate CC (comma-separated, optional)
+    const ccEmails: string[] = []
+    if (input.cc?.trim()) {
+      const parts = input.cc.split(',').map((c) => c.trim()).filter(Boolean)
+      for (const part of parts) {
+        ccEmails.push(validateEmail(part))
+      }
     }
 
-    const managerEmail = approver.email
-    if (!managerEmail) {
-      return { success: false, error: 'Approver has no email address on file.' }
+    // Block To or CC that matches sender or quotation creator (case-insensitive)
+    const senderEmail = actor.email?.toLowerCase()
+    const creatorEmail = quotation.createdBy.email?.toLowerCase()
+    const blockedEmails = [senderEmail, creatorEmail].filter(Boolean) as string[]
+    const allEmails = [managerEmail, ...ccEmails]
+    for (const email of allEmails) {
+      if (blockedEmails.includes(email.toLowerCase())) {
+        return { success: false, error: 'Manager email cannot be the sender or quotation creator.' }
+      }
+    }
+    if (ccEmails.some((e) => e.toLowerCase() === managerEmail.toLowerCase())) {
+      return { success: false, error: 'CC cannot duplicate the To address.' }
     }
 
     const token = newToken()
@@ -276,6 +278,8 @@ export async function sendForApproval(
       customerName: details.customerName,
       customerLocation: details.customerLocation,
       customerState: details.customerState,
+      quoteTo: details.quoteTo,
+      deliverTo: details.deliverTo,
       salespersonName: details.salespersonName,
       items: details.items,
       subtotal: details.subtotal,
@@ -288,7 +292,7 @@ export async function sendForApproval(
 
     const result = await sendEmail({
       to: managerEmail,
-      cc: input.cc?.join(','),
+      cc: ccEmails.length > 0 ? ccEmails.join(',') : undefined,
       subject: `Approval needed: Quotation ${details.quotationId} - ${details.customerName}`,
       html,
       text,
@@ -299,6 +303,17 @@ export async function sendForApproval(
       return { success: false, error: 'The approval email could not be sent. Please check the email configuration and try again.' }
     }
 
+    if (ccEmails.length > 0) {
+      // Send CC a copy without Approve/Reject buttons
+      await sendEmail({
+        to: ccEmails.join(','),
+        subject: `Approval needed: Quotation ${details.quotationId} - ${details.customerName}`,
+        html: `<h2>Quotation ${details.quotationId} - Approval Requested</h2><p>Customer: ${details.customerName}</p><p>Total: ${details.total.toFixed(2)}</p><p>A secure approval link has been sent to ${managerEmail}. You are receiving this as a CC copy.</p><p>View: ${getAppUrl()}/quotes/${quotation.id}</p>`,
+        text: `Quotation ${details.quotationId} - Approval Requested. Customer: ${details.customerName}. Total: ${details.total.toFixed(2)}. A secure approval link has been sent to ${managerEmail}. View: ${getAppUrl()}/quotes/${quotation.id}`,
+        replyTo: actor.email,
+      })
+    }
+
     const wasResent = Boolean(quotation.approvalSentAt)
 
     await prisma.$transaction(async (tx) => {
@@ -306,7 +321,7 @@ export async function sendForApproval(
         where: { id: quotation.id },
         data: {
           approverEmail: managerEmail,
-          approverUserId: approver.id,
+          approverUserId: null,
           approvalFromEmail: actor.email,
           approvalTokenHash: tokenHash,
           approvalTokenExpiresAt: expiresAt,

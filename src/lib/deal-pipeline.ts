@@ -173,12 +173,14 @@ const INTERNAL_OPEN_STAGES: DealStage[] = ['NEW', 'INTRODUCTION', 'PROJECT_OPPOR
 const INTERNAL_TERMINAL_STAGES: DealStage[] = ['WON', 'LOST', 'REJECTED']
 
 // Transition rules are plain data so they are easy to edit.
-// Open stages can move to any other open stage, or to WON/LOST/REJECTED.
-// LOST and REJECTED require a reason. Entering IN_PROCESS requires a sub-status.
-// Terminal stages can only reopen to PROJECT_OPPORTUNITY, and only ADMIN/SUPER_ADMIN may do so.
+// Stages move forward only: from any open stage you may skip ahead to a later
+// open stage, or close as WON/LOST/REJECTED. No backward moves, no reopening
+// of terminal stages. LOST and REJECTED require a reason. Entering IN_PROCESS
+// requires a sub-status. In Process sub-statuses are independent of stage
+// transitions and can change in any order.
 export const STAGE_TRANSITIONS: ReadonlyArray<StageTransitionRule> = [
-  ...OPEN_STAGES.flatMap((from) =>
-    OPEN_STAGES.filter((to) => to !== from).map((to) => ({
+  ...OPEN_STAGES.flatMap((from, fromIdx) =>
+    OPEN_STAGES.filter((to, toIdx) => toIdx > fromIdx).map((to) => ({
       from,
       to,
       requiresReason: false,
@@ -202,13 +204,6 @@ export const STAGE_TRANSITIONS: ReadonlyArray<StageTransitionRule> = [
     to: 'REJECTED' as DealStage,
     requiresReason: true,
     requiresSubStatus: false,
-  })),
-  ...TERMINAL_STAGES.map((from) => ({
-    from,
-    to: 'PROJECT_OPPORTUNITY' as DealStage,
-    requiresReason: false,
-    requiresSubStatus: false,
-    allowedRoles: ['ADMIN', 'SUPER_ADMIN'],
   })),
 ]
 

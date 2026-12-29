@@ -16,6 +16,7 @@ import { AiUpload, type UploadedFileInfo } from '@/components/ai/ai-upload'
 import { createDealAction, type DealProductOption, getDealLineItemOptions, getCompanyForDealForm } from '../actions'
 import type { UserOption } from '@/services/user.service'
 import { SEGMENTS, SEGMENT_LABEL } from '@/types/crm'
+import { AddressFields } from '@/components/crm/address-fields'
 import {
   SOURCE_OPTIONS,
   APPLICATION_OPTIONS,
@@ -49,7 +50,7 @@ const PROJECT_TYPE_OPTIONS = ['New Project', 'Existing Project'] as const
 const LOCATION_OPTIONS = ['Chennai', 'Mumbai', 'Other'] as const
 
 const inputClass =
-  'h-8 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] [color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]'
+  'h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] [color-scheme:dark] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]'
 const textareaClass =
   'w-full resize-y rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 py-1.5 text-sm text-[var(--color-text-main)] placeholder:[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]'
 const optionClass = 'bg-[var(--color-bg-card)] text-[var(--color-text-main)]'
@@ -128,7 +129,7 @@ export default function DealForm({
   currentUser,
   canAssign,
 }: {
-  companies: { id: string; name: string }[]
+  companies: { id: string; name: string; city?: string | null; address?: string | null; state?: string | null; country?: string | null; pinCode?: string | null }[]
   owners: UserOption[]
   currentUser: UserOption
   canAssign: boolean
@@ -139,6 +140,7 @@ export default function DealForm({
   const [productsStatus, setProductsStatus] = useState<'loading' | 'ready' | 'error'>('loading')
 
   const [companyLocation, setCompanyLocation] = useState('')
+  const [companyAddress, setCompanyAddress] = useState<{ country: string; address: string; city: string; state: string; pinCode: string }>({ country: '', address: '', city: '', state: '', pinCode: '' })
   const [locationMode, setLocationMode] = useState<'select' | 'text'>('select')
   const [companySyncing, setCompanySyncing] = useState(false)
 
@@ -156,18 +158,16 @@ export default function DealForm({
     if (!value || value === 'Other') {
       setLocationMode('text')
       setCompanyLocation('')
+      setCompanyAddress({ country: '', address: '', city: '', state: '', pinCode: '' })
       setContacts((prev) => prev.map((c) => ({ ...c, contactName: '', designation: '', department: '', email: '', phone: '' })))
       return
     }
     setLocationMode('select')
     setContacts((prev) => prev.map((c) => ({ ...c, contactName: '', designation: '', department: '', email: '', phone: '' })))
     const id = companyNameToId().get(value.trim().toLowerCase())
-    if (!id) return
-    setCompanySyncing(true)
-    try {
-      const details = await getCompanyForDealForm(id)
-      if (!details) return
-      const loc = [details.city, details.address].filter(Boolean).join(', ')
+    const localCompany = companies.find((c) => c.id === id)
+    if (localCompany) {
+      const loc = [localCompany.city, localCompany.address].filter(Boolean).join(', ')
       if (loc) {
         setCompanyLocation(loc)
         const known = LOCATION_OPTIONS.some((o) => o.toLowerCase() === loc.toLowerCase())
@@ -175,6 +175,21 @@ export default function DealForm({
       } else {
         setLocationMode('select')
       }
+      setCompanyAddress({ address: localCompany.address ?? '', city: localCompany.city ?? '', state: localCompany.state ?? '', country: localCompany.country ?? '', pinCode: localCompany.pinCode ?? '' })
+    }
+    if (!id) return
+    setCompanySyncing(true)
+    try {
+      const details = await getCompanyForDealForm(id)
+      if (!details) return
+      // Only update location if not already set from local data
+      const loc = [details.city, details.address].filter(Boolean).join(', ')
+      if (loc && !localCompany?.city && !localCompany?.address) {
+        setCompanyLocation(loc)
+        const known = LOCATION_OPTIONS.some((o) => o.toLowerCase() === loc.toLowerCase())
+        setLocationMode(known ? 'select' : 'text')
+      }
+      setCompanyAddress({ address: details.address ?? '', city: details.city ?? '', state: details.state ?? '', country: details.country ?? '', pinCode: details.pinCode ?? '' })
       if (details.contacts.length > 0) {
         const c = details.contacts[0]
         setContacts((prev) => {
@@ -270,7 +285,11 @@ export default function DealForm({
 
   const handleProductChange = useCallback((entryId: string, products: string[]) => {
     const firstProduct = products[0]
-    const genericName = firstProduct ? BRAND_GENERIC_MAP[firstProduct] || '' : ''
+    const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const mapKey = firstProduct
+      ? Object.keys(BRAND_GENERIC_MAP).find((k) => normalize(k) === normalize(firstProduct))
+      : undefined
+    const genericName = mapKey ? BRAND_GENERIC_MAP[mapKey] : ''
     setCoreEntries((prev) => prev.map((entry) =>
       entry.id === entryId ? { ...entry, productsDiscussed: products, genericName } : entry
     ))
@@ -340,9 +359,9 @@ export default function DealForm({
 
   return (
     <form action={formAction} className="space-y-3">
-      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-3 space-y-2">
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] py-3 px-4 space-y-3">
         <h2 className="text-sm font-medium text-[var(--color-text-main)]">Pipeline</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2.5">
           <Field label="Stage" error={state.fieldErrors?.stage}>
             <select name="stage" defaultValue="NEW" className={inputClass}>
               {STAGES.map((s) => (
@@ -362,37 +381,31 @@ export default function DealForm({
               placeholder="Select company"
               onChange={handleCompanyChange}
             />
-          </Field>
-          <Field label="Source" error={state.fieldErrors?.source}>
-            <NativeSelect name="source" defaultValue="Website" placeholder="Select source" error={state.fieldErrors?.source}>
-              {SOURCE_OPTIONS.map((s) => (
+            </Field>
+           <Field label="Source" error={state.fieldErrors?.source}>
+             <NativeSelect name="source" defaultValue="Website" placeholder="Select source" error={state.fieldErrors?.source}>
+               {SOURCE_OPTIONS.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
               ))}
             </NativeSelect>
           </Field>
-          <Field label="Location of Company" error={state.fieldErrors?.companyLocation}>
-            {locationMode === 'text' ? (
-              <Input name="companyLocation" value={companyLocation} onChange={(e) => setCompanyLocation(e.target.value)} placeholder="City / address" />
-            ) : (
-              <SelectWithOther
-                name="companyLocation"
-                options={LOCATION_OPTIONS}
-                placeholder="Select or type location"
-                value={companyLocation}
-                onValueChange={(v) => {
-                  setCompanyLocation(v)
-                  if (v === 'Other') setLocationMode('text')
-                }}
+          <div className="col-span-full">
+            <Field label="Company address" error={state.fieldErrors?.companyLocation}>
+              <AddressFields
+                values={companyAddress}
+                onChange={(field, value) => setCompanyAddress((prev) => ({ ...prev, [field]: value }))}
+                required={true}
+                disabled={false}
               />
-            )}
-          </Field>
+            </Field>
+          </div>
           <input type="hidden" name="ownerId" value={currentUser.id} />
         </div>
       </Card>
 
-      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-3 space-y-2">
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] py-3 px-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium text-[var(--color-text-main)]">Contacts</h2>
           <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={addContact}>
@@ -409,7 +422,7 @@ export default function DealForm({
                 </Button>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-3 gap-y-2.5">
               <Field label="Contact person *" error={state.fieldErrors?.contactName ? state.fieldErrors.contactName[index] : undefined}>
                 <Input name={`contacts.${contact.id}.contactName`} placeholder="Jane Doe" required defaultValue={contact.contactName} />
               </Field>
@@ -430,7 +443,7 @@ export default function DealForm({
         ))}
       </Card>
 
-      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-3 space-y-2">
+      <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] py-3 px-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium text-[var(--color-text-main)]">Core</h2>
           <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={addCoreEntry}>
@@ -447,34 +460,32 @@ export default function DealForm({
                 </Button>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              <div className="sm:col-span-2 lg:col-span-4 space-y-1">
-                <Field label="Project Name *" error={(state.fieldErrors?.coreEntries as Record<string, { name?: string }> | undefined)?.[entry.id]?.name}>
-                  <Input name={`coreEntries.${entry.id}.name`} placeholder="Enter project name" required defaultValue={entry.name} />
-                </Field>
-              </div>
-              <div className="sm:col-span-2 lg:col-span-2 space-y-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2.5">
+              <Field label="Project Name *" error={(state.fieldErrors?.coreEntries as Record<string, { name?: string }> | undefined)?.[entry.id]?.name}>
+                <Input name={`coreEntries.${entry.id}.name`} placeholder="Enter project name" required defaultValue={entry.name} className="h-9" />
+              </Field>
+              <div className="lg:col-span-2">
                 <ProductDropdown
                   name={`coreEntries.${entry.id}.productsDiscussed`}
                   defaultValue={entry.productsDiscussed}
                   defaultCustomProductNames={entry.customProductNames}
-                  label="Products Discussed *"
+                  label="Products Discussed"
                   required
                   error={(state.fieldErrors?.coreEntries as Record<string, { productsDiscussed?: string }> | undefined)?.[entry.id]?.productsDiscussed}
                   placeholder="Select products..."
-                  onChange={(products) => handleProductChange(entry.id, products)}
+                   onChange={(products) => handleProductChange(entry.id, products)}
+                   single
+                 />
+              </div>
+              <Field label="Generic Name" error={(state.fieldErrors?.coreEntries as Record<string, { genericName?: string }> | undefined)?.[entry.id]?.genericName}>
+                <Input
+                  name={`coreEntries.${entry.id}.genericName`}
+                  placeholder="Generic name auto-filled from product"
+                  value={entry.genericName}
+                  onChange={(e) => handleGenericNameChange(entry.id, e.target.value)}
+                  className="h-9"
                 />
-              </div>
-              <div className="sm:col-span-2 lg:col-span-2 space-y-1">
-                <Field label="Generic Name" error={(state.fieldErrors?.coreEntries as Record<string, { genericName?: string }> | undefined)?.[entry.id]?.genericName}>
-                  <Input
-                    name={`coreEntries.${entry.id}.genericName`}
-                    placeholder="Generic name auto-filled from product"
-                    value={entry.genericName}
-                    onChange={(e) => handleGenericNameChange(entry.id, e.target.value)}
-                  />
-                </Field>
-              </div>
+              </Field>
               <Field label="Segment" error={(state.fieldErrors?.coreEntries as Record<string, { segment?: string }> | undefined)?.[entry.id]?.segment}>
                 <select name={`coreEntries.${entry.id}.segment`} defaultValue={entry.segment} className={inputClass}>
                   <option value="" className={optionClass}>Select segment</option>
@@ -486,13 +497,16 @@ export default function DealForm({
                 </select>
               </Field>
               <Field label="Qty/YR" error={(state.fieldErrors?.coreEntries as Record<string, { qtyYr?: string }> | undefined)?.[entry.id]?.qtyYr}>
-                <Input name={`coreEntries.${entry.id}.qtyYr`} type="number" step="0.01" min="0" placeholder="1000" defaultValue={entry.qtyYr} onChange={(e) => handleQtyChange(entry.id, e.target.value)} />
+                <Input name={`coreEntries.${entry.id}.qtyYr`} type="number" step="0.01" min="0" placeholder="1000" defaultValue={entry.qtyYr} onChange={(e) => handleQtyChange(entry.id, e.target.value)} className="h-9" />
               </Field>
               <Field label="UOM" error={(state.fieldErrors?.coreEntries as Record<string, { uom?: string }> | undefined)?.[entry.id]?.uom}>
                 <SelectWithOther name={`coreEntries.${entry.id}.uom`} options={UOM_OPTIONS} placeholder="Select UOM" defaultValue={entry.uom} />
               </Field>
               <Field label="Price/Qty (₹)" error={(state.fieldErrors?.coreEntries as Record<string, { pricePerQty?: string }> | undefined)?.[entry.id]?.pricePerQty}>
-                <Input name={`coreEntries.${entry.id}.pricePerQty`} type="number" step="0.01" min="0" placeholder="500" defaultValue={entry.pricePerQty} onChange={(e) => handlePriceChange(entry.id, e.target.value)} />
+                <Input name={`coreEntries.${entry.id}.pricePerQty`} type="number" step="0.01" min="0" placeholder="500" defaultValue={entry.pricePerQty} onChange={(e) => handlePriceChange(entry.id, e.target.value)} className="h-9" />
+              </Field>
+              <Field label="Amount (₹)" error={(state.fieldErrors?.coreEntries as Record<string, { amount?: string }> | undefined)?.[entry.id]?.amount}>
+                <Input name={`coreEntries.${entry.id}.amount`} type="number" step="0.01" min="0" placeholder="100000" value={entry.amount} onChange={(e) => handleAmountChange(entry.id, e.target.value)} className="h-9" />
               </Field>
               <Field label="Priority" error={(state.fieldErrors?.coreEntries as Record<string, { priority?: string }> | undefined)?.[entry.id]?.priority}>
                 <SelectWithOther name={`coreEntries.${entry.id}.priority`} options={PRIORITY_OPTIONS} placeholder="Select Priority" defaultValue={entry.priority} />
@@ -503,14 +517,11 @@ export default function DealForm({
               <Field label="Application" error={(state.fieldErrors?.coreEntries as Record<string, { application?: string }> | undefined)?.[entry.id]?.application}>
                 <SelectWithOther name={`coreEntries.${entry.id}.application`} options={APPLICATION_OPTIONS} placeholder="Select Application" defaultValue={entry.application} />
               </Field>
-              <div className="sm:col-span-2 lg:col-span-4">
+              <div className="lg:col-span-2">
                 <Field label="Comments" error={(state.fieldErrors?.coreEntries as Record<string, { comments?: string }> | undefined)?.[entry.id]?.comments}>
-                  <textarea name={`coreEntries.${entry.id}.comments`} rows={1} className={textareaClass} placeholder="Additional comments..." defaultValue={entry.comments} />
+                  <textarea name={`coreEntries.${entry.id}.comments`} rows={1} className={textareaClass} placeholder="Additional comments..." defaultValue={entry.comments} style={{ minHeight: '36px', resize: 'vertical' }} />
                 </Field>
               </div>
-              <Field label="Amount (₹)" error={(state.fieldErrors?.coreEntries as Record<string, { amount?: string }> | undefined)?.[entry.id]?.amount}>
-                <Input name={`coreEntries.${entry.id}.amount`} type="number" step="0.01" min="0" placeholder="100000" value={entry.amount} onChange={(e) => handleAmountChange(entry.id, e.target.value)} />
-              </Field>
               <CompetitorDetails
                 entry={entry}
                 onFilesSelected={(list) => handleCoreCompetitorFilesSelected(entry.id, list)}
@@ -575,7 +586,7 @@ function CompetitorDetails({
         <span>Competitor Details</span>
         <ChevronDown className="h-4 w-4 shrink-0 transition-transform" />
       </summary>
-      <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+      <div className="mt-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-2.5">
         <Field label="Competitor Name" error={errors?.competitorName}>
           <Input name={`coreEntries.${entry.id}.competitorName`} placeholder="e.g. Acme Nutraceuticals, BioGenix" defaultValue={entry.competitorName} />
         </Field>

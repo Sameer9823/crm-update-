@@ -34,7 +34,10 @@ import {
   Truck,
   X,
 } from 'lucide-react'
+import { SampleRequestForm } from '@/components/samples/sample-request-form'
+import { SampleRequestView } from '@/components/samples/sample-request-view'
 import { getSampleRequestDisplayId } from '@/lib/sample-request'
+import { formatAddress } from '@/lib/address'
 import { format } from 'date-fns'
 import { toast } from 'sonner'
 import {
@@ -42,12 +45,14 @@ import {
   dispatchSampleAction,
   exportSampleRequestsAction,
   getSampleRequestAction,
+  getSampleRequestPrefillAction,
   markSampleReachedAction,
   rejectSampleAction,
   takeUpSampleAction,
   changeSampleDispatchDateAction,
   resendTakeUpMailAction,
   resendDispatchDateChangeMailAction,
+  resendDispatchMailAction,
   sendForApprovalAction,
 } from '@/app/samples/actions'
 import { getDispatchDuration, toDateOnlyString, todayInIndia } from '@/lib/sample-request-dates'
@@ -515,7 +520,7 @@ export function SamplesClient({
             </Button>
           )}
           {isEditable(request) && (
-            <Button variant="outline" onClick={() => setAction({ id: request.id, type: 'edit' })}>
+            <Button variant="outline" onClick={() => setAction({ id: request.id, type: 'edit', request: detail })}>
               <Pencil className="mr-2 h-4 w-4" />
               Edit
             </Button>
@@ -807,7 +812,6 @@ onClick={() => setAction({ id: request.id, type: item.type, request })}
     </div>
   )
 }
-
 function ViewModal({
   id,
   detail,
@@ -817,156 +821,21 @@ function ViewModal({
   onOpenAction,
   onSendApproval,
 }: any) {
+  if (!detail) return null
   const router = useRouter()
-  const canManage = permissions.includes('samples.manage') || permissions.includes('samples.update')
-  const canSend = detail
-    && (detail.status === 'PENDING_APPROVAL' || detail.status === 'REQUESTED')
-    && !detail.approvalDecisionAt
-    && (permissions.includes('samples.manage') || permissions.includes('samples.update') || permissions.includes('samples.create'))
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 overflow-y-auto p-4" onClick={onClose}>
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border bg-[var(--color-bg-card)] shadow-xl" onClick={(event) => event.stopPropagation()}>
-        <div className="shrink-0 p-6 border-b flex items-start justify-between gap-2">
-          <div className="flex items-start gap-3">
-            <img src="/KAWMANLOGO.png" alt="Kawman ExAct" className="h-12 w-[200px] shrink-0 object-contain" />
-            <div>
-              <div className="text-xs text-muted-foreground">SAMPLE OUTWARD PROCESS</div>
-              <h2 className="text-xl font-semibold">Sample Request #{detail ? getSampleRequestDisplayId(detail.number) : id}</h2>
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                <Badge variant={STATUS_VARIANT[detail?.status] ?? 'neutral'}>{detail?.status ?? ''}</Badge>
-                <span className="text-xs text-muted-foreground">
-                  {detail?.approvalSentAt ? 'Sent to manager' : 'Not sent'}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => detail && router.push(`/deals/${detail.dealId}`)}>Open project</Button>
-            <Button variant="outline" onClick={() => window.print()}>Print</Button>
-            <Button variant="ghost" onClick={onClose}>Close</Button>
-          </div>
-        </div>
-        <div className="overflow-y-auto p-6 space-y-6">
-          {detail && (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-sm text-muted-foreground">
-                  {detail.approvalSentAt
-                    ? `Approval mail sent to ${detail.managerEmail ?? 'the manager'} on ${format(new Date(detail.approvalSentAt), 'dd/MM/yyyy HH:mm')}`
-                    : 'No approval mail has been sent'}
-                  {detail.approvalTokenExpiresAt && !detail.approvalDecisionAt && ` · expires ${format(new Date(detail.approvalTokenExpiresAt), 'dd/MM/yyyy HH:mm')}`}
-                </div>
-                {canSend && (
-                  <Button size="sm" onClick={() => onSendApproval(detail)}>
-                    <Mail className="mr-2 h-4 w-4" />
-                    {detail.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}
-                  </Button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                <div><div className="text-xs text-muted-foreground">Request ID</div><div>{getSampleRequestDisplayId(detail.number)}</div></div>
-                <div><div className="text-xs text-muted-foreground">Project ID</div><div>{detail.deal ? (detail.deal.projectId != null ? `PRJ-${String(detail.deal.projectId).padStart(6, '0')}` : '—') : '—'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Customer name</div><div>{detail.customerName}</div></div>
-                <div><div className="text-xs text-muted-foreground">Location</div><div>{detail.customerLocation ?? '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Sales person</div><div>{detail.requestedBy?.name ?? '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Contact person</div><div>{detail.contactName ?? '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Created by</div><div>{detail.requestedBy?.name ?? '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Requested date</div><div>{detail.requestedDate ? format(new Date(detail.requestedDate), 'dd/MM/yyyy') : '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Est. dispatch</div><div>{detail.estimatedDispatchDate ? `${formatDispatchDate(detail.estimatedDispatchDate)} · ${getDispatchInfo(detail.estimatedDispatchDate, detail.status).label}` : 'Not set'}</div>{detail.status === 'TEAM_IN_PROCESS' && (
-                  <Button size="sm" variant="link" className="h-6 p-0 mt-1" onClick={() => onOpenAction({ id: detail.id, type: 'change-date', request: detail })}>
-                    Change dispatch date
-                  </Button>
-                )}</div>
-                <div><div className="text-xs text-muted-foreground">Expected delivery</div><div>{detail.expectedDeliveryDate ? format(new Date(detail.expectedDeliveryDate), 'dd/MM/yyyy') : '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Created at</div><div>{detail.createdAt ? format(new Date(detail.createdAt), 'dd/MM/yyyy HH:mm') : '-'}</div></div>
-              </div>
-
-              {detail.instructions && (
-                <div>
-                  <div className="text-xs text-muted-foreground">Instructions</div>
-                  <p>{detail.instructions}</p>
-                </div>
-              )}
-
-              <table className="w-full text-sm border">
-                <thead className="bg-muted">
-                  <tr>
-                    <th className="p-2 text-left">SNo</th>
-                    <th className="p-2 text-left">Product</th>
-                    <th className="p-2 text-left">Supplier group</th>
-                    <th className="p-2 text-left">Quantity</th>
-                    <th className="p-2 text-left">UOM</th>
-                    <th className="p-2 text-left">No. of batch</th>
-                    <th className="p-2 text-left">Price</th>
-                    <th className="p-2 text-left">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {detail.items?.map((item: any, index: number) => (
-                    <tr key={item.id}>
-                      <td className="p-2">{index + 1}</td>
-                      <td className="p-2">{item.productName}</td>
-                      <td className="p-2">{item.supplierGroup ?? '-'}</td>
-                      <td className="p-2">{item.quantity}</td>
-                      <td className="p-2">{item.uom}</td>
-                      <td className="p-2">{item.batchCount}</td>
-                      <td className="p-2">{item.price ?? '-'}</td>
-                      <td className="p-2">{item.amount ?? '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                <div><div className="text-xs text-muted-foreground">Docket no</div><div>{detail.docketNo ?? '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Courier</div><div>{detail.courierName ?? '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Mode of transport</div><div>{detail.transportMode ?? '-'}</div></div>
-                <div><div className="text-xs text-muted-foreground">Dispatched by</div><div>{detail.dispatchedBy?.name ?? '-'}</div></div>
-              </div>
-
-              <div>
-                <div className="text-xs text-muted-foreground mb-1">Timeline</div>
-                <ul className="space-y-1 text-sm">
-                  {(detail.events ?? []).map((event: any, index: number) => (
-                    <li key={event.id}>
-                      {format(new Date(event.createdAt), 'dd/MM/yyyy HH:mm')} — {event.actorName}: {event.fromStatus ?? '—'} → {event.toStatus}
-                      {event.note ? ` (${event.note})` : ''}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </>
-          )}
-        </div>
-        <div className="shrink-0 p-4 border-t flex flex-wrap justify-end gap-2">
-          {detail && !['REACHED', 'REJECTED', 'CANCELLED'].includes(detail.status) && (
-            <>
-              {detail.status === 'REQUESTED' && permissions.includes('samples.manage') && (
-                <Button onClick={() => onOpenAction({ id: detail.id, type: 'takeup' })}>Take up</Button>
-              )}
-              {detail.status === 'TEAM_IN_PROCESS' && permissions.includes('samples.manage') && (
-                <Button variant="outline" onClick={() => onOpenAction({ id: detail.id, type: 'change-date', request: detail })}>
-                  <CalendarDays className="mr-2 h-4 w-4" />
-                  {detail.estimatedDispatchDate ? 'Change date' : 'Add date'}
-                </Button>
-              )}
-              {detail.status === 'TEAM_IN_PROCESS' && permissions.includes('samples.manage') && (
-                <Button onClick={() => onOpenAction({ id: detail.id, type: 'dispatch' })}>Dispatch</Button>
-              )}
-              {detail.status === 'DISPATCHED' && permissions.includes('samples.manage') && (
-                <Button onClick={() => onOpenAction({ id: detail.id, type: 'reached' })}>Mark reached</Button>
-              )}
-              {['REQUESTED', 'PENDING_APPROVAL', 'TEAM_IN_PROCESS'].includes(detail.status) && permissions.includes('samples.manage') && (
-                <Button variant="destructive" onClick={() => onOpenAction({ id: detail.id, type: 'reject' })}>Reject</Button>
-              )}
-              {['REQUESTED', 'PENDING_APPROVAL', 'TEAM_IN_PROCESS'].includes(detail.status) && permissions.includes('samples.manage') && (
-                <Button variant="outline" onClick={() => onOpenAction({ id: detail.id, type: 'cancel' })}>Cancel</Button>
-              )}
-            </>
-          )}
-        </div>
+      <div className="flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border bg-white shadow-xl" onClick={(event) => event.stopPropagation()}>
+        <SampleRequestView
+          detail={detail}
+          permissions={permissions}
+          onClose={onClose}
+          onOpenProject={() => detail && router.push('/deals/' + detail.dealId)}
+          onPrint={() => window.print()}
+          onOpenAction={onOpenAction}
+          onSendApproval={onSendApproval}
+        />
       </div>
     </div>
   )
@@ -1113,9 +982,84 @@ function ActionDialog({ requestId, type, request, onClose, onDone, permissions }
     : toDateOnlyString(todayInIndia()))
   const [remark, setRemark] = useState('')
   const [warning, setWarning] = useState<string | null>(null)
-  const [resendType, setResendType] = useState<'takeup' | 'change' | null>(null)
+  const [resendType, setResendType] = useState<'takeup' | 'change' | 'dispatch' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  const [toEmail, setToEmail] = useState('')
+  const [ccEmail, setCcEmail] = useState('')
+
+  useEffect(() => {
+    if (type !== 'dispatch') return
+    const contactEmail = request?.contact?.email
+    const ownerEmail = request?.deal?.owner?.email
+    const requesterEmail = request?.requestedBy?.email
+    const defaultTo = contactEmail || ownerEmail || requesterEmail
+    const ccList: string[] = []
+    if (ownerEmail && ownerEmail !== defaultTo) ccList.push(ownerEmail)
+    if (requesterEmail && requesterEmail !== defaultTo && requesterEmail !== ownerEmail) ccList.push(requesterEmail)
+    setToEmail(defaultTo ?? '')
+    setCcEmail(ccList.join(', '))
+  }, [type, request])
+
+  const [prefill, setPrefill] = useState<any>(null)
+  const [fullRequest, setFullRequest] = useState<any>(null)
+  const [prefillLoading, setPrefillLoading] = useState(false)
+  const [prefillError, setPrefillError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (type !== 'edit') { setPrefill(null); setFullRequest(null); setPrefillError(null); setPrefillLoading(false); return }
+    let cancelled = false
+    setPrefillLoading(true)
+    setPrefillError(null)
+    setPrefill(null)
+    setFullRequest(null)
+    ;(async () => {
+      try {
+        const res = await getSampleRequestAction(request?.id ?? requestId)
+        if (cancelled) return
+        if (!res.success || !res.data) { setPrefillError(res.error ?? 'Failed to load request'); setPrefillLoading(false); return }
+        const fullReq = res.data
+        if (!fullReq.dealId && !fullReq.deal?.id) { setPrefillError('This request has no linked project, so it cannot be edited.'); setPrefillLoading(false); return }
+        const dealId = fullReq.dealId ?? fullReq.deal?.id
+        setFullRequest(fullReq)
+        const prefillRes = await getSampleRequestPrefillAction(dealId)
+        if (cancelled) return
+        if (prefillRes.success) setPrefill(prefillRes.data)
+        else setPrefillError(prefillRes.error ?? 'Failed to load form')
+        setPrefillLoading(false)
+      } catch (err) {
+        if (cancelled) return
+        setPrefillError(err instanceof Error ? err.message : 'Failed to load form')
+        setPrefillLoading(false)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [type, request?.id, requestId])
+
+  if (type === 'edit') {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+        <div className="w-full max-w-5xl bg-[var(--color-bg-card)] rounded-xl border shadow-xl p-6 max-h-[90vh] overflow-y-auto" onClick={(event) => event.stopPropagation()}>
+          {prefillLoading ? (
+            <div className="p-6 text-sm text-muted-foreground">Loading...</div>
+          ) : prefillError ? (
+            <div className="p-6 text-sm text-red-600">{prefillError}</div>
+          ) : !prefill ? (
+            <div className="p-6 text-sm text-muted-foreground">Loading...</div>
+          ) : (
+            <SampleRequestForm
+              mode="edit"
+              prefill={prefill}
+              request={fullRequest ?? request}
+              onSuccess={() => { onDone(); onClose() }}
+              onClose={onClose}
+            />
+          )}
+        </div>
+      </div>
+    )
+  }
 
   const isDateAction = type === 'takeup' || type === 'change-date'
   const isChangeDate = type === 'change-date'
@@ -1137,6 +1081,10 @@ function ActionDialog({ requestId, type, request, onClose, onDone, permissions }
       setError('Estimated dispatch date is required.')
       return
     }
+    if (type === 'dispatch' && !toEmail.trim()) {
+      setError('The client contact email is required.')
+      return
+    }
     if (isChangeDate && !remark.trim()) {
       setError('A remark is required when changing the estimated dispatch date.')
       return
@@ -1147,7 +1095,7 @@ function ActionDialog({ requestId, type, request, onClose, onDone, permissions }
       switch (type) {
         case 'takeup': res = await takeUpSampleAction(requestId, { estimatedDispatchDate: date, remark: remark || undefined }); break
         case 'change-date': res = await changeSampleDispatchDateAction(requestId, { estimatedDispatchDate: date, remark }); break
-        case 'dispatch': res = await dispatchSampleAction(requestId, { docketNo: docket, courierName: courier, transportMode: mode, dispatchedAt: new Date(date) }); break
+        case 'dispatch': res = await dispatchSampleAction(requestId, { docketNo: docket, courierName: courier, transportMode: mode, dispatchedAt: new Date(date), to: toEmail.trim() || undefined, cc: ccEmail.trim() || undefined }); break
         case 'reached': res = await markSampleReachedAction(requestId); break
         case 'reject': res = await rejectSampleAction(requestId, reason); break
         case 'cancel': res = await cancelSampleAction(requestId, reason); break
@@ -1161,7 +1109,7 @@ function ActionDialog({ requestId, type, request, onClose, onDone, permissions }
       if (res.warning) {
         onDone()
         setWarning(res.warning)
-        setResendType(type === 'takeup' ? 'takeup' : 'change')
+        setResendType(type === 'takeup' ? 'takeup' : type === 'change-date' ? 'change' : type === 'dispatch' ? 'dispatch' : null)
         return
       }
       toast.success('Done')
@@ -1181,7 +1129,9 @@ function ActionDialog({ requestId, type, request, onClose, onDone, permissions }
     try {
       const res = resendType === 'takeup'
         ? await resendTakeUpMailAction(requestId)
-        : await resendDispatchDateChangeMailAction(requestId)
+        : resendType === 'change'
+          ? await resendDispatchDateChangeMailAction(requestId)
+          : await resendDispatchMailAction(requestId)
       if (!res.success) {
         setError(res.error ?? 'Could not resend the notification')
         return
@@ -1230,6 +1180,8 @@ function ActionDialog({ requestId, type, request, onClose, onDone, permissions }
         )}
         {type === 'dispatch' && (
           <>
+            <div><label className="text-xs">To (client contact email) *</label><Input value={toEmail} onChange={(event) => setToEmail(event.target.value)} /></div>
+            <div><label className="text-xs">CC (comma separated)</label><Input value={ccEmail} onChange={(event) => setCcEmail(event.target.value)} /></div>
             <div><label className="text-xs">Docket number</label><Input value={docket} onChange={(event) => setDocket(event.target.value)} /></div>
             <div><label className="text-xs">Courier name</label><Input value={courier} onChange={(event) => setCourier(event.target.value)} /></div>
             <div>

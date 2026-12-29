@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { AddressFields } from '@/components/crm/address-fields'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import type { CompanyDetail } from '@/services/company.service'
@@ -59,12 +60,9 @@ export function CompanyDetailForm({ company, owners, canAssign, currentUser }: {
         <Field label="Email 2">
           <Input name="email2" type="email" defaultValue={company.email2} />
         </Field>
-        <Field label="City">
-          <Input name="city" defaultValue={company.city} />
-        </Field>
-        <Field label="State">
-          <Input name="state" defaultValue={company.state} />
-        </Field>
+        <div className="sm:col-span-2">
+          <AddressFields defaultValue={{ country: company.country, address: company.address, city: company.city, state: company.state, pinCode: company.pinCode }} errors={state.fieldErrors ?? {}} />
+        </div>
         <Field label="Employees">
           <Input name="employees" type="number" min={0} defaultValue={company.employees || ''} />
         </Field>

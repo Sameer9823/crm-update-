@@ -39,9 +39,8 @@ export interface PDFDocumentData {
 }
 
 export interface PDFItem {
-  productName: string
-  supplierGroup?: string | null
-  hsnCode?: string | null
+    productName: string
+    hsnCode?: string | null
   quantity: Prisma.Decimal
   uom: string
   unitPrice: Prisma.Decimal
@@ -275,7 +274,6 @@ export function generateDocumentPDF(data: PDFDocumentData): Uint8Array {
   const tableData = data.items.map((item, index) => [
     (index + 1).toString(),
     escapeText(item.productName),
-    escapeText(item.supplierGroup ?? (data.type === 'QUOTATION' ? item.supplierGroup ?? '—' : '—')),
     escapeText(item.hsnCode ?? '—'),
     Number(item.quantity).toLocaleString('en-IN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }),
     escapeText(item.uom),
@@ -287,7 +285,7 @@ export function generateDocumentPDF(data: PDFDocumentData): Uint8Array {
   ])
 
   const headColumns = data.type === 'QUOTATION'
-    ? ['SNo', 'Product', 'Supplier', 'HSN/SAC', 'Qty', 'UOM', 'Rate', 'GST%', 'Taxable', 'GST Amt', 'Amount']
+    ? ['SNo', 'Product', 'HSN/SAC', 'Qty', 'UOM', 'Rate', 'GST%', 'Taxable', 'GST Amt', 'Amount']
     : ['SNo', 'Product', 'HSN/SAC', 'Qty', 'UOM', 'Rate', 'GST%', 'Taxable', 'GST Amt', 'Amount']
 
   const columnStyles: Record<number, { cellWidth: number; halign: 'left' | 'center' | 'right' }> = data.type === 'QUOTATION'

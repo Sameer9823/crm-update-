@@ -176,13 +176,16 @@ async function replaceDealItems(dealId: string, organizationId: string, lineItem
 export async function getCompanyForDealForm(companyId: string): Promise<{
   city: string
   address: string
+  country: string
+  state: string
+  pinCode: string
   contacts: { id: string; name: string; email: string; phone: string; designation: string; department: string }[]
 } | null> {
   try {
     const session = await requireApiSession()
     const company = await prisma.company.findFirst({
       where: { id: companyId, organizationId: session.user.organizationId },
-      select: { id: true, city: true, address: true },
+      select: { id: true, city: true, address: true, country: true, state: true, pinCode: true },
     })
     if (!company) return null
     const contact = await prisma.contact.findFirst({
@@ -193,6 +196,9 @@ export async function getCompanyForDealForm(companyId: string): Promise<{
     return {
       city: company.city ?? '',
       address: company.address ?? '',
+      country: company.country ?? '',
+      state: company.state ?? '',
+      pinCode: company.pinCode ?? '',
       contacts: contact ? [{
         id: contact.id,
         name: contact.name,
@@ -241,6 +247,12 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
         name: data.company.trim(),
         organizationId: session.user.organizationId,
         ownerId: data.ownerId || session.user.id,
+        address: data.address || null,
+        city: data.city || null,
+        state: data.state || null,
+        country: data.country || null,
+        pinCode: data.pinCode || null,
+        canUpdateCompany: canManageAssignments(session.user),
       })
     : null
   const companyId = company?.id ?? null
@@ -295,6 +307,7 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
         lostAt: stage === 'LOST' ? new Date() : null,
         rejectedAt: stage === 'REJECTED' ? new Date() : null,
         lastActivityAt: new Date(),
+        location: [data.city, data.country].filter(Boolean).join(', ') || null,
        // Capture half — same fields the lead form used to own.
        ...buildDealCaptureData(data),
        // The contact form fields double as the deal's own contact columns so
@@ -409,6 +422,12 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
         name: data.company.trim(),
         organizationId: session.user.organizationId,
         ownerId: data.ownerId || existing.ownerId,
+        address: data.address || null,
+        city: data.city || null,
+        state: data.state || null,
+        country: data.country || null,
+        pinCode: data.pinCode || null,
+        canUpdateCompany: canManageAssignments(session.user),
       })
     : null
   const rawCompany = formData.get('company')

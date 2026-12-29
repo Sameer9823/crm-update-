@@ -31,7 +31,7 @@ export function FieldSalesDailySummaryButton() {
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button variant="outline" onClick={handle} disabled={loading} className="gap-1.5 h-9 border-white/10 text-xs">
+      <Button variant="outline" onClick={handle} disabled={loading} className="gap-1.5 h-9 var(--color-border) text-xs">
         {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
         AI Daily Sales Summary
       </Button>
@@ -39,3 +39,4 @@ export function FieldSalesDailySummaryButton() {
     </div>
   )
 }
+

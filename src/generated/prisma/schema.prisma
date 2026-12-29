@@ -415,7 +415,8 @@ model Company {
   address           String?
   city              String?
   state             String?
-  country           String?            @default("India")
+  country           String?
+  pinCode           String?
   employees         Int?
   revenue           Decimal?           @db.Decimal(15, 2)
   status            String             @default("ACTIVE")
@@ -517,6 +518,7 @@ model Deal {
   department               String?
   email                    String?
   genericName              String?
+  genericNames             Json?
   grade                    String?
   keyDiscussionPoints      String?
   lastActivityAt           DateTime?
@@ -662,7 +664,7 @@ model DealItem {
   @@index([organizationId])
 }
 
-/// Product catalog — the organisation's sellable products, reused by the
+/// Product catalog â€” the organisation's sellable products, reused by the
 /// sales entry form dropdowns and matched by the lead importer's
 /// "Products Discussed" column. Scoped per organization.
 model Product {
@@ -676,7 +678,7 @@ model Product {
   grade              String?
   /// e.g. "1% WD", "0.1% WS", "RD"
   variant            String?
-  /// Unit the product is sold in — "kg" by default (ingredients sell by kg).
+  /// Unit the product is sold in â€” "kg" by default (ingredients sell by kg).
   unit               String              @default("kg")
   defaultUnitPrice   Decimal?            @db.Decimal(15, 2)
   description        String?
@@ -709,7 +711,7 @@ model Product {
 /// share `groupId`, `invoiceNumber` and `invoiceKey`; `lineNumber` is the
 /// 1-based position of the line within its group and is unique per invoice.
 ///
-/// No user / customer / product names are denormalised here — read them
+/// No user / customer / product names are denormalised here â€” read them
 /// through `salesperson`, `customer` and `product` relations.
 ///
 /// Exactly one of `productId` / `otherProductName` is set (enforced in zod and
@@ -732,7 +734,7 @@ model SalesTransaction {
   lineNumber       Int
   quantity         Decimal       @db.Decimal(15, 3)
   unitPrice        Decimal       @db.Decimal(15, 2)
-  /// quantity x unitPrice — the TAXABLE value. Prices are GST-exclusive, so GST
+  /// quantity x unitPrice â€” the TAXABLE value. Prices are GST-exclusive, so GST
   /// is added on top of this figure rather than extracted from it.
   totalAmount      Decimal       @db.Decimal(15, 2)
   amountPaid       Decimal       @db.Decimal(15, 2)
@@ -745,7 +747,7 @@ model SalesTransaction {
   /// Payment terms / modes
   /// Money already received. Counts toward amountPaid.
   advanceAmount    Decimal?      @db.Decimal(15, 2)
-  /// Freight / logistics. Added after GST — it is a separate supply, not part
+  /// Freight / logistics. Added after GST â€” it is a separate supply, not part
   /// of the taxable base, so it is deliberately not taxed again.
   freightAmount    Decimal?      @db.Decimal(15, 2)
   gstRate          Decimal?      @db.Decimal(5, 2)
@@ -1233,48 +1235,55 @@ model TermsTemplate {
 }
 
 model SalesDocument {
-  id                   String              @id @default(cuid())
-  organizationId       String
-  dealId               String
-  quotationId          String
-  type                 SalesDocType
-  seq                  Int                 @unique
-  number               String
-  status               SalesDocStatus      @default(ISSUED)
-  docDate              DateTime
-  customerPoNumber     String?
-  customerPoDate       DateTime?
-  expectedDeliveryDate DateTime?
-  dueDate              DateTime?
-  paymentTerms         String?
-  deliveryAddress      String?
-  remarks              String?
-  billingBranchId      String?
-  isInterState         Boolean             @default(false)
-  customerName         String
-  customerGstin        String?
-  customerAddress      String?
-  customerState        String?
-  sellerSnapshot       Json?
-  termsSnapshot        String?
-  freightLabel         String?
-  taxableTotal         Decimal             @db.Decimal(15, 2)
-  gstTotal             Decimal             @db.Decimal(15, 2)
-  grandTotal           Decimal             @db.Decimal(15, 2)
-  createdById          String
-  cancelledById        String?
-  cancelledAt          DateTime?
-  cancelledReason      String?
-  sentAt               DateTime?
-  createdAt            DateTime            @default(now())
-  updatedAt            DateTime            @updatedAt
-  cancelledBy          User?               @relation("SalesDocumentCancelledBy", fields: [cancelledById], references: [id])
-  createdBy            User                @relation("SalesDocumentCreatedBy", fields: [createdById], references: [id])
-  deal                 Deal                @relation(fields: [dealId], references: [id], onDelete: Cascade)
-  organization         Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  quotation            Quotation           @relation(fields: [quotationId], references: [id], onDelete: Cascade)
-  billingBranch        BillingBranch?      @relation(fields: [billingBranchId], references: [id])
-  items                SalesDocumentItem[]
+  id                     String              @id @default(cuid())
+  organizationId         String
+  dealId                 String
+  quotationId            String
+  type                   SalesDocType
+  seq                    Int                 @unique
+  number                 String
+  status                 SalesDocStatus      @default(ISSUED)
+  docDate                DateTime
+  customerPoNumber       String?
+  customerPoDate         DateTime?
+  expectedDeliveryDate   DateTime?
+  dueDate                DateTime?
+  paymentTerms           String?
+  deliveryAddress        String?
+  deliveryAddressType    String?             @default("COMPANY")
+  deliveryRecipientName  String?
+  deliveryRecipientPhone String?
+  deliveryCountry        String?
+  deliveryState          String?
+  deliveryCity           String?
+  deliveryPinCode        String?
+  remarks                String?
+  billingBranchId        String?
+  isInterState           Boolean             @default(false)
+  customerName           String
+  customerGstin          String?
+  customerAddress        String?
+  customerState          String?
+  sellerSnapshot         Json?
+  termsSnapshot          String?
+  freightLabel           String?
+  taxableTotal           Decimal             @db.Decimal(15, 2)
+  gstTotal               Decimal             @db.Decimal(15, 2)
+  grandTotal             Decimal             @db.Decimal(15, 2)
+  createdById            String
+  cancelledById          String?
+  cancelledAt            DateTime?
+  cancelledReason        String?
+  sentAt                 DateTime?
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  cancelledBy            User?               @relation("SalesDocumentCancelledBy", fields: [cancelledById], references: [id])
+  createdBy              User                @relation("SalesDocumentCreatedBy", fields: [createdById], references: [id])
+  deal                   Deal                @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  organization           Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  quotation              Quotation           @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  billingBranch          BillingBranch?      @relation(fields: [billingBranchId], references: [id])
+  items                  SalesDocumentItem[]
 
   @@index([organizationId])
   @@index([dealId])
@@ -1339,6 +1348,19 @@ model Quotation {
   customerAddress        String?
   customerState          String?
   isInterState           Boolean         @default(false)
+  // Delivery address choice
+  deliveryAddressType    String          @default("COMPANY")
+  deliveryAddress        String?
+  deliveryCity           String?
+  deliveryState          String?
+  deliveryCountry        String?
+  deliveryPinCode        String?
+  deliveryRecipientName  String?
+  deliveryRecipientPhone String?
+  // Address snapshots taken at approval/send time so approved/sent quotes keep
+  // their saved address even if the company address changes later
+  quoteToSnapshot        String?
+  deliverToSnapshot      String?
   sellerSnapshot         Json?
   approvedById           String?
   approvedAt             DateTime?
@@ -1412,6 +1434,13 @@ model SampleRequest {
   estimatedDispatchDate    DateTime?            @db.Date
   instructions             String?
   deliveryAddress          String?
+  deliveryAddressType      String?              @default("COMPANY")
+  deliveryRecipientName    String?
+  deliveryRecipientPhone   String?
+  deliveryCountry          String?
+  deliveryState            String?
+  deliveryCity             String?
+  deliveryPinCode          String?
   selfDelivery             Boolean              @default(false)
   projectQuantity          Decimal?             @db.Decimal(15, 3)
   projectPrice             Decimal?             @db.Decimal(15, 2)
@@ -1656,6 +1685,7 @@ enum QuotationStatus {
 
 enum SampleStatus {
   REQUESTED
+  APPROVED
   PENDING_APPROVAL
   TEAM_IN_PROCESS
   DISPATCHED

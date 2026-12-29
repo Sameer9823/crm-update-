@@ -136,7 +136,7 @@ describe('quotation approval mail flow', () => {
     mocks.findFirst.mockResolvedValue(makeQuotation())
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-approver',
+      managerEmail: 'manager@example.com',
       note: 'Please review',
     }, actor)
 
@@ -152,7 +152,7 @@ describe('quotation approval mail flow', () => {
 
     const update = mocks.update.mock.calls[0][0]
     expect(update.data.approverEmail).toBe('manager@example.com')
-    expect(update.data.approverUserId).toBe('user-approver')
+    expect(update.data.approverUserId).toBeNull()
     expect(update.data.approvalFromEmail).toBe('admin@example.com')
     expect(update.data.approvalTokenHash).toBe(createHash('sha256').update(token).digest('hex'))
     expect(update.data.approvalTokenHash).not.toBe(token)
@@ -171,11 +171,11 @@ describe('quotation approval mail flow', () => {
     })
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-3',
+      managerEmail: 'admin@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)
-    expect(sent.error).toContain('own quotation')
+    expect(sent.error).toContain('Manager email')
     expect(mocks.sendEmail).not.toHaveBeenCalled()
     expect(mocks.update).not.toHaveBeenCalled()
   })
@@ -192,7 +192,7 @@ describe('quotation approval mail flow', () => {
     })
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-1',
+      managerEmail: 'sales@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)
@@ -205,7 +205,7 @@ describe('quotation approval mail flow', () => {
     mocks.findFirst.mockResolvedValue(makeQuotation())
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-approver',
+      managerEmail: 'manager@example.com',
     }, actor)
 
     expect(sent.success).toBe(true)
@@ -217,7 +217,7 @@ describe('quotation approval mail flow', () => {
     mocks.findFirst.mockResolvedValue(makeQuotation({ status: 'APPROVED' }))
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-approver',
+      managerEmail: 'manager@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)
@@ -229,7 +229,7 @@ describe('quotation approval mail flow', () => {
     mocks.findFirst.mockResolvedValue(makeQuotation({ approvalDecisionAt: new Date() }))
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-approver',
+      managerEmail: 'manager@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)
@@ -241,7 +241,7 @@ describe('quotation approval mail flow', () => {
     mocks.sendEmail.mockResolvedValue({ delivered: false })
 
     const sent = await sendForApproval('quote-1', {
-      approverUserId: 'user-approver',
+      managerEmail: 'manager@example.com',
     }, actor)
 
     expect(sent.success).toBe(false)
@@ -385,7 +385,7 @@ describe('getQuotationApprovalByToken', () => {
       quotation: { update: mocks.update, updateMany: mocks.updateMany },
     }))
 
-    const sent = await sendForApproval('quote-1', { approverUserId: 'user-approver' }, actor)
+    const sent = await sendForApproval('quote-1', { managerEmail: 'manager@example.com' }, actor)
     expect(sent.success).toBe(true)
     expect(sent.warning).toBeUndefined()
     expect(mocks.sendEmail).toHaveBeenCalled()

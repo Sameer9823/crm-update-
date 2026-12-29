@@ -40,11 +40,10 @@ export interface CreateSampleRequestInput {
   items: Array<{
     productId?: string
     productName: string
-    supplierGroup?: string
     quantity: number
     uom: string
     batchCount?: number
-    price?: number
+    price?: number | null
   }>
 }
 
@@ -60,16 +59,15 @@ export interface UpdateSampleRequestInput {
   selfDelivery?: boolean
   projectQuantity?: number
   projectPrice?: number
-  items?: Array<{
-    id?: string
-    productId?: string
-    productName: string
-    supplierGroup?: string
-    quantity: number
-    uom: string
-    batchCount?: number
-    price?: number
-  }>
+    items?: Array<{
+      id?: string
+      productId?: string
+      productName: string
+      quantity: number
+      uom: string
+      batchCount?: number
+      price?: number | null
+    }>
 }
 
 export interface TakeUpSampleRequestInput {
@@ -177,6 +175,7 @@ function calculateAmount(quantity: number, price?: number, batchCount: number = 
 interface SampleRequestWithMailRelations extends SampleRequestWithRelations {
   deal?: { owner?: { id: string; name: string | null; email: string | null } | null } | null
   requestedBy?: { id: string; name: string | null; email: string | null } | null
+  contact?: { id: string; name: string | null; email: string | null } | null
 }
 
 interface SampleRequestMailResult {
@@ -201,17 +200,22 @@ async function loadSampleRequestForMail(
     },
     include: {
       items: { orderBy: { createdAt: 'asc' } },
-      deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
+      deal: { include: { owner: { select: { id: true, name: true, email: true, phone: true } } } },
       requestedBy: { select: { id: true, name: true, email: true } },
+      contact: { select: { id: true, name: true, email: true } },
     },
   }) as Promise<SampleRequestWithMailRelations | null>
 }
 
 function getSampleRequestMailRecipients(request: SampleRequestWithMailRelations): { to?: string; cc?: string } {
+  const contactEmail = request.contact?.email ?? undefined
   const ownerEmail = request.deal?.owner?.email ?? undefined
   const requesterEmail = request.requestedBy?.email ?? undefined
-  const to = ownerEmail || requesterEmail
-  const cc = ownerEmail && requesterEmail && ownerEmail !== requesterEmail ? requesterEmail : undefined
+  const to = contactEmail || ownerEmail || requesterEmail
+  const ccList: string[] = []
+  if (ownerEmail && ownerEmail !== to) ccList.push(ownerEmail)
+  if (requesterEmail && requesterEmail !== to && requesterEmail !== ownerEmail) ccList.push(requesterEmail)
+  const cc = ccList.length ? ccList.join(',') : undefined
   return { to, cc }
 }
 
@@ -421,13 +425,12 @@ export async function createSampleRequest(
         items: {
           create: items.map((item) => ({
             productId: item.productId,
-            productName: item.productName,
-            supplierGroup: item.supplierGroup,
-            quantity: item.quantity,
+      productName: item.productName,
+      quantity: item.quantity,
             uom: item.uom,
 batchCount: item.batchCount ?? 1,
           price: item.price,
-          amount: calculateAmount(item.quantity, item.price, item.batchCount ?? 1),
+          amount: calculateAmount(item.quantity, item.price ?? undefined, item.batchCount ?? 1),
           })),
         },
       },
@@ -511,11 +514,36 @@ export async function updateSampleRequest(
   if (getRecordScope(actor as any) === 'OWN' && existing.requestedById !== actor.id) throw new Error('Sample request not found or not accessible')
 
   // Only allow editing before the sample team takes over the request
-  if (existing.status !== 'REQUESTED' && existing.status !== 'PENDING_APPROVAL') {
+  if (existing.status !== 'APPROVED' && existing.status !== 'REQUESTED' && existing.status !== 'PENDING_APPROVAL') {
     throw new Error('Sample request can only be edited in REQUESTED or PENDING_APPROVAL status')
   }
 
   const { items, ...data } = input
+
+  // Detect whether anything actually changed (fields or items)
+  const fieldChanged = Object.keys(data).some((k) => (existing as any)[k] !== (data as any)[k])
+  let itemsChanged = false
+  if (items) {
+    if (items.length !== existing.items.length) itemsChanged = true
+    else {
+      for (let i = 0; i < items.length; i++) {
+        const a = items[i]
+        const b = existing.items[i]
+        if (
+          a.productId !== b.productId ||
+          a.productName !== b.productName ||
+          a.quantity !== Number(b.quantity) ||
+          a.uom !== b.uom ||
+          (a.batchCount ?? 1) !== (b.batchCount ?? 1) ||
+          a.price !== Number(b.price)
+        ) {
+          itemsChanged = true
+          break
+        }
+      }
+    }
+  }
+  const changed = fieldChanged || itemsChanged
 
   // Validate dates
   const requestedDate = data.requestedDate ?? existing.requestedDate
@@ -537,10 +565,21 @@ export async function updateSampleRequest(
   }
 
   const result = await prisma.$transaction(async (tx) => {
-    // Update request
+    // Update request; reset approval state if something changed
+    const updateData: any = { ...data }
+    if (changed) {
+      updateData.status = 'PENDING_APPROVAL'
+      updateData.approvedAt = null
+      updateData.approvedByName = null
+      updateData.approvalSentAt = null
+      updateData.approvalDecisionAt = null
+      updateData.teamNotifiedAt = null
+      updateData.approvalTokenHash = null
+      updateData.approvalTokenExpiresAt = null
+    }
     const request = await tx.sampleRequest.update({
       where: { id: requestId },
-      data,
+      data: updateData,
       include: { items: true },
     })
 
@@ -552,24 +591,25 @@ export async function updateSampleRequest(
           sampleRequestId: requestId,
           productId: item.productId,
           productName: item.productName,
-          supplierGroup: item.supplierGroup,
           quantity: item.quantity,
           uom: item.uom,
-batchCount: item.batchCount ?? 1,
+          batchCount: item.batchCount ?? 1,
           price: item.price,
-          amount: calculateAmount(item.quantity, item.price, item.batchCount ?? 1),
+          amount: calculateAmount(item.quantity, item.price ?? undefined, item.batchCount ?? 1),
         })),
       })
+    }
 
+    if (changed) {
       await tx.sampleRequestEvent.create({
         data: {
           sampleRequestId: requestId,
           organizationId: actor.organizationId,
           fromStatus: existing.status,
-          toStatus: existing.status,
+          toStatus: changed ? 'PENDING_APPROVAL' : existing.status,
           actorId: actor.id,
           actorName: actor.name ?? 'Unknown',
-          note: 'Sample request updated',
+          note: 'Sample request updated; re-approval required',
         },
       })
 
@@ -795,9 +835,9 @@ export async function resendDispatchDateChangeMailAction(
 
 export async function dispatchSampleAction(
   requestId: string,
-  dispatchData: { docketNo: string; courierName: string; transportMode: string; dispatchedAt: Date },
+  dispatchData: { docketNo: string; courierName: string; transportMode: string; dispatchedAt: Date; to?: string; cc?: string },
   actor: ChangeDealStageActor
-): Promise<SampleRequestWithRelations> {
+): Promise<SampleRequestWithRelations & { mailWarning?: string }> {
   const existing = await prisma.sampleRequest.findFirst({
     where: {
       id: requestId,
@@ -806,8 +846,9 @@ export async function dispatchSampleAction(
     },
     include: {
       items: true,
-      deal: { include: { owner: { select: { id: true, name: true, email: true } } } },
+      deal: { include: { owner: { select: { id: true, name: true, email: true, phone: true } } } },
       requestedBy: { select: { id: true, name: true, email: true } },
+      contact: { select: { id: true, name: true, email: true } },
     },
   })
   if (!existing) throw new Error('Sample request not found or not accessible')
@@ -863,11 +904,10 @@ export async function dispatchSampleAction(
     return request
   })
 
-  // Notify the deal owner (sales person), CC the requester when different.
-  const ownerEmail = existing.deal?.owner?.email
-  const requesterEmail = existing.requestedBy?.email
-  const to = ownerEmail || requesterEmail
-  const cc = ownerEmail && requesterEmail && ownerEmail !== requesterEmail ? requesterEmail : undefined
+  // Notify the client contact; CC the sales person and requester (when different).
+  const recipients = getSampleRequestMailRecipients(existing as any)
+  const to = dispatchData.to ?? recipients.to
+  const cc = dispatchData.cc ?? recipients.cc
 
   if (to) {
     const template = SampleRequestDispatchedTemplate({
@@ -876,6 +916,8 @@ export async function dispatchSampleAction(
       customerLocation: existing.customerLocation,
       contactName: existing.contactName,
       salesPersonName: existing.deal?.owner?.name ?? existing.requestedBy?.name ?? '-',
+      salesPersonPhone: existing.deal?.owner?.phone ?? null,
+      salesPersonEmail: existing.deal?.owner?.email ?? null,
       requestedDate: existing.requestedDate,
       validityDate: existing.validityDate,
       expectedDeliveryDate: existing.expectedDeliveryDate,
@@ -895,20 +937,22 @@ export async function dispatchSampleAction(
       docketNo: dispatchData.docketNo,
       transportMode: dispatchData.transportMode,
       dispatchedAt: dispatchData.dispatchedAt,
-      requestUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/samples/${existing.id}`,
     })
 
     const sent = await sendEmail({
       to,
       cc,
-      subject: `Sample dispatched: ${getSampleRequestDisplayId(existing.number)} - ${existing.customerName}`,
+      subject: `Your sample has been dispatched - ${getSampleRequestDisplayId(existing.number)} | Kawman ExAct`,
       html: template.html,
       text: template.text,
     })
 
     if (!sent.delivered) {
       console.warn('[SAMPLE_REQUEST] Dispatch notification could not be sent; the dispatch was still recorded')
+      ;(result as any).mailWarning = 'The dispatch was recorded, but the notification email could not be sent. Use Resend to try again.'
     }
+  } else {
+    ;(result as any).mailWarning = 'No client contact email is available to notify. The dispatch was recorded without sending mail.'
   }
 
   // In-app notification
@@ -929,7 +973,71 @@ export async function dispatchSampleAction(
     include: { items: true, events: true },
   })
 
-  return full!
+  return { ...full!, mailWarning: (result as any).mailWarning }
+}
+
+export async function resendDispatchSampleMail(
+  requestId: string,
+  actor: ChangeDealStageActor
+): Promise<{ success: boolean; warning?: string; error?: string }> {
+  const existing = await prisma.sampleRequest.findFirst({
+    where: { id: requestId, organizationId: actor.organizationId, ...sampleRequestOwnerScopeWhere<Record<string, unknown>>(actor as any) },
+    include: {
+      items: true,
+      deal: { include: { owner: { select: { id: true, name: true, email: true, phone: true } } } },
+      requestedBy: { select: { id: true, name: true, email: true } },
+      contact: { select: { id: true, name: true, email: true } },
+    },
+  })
+  if (!existing) return { success: false, error: 'Sample request not found or not accessible' }
+  if (existing.status !== 'DISPATCHED') return { success: false, error: 'This request has not been dispatched.' }
+
+  const recipients = getSampleRequestMailRecipients(existing as any)
+  const to = recipients.to
+  const cc = recipients.cc
+
+  if (!to) return { success: false, warning: 'No client contact email is available to notify.' }
+
+  const template = SampleRequestDispatchedTemplate({
+    requestId: getSampleRequestDisplayId(existing.number),
+    customerName: existing.customerName,
+    contactName: existing.contactName,
+    salesPersonName: existing.deal?.owner?.name ?? existing.requestedBy?.name ?? '-',
+    salesPersonPhone: existing.deal?.owner?.phone ?? null,
+    salesPersonEmail: existing.deal?.owner?.email ?? null,
+    requestedDate: existing.requestedDate,
+    validityDate: existing.validityDate,
+    expectedDeliveryDate: existing.expectedDeliveryDate,
+    items: existing.items.map((item) => ({
+      productName: item.productName,
+      quantity: Number(item.quantity),
+      uom: item.uom,
+      batchCount: item.batchCount,
+      price: item.price != null ? Number(item.price) : null,
+      amount: item.amount != null ? Number(item.amount) : null,
+    })),
+    instructions: existing.instructions,
+    deliveryAddress: existing.deliveryAddress,
+    projectQuantity: existing.projectQuantity != null ? Number(existing.projectQuantity) : null,
+    projectPrice: existing.projectPrice != null ? Number(existing.projectPrice) : null,
+    courierName: existing.courierName ?? '-',
+    docketNo: existing.docketNo ?? '-',
+    transportMode: existing.transportMode ?? '-',
+    dispatchedAt: existing.dispatchedAt ?? new Date(),
+  })
+
+  const sent = await sendEmail({
+    to,
+    cc,
+    subject: `Your sample has been dispatched - ${getSampleRequestDisplayId(existing.number)} | Kawman ExAct`,
+    html: template.html,
+    text: template.text,
+  })
+
+  if (!sent.delivered) {
+    return { success: false, warning: 'The notification email could not be sent. Please check the email configuration and try again.' }
+  }
+  return { success: true }
 }
 
 export async function markSampleReachedAction(
@@ -1178,6 +1286,7 @@ export async function getSampleRequestsPage(
         events: true,
         requestedBy: { select: { id: true, name: true, email: true } },
         deal: { select: { id: true, name: true, projectId: true } },
+        company: { select: { id: true, name: true, address: true, city: true, state: true, country: true, pinCode: true } },
       },
       orderBy: { createdAt: 'desc' },
       skip: (pageNum - 1) * size,

@@ -35,6 +35,9 @@ function mapCompany(row: CompanyRow): Company {
     email2: row.email2 ?? '',
     city: row.city ?? '',
     state: row.state ?? '',
+    country: row.country ?? 'India',
+    address: row.address ?? '',
+    pinCode: row.pinCode ?? '',
     employees: row.employees ?? 0,
     revenue: row.revenue ? Number(row.revenue) : 0,
     owner: row.owner.name ?? 'Unassigned',
@@ -126,11 +129,11 @@ export async function getCompaniesPage(query: CompanyQuery = {}): Promise<Compan
 }
 
 /** Lightweight list for form <select> pickers (create lead/contact/deal). Scoped to caller's visibility. */
-export async function getCompanyOptions(): Promise<{ id: string; name: string }[]> {
+export async function getCompanyOptions(): Promise<{ id: string; name: string; city: string | null; address: string | null; state: string | null; country: string | null; pinCode: string | null }[]> {
   const session = await requireApiSession()
   return prisma.company.findMany({
     where: { organizationId: session.user.organizationId, ...scopeWhere(session.user) },
-    select: { id: true, name: true },
+    select: { id: true, name: true, city: true, address: true, state: true, country: true, pinCode: true },
     orderBy: { name: 'asc' },
   })
 }
@@ -164,21 +167,36 @@ export async function findOrCreateCompanyByName(input: {
   ownerId: string
   website?: string | null
   address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  pinCode?: string | null
   phone?: string | null
   phone2?: string | null
   email?: string | null
   email2?: string | null
+  /** When true, blank address fields on an existing company may be filled in.
+   *  A newly created company always stores the provided address fields. */
+  canUpdateCompany?: boolean
 }): Promise<{ id: string; name: string } | null> {
   const trimmed = input.name?.trim()
   if (!trimmed) return null
   const existing = await prisma.company.findFirst({
     where: { organizationId: input.organizationId, name: { equals: trimmed, mode: 'insensitive' as const } },
-    select: { id: true, name: true, website: true, address: true, phone: true, phone2: true, email: true, email2: true },
+    select: { id: true, name: true, website: true, address: true, city: true, state: true, country: true, pinCode: true, phone: true, phone2: true, email: true, email2: true },
   })
   if (existing) {
-    const updates: { website?: string | null; address?: string | null; phone?: string | null; phone2?: string | null; email?: string | null; email2?: string | null } = {}
+    const updates: { website?: string | null; address?: string | null; city?: string | null; state?: string | null; country?: string | null; pinCode?: string | null; phone?: string | null; phone2?: string | null; email?: string | null; email2?: string | null } = {}
     if (input.website && !existing.website) updates.website = input.website
-    if (input.address && !existing.address) updates.address = input.address
+    // Only fill in blank address fields, and only when the user may update
+    // companies. Never overwrite a saved value with an empty one.
+    if (input.canUpdateCompany) {
+      if (input.address && !existing.address) updates.address = input.address
+      if (input.city && !existing.city) updates.city = input.city
+      if (input.state && !existing.state) updates.state = input.state
+      if (input.country && !existing.country) updates.country = input.country
+      if (input.pinCode && !existing.pinCode) updates.pinCode = input.pinCode
+    }
     if (input.phone && !existing.phone) updates.phone = input.phone
     if (input.phone2 && !existing.phone2) updates.phone2 = input.phone2
     if (input.email && !existing.email) updates.email = input.email
@@ -195,6 +213,10 @@ export async function findOrCreateCompanyByName(input: {
       ownerId: input.ownerId,
       website: input.website || undefined,
       address: input.address || undefined,
+      city: input.city || undefined,
+      state: input.state || undefined,
+      country: input.country || undefined,
+      pinCode: input.pinCode || undefined,
       phone: input.phone || undefined,
       phone2: input.phone2 || undefined,
       email: input.email || undefined,

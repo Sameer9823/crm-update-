@@ -14,7 +14,7 @@ function renderInline(text: string): React.ReactNode[] {
     }
     if (part.startsWith('`') && part.endsWith('`')) {
       return (
-        <code key={i} className="rounded bg-white/[0.07] border border-white/10 px-1.5 py-0.5 text-[0.82em] font-mono text-purple-200">
+        <code key={i} className="rounded bg-white/[0.07] border var(--color-border) px-1.5 py-0.5 text-[0.82em] font-mono text-purple-200">
           {part.slice(1, -1)}
         </code>
       )
@@ -159,7 +159,7 @@ export function Markdown({ content, className }: { content: string; className?: 
 
     if (hrMatch) {
       flushList()
-      blocks.push(<hr key={blocks.length} className="my-6 border-white/10" />)
+      blocks.push(<hr key={blocks.length} className="my-6 var(--color-border)" />)
       continue
     }
 
@@ -212,3 +212,4 @@ export function Markdown({ content, className }: { content: string; className?: 
 
   return <div className={className}>{blocks}</div>
 }
+
