@@ -285,91 +285,107 @@ export async function createQuotation(
   }))
   const totals = recalculateForDb(lineInputs, isInterState)
 
-  // Generate quotation number
-  const maxSeq = await prisma.quotation.aggregate({
-    where: { organizationId: actor.organizationId },
-    _max: { seq: true },
-  })
-  const nextSeq = (maxSeq._max.seq ?? 0) + 1
-  const quotationNumber = `QT-${String(nextSeq).padStart(6, '0')}`
-
-  const result = await prisma.$transaction(async (tx) => {
-    const quotation = await tx.quotation.create({
-      data: {
-        dealId: quotationData.dealId,
-        companyId: quotationData.companyId,
-        contactId: quotationData.contactId,
-        customerName: quotationData.customerName,
-        customerLocation: quotationData.customerLocation,
-        contactName: quotationData.contactName,
-        contactEmail: quotationData.contactEmail,
-        contactPhone: quotationData.contactPhone,
-        salespersonName: quotationData.salespersonName,
-        quotationDate: quotationData.quotationDate,
-        validityDate: quotationData.validityDate,
-        deliveryDate: quotationData.deliveryDate,
-        contractType: quotationData.contractType,
-        freightLabel: quotationData.freightLabel,
-        billingBranchId: quotationData.billingBranchId,
-        termsTemplateId: quotationData.termsTemplateId,
-        organizationId: actor.organizationId,
-        createdById: actor.id,
-        status: 'REQUESTED',
-        subtotal: totals.subtotal,
-        gstAmount: totals.gstAmount,
-        totalAmount: totals.totalAmount,
-        isInterState,
-        sellerSnapshot: buildSellerSnapshot(organization, billingBranch),
-        termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
-        requestedAt: new Date(),
-        quotationNumber,
-        deliveryAddressType: deliveryAddressType,
-        deliveryAddress: quotationData.deliveryAddress ?? null,
-        deliveryCity: quotationData.deliveryCity ?? null,
-        deliveryState: quotationData.deliveryState ?? null,
-        deliveryCountry: quotationData.deliveryCountry ?? null,
-        deliveryPinCode: quotationData.deliveryPinCode ?? null,
-        deliveryRecipientName: quotationData.deliveryRecipientName ?? null,
-        deliveryRecipientPhone: quotationData.deliveryRecipientPhone ?? null,
-        items: {
-          create: totals.lines.map((line, index) => ({
-            productId: items[index].productId,
-            productName: items[index].productName,
-            hsnCode: items[index].hsnCode,
-            quantity: line.quantity,
-            unit: items[index].unit,
-            unitPrice: line.unitPrice,
-            gstRate: line.gstRate,
-            taxableAmount: line.taxableAmount,
-            gstAmount: line.gstAmount,
-            totalAmount: line.totalAmount,
-          })),
-        },
-      } as any,
-      include: { items: true },
+  let lastError: unknown
+  let result: QuotationWithRelations | undefined = undefined
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const maxSeq = await prisma.quotation.aggregate({
+      where: { organizationId: actor.organizationId },
+      _max: { seq: true },
     })
+    const nextSeq = (maxSeq._max.seq ?? 0) + 1
+    const quotationNumber = `QT-${String(nextSeq).padStart(6, '0')}`
 
-    await tx.activity.create({
-      data: {
-        type: 'QUOTATION_CREATED',
-        description: `${actor.name} created quotation ${quotation.quotationNumber}`,
-        organizationId: actor.organizationId,
-        actorId: actor.id,
-        dealId: quotationData.dealId,
-      },
-    })
+    try {
+      result = await prisma.$transaction(async (tx) => {
+        const quotation = await tx.quotation.create({
+          data: {
+            dealId: quotationData.dealId,
+            companyId: quotationData.companyId,
+            contactId: quotationData.contactId,
+            customerName: quotationData.customerName,
+            customerLocation: quotationData.customerLocation,
+            contactName: quotationData.contactName,
+            contactEmail: quotationData.contactEmail,
+            contactPhone: quotationData.contactPhone,
+            salespersonName: quotationData.salespersonName,
+            quotationDate: quotationData.quotationDate,
+            validityDate: quotationData.validityDate,
+            deliveryDate: quotationData.deliveryDate,
+            contractType: quotationData.contractType,
+            freightLabel: quotationData.freightLabel,
+            billingBranchId: quotationData.billingBranchId,
+            termsTemplateId: quotationData.termsTemplateId,
+            organizationId: actor.organizationId,
+            createdById: actor.id,
+            status: 'REQUESTED',
+            subtotal: totals.subtotal,
+            gstAmount: totals.gstAmount,
+            totalAmount: totals.totalAmount,
+            isInterState,
+            sellerSnapshot: buildSellerSnapshot(organization, billingBranch),
+            termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
+            requestedAt: new Date(),
+            quotationNumber,
+            deliveryAddressType: deliveryAddressType,
+            deliveryAddress: quotationData.deliveryAddress ?? null,
+            deliveryCity: quotationData.deliveryCity ?? null,
+            deliveryState: quotationData.deliveryState ?? null,
+            deliveryCountry: quotationData.deliveryCountry ?? null,
+            deliveryPinCode: quotationData.deliveryPinCode ?? null,
+            deliveryRecipientName: quotationData.deliveryRecipientName ?? null,
+            deliveryRecipientPhone: quotationData.deliveryRecipientPhone ?? null,
+            items: {
+              create: totals.lines.map((line, index) => ({
+                productId: items[index].productId,
+                productName: items[index].productName,
+                hsnCode: items[index].hsnCode,
+                quantity: line.quantity,
+                unit: items[index].unit,
+                unitPrice: line.unitPrice,
+                gstRate: line.gstRate,
+                taxableAmount: line.taxableAmount,
+                gstAmount: line.gstAmount,
+                totalAmount: line.totalAmount,
+              })),
+            },
+          } as any,
+          include: { items: true },
+        })
 
-    await logAudit({
-      organizationId: actor.organizationId,
-      actorId: actor.id,
-      action: 'CREATE',
-      resource: 'Quotation',
-      resourceId: quotation.id,
-      metadata: { quotationNumber: quotation.quotationNumber, dealId: data.dealId },
-    })
+        await tx.activity.create({
+          data: {
+            type: 'QUOTATION_CREATED',
+            description: `${actor.name} created quotation ${quotation.quotationNumber}`,
+            organizationId: actor.organizationId,
+            actorId: actor.id,
+            dealId: quotationData.dealId,
+          },
+        })
 
-    return quotation
-  })
+        await logAudit({
+          organizationId: actor.organizationId,
+          actorId: actor.id,
+          action: 'CREATE',
+          resource: 'Quotation',
+          resourceId: quotation.id,
+          metadata: { quotationNumber: quotation.quotationNumber, dealId: data.dealId },
+        })
+
+        return quotation
+      })
+      break
+    } catch (err) {
+      lastError = err
+      const isSeqConflict =
+        err != null &&
+        (err as { code?: string }).code === 'P2002' &&
+        Array.isArray((err as { meta?: { target?: unknown } }).meta?.target) &&
+        ((err as { meta?: { target?: unknown } }).meta?.target as unknown[]).includes('quotationNumber')
+      if (!isSeqConflict || attempt === 2) throw err
+    }
+  }
+
+  if (!result) throw lastError
 
   // Notify approvers
   const approvers = await prisma.user.findMany({
@@ -669,13 +685,16 @@ export async function approveQuotation(
     })
 
     // Atomic: advance deal stage inside the same transaction
-    await advanceDealStage({
+    const stageResult = await advanceDealStage({
       dealId: existing.dealId,
       toStage: 'APPROVED',
       actor,
       note: `Quotation ${existing.quotationNumber} approved`,
       tx,
     })
+    if (!stageResult.success) {
+      throw new Error(stageResult.error ?? 'Failed to advance the deal to APPROVED.')
+    }
 
     return quotation
   })
