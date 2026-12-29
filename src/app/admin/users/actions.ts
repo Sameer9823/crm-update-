@@ -12,6 +12,7 @@ import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { logAudit } from '@/lib/audit-log'
 import { sendUserInviteEmail } from '@/lib/email'
+import { PERMISSIONS } from '@/lib/permissions-data'
 
 const ROLE_TYPES = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SALES_MANAGER', 'SALES_EXECUTIVE', 'MARKETING', 'HR', 'FINANCE', 'VIEWER'] as const
 
@@ -42,6 +43,14 @@ export interface UserFormState {
   success?: boolean
 }
 
+async function assertPermission(permission: string) {
+  const session = await requireApiSession()
+  if (!(session.user.permissions as string[]).includes(permission)) {
+    throw new Error('You do not have permission to do this.')
+  }
+  return session
+}
+
 async function assertSuperAdmin() {
   const session = await requireApiSession()
   const roles = (session.user.roles ?? []) as string[]
@@ -49,6 +58,14 @@ async function assertSuperAdmin() {
     throw new Error('Only a SUPER_ADMIN can do this.')
   }
   return session
+}
+
+async function userHasSuperAdminRole(userId: string): Promise<boolean> {
+  const userRoles = await prisma.userRole.findMany({
+    where: { userId },
+    include: { role: true },
+  })
+  return userRoles.some((ur) => ur.role.name === 'SUPER_ADMIN')
 }
 
 function generateTempPassword(): string {
@@ -60,7 +77,7 @@ function generateTempPassword(): string {
 
 export async function createUserAction(_prev: UserFormState, formData: FormData): Promise<UserFormState> {
   await validateCsrf()
-  const session = await assertSuperAdmin()
+  const session = await assertPermission(PERMISSIONS['users.create'].name)
   const parsed = createUserSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {}
@@ -68,6 +85,10 @@ export async function createUserAction(_prev: UserFormState, formData: FormData)
     return { fieldErrors }
   }
   const data = parsed.data
+
+  if (data.role === 'SUPER_ADMIN') {
+    await assertSuperAdmin()
+  }
 
   const existing = await prisma.user.findUnique({ where: { email: data.email } })
   if (existing) return { fieldErrors: { email: 'A user with this email already exists' } }
@@ -101,14 +122,6 @@ export async function createUserAction(_prev: UserFormState, formData: FormData)
       userId: newUser.id,
       accountId: newUser.id,
       providerId: 'credential',
-      // better-auth's sign-in handler only matches a credential account
-      // when BOTH providerId === 'credential' AND issuer === this exact
-      // value (see node_modules/better-auth/dist/api/routes/sign-in.mjs).
-      // The normal self-signup path sets this automatically via
-      // internalAdapter.createAccount(); this manual admin-created path
-      // was skipping it, so `issuer` stayed null and login always fell
-      // through to "Invalid email or password" no matter how correct the
-      // temp password was.
       issuer: createLocalAccountIssuer('credential'),
       password: passwordHash,
     },
@@ -140,7 +153,7 @@ export async function createUserAction(_prev: UserFormState, formData: FormData)
 
 export async function updateUserAction(id: string, _prev: UserFormState, formData: FormData): Promise<UserFormState> {
   await validateCsrf()
-  const session = await assertSuperAdmin()
+  const session = await assertPermission(PERMISSIONS['users.update'].name)
   const parsed = updateUserSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {}
@@ -152,10 +165,15 @@ export async function updateUserAction(id: string, _prev: UserFormState, formDat
   const target = await prisma.user.findFirst({ where: { id, organizationId: session.user.organizationId } })
   if (!target) return { error: 'User not found.' }
 
+  const targetIsSuperAdmin = await userHasSuperAdminRole(id)
+  if (targetIsSuperAdmin || data.role === 'SUPER_ADMIN') {
+    await assertSuperAdmin()
+  }
+
   const role = await prisma.role.findUnique({ where: { name: data.role } })
   if (!role) return { error: 'That role does not exist.' }
 
-  const result = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     await tx.user.update({
       where: { id },
       data: {
@@ -194,10 +212,15 @@ export async function updateUserAction(id: string, _prev: UserFormState, formDat
 
 export async function deleteUserAction(id: string): Promise<{ success?: boolean; error?: string }> {
   await validateCsrf()
-  const session = await assertSuperAdmin()
+  const session = await assertPermission(PERMISSIONS['users.delete'].name)
   if (id === session.user.id) return { error: "You can't delete your own account." }
   const target = await prisma.user.findFirst({ where: { id, organizationId: session.user.organizationId } })
   if (!target) return { error: 'User not found.' }
+
+  const targetIsSuperAdmin = await userHasSuperAdminRole(id)
+  if (targetIsSuperAdmin) {
+    await assertSuperAdmin()
+  }
 
   await prisma.$transaction(async (tx) => {
     await tx.user.delete({ where: { id } })
