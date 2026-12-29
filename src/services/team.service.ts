@@ -1,6 +1,7 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
+import { getStartOfDayInKolkata } from '@/lib/date'
 import type { Prisma } from '@/generated/prisma'
 import { ok, err, Result } from '@/lib/result'
 
@@ -39,15 +40,12 @@ export interface DateRange {
 }
 
 function startOfDay(d = new Date()): Date {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
+  return getStartOfDayInKolkata(d)
 }
 
 function endOfDay(d = new Date()): Date {
-  const x = new Date(d)
-  x.setHours(23, 59, 59, 999)
-  return x
+  const start = getStartOfDayInKolkata(d)
+  return new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
 }
 
 function daysAgo(n: number): Date {

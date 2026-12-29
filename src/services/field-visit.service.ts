@@ -1,6 +1,7 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
+import { getStartOfDayInKolkata } from '@/lib/date'
 import type { FieldVisit, CheckIn, GeoFence, VisitReport, LiveMapVisit, VisitStatus, ActiveUserPin, DutySessionInfo } from '@/types/field-sales'
 import { ok, err, Result } from '@/lib/result'
 
@@ -171,10 +172,8 @@ export async function getFieldVisitsPage(query: FieldVisitQuery = {}): Promise<F
 
 export async function getTodaysVisits(): Promise<FieldVisit[]> {
   const session = await requireApiSession()
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  const today = getStartOfDayInKolkata(new Date())
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
   const rows = await fetchVisits(session.user.organizationId, { scheduledAt: { gte: today, lt: tomorrow } })
   return rows.map(mapVisit)
 }
@@ -193,10 +192,8 @@ export async function getFieldVisitById(id: string): Promise<FieldVisit | null> 
 /** Visits with coordinates scheduled today or currently in progress — what the live map plots. */
 export async function getLiveMapVisits(): Promise<LiveMapVisit[]> {
   const session = await requireApiSession()
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  const today = getStartOfDayInKolkata(new Date())
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
 
   const rows = await prisma.fieldVisit.findMany({
     where: {
@@ -438,9 +435,7 @@ export async function createCheckIn(input: {
 // ============================================================
 
 function startOfDayForReport(d = new Date()): Date {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
+  return getStartOfDayInKolkata(d)
 }
 
 export interface VisitReportDailyInput {
@@ -681,10 +676,8 @@ export async function getDutySessions(dateStr?: string): Promise<DutySessionInfo
     startOfDay = new Date(y, m - 1, d)
     endOfDay = new Date(y, m - 1, d + 1)
   } else {
-    startOfDay = new Date(now)
-    startOfDay.setHours(0, 0, 0, 0)
-    endOfDay = new Date(startOfDay)
-    endOfDay.setDate(endOfDay.getDate() + 1)
+    startOfDay = getStartOfDayInKolkata(now)
+    endOfDay = new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000 - 1)
   }
 
   const rows = await prisma.dutySession.findMany({

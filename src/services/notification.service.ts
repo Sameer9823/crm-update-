@@ -1,6 +1,7 @@
 import 'server-only'
 import { after } from 'next/server'
 import { prisma } from '@/lib/db'
+import { getStartOfDayInKolkata } from '@/lib/date'
 import type { Prisma } from '@/generated/prisma'
 import {
   LeadAssignedTemplate,
@@ -103,7 +104,7 @@ async function sendNotificationEmail(
 
   if (!user?.email) {
     console.warn(`[NOTIFICATION] User ${userId} has no email, skipping email notification`)
-    return null
+    return
   }
 
   let emailHtml = ''
@@ -162,7 +163,7 @@ async function sendNotificationEmail(
     }
     default:
       console.warn(`[NOTIFICATION] Unknown email template: ${template}`)
-      return null
+      return
   }
 
   // Send the email directly (after the response)
@@ -171,10 +172,6 @@ async function sendNotificationEmail(
     subject,
     html: emailHtml,
     text: emailText,
-    metadata: {
-      userId,
-      type: template,
-    },
   })
 }
 
@@ -748,7 +745,7 @@ export async function runDailyReminders(): Promise<void> {
             userId: quote.deal.ownerId,
             type: 'QUOTE_UPDATE',
             data: { path: ['quotationId'], equals: quote.id },
-            createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
+            createdAt: { gte: getStartOfDayInKolkata(today) },
           },
         })
 
@@ -784,7 +781,7 @@ export async function runDailyReminders(): Promise<void> {
             userId: sample.requestedById,
             type: 'SAMPLE_UPDATE',
             data: { path: ['sampleRequestId'], equals: sample.id },
-            createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
+            createdAt: { gte: getStartOfDayInKolkata(today) },
           },
         })
 
@@ -820,7 +817,7 @@ export async function runDailyReminders(): Promise<void> {
             userId: quote.deal.ownerId,
             type: 'QUOTE_UPDATE',
             data: { path: ['quotationId'], equals: quote.id },
-            createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
+            createdAt: { gte: getStartOfDayInKolkata(today) },
           },
         })
 
