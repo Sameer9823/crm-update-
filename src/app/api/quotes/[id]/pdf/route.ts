@@ -10,7 +10,12 @@ export async function GET(
 ) {
   try {
     const { id } = await params
-    const session = await requireApiSession()
+    let session: Awaited<ReturnType<typeof requireApiSession>>
+    try {
+      session = await requireApiSession()
+    } catch {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
 
     if (!(session.user.permissions as string[]).includes(PERMISSIONS['quotes.view'].name)) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
