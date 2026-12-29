@@ -45,8 +45,16 @@ function summarize(config: unknown): string {
   return 'Configured'
 }
 
-export async function getIntegrations(): Promise<IntegrationItem[]> {
+async function assertIntegrationAccess() {
   const session = await requireApiSession()
+  if (!(session.user.permissions as string[]).includes('organizations.update')) {
+    throw new Error('You do not have permission to do this.')
+  }
+  return session
+}
+
+export async function getIntegrations(): Promise<IntegrationItem[]> {
+  const session = await assertIntegrationAccess()
   const rows = await prisma.integration.findMany({
     where: { organizationId: session.user.organizationId },
     orderBy: { createdAt: 'desc' },
@@ -69,7 +77,7 @@ export async function getWebhookDeliveries(
   limit = 50,
   offset = 0
 ): Promise<{ deliveries: WebhookDeliveryItem[]; total: number; hasMore: boolean }> {
-  const session = await requireApiSession()
+  const session = await assertIntegrationAccess()
 
   // Verify integration belongs to organization
   const integration = await prisma.integration.findFirst({
@@ -113,7 +121,7 @@ export async function getWebhookDeliveries(
  * Test a webhook integration by sending a test payload
  */
 export async function testWebhookIntegration(integrationId: string): Promise<{ success: boolean; message: string }> {
-  const session = await requireApiSession()
+  const session = await assertIntegrationAccess()
 
   const integration = await prisma.integration.findFirst({
     where: {
@@ -160,7 +168,7 @@ export async function testWebhookIntegration(integrationId: string): Promise<{ s
  * Retry a failed webhook delivery
  */
 export async function retryWebhookDelivery(deliveryId: string): Promise<{ success: boolean; message: string }> {
-  const session = await requireApiSession()
+  const session = await assertIntegrationAccess()
 
   const delivery = await prisma.webhookDelivery.findFirst({
     where: {
