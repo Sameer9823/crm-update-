@@ -1,7 +1,7 @@
 import 'server-only'
+import { after } from 'next/server'
 import { prisma } from '@/lib/db'
 import type { Prisma } from '@/generated/prisma'
-import { queueEmail } from '@/services/queue.service'
 import {
   LeadAssignedTemplate,
   DealStageChangedTemplate,
@@ -26,8 +26,9 @@ import { sendEmail } from '@/lib/email'
  * Notification Service
  * 
  * Centralized notification dispatch supporting:
- * - In-app notifications (queued)
- * - Email notifications (queued)
+ * - In-app notifications (written directly to the database)
+ * - Email notifications (sent after the response via next `after()`, with a
+ *   direct-send fallback when there is no request scope)
  * - Template-based emails
  * - User preferences (future)
  */
@@ -66,9 +67,14 @@ export async function createNotification(args: NotificationInput): Promise<strin
     },
   })
 
-  // Queue email if requested (best-effort; no-op when Redis is unavailable)
+  // Send email after the response has been delivered (falls back to a
+  // direct send when there is no request scope, e.g. cron/worker contexts).
   if (sendEmail && emailTemplate && emailData) {
-    await queueEmailNotification(userId, emailTemplate, emailData)
+    try {
+      after(() => sendNotificationEmail(userId, emailTemplate, emailData))
+    } catch {
+      void sendNotificationEmail(userId, emailTemplate, emailData)
+    }
   }
 
   return notification.id
@@ -82,13 +88,13 @@ export async function createBulkNotifications(notifications: NotificationInput[]
 }
 
 /**
- * Queue an email notification using templates
+ * Send an email notification using templates (after the response).
  */
-async function queueEmailNotification(
+async function sendNotificationEmail(
   userId: string,
   template: NotificationInput['emailTemplate'],
   data: Record<string, unknown>
-): Promise<string | null> {
+): Promise<void> {
   // Get user email
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -159,8 +165,8 @@ async function queueEmailNotification(
       return null
   }
 
-  // Queue the email
-  return queueEmail({
+  // Send the email directly (after the response)
+  await sendEmail({
     to: user.email,
     subject,
     html: emailHtml,

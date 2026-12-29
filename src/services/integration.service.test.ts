@@ -7,7 +7,9 @@ const mocks = vi.hoisted(() => ({
   webhookDeliveryFindFirst: vi.fn(),
   webhookDeliveryFindMany: vi.fn(),
   webhookDeliveryCount: vi.fn(),
-  queueWebhook: vi.fn(),
+  webhookDeliveryCreate: vi.fn(),
+  webhookDeliveryUpdate: vi.fn(),
+  fetch: vi.fn(),
 }))
 
 vi.mock('@/lib/session', () => ({ requireApiSession: mocks.requireApiSession }))
@@ -21,10 +23,11 @@ vi.mock('@/lib/db', () => ({
       findFirst: mocks.webhookDeliveryFindFirst,
       findMany: mocks.webhookDeliveryFindMany,
       count: mocks.webhookDeliveryCount,
+      create: mocks.webhookDeliveryCreate,
+      update: mocks.webhookDeliveryUpdate,
     },
   },
 }))
-vi.mock('@/services/queue.service', () => ({ queueWebhook: mocks.queueWebhook }))
 
 import {
   getIntegrations,
@@ -48,13 +51,24 @@ const denied = sessionWith(['dashboard.view'])
 
 beforeEach(() => {
   vi.clearAllMocks()
+  globalThis.fetch = mocks.fetch
   mocks.requireApiSession.mockResolvedValue(allowed)
   mocks.integrationFindMany.mockResolvedValue([])
   mocks.integrationFindFirst.mockResolvedValue(null)
   mocks.webhookDeliveryFindFirst.mockResolvedValue(null)
   mocks.webhookDeliveryFindMany.mockResolvedValue([])
   mocks.webhookDeliveryCount.mockResolvedValue(0)
-  mocks.queueWebhook.mockResolvedValue('job-1')
+  mocks.webhookDeliveryCreate.mockResolvedValue({})
+  mocks.webhookDeliveryUpdate.mockResolvedValue({})
+  mocks.fetch.mockResolvedValue({
+    ok: true,
+    status: 200,
+    text: vi.fn().mockResolvedValue('ok'),
+  })
+})
+
+afterEach(() => {
+  globalThis.fetch = undefined
 })
 
 describe('integration access', () => {
@@ -94,22 +108,67 @@ describe('integration access', () => {
 
     await expect(testWebhookIntegration('int-1')).rejects.toThrow('You do not have permission to do this.')
     expect(mocks.integrationFindFirst).not.toHaveBeenCalled()
-    expect(mocks.queueWebhook).not.toHaveBeenCalled()
+    expect(mocks.fetch).not.toHaveBeenCalled()
   })
 
-  it('queues a test webhook for an organization member with organizations.update', async () => {
+  it('sends a real test webhook and records the delivery for an allowed member', async () => {
     mocks.integrationFindFirst.mockResolvedValue({
       id: 'int-1',
       name: 'Ops webhook',
-      config: { url: 'https://example.com/hook', secret: 's3cret' },
+      config: { url: 'https://example.com/hook' },
+    })
+    mocks.fetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: vi.fn().mockResolvedValue('delivered'),
     })
 
     await expect(testWebhookIntegration('int-1')).resolves.toEqual({
       success: true,
-      message: 'Test webhook queued successfully',
+      message: 'Test webhook sent successfully',
     })
-    expect(mocks.queueWebhook).toHaveBeenCalledWith(
-      expect.objectContaining({ url: 'https://example.com/hook', event: 'test', integrationId: 'int-1' })
+    expect(mocks.fetch).toHaveBeenCalledWith(
+      'https://example.com/hook',
+      expect.objectContaining({ method: 'POST' })
+    )
+    expect(mocks.webhookDeliveryCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          integrationId: 'int-1',
+          event: 'test',
+          url: 'https://example.com/hook',
+          success: true,
+          responseStatus: 200,
+          attempt: 1,
+        }),
+      })
+    )
+  })
+
+  it('records a failed test webhook with the response status', async () => {
+    mocks.integrationFindFirst.mockResolvedValue({
+      id: 'int-1',
+      name: 'Ops webhook',
+      config: { url: 'https://example.com/hook' },
+    })
+    mocks.fetch.mockResolvedValue({
+      ok: false,
+      status: 500,
+      text: vi.fn().mockResolvedValue('boom'),
+    })
+
+    await expect(testWebhookIntegration('int-1')).resolves.toEqual({
+      success: false,
+      message: expect.stringContaining('500'),
+    })
+    expect(mocks.webhookDeliveryCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          success: false,
+          responseStatus: 500,
+          error: expect.stringContaining('500'),
+        }),
+      })
     )
   })
 
@@ -118,26 +177,43 @@ describe('integration access', () => {
 
     await expect(retryWebhookDelivery('delivery-1')).rejects.toThrow('You do not have permission to do this.')
     expect(mocks.webhookDeliveryFindFirst).not.toHaveBeenCalled()
-    expect(mocks.queueWebhook).not.toHaveBeenCalled()
+    expect(mocks.fetch).not.toHaveBeenCalled()
   })
 
-  it('queues a retry for an organization member with organizations.update', async () => {
+  it('sends a real retry and updates the delivery for an allowed member', async () => {
     mocks.webhookDeliveryFindFirst.mockResolvedValue({
       id: 'delivery-1',
       integrationId: 'int-1',
       success: false,
+      attempt: 2,
       url: 'https://example.com/hook',
       event: 'deal.updated',
       payload: { dealId: 'deal-1' },
       integration: { id: 'int-1', config: { secret: 's3cret' } },
     })
+    mocks.fetch.mockResolvedValue({
+      ok: true,
+      status: 204,
+      text: vi.fn().mockResolvedValue(''),
+    })
 
     await expect(retryWebhookDelivery('delivery-1')).resolves.toEqual({
       success: true,
-      message: 'Retry queued successfully',
+      message: 'Retry sent successfully',
     })
-    expect(mocks.queueWebhook).toHaveBeenCalledWith(
-      expect.objectContaining({ url: 'https://example.com/hook', event: 'deal.updated', integrationId: 'int-1' })
+    expect(mocks.fetch).toHaveBeenCalledWith(
+      'https://example.com/hook',
+      expect.objectContaining({ method: 'POST' })
+    )
+    expect(mocks.webhookDeliveryUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'delivery-1' },
+        data: expect.objectContaining({
+          success: true,
+          responseStatus: 204,
+          attempt: 3,
+        }),
+      })
     )
   })
 

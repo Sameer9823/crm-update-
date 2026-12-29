@@ -1,7 +1,6 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
-import { queueWebhook } from '@/services/queue.service'
 
 export interface IntegrationItem {
   id: string
@@ -117,6 +116,45 @@ export async function getWebhookDeliveries(
   }
 }
 
+interface WebhookDeliveryResult {
+  success: boolean
+  responseStatus: number | null
+  responseBody: string | null
+  error: string | null
+}
+
+async function deliverWebhook(input: { url: string; event: string; payload: unknown }): Promise<WebhookDeliveryResult> {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 10_000)
+  try {
+    const response = await fetch(input.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Kawman-Event': input.event,
+      },
+      body: JSON.stringify(input.payload),
+      signal: controller.signal,
+    })
+    const responseBody = await response.text().catch(() => '')
+    return {
+      success: response.ok,
+      responseStatus: response.status,
+      responseBody: responseBody.slice(0, 1000) || null,
+      error: response.ok ? null : `Webhook responded with ${response.status}`,
+    }
+  } catch (err) {
+    return {
+      success: false,
+      responseStatus: null,
+      responseBody: null,
+      error: err instanceof Error ? err.message : 'Webhook request failed',
+    }
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 /**
  * Test a webhook integration by sending a test payload
  */
@@ -137,31 +175,37 @@ export async function testWebhookIntegration(integrationId: string): Promise<{ s
 
   const config = integration.config as Record<string, unknown>
   const url = config.url as string
-  const secret = config.secret as string | undefined
 
   if (!url) {
     throw new Error('Webhook URL not configured')
   }
 
-  // Queue a test webhook
-  const jobId = await queueWebhook({
-    url,
-    event: 'test',
-    payload: {
-      message: 'This is a test webhook from Kawman ExAct',
-      timestamp: new Date().toISOString(),
-      integrationName: integration.name,
-    },
-    secret,
-    organizationId: session.user.organizationId,
-    integrationId: integration.id,
-  })
-
-  if (!jobId) {
-    return { success: false, message: 'Failed to queue test webhook (Redis not available)' }
+  const payload = {
+    message: 'This is a test webhook from Kawman ExAct',
+    timestamp: new Date().toISOString(),
+    integrationName: integration.name,
   }
 
-  return { success: true, message: 'Test webhook queued successfully' }
+  const result = await deliverWebhook({ url, event: 'test', payload })
+
+  await prisma.webhookDelivery.create({
+    data: {
+      integrationId: integration.id,
+      event: 'test',
+      url,
+      payload,
+      success: result.success,
+      responseStatus: result.responseStatus,
+      responseBody: result.responseBody,
+      error: result.error,
+      attempt: 1,
+    },
+  })
+
+  return {
+    success: result.success,
+    message: result.success ? 'Test webhook sent successfully' : `Test webhook failed: ${result.error}`,
+  }
 }
 
 /**
@@ -190,22 +234,26 @@ export async function retryWebhookDelivery(deliveryId: string): Promise<{ succes
     return { success: false, message: 'Delivery was already successful' }
   }
 
-  const config = delivery.integration.config as Record<string, unknown>
-  const secret = config.secret as string | undefined
-
-  // Queue a retry
-  const jobId = await queueWebhook({
+  const result = await deliverWebhook({
     url: delivery.url,
     event: delivery.event,
-    payload: delivery.payload as Record<string, unknown>,
-    secret,
-    organizationId: session.user.organizationId,
-    integrationId: delivery.integrationId,
+    payload: delivery.payload,
   })
 
-  if (!jobId) {
-    return { success: false, message: 'Failed to queue retry (Redis not available)' }
-  }
+  await prisma.webhookDelivery.update({
+    where: { id: delivery.id },
+    data: {
+      success: result.success,
+      responseStatus: result.responseStatus,
+      responseBody: result.responseBody,
+      error: result.error,
+      attempt: delivery.attempt + 1,
+      deliveredAt: new Date(),
+    },
+  })
 
-  return { success: true, message: 'Retry queued successfully' }
+  return {
+    success: result.success,
+    message: result.success ? 'Retry sent successfully' : `Retry failed: ${result.error}`,
+  }
 }
