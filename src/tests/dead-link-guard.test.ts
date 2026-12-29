@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { readdirSync, readFileSync } from 'fs'
-import { join } from 'path'
+import { join, resolve } from 'path'
 
-const ROOT = 'D:\\kawmanexact-crm-redesign-final\\kawmanexact-crm'
+const ROOT = resolve(__dirname, '..', '..')
 
 const KNOWN_ROUTES = new Set([
   '/', '/leads', '/help', '/crm', '/forgot-password', '/follow-ups', '/reset-password',
