@@ -11,6 +11,7 @@ interface QuotationFormClientProps {
   dealId: string
   quotationId?: string
   initialData?: any
+  sellerStateFallback?: string
 }
 
 export function QuotationFormClient({
@@ -20,6 +21,7 @@ export function QuotationFormClient({
   dealId,
   quotationId,
   initialData,
+  sellerStateFallback,
 }: QuotationFormClientProps) {
   const router = useRouter()
 
@@ -30,6 +32,7 @@ export function QuotationFormClient({
       termsTemplates={termsTemplates as any[]}
       quotationId={quotationId}
       initialData={initialData}
+      sellerStateFallback={sellerStateFallback}
       onSuccess={() => router.push('/quotes')}
       onClose={() => router.push(`/deals/${dealId}`)}
     />

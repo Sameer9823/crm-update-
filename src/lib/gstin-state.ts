@@ -40,6 +40,7 @@ const GSTIN_STATE_MAP: Record<string, string> = {
 
 export function getStateNameFromGstin(gstin: string | null | undefined): string | null {
   if (!gstin) return null
-  const code = gstin.trim().slice(0, 2)
+  const cleaned = gstin.replace(/\s/g, '').trim()
+  const code = cleaned.slice(0, 2)
   return GSTIN_STATE_MAP[code] ?? null
 }

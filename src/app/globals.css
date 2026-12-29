@@ -262,12 +262,3 @@ html.dark {
     max-width: calc(100vw - 16px);
   }
 }
-.approval-page { color-scheme: light; background: #F5F1EA !important; }
-.approval-page > div > div { background: #FFFFFF !important; }
-.approval-page * { color: #2B2118 !important; border-color: #E7DED2 !important; }
-.approval-page h1, .approval-page h2 { color: #5A3420 !important; }
-.approval-page th { background: #5A3420 !important; color: #FFFFFF !important; padding: 8px; text-align: left; }
-.approval-page td { padding: 8px; }
-.approval-page textarea { background: #FFFFFF !important; border: 1px solid #C4B8A8 !important; }
-.approval-page button { background: #FFFFFF !important; color: #B91C1C !important; border: 1px solid #B91C1C !important; }
-.approval-page form.approve-form button { background: #5A3420 !important; color: #FFFFFF !important; border-color: #5A3420 !important; }

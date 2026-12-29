@@ -98,7 +98,10 @@ const dispatchSchema = z.object({
   transportMode: z.string().min(1, 'Transport mode is required'),
   dispatchedAt: z.coerce.date(),
   to: z.string().email('A valid contact email is required').optional(),
-  cc: z.string().email('Invalid CC email').optional().or(z.literal('')),
+  cc: z.string().optional().refine(
+    (value) => (value ?? '').split(',').map((e) => e.trim()).filter(Boolean).every((e) => z.string().email().safeParse(e).success),
+    'Invalid CC email'
+  ),
 })
 
 const reasonSchema = z.object({

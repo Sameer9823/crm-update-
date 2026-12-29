@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { resolveCc, resolveClientEmail } from '@/lib/sample-mail-recipients'
+
 import { prisma } from '@/lib/db'
 import { logAudit } from '@/lib/audit-log'
 import type { SampleStatus, SampleRequest, SampleItem, SampleRequestEvent, RoleType } from '@/generated/prisma'
@@ -217,6 +219,20 @@ function getSampleRequestMailRecipients(request: SampleRequestWithMailRelations)
   if (requesterEmail && requesterEmail !== to && requesterEmail !== ownerEmail) ccList.push(requesterEmail)
   const cc = ccList.length ? ccList.join(',') : undefined
   return { to, cc }
+}
+
+function getDispatchMailRecipients(request: SampleRequestWithMailRelations): { to?: string; cc?: string } {
+  const deal = request.deal as (typeof request.deal & { email?: string | null; email2?: string | null; contactPerson?: string | null }) | null
+  const to = resolveClientEmail({
+    requestContactEmail: request.contact?.email,
+    requestContactName: request.contactName,
+    dealContactPerson: deal?.contactPerson,
+    dealEmail: deal?.email,
+    dealEmail2: deal?.email2,
+    companyContacts: (request as any).company?.contacts,
+  }) ?? undefined
+  const cc = resolveCc({ dealOwnerEmail: deal?.owner?.email, requesterEmail: request.requestedBy?.email }, to ?? null)
+  return { to: to ?? undefined, cc: cc.length ? cc.join(',') : undefined }
 }
 
 function getSampleRequestDetails(request: SampleRequestWithMailRelations): SampleRequestDetails {
@@ -905,7 +921,7 @@ export async function dispatchSampleAction(
   })
 
   // Notify the client contact; CC the sales person and requester (when different).
-  const recipients = getSampleRequestMailRecipients(existing as any)
+  const recipients = getDispatchMailRecipients(existing as any)
   const to = dispatchData.to ?? recipients.to
   const cc = dispatchData.cc ?? recipients.cc
 
@@ -992,7 +1008,7 @@ export async function resendDispatchSampleMail(
   if (!existing) return { success: false, error: 'Sample request not found or not accessible' }
   if (existing.status !== 'DISPATCHED') return { success: false, error: 'This request has not been dispatched.' }
 
-  const recipients = getSampleRequestMailRecipients(existing as any)
+  const recipients = getDispatchMailRecipients(existing as any)
   const to = recipients.to
   const cc = recipients.cc
 
@@ -1285,8 +1301,19 @@ export async function getSampleRequestsPage(
         items: true,
         events: true,
         requestedBy: { select: { id: true, name: true, email: true } },
-        deal: { select: { id: true, name: true, projectId: true } },
-        company: { select: { id: true, name: true, address: true, city: true, state: true, country: true, pinCode: true } },
+        deal: {
+          select: {
+            id: true, name: true, projectId: true, contactPerson: true, email: true, email2: true,
+            contact: { select: { email: true } },
+            owner: { select: { name: true, email: true } },
+          },
+        },
+        company: {
+          select: {
+            id: true, name: true, address: true, city: true, state: true, country: true, pinCode: true,
+            contacts: { select: { name: true, email: true } },
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
       skip: (pageNum - 1) * size,
@@ -1371,7 +1398,15 @@ export async function getSampleRequestsForDeal(dealId: string, actor: ChangeDeal
     include: {
       items: true,
       events: true,
-      deal: { select: { id: true, name: true, projectId: true } },
+      deal: {
+        select: {
+          id: true, name: true, projectId: true, contactPerson: true, email: true, email2: true,
+          contact: { select: { email: true } },
+          owner: { select: { name: true, email: true } },
+        },
+      },
+      contact: { select: { name: true, email: true } },
+      company: { select: { contacts: { select: { name: true, email: true } } } },
     },
     orderBy: { createdAt: 'desc' },
   }) as Promise<SampleRequestWithRelations[]>

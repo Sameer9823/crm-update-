@@ -327,7 +327,7 @@ export function SamplesClient({
               <DropdownMenuItem
                 key={item.type}
                 className={item.destructive ? 'text-red-600' : undefined}
-                onClick={() => setAction({ id: request.id, type: item.type })}
+                onClick={() => setAction({ id: request.id, type: item.type, request })}
               >
                 <item.icon className="mr-2 h-4 w-4" />
                 {item.label}
@@ -995,7 +995,7 @@ function ActionDialog({ requestId, type, request, onClose, onDone, permissions }
     const clientEmail = resolveClientEmail({
       requestContactEmail: request?.contact?.email,
       requestContactName: request?.contactName ?? request?.contact?.name,
-      dealContactEmail: request?.deal?.contactEmail ?? request?.deal?.email,
+      dealContactEmail: request?.deal?.contact?.email,
       dealContactPerson: request?.deal?.contactPerson,
       dealEmail: request?.deal?.email,
       dealEmail2: request?.deal?.email2,

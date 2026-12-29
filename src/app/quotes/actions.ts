@@ -9,6 +9,7 @@ import { validateCsrf } from '@/lib/csrf'
 import { PERMISSIONS } from '@/lib/permissions-data'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { prisma } from '@/lib/db'
+import { getStateNameFromGstin } from '@/lib/gstin-state'
 import {
   createQuotation,
   updateQuotation,
@@ -150,6 +151,20 @@ async function assertPermission(permission: string) {
     throw new Error('You do not have permission to do this.')
   }
   return session
+}
+
+export async function getSellerStateAction(): Promise<string | null> {
+  const session = await requireApiSession()
+  const org = await prisma.organization.findUnique({
+    where: { id: session.user.organizationId },
+    select: { gstin: true },
+  })
+  const gstin = org?.gstin?.replace(/\s/g, '').trim() ?? null
+  const state = getStateNameFromGstin(gstin)
+  if (!state) {
+    console.log('[getSellerStateAction] org has gstin:', !!org?.gstin, 'produced state:', state, 'gstin:', gstin)
+  }
+  return state
 }
 
 export async function createQuotationAction(

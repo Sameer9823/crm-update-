@@ -19,6 +19,7 @@ import { format, parseISO } from 'date-fns'
 import { TotalsDisplay } from './totals-display'
 import { CONTRACT_TYPES, FREIGHT_OPTIONS, SOURCE_OPTIONS, UOM_OPTIONS } from '@/lib/quote-options'
 import { recalculateForDb, determineInterState } from '@/lib/quote-calc'
+import { getSellerStateAction } from '@/app/quotes/actions'
 import { getStateCode } from '@/lib/state-codes'
 import type { Deal } from '@/types/crm'
 
@@ -96,6 +97,7 @@ interface ItemFormData {
 interface QuotationFormProps {
   deal: Deal
   billingBranches: Array<{ id: string; name: string; state?: string | null }>
+  sellerStateFallback?: string
   termsTemplates: Array<{ id: string; name: string; lines: string[]; isDefault: boolean }>
   onSuccess?: () => void
   onClose: () => void
@@ -110,6 +112,7 @@ function formatDateForInput(date: Date): string {
 export function QuotationForm({
   deal,
   billingBranches,
+  sellerStateFallback,
   termsTemplates,
   onSuccess,
   onClose,
@@ -120,6 +123,8 @@ export function QuotationForm({
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [gstinState, setGstinState] = useState<string | null>(null)
+  const [gstinLoading, setGstinLoading] = useState(true)
   const [totals, setTotals] = useState<{
     subtotal: number
     gstAmount: number
@@ -210,6 +215,13 @@ export function QuotationForm({
 
   // Recalculate totals when items or billing branch changes
   useEffect(() => {
+    getSellerStateAction().then((s) => {
+      setGstinState(s)
+      setGstinLoading(false)
+    }).catch(() => setGstinLoading(false))
+  }, [])
+
+  useEffect(() => {
     if (items.length === 0) {
       setTotals(null)
       return
@@ -217,13 +229,13 @@ export function QuotationForm({
 
     // Find selected billing branch
     const billingBranch = billingBranches.find(b => b.id === watchedBillingBranchId)
-    const sellerState = billingBranch?.state
+    const sellerState = billingBranch?.state || billingBranches.find((b) => b.state)?.state || gstinState || undefined
     // GST state: delivery state when a different delivery address is chosen,
     // otherwise the company/customer state.
     const customerState =
       watchedDeliveryType === 'DIFFERENT' && watchedDeliveryState
         ? watchedDeliveryState
-        : watchedCustomerState ?? deal.city
+        : watchedCustomerState || (deal as any)?.companyState
     const customerCountry =
       watchedDeliveryType === 'DIFFERENT'
         ? (watch('delivery')?.country ?? 'India')
@@ -238,7 +250,7 @@ export function QuotationForm({
       'India',
       customerCountry
     )
-    setGstWarning(warning ?? null)
+    setGstWarning(gstinLoading ? null : (warning ?? null))
 
     const lineInputs = items.map(item => ({
       quantity: item.quantity,
@@ -257,9 +269,16 @@ export function QuotationForm({
       igstAmount: isInterState ? Number(result.gstAmount) : 0,
       isInterState,
     })
-  }, [items, watchedBillingBranchId, watchedCustomerState, billingBranches, deal.city])
+  }, [items, watchedBillingBranchId, watchedCustomerState, watchedDeliveryType, watchedDeliveryState, billingBranches, gstinState, gstinLoading, deal])
 
   // Prefill items from deal items (or productsDiscussed/customProductNames fallback)
+  useEffect(() => {
+    getSellerStateAction().then((s) => {
+      setGstinState(s)
+      setGstinLoading(false)
+    }).catch(() => setGstinLoading(false))
+  }, [])
+
   useEffect(() => {
     if (items.length > 0) return
     const dealItems = (deal as any)?.items ?? []
@@ -293,12 +312,26 @@ export function QuotationForm({
 
   // Sync items state with form
   useEffect(() => {
+    getSellerStateAction().then((s) => {
+      setGstinState(s)
+      setGstinLoading(false)
+    }).catch(() => setGstinLoading(false))
+  }, [])
+
+  useEffect(() => {
     if (items.length !== watchedItems?.length) {
       setValue('items', items, { shouldValidate: true })
     }
   }, [items, watchedItems, setValue])
 
   // Sync terms snapshot
+  useEffect(() => {
+    getSellerStateAction().then((s) => {
+      setGstinState(s)
+      setGstinLoading(false)
+    }).catch(() => setGstinLoading(false))
+  }, [])
+
   useEffect(() => {
     const template = termsTemplates.find(t => t.id === watch('termsTemplateId'))
     if (template && !initialData) {
