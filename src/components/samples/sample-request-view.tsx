@@ -35,7 +35,7 @@ export function SampleRequestView({
   const router = useRouter()
 
   const canSend = detail
-    && (detail.status === 'PENDING_APPROVAL' || detail.status === 'REQUESTED')
+    && (detail.status === 'PENDING_APPROVAL' || detail.status === 'REQUESTED' || detail.status === 'APPROVED')
     && !detail.approvalDecisionAt
     && (permissions.includes('samples.manage') || permissions.includes('samples.update') || permissions.includes('samples.create'))
 
@@ -53,7 +53,7 @@ export function SampleRequestView({
           {detail.approvalSentAt ? 'Resend approval mail' : 'Send for approval'}
         </Button>
       )}
-      {['REQUESTED', 'PENDING_APPROVAL'].includes(detail.status) && (
+      {['REQUESTED', 'APPROVED', 'PENDING_APPROVAL'].includes(detail.status) && (
         <Button variant="outline" onClick={() => onOpenAction && onOpenAction({ id: detail.id, type: 'edit' })}><Pencil className="mr-2 h-4 w-4" /> Edit</Button>
       )}
       {detail.status === 'TEAM_IN_PROCESS' && (
@@ -139,7 +139,7 @@ export function SampleRequestView({
     <div className="shrink-0 p-4 border-t flex flex-wrap justify-end gap-2 bg-[#5A3420]/5">
       {detail && !['REACHED', 'REJECTED', 'CANCELLED'].includes(detail.status) && (
         <>
-          {detail.status === 'REQUESTED' && canManage && (
+          { (detail.status === 'REQUESTED' || detail.status === 'APPROVED') && canManage && (
             <Button onClick={() => onOpenAction && onOpenAction({ id: detail.id, type: 'takeup' })}>Take up</Button>
           )}
           {detail.status === 'TEAM_IN_PROCESS' && canManage && (

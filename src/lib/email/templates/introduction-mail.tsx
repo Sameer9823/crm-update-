@@ -11,6 +11,7 @@ export interface IntroductionMailTemplateProps {
   organizationName: string
   customMessage?: string
   dealUrl: string
+  bodyHtml?: string
 }
 
 export function IntroductionMailTemplate({
@@ -23,17 +24,14 @@ export function IntroductionMailTemplate({
   organizationName,
   customMessage,
   dealUrl,
+  bodyHtml,
 }: IntroductionMailTemplateProps): { html: string; text: string } {
-  const html = BaseTemplate({
-    title: 'Product Introduction',
-    preheader: `Introduction from ${salespersonName} at ${organizationName}`,
-    children: `
+  const inner = bodyHtml ? bodyHtml : `
       <p>Dear ${contactName},</p>
       
       <p>Thank you for your interest in our products. <strong>${salespersonName}</strong> from <strong>${organizationName}</strong> is introducing our product range to <strong>${customerName}</strong>.</p>
       
       <div style="background: #F5F1EA; border: 1px solid #E7DED2; border-radius: 8px; padding: 20px; margin: 24px 0;">
-        <p style="margin: 0 0 12px; font-size: 16px;"><strong>Project:</strong> ${opportunityName}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Product of Interest:</strong> ${productName}</p>
         ${customMessage ? `
         <p style="margin: 0 0 16px; font-size: 14px;"><strong>Additional Notes:</strong></p>
@@ -48,7 +46,12 @@ export function IntroductionMailTemplate({
       <p>Best regards,<br>
       ${salespersonName}<br>
       ${organizationName}</p>
-    `,
+    `
+
+  const html = BaseTemplate({
+    title: 'Product Introduction',
+    preheader: `Introduction from ${salespersonName} at ${organizationName}`,
+    children: inner,
     cta: {
       text: 'View Project',
       url: dealUrl,
@@ -58,7 +61,7 @@ export function IntroductionMailTemplate({
 
   const text = TextTemplate({
     title: 'Product Introduction',
-    children: `Dear ${contactName},\n\nThank you for your interest in our products. ${salespersonName} from ${organizationName} is introducing our product range to ${customerName}.\n\nProject: ${opportunityName}\nProduct of Interest: ${productName}\n${customMessage ? `Additional Notes: ${customMessage}\n` : ''}Company: ${organizationName}\nContact: ${salespersonName} (${salespersonEmail})\n\nWe would welcome the opportunity to discuss how our products can meet your requirements. Please feel free to reach out with any questions.\n\nBest regards,\n${salespersonName}\n${organizationName}`,
+    children: `Dear ${contactName},\n\nThank you for your interest in our products. ${salespersonName} from ${organizationName} is introducing our product range to ${customerName}.\n\nProduct of Interest: ${productName}\n${customMessage ? `Additional Notes: ${customMessage}\n` : ''}Company: ${organizationName}\nContact: ${salespersonName} (${salespersonEmail})\n\nWe would welcome the opportunity to discuss how our products can meet your requirements. Please feel free to reach out with any questions.\n\nBest regards,\n${salespersonName}\n${organizationName}`,
     cta: {
       text: 'View Project',
       url: dealUrl,

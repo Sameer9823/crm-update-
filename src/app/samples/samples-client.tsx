@@ -55,6 +55,7 @@ import {
   resendDispatchMailAction,
   sendForApprovalAction,
 } from '@/app/samples/actions'
+import { resolveClientEmail, resolveContactName, resolveCc } from '@/lib/sample-mail-recipients'
 import { getDispatchDuration, toDateOnlyString, todayInIndia } from '@/lib/sample-request-dates'
 
 const TABS = [
@@ -266,11 +267,11 @@ export function SamplesClient({
   const canManageRequests = permissions.includes('samples.manage')
   const canEdit = permissions.includes('samples.update') || permissions.includes('samples.manage')
   const canSend = (request: any) =>
-    (request.status === 'PENDING_APPROVAL' || request.status === 'REQUESTED')
+    (request.status === 'PENDING_APPROVAL' || request.status === 'REQUESTED' || request.status === 'APPROVED')
     && !request.approvalDecisionAt
     && (permissions.includes('samples.manage') || permissions.includes('samples.update') || permissions.includes('samples.create'))
   const isEditable = (request: any) =>
-    (request.status === 'REQUESTED' || request.status === 'PENDING_APPROVAL') && canEdit
+    (request.status === 'REQUESTED' || request.status === 'APPROVED' || request.status === 'PENDING_APPROVAL') && canEdit
   const isFinal = (status: string) => status === 'REACHED' || status === 'REJECTED' || status === 'CANCELLED'
 
   const isStale = (request: any) => isApprovalStaleRequest(request)
@@ -278,7 +279,7 @@ export function SamplesClient({
   const dropdownActions = (request: any) => {
     const items: { type: string; label: string; icon: any; destructive?: boolean }[] = []
     if (isEditable(request)) items.push({ type: 'edit', label: 'Edit', icon: Pencil })
-    if (request.status === 'REQUESTED' && canManageRequests) items.push({ type: 'takeup', label: 'Take up', icon: FileText })
+    if ((request.status === 'REQUESTED' || request.status === 'APPROVED') && canManageRequests) items.push({ type: 'takeup', label: 'Take up', icon: FileText })
     if (request.status === 'TEAM_IN_PROCESS' && canManageRequests) items.push({ type: 'change-date', label: request.estimatedDispatchDate ? 'Change date' : 'Add date', icon: CalendarDays })
     if (request.status === 'TEAM_IN_PROCESS' && canManage) items.push({ type: 'dispatch', label: 'Dispatch', icon: Truck })
     if (request.status === 'DISPATCHED' && canManage) items.push({ type: 'reached', label: 'Mark reached', icon: CheckCircle2 })
@@ -991,15 +992,29 @@ function ActionDialog({ requestId, type, request, onClose, onDone, permissions }
 
   useEffect(() => {
     if (type !== 'dispatch') return
-    const contactEmail = request?.contact?.email
-    const ownerEmail = request?.deal?.owner?.email
-    const requesterEmail = request?.requestedBy?.email
-    const defaultTo = contactEmail || ownerEmail || requesterEmail
-    const ccList: string[] = []
-    if (ownerEmail && ownerEmail !== defaultTo) ccList.push(ownerEmail)
-    if (requesterEmail && requesterEmail !== defaultTo && requesterEmail !== ownerEmail) ccList.push(requesterEmail)
-    setToEmail(defaultTo ?? '')
-    setCcEmail(ccList.join(', '))
+    const clientEmail = resolveClientEmail({
+      requestContactEmail: request?.contact?.email,
+      requestContactName: request?.contactName ?? request?.contact?.name,
+      dealContactEmail: request?.deal?.contactEmail ?? request?.deal?.email,
+      dealContactPerson: request?.deal?.contactPerson,
+      dealEmail: request?.deal?.email,
+      dealEmail2: request?.deal?.email2,
+      companyContacts: request?.company?.contacts,
+      dealOwnerEmail: request?.deal?.owner?.email,
+      requesterEmail: request?.requestedBy?.email,
+    })
+    const contactName = resolveContactName({
+      requestContactName: request?.contactName ?? request?.contact?.name,
+      dealContactPerson: request?.deal?.contactPerson,
+    })
+    const ccList = resolveCc({
+      dealOwnerEmail: request?.deal?.owner?.email,
+      requesterEmail: request?.requestedBy?.email,
+    }, clientEmail)
+    setToEmail((prev) => (prev.trim() ? prev : clientEmail ?? ''))
+    setCcEmail((prev) => (prev.trim() ? prev : ccList.join(', ')))
+    // store contact name for message
+    ;(window as any).__dispatchContactName = contactName
   }, [type, request])
 
   const [prefill, setPrefill] = useState<any>(null)
@@ -1180,7 +1195,7 @@ function ActionDialog({ requestId, type, request, onClose, onDone, permissions }
         )}
         {type === 'dispatch' && (
           <>
-            <div><label className="text-xs">To (client contact email) *</label><Input value={toEmail} onChange={(event) => setToEmail(event.target.value)} /></div>
+            <div><label className="text-xs">To (client contact email) *</label><Input value={toEmail} onChange={(event) => setToEmail(event.target.value)} />{!toEmail.trim() && <p className="text-xs text-[var(--color-danger)] mt-1">No email saved for {request?.contactName ?? request?.contact?.name ?? request?.deal?.contactPerson ?? 'contact'}. Enter one.</p>}</div>
             <div><label className="text-xs">CC (comma separated)</label><Input value={ccEmail} onChange={(event) => setCcEmail(event.target.value)} /></div>
             <div><label className="text-xs">Docket number</label><Input value={docket} onChange={(event) => setDocket(event.target.value)} /></div>
             <div><label className="text-xs">Courier name</label><Input value={courier} onChange={(event) => setCourier(event.target.value)} /></div>

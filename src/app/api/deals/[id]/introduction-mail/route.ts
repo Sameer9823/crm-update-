@@ -15,6 +15,7 @@ const schema = z.object({
   to: z.array(z.email()).min(1, 'At least one recipient is required').max(MAX_RECIPIENTS),
   cc: z.array(z.email()).max(MAX_RECIPIENTS).optional().default([]),
   comments: z.string().optional(),
+  body: z.string().optional(),
   documentIds: z.array(z.string().min(1)).max(MAX_ATTACHMENTS).optional().default([]),
   genericNames: z.record(z.string(), z.string()).optional().default({}),
 }).strict()
@@ -64,7 +65,7 @@ export async function POST(
       return NextResponse.json({ error: 'Invalid request', issues: parsed.error.flatten().fieldErrors }, { status: 400 })
     }
 
-    const { to, cc, comments, documentIds, genericNames } = parsed.data
+    const { to, cc, comments, documentIds, genericNames, body: editedBody } = parsed.data
 
     const documents = await prisma.dealDocument.findMany({
       where: {
@@ -152,6 +153,25 @@ export async function POST(
 
     const customMessage = comments?.trim()
 
+    // Sanitise and use edited body if provided
+    let bodyHtml: string | undefined
+    if (editedBody?.trim()) {
+      let sanitized = editedBody
+        .replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/on\w+\s*=\s*"[^"]*"/gi, '')
+        .replace(/on\w+\s*=\s*'[^']*'/gi, '')
+        .replace(/javascript:/gi, '')
+      // Replace placeholders
+      sanitized = sanitized
+        .replace(/\{\{ContactName\}\}/g, escapeHtml(contactName))
+        .replace(/\{\{ProductName\}\}/g, escapeHtml(products.join(', ') || 'Products to be discussed'))
+        .replace(/\{\{CustomerName\}\}/g, escapeHtml(companyName))
+        .replace(/\{\{OpportunityName\}\}/g, escapeHtml(deal.name))
+        .replace(/\{\{SalespersonName\}\}/g, escapeHtml(salespersonName))
+        .replace(/\{\{OrganizationName\}\}/g, escapeHtml(organizationName))
+      bodyHtml = sanitized
+    }
+
     const dealUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/deals/${deal.id}`
 
     const templateProps: IntroductionMailTemplateProps = {
@@ -164,6 +184,7 @@ export async function POST(
       organizationName: escapeHtml(organizationName),
       customMessage: customMessage ? escapeHtml(customMessage) : undefined,
       dealUrl,
+      bodyHtml,
     }
 
     const { html, text } = IntroductionMailTemplate(templateProps)

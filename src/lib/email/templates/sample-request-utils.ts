@@ -125,7 +125,6 @@ export function requestDetailsHtml(details: SampleRequestDetails, options: { sho
           <td style="padding:6px 0;color:#6B5D50;vertical-align:top;">Expected delivery</td>
           <td style="padding:6px 0;">${escapeHtml(formatDate(details.expectedDeliveryDate))}</td>
         </tr>
-        ${details.projectQuantity !== null && details.projectQuantity !== undefined ? `<tr><td style="padding:6px 0;color:#6B5D50;vertical-align:top;">Project quantity</td><td style="padding:6px 0;">${escapeHtml(details.projectQuantity)}</td></tr>` : ''}
         ${(showPrices || showTotals) && details.projectPrice !== null && details.projectPrice !== undefined ? `<tr><td style="padding:6px 0;color:#6B5D50;vertical-align:top;">Project price</td><td style="padding:6px 0;">${money(details.projectPrice)}</td></tr>` : ''}
       </table>
 
