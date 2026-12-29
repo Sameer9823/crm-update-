@@ -36,9 +36,6 @@ vi.mock('@/lib/db', () => ({
     followUp: {
       count: vi.fn(),
     },
-    file: {
-      count: vi.fn(),
-    },
     visitReport: {
       count: vi.fn(),
     },
@@ -91,7 +88,6 @@ describe('daily-report.service', () => {
     mockPrisma.followUp.count.mockResolvedValue(0)
     mockPrisma.activity.count.mockResolvedValue(0)
     mockPrisma.activity.findMany.mockResolvedValue([])
-    mockPrisma.file.count.mockResolvedValue(0)
     mockPrisma.session.findMany.mockResolvedValue([])
     mockPrisma.visitReport.count.mockResolvedValue(0)
     mockPrisma.checkIn.count.mockResolvedValue(0)
@@ -139,7 +135,6 @@ describe('daily-report.service', () => {
       mockPrisma.followUp.count.mockResolvedValue(3)
       mockPrisma.activity.count.mockResolvedValue(5)
       mockPrisma.activity.findMany.mockResolvedValue([{ leadId: 'lead-1' }, { leadId: 'lead-2' }])
-      mockPrisma.file.count.mockResolvedValue(2)
       mockPrisma.session.findMany.mockResolvedValue([])
 
       const draftResult = await getTodayReportDraft()
@@ -151,7 +146,7 @@ describe('daily-report.service', () => {
       expect(draft.tasksCompletedCount).toBe(3)
       expect(draft.crmRecordsUpdatedCount).toBe(5)
       expect(draft.leadsWorkedOnCount).toBe(2)
-      expect(draft.filesUploadedCount).toBe(2)
+      expect(draft.filesUploadedCount).toBe(0)
       expect(draft.visitReportsCount).toBe(0)
       expect(draft.checkInsCount).toBe(0)
     })
@@ -207,7 +202,6 @@ describe('daily-report.service', () => {
       mockPrisma.followUp.count.mockResolvedValue(3)
       mockPrisma.activity.count.mockResolvedValue(5)
       mockPrisma.activity.findMany.mockResolvedValue([{ leadId: 'lead-1' }, { leadId: 'lead-2' }])
-      mockPrisma.file.count.mockResolvedValue(2)
       mockPrisma.session.findMany.mockResolvedValue([
         { createdAt: new Date(today.getTime() + 3600000), lastSeenAt: new Date(today.getTime() + 7200000), updatedAt: new Date() }
       ])
