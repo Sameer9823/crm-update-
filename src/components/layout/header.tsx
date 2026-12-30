@@ -59,7 +59,6 @@ interface NotificationDTO {
 
 function notifHref(n: NotificationDTO): string {
   if (n.type === 'VISIT_ASSIGNED' && n.data?.visitId) return '/field-sales/assigned'
-  if (n.type === 'DAILY_REPORT_SUBMITTED' && n.data?.userId) return `/admin/my-team/${n.data.userId}`
   return '/notifications'
 }
 

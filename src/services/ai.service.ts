@@ -1,14 +1,13 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
-import { getStartOfDayInKolkata, formatKolkataDate } from '@/lib/date'
+import { getStartOfDayInKolkata, formatKolkataDate, getUtcMidnightOfIndiaDate, getWeekStartInKolkata, getMonthStartInKolkata } from '@/lib/date'
 import { generateCompletion, isAIConfigured, type AIChatMessage } from '@/lib/ai'
 import { getRecordScope } from '@/lib/record-scope'
 import type { Session } from '@/lib/auth'
 import type { Prisma } from '@/generated/prisma'
 import { ok, err, Result } from '@/lib/result'
 import { CLOSED_STAGES } from '@/lib/deal-pipeline'
-import { getStartOfDayInKolkata, getUtcMidnightOfIndiaDate, getWeekStartInKolkata, getMonthStartInKolkata } from '@/lib/date'
 
 // ============================================================
 // Org data grounding — pulls a real CRM snapshot so the model
@@ -17,15 +16,15 @@ import { getStartOfDayInKolkata, getUtcMidnightOfIndiaDate, getWeekStartInKolkat
 // non-admin never sees org-wide aggregates via the AI.
 // ============================================================
 
-function scopeFilterForAI(user: Session['user']): { ownerFilter: Prisma.LeadWhereInput; dealOwnerFilter: Prisma.DealWhereInput; followUpOwnerFilter: Prisma.FollowUpWhereInput; visitAssigneeFilter: Prisma.FieldVisitWhereInput; userWhere: Prisma.UserWhereInput } {
+function scopeFilterForAI(user: Session['user']): { ownerFilter: Prisma.LeadWhereInput; dealOwnerFilter: Prisma.DealWhereInput; visitAssigneeFilter: Prisma.FieldVisitWhereInput; userWhere: Prisma.UserWhereInput } {
   const scope = getRecordScope(user)
-  if (scope === 'ALL') return { ownerFilter: {}, dealOwnerFilter: {}, followUpOwnerFilter: {}, visitAssigneeFilter: {}, userWhere: {} }
+  if (scope === 'ALL') return { ownerFilter: {}, dealOwnerFilter: {}, visitAssigneeFilter: {}, userWhere: {} }
   if (scope === 'DEPARTMENT' && user.department?.id) {
     const deptLead = { owner: { departmentId: user.department.id } } as unknown as Prisma.LeadWhereInput
     const deptAssignee = { assignee: { departmentId: user.department.id } } as unknown as Prisma.FieldVisitWhereInput
-    return { ownerFilter: deptLead, dealOwnerFilter: deptLead as unknown as Prisma.DealWhereInput, followUpOwnerFilter: { owner: { departmentId: user.department.id } } as unknown as Prisma.FollowUpWhereInput, visitAssigneeFilter: deptAssignee, userWhere: { OR: [{ departmentId: user.department.id }, { id: user.id }] } as Prisma.UserWhereInput }
+    return { ownerFilter: deptLead, dealOwnerFilter: deptLead as unknown as Prisma.DealWhereInput, visitAssigneeFilter: deptAssignee, userWhere: { OR: [{ departmentId: user.department.id }, { id: user.id }] } as Prisma.UserWhereInput }
   }
-  return { ownerFilter: { ownerId: user.id } as Prisma.LeadWhereInput, dealOwnerFilter: { ownerId: user.id } as Prisma.DealWhereInput, followUpOwnerFilter: { ownerId: user.id } as Prisma.FollowUpWhereInput, visitAssigneeFilter: { assigneeId: user.id } as Prisma.FieldVisitWhereInput, userWhere: { id: user.id } as Prisma.UserWhereInput }
+  return { ownerFilter: { ownerId: user.id } as Prisma.LeadWhereInput, dealOwnerFilter: { ownerId: user.id } as Prisma.DealWhereInput, visitAssigneeFilter: { assigneeId: user.id } as Prisma.FieldVisitWhereInput, userWhere: { id: user.id } as Prisma.UserWhereInput }
 }
 
 async function buildOrgContext(organizationId: string, user?: Session['user']): Promise<string> {
@@ -38,20 +37,16 @@ async function buildOrgContext(organizationId: string, user?: Session['user']): 
   const s = user ? scopeFilterForAI(user) : null
   const leadWhere: Prisma.LeadWhereInput = { organizationId, ...(s?.ownerFilter ?? {}) }
   const dealWhere: Prisma.DealWhereInput = { organizationId, ...(s?.dealOwnerFilter ?? {}) }
-  const followUpWhere: Prisma.FollowUpWhereInput = { organizationId, ...(s?.followUpOwnerFilter ?? {}) }
   const visitWhere: Prisma.FieldVisitWhereInput = { organizationId, ...(s?.visitAssigneeFilter ?? {}) }
 
   // Employee-level data (daily reports, activities, users) is scoped the same way:
   // admins see everything, managers see their department, others see only themselves.
-  let drUserFilter: Prisma.DailyReportWhereInput = {}
   let activityActorFilter: Prisma.ActivityWhereInput = {}
   if (user) {
     const scope = getRecordScope(user)
     if (scope === 'DEPARTMENT' && user.department?.id) {
-      drUserFilter = { user: { departmentId: user.department.id } }
       activityActorFilter = { actor: { departmentId: user.department.id } }
     } else if (scope === 'OWN') {
-      drUserFilter = { userId: user.id }
       activityActorFilter = { actorId: user.id }
     }
   }
@@ -60,7 +55,6 @@ async function buildOrgContext(organizationId: string, user?: Session['user']): 
     leadsByStatus,
     dealsByStage,
     wonThisMonth,
-    followUpsOverdue,
     topOpenDeals,
     recentLeads,
     todaysVisits,
@@ -70,13 +64,11 @@ async function buildOrgContext(organizationId: string, user?: Session['user']): 
     todaysCheckIns,
     todaysVisitReports,
     teamMembers,
-    todaysDailyReports,
     todaysActivities,
   ] = await Promise.all([
     prisma.lead.groupBy({ by: ['status'], where: leadWhere, _count: { _all: true } }),
     prisma.deal.groupBy({ by: ['stage'], where: dealWhere, _count: { _all: true }, _sum: { value: true } }),
     prisma.deal.aggregate({ where: { ...dealWhere, stage: 'WON', closedAt: { gte: monthStart } }, _sum: { value: true }, _count: { _all: true } }),
-    prisma.followUp.count({ where: { ...followUpWhere, status: { in: ['PENDING', 'OVERDUE'] }, dueDate: { lt: tomorrow } } }),
     prisma.deal.findMany({ where: { ...dealWhere, stage: { notIn: [...CLOSED_STAGES] } }, orderBy: { value: 'desc' }, take: 8, select: { name: true, value: true, stage: true, probability: true, expectedClose: true } }),
     prisma.lead.findMany({ where: leadWhere, orderBy: { createdAt: 'desc' }, take: 5, select: { name: true, company: true, status: true, source: true, createdAt: true } }),
     prisma.fieldVisit.findMany({ where: { ...visitWhere, scheduledAt: { gte: today, lt: tomorrow } }, include: { assignee: { select: { id: true, name: true, email: true } }, company: { select: { name: true } }, contact: { select: { name: true } }, deal: { select: { name: true, value: true } } }, orderBy: { scheduledAt: 'asc' } }),
@@ -86,7 +78,6 @@ async function buildOrgContext(organizationId: string, user?: Session['user']): 
     prisma.checkIn.findMany({ where: { createdAt: { gte: today, lt: tomorrow } }, include: { user: { select: { id: true, name: true } }, visit: { select: { id: true, title: true, company: { select: { name: true } }, assignee: { select: { name: true } } } } }, orderBy: { createdAt: 'desc' } }),
     prisma.visitReport.findMany({ where: { createdAt: { gte: today, lt: tomorrow } }, include: { visit: { select: { id: true, title: true, assignee: { select: { name: true } }, company: { select: { name: true } } } }, createdBy: { select: { name: true } } } }),
     prisma.user.findMany({ where: { organizationId, status: 'ACTIVE', ...(s?.userWhere ?? {}) }, select: { id: true, name: true, email: true, designation: true, department: { select: { name: true } }, team: { select: { name: true } }, status: true, roles: { select: { role: { select: { name: true } } } } }, orderBy: { name: 'asc' } }),
-    prisma.dailyReport.findMany({ where: { organizationId, date: { gte: today, lt: tomorrow }, ...drUserFilter }, include: { user: { select: { name: true, email: true, designation: true, department: { select: { name: true } } } } }, orderBy: { createdAt: 'desc' } }),
     prisma.activity.findMany({ where: { organizationId, createdAt: { gte: today, lt: tomorrow }, ...activityActorFilter }, include: { actor: { select: { name: true, email: true, designation: true } }, lead: { select: { name: true } }, company: { select: { name: true } }, contact: { select: { name: true } }, deal: { select: { name: true } } }, orderBy: { createdAt: 'desc' }, take: 30 }),
   ])
 
@@ -100,7 +91,6 @@ async function buildOrgContext(organizationId: string, user?: Session['user']): 
   lines.push('Leads by status: ' + (leadsByStatus.map((r) => `${r.status}=${r._count._all}`).join(', ') || 'none'))
   lines.push('Deal pipeline by stage: ' + (dealsByStage.map((r) => `${r.stage}=${r._count._all} deals worth ${fmt(Number(r._sum.value ?? 0))}`).join('; ') || 'none'))
   lines.push(`Won this month: ${wonThisMonth._count._all} deals worth ${fmt(Number(wonThisMonth._sum.value ?? 0))}`)
-  lines.push(`Follow-ups overdue or due today: ${followUpsOverdue}`)
   lines.push('')
 
   // Field Visits Today
@@ -208,22 +198,6 @@ async function buildOrgContext(organizationId: string, user?: Session['user']): 
     lines.push(`  - ${u.name ?? u.email} (${u.email})${u.designation ? ` · ${u.designation}` : ''} · Dept: ${dept}${team ? ` · Team: ${team}` : ''} [${roles}]`)
   }
   if (teamMembers.length === 0) lines.push('  - none')
-  lines.push('')
-
-  // Daily Reports Today
-  lines.push(`Daily reports today (${todaysDailyReports.length}):`)
-  for (const dr of todaysDailyReports) {
-    const emp = dr.user?.name ?? dr.user?.email ?? 'Unknown'
-    const dept = dr.user?.department?.name ?? '—'
-    lines.push(`  - ${emp} · Dept: ${dept} · Status: ${dr.status} · Date: ${dr.date.toISOString().slice(0, 10)}`)
-    if (dr.workDescription) lines.push(`    Work: ${dr.workDescription.slice(0, 300)}`)
-    if (dr.completedWork) lines.push(`    Completed: ${dr.completedWork.slice(0, 300)}`)
-    if (dr.pendingWork) lines.push(`    Pending: ${dr.pendingWork.slice(0, 300)}`)
-    if (dr.blockers) lines.push(`    Blockers: ${dr.blockers.slice(0, 300)}`)
-    if (dr.tomorrowPlan) lines.push(`    Tomorrow: ${dr.tomorrowPlan.slice(0, 300)}`)
-    lines.push(`    Stats: tasks=${dr.tasksCompletedCount}, crmUpdated=${dr.crmRecordsUpdatedCount}, leadsWorked=${dr.leadsWorkedOnCount}, filesUploaded=${dr.filesUploadedCount}, activeMinutes=${dr.activeWorkingTimeMinutes}`)
-  }
-  if (todaysDailyReports.length === 0) lines.push('  - No daily reports submitted today.')
   lines.push('')
 
   // Activities Today
@@ -447,28 +421,13 @@ export interface ReportSummary {
   generatedByName: string
 }
 
-/**
- * employee_daily_summary reports are scoped to the employee they describe
- * — only the employee, SUPER_ADMIN, and ADMIN can see them. Managers and
- * other employees are explicitly excluded.
- */
-function canViewEmployeeSummary(
-  user: Session['user'],
-  dailyReportUserId: string | null | undefined
-): boolean {
-  if (getRecordScope(user) === 'ALL') return true
-  return dailyReportUserId === user.id
-}
-
 type AIReportRow = {
   type: string
   generatedById: string
-  dailyReport?: { userId: string } | null
 }
 
 function canViewReport(user: Session['user'], report: AIReportRow): boolean {
   if (getRecordScope(user) === 'ALL') return true
-  if (report.type === 'employee_daily_summary') return canViewEmployeeSummary(user, report.dailyReport?.userId)
   return report.generatedById === user.id
 }
 
@@ -480,7 +439,6 @@ export async function listReports(): Promise<ReportSummary[]> {
     take: 30,
     include: {
       generatedBy: { select: { name: true } },
-      dailyReport: { select: { userId: true } },
     },
   })
   return rows
@@ -503,7 +461,6 @@ export async function listReportsByType(type: ReportType): Promise<ReportSummary
     take: 30,
     include: {
       generatedBy: { select: { name: true } },
-      dailyReport: { select: { userId: true } },
     },
   })
   return rows
@@ -523,7 +480,6 @@ export async function getReport(id: string) {
     where: { id, organizationId: session.user.organizationId },
     include: {
       generatedBy: { select: { name: true } },
-      dailyReport: { select: { userId: true } },
     },
   })
   if (!row) return null
@@ -536,39 +492,6 @@ export async function getReport(id: string) {
     createdAt: row.createdAt.toISOString(),
     generatedByName: row.generatedBy.name ?? 'Unknown',
   }
-}
-
-/**
- * Returns the AI daily-summary reports linked to a specific employee's
- * DailyReports. Only the employee themselves (any scope) or an admin-like
- * user (record scope 'ALL') can query another employee's summaries.
- */
-export async function listEmployeeReports(userId: string): Promise<ReportSummary[]> {
-  const session = await requireApiSession()
-  if (userId !== session.user.id && getRecordScope(session.user) !== 'ALL') return []
-
-  const rows = await prisma.aIReport.findMany({
-    where: {
-      organizationId: session.user.organizationId,
-      type: 'employee_daily_summary',
-      dailyReport: { userId },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 10,
-    include: {
-      generatedBy: { select: { name: true } },
-      dailyReport: { select: { userId: true } },
-    },
-  })
-  return rows
-    .filter((r) => canViewReport(session.user, r))
-    .map((r) => ({
-      id: r.id,
-      type: r.type,
-      title: r.title,
-      createdAt: r.createdAt.toISOString(),
-      generatedByName: r.generatedBy.name ?? 'Unknown',
-    }))
 }
 
 export async function generateReport(type: ReportType): Promise<Result<{ id: string }>> {
@@ -602,113 +525,10 @@ export async function generateReport(type: ReportType): Promise<Result<{ id: str
 }
 
 
-export async function generateEmployeeDailySummary(dailyReportId: string): Promise<Result<{ id: string }>> {
-  const session = await requireApiSession()
-  const perms = session.user.permissions as string[]
-  if (!perms.includes('team.view') && !perms.includes('team.view_all') && !perms.includes('reports.view') && !perms.includes('reports.view_all') && !perms.includes('reports.submit')) return err('Forbidden: missing team.view')
-  const report = await prisma.dailyReport.findFirst({
-    where: { id: dailyReportId, organizationId: session.user.organizationId },
-    include: { user: { select: { name: true, email: true } } },
-  })
-  if (!report) return err('Daily report not found')
-  if (report.userId !== session.user.id && !perms.includes('team.view_all')) return err('Forbidden: missing team.view_all')
-  try {
-    const orgContext = await buildOrgContext(session.user.organizationId, session.user)
-    const prompt = [
-      'Write an **Employee Daily Summary** as a professional status report.',
-      'Required structure (use exactly these ## headings):',
-      '## 1. Summary — 2 sentences: what was accomplished and overall productivity signal.',
-      '## 2. Completed Today — bullets from the completedWork field; include counts inline.',
-      '## 3. Pending & Carry-Forward — bullets from pendingWork.',
-      '## 4. Blockers & Risks — bullets; if none, write "No blockers reported."',
-      '## 5. Plan for Tomorrow — bullets from tomorrowPlan.',
-      '## 6. Activity Snapshot — markdown table | Metric | Count | with rows: Tasks Completed, CRM Records Updated, Leads Worked On, Files Uploaded, Active Time (minutes).',
-      'Formatting: Use **bold** for all counts. Keep bullets short. Do not invent work not listed.',
-      '',
-      'Employee: ' + (report.user.name ?? report.user.email),
-      'Date: ' + report.date.toISOString().slice(0, 10),
-      'Status: ' + report.status,
-      'Work description: ' + (report.workDescription ?? '-'),
-      'Completed: ' + (report.completedWork ?? '-'),
-      'Pending: ' + (report.pendingWork ?? '-'),
-      'Blockers: ' + (report.blockers ?? '-'),
-      'Tomorrow: ' + (report.tomorrowPlan ?? '-'),
-      'Stats: tasksCompleted=' + report.tasksCompletedCount + ', crmUpdated=' + report.crmRecordsUpdatedCount + ', leadsWorkedOn=' + report.leadsWorkedOnCount + ', filesUploaded=' + report.filesUploadedCount + ', activeMinutes=' + report.activeWorkingTimeMinutes,
-    ].join('\n')
-    const content = await generateCompletion([{ role: 'user', content: prompt }], systemPrompt(orgContext))
-    const row = await prisma.aIReport.create({
-      data: {
-        type: 'employee_daily_summary',
-        title: 'Daily Summary — ' + (report.user.name ?? report.user.email) + ' — ' + report.date.toISOString().slice(0, 10),
-        content,
-        organizationId: session.user.organizationId,
-        generatedById: session.user.id,
-        dailyReportId: report.id,
-      },
-    })
-    return ok({ id: row.id })
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Failed to generate summary'
-    return err(msg)
-  }
-}
-
-export async function generateTeamManagementSummary(dateRange?: { from: Date; to: Date }): Promise<Result<{ id: string }>> {
-  const session = await requireApiSession()
-  if (!(session.user.permissions as string[]).includes('team.view_all')) return err('Forbidden: missing team.view_all')
-  const organizationId = session.user.organizationId
-  const from = dateRange?.from ?? new Date(Date.now() - 6 * 86400000)
-  const to = dateRange?.to ?? new Date()
-  try {
-    const reports = await prisma.dailyReport.findMany({
-      where: { organizationId, date: { gte: from, lte: to }, status: 'SUBMITTED' },
-      include: { user: { select: { name: true, email: true } } },
-      orderBy: { date: 'desc' },
-      take: 100,
-    })
-    const total = await prisma.user.count({ where: { organizationId, status: 'ACTIVE' } })
-    const todayKey = new Date().toISOString().slice(0, 10)
-    const submittedTodayCount = reports.filter((r) => r.date.toISOString().slice(0, 10) === todayKey).length
-    const orgContext = await buildOrgContext(organizationId, session.user)
-    const reportLines = reports.slice(0, 30).map((r) => '- ' + (r.user.name ?? r.user.email) + ' (' + r.date.toISOString().slice(0, 10) + '): ' + (r.workDescription ?? r.completedWork ?? '-') + ' | blockers: ' + (r.blockers ?? 'none')).join('\n') || '- No submitted reports in range.'
-    const prompt = [
-      'Write a **Team Management Summary** for leadership as a professional briefing.',
-      'Required structure (use exactly these ## headings):',
-      '## 1. Executive Summary — 3 sentences: team productivity, submission rate, headline blocker.',
-      '## 2. Submission Overview — markdown table | Date | Submitted | Team Size | Rate | then one sentence interpreting the trend.',
-      '## 3. Productivity Highlights — bullets: top contributors + average activity per person.',
-      '## 4. Common Blockers — bullets grouped by theme with how many reports mentioned each.',
-      '## 5. CRM Context — 2–3 bullets linking daily activity to pipeline/lead movement from the snapshot.',
-      '## 6. Recommendations — exactly 3 numbered, leadership-ready actions (what, owner type, by when).',
-      'Formatting: Use **bold** for every count/rate. Use tables where specified. Keep scannable; no paragraph >3 lines.',
-      '',
-      'Date range: ' + from.toISOString().slice(0, 10) + ' to ' + to.toISOString().slice(0, 10),
-      'Team size (active): ' + total + ', submitted in range: ' + reports.length + ', submitted today: ' + submittedTodayCount,
-      '',
-      'Daily reports (sample):',
-      reportLines,
-    ].join('\n')
-    const content = await generateCompletion([{ role: 'user', content: prompt }], systemPrompt(orgContext))
-    const row = await prisma.aIReport.create({
-      data: {
-        type: 'team_management_summary',
-        title: 'Team Management Summary — ' + from.toISOString().slice(0, 10) + ' to ' + to.toISOString().slice(0, 10),
-        content,
-        organizationId,
-        generatedById: session.user.id,
-      },
-    })
-    return ok({ id: row.id })
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : 'Failed to generate summary'
-    return err(msg)
-  }
-}
-
 /**
  * Field-sales daily summary — summarizes today's field work for sales.
- * Pulls today's VisitReports (what was discussed) + today's DailyReport
- * + check-ins/visits, then asks the LLM to produce a daily sales briefing.
+ * Pulls today's VisitReports (what was discussed) + check-ins/visits,
+ * then asks the LLM to produce a daily sales briefing.
  * Linked from Field Sales → Visit Reports → "Generate AI sales summary".
  */
 export async function generateFieldSalesDailySummary(opts?: { date?: Date }): Promise<Result<{ id: string }>> {
@@ -722,15 +542,12 @@ export async function generateFieldSalesDailySummary(opts?: { date?: Date }): Pr
   const dateLabel = startForDate.toISOString().slice(0, 10)
 
   try {
-    const [visitReports, dailyReport, checkIns, visitsToday, openDeals] = await Promise.all([
+    const [visitReports, checkIns, visitsToday, openDeals] = await Promise.all([
       prisma.visitReport.findMany({
         where: { createdById: session.user.id, createdAt: { gte: startForTs, lt: endForTs }, visit: { organizationId } },
         include: { visit: { select: { title: true, company: { select: { name: true } } } } },
         orderBy: { createdAt: 'asc' },
         take: 30,
-      }),
-      prisma.dailyReport.findFirst({
-        where: { organizationId, userId: session.user.id, date: { gte: startForDate, lt: endForDate } },
       }),
       prisma.checkIn.findMany({
         where: { userId: session.user.id, createdAt: { gte: startForTs, lt: endForTs }, visit: { organizationId } },
@@ -764,17 +581,6 @@ export async function generateFieldSalesDailySummary(opts?: { date?: Date }): Pr
         ? checkIns.map((c) => `- ${c.visit.title} at ${c.createdAt.toISOString().slice(11, 16)} — ${c.verificationStatus}${c.notes ? ` — ${c.notes.slice(0, 200)}` : ''}`).join('\n')
         : '- No check-ins today.'
 
-    const dailyBlock = dailyReport
-      ? [
-          `DailyReport ${dateLabel} [${dailyReport.status}]:`,
-          `workDescription: ${(dailyReport.workDescription ?? '-').slice(0, 1200)}`,
-          `completedWork: ${(dailyReport.completedWork ?? '-').slice(0, 1000)}`,
-          `pendingWork: ${(dailyReport.pendingWork ?? '-').slice(0, 800)}`,
-          `blockers: ${(dailyReport.blockers ?? '-').slice(0, 600)}`,
-          `tomorrowPlan: ${(dailyReport.tomorrowPlan ?? '-').slice(0, 600)}`,
-        ].join('\n')
-      : `No DailyReport submitted for ${dateLabel} — field reports will create a draft.`
-
     const prompt = [
       'Write a **Field Sales Daily Summary** — a concise, manager-ready briefing of today\'s field sales work.',
       'Required structure (use exactly these ## headings in order):',
@@ -796,14 +602,11 @@ export async function generateFieldSalesDailySummary(opts?: { date?: Date }): Pr
       'Check-ins today:',
       checkInLines,
       '',
-      dailyBlock,
-      '',
       'Top open deals (context):',
       openDeals.length ? openDeals.map((d) => `- ${d.name}: ${d.stage} worth ₹${Number(d.value).toLocaleString('en-IN')}`).join('\n') : '- none',
     ].join('\n')
 
     const content = await generateCompletion([{ role: 'user', content: prompt }], systemPrompt(orgContext))
-    // field_sales_daily_summary is NOT linked via dailyReportId (that FK is @unique for employee_daily_summary) — keep it standalone.
     const row = await prisma.aIReport.create({
       data: {
         type: 'field_sales_daily_summary',
@@ -841,14 +644,11 @@ export async function deleteReport(id: string): Promise<Result<void>> {
     const session = await requireApiSession()
     const existing = await prisma.aIReport.findFirst({
       where: { id, organizationId: session.user.organizationId },
-      select: { id: true, type: true, generatedById: true, dailyReport: { select: { userId: true } } },
+      select: { id: true, type: true, generatedById: true },
     })
     // Report-not-found and not-allowed are deliberately indistinguishable so
     // the endpoint can't be used to probe for report ids in the org.
     if (!existing) return err('Report not found')
-    if (existing.type === 'employee_daily_summary' && !canViewEmployeeSummary(session.user, existing.dailyReport?.userId)) {
-      return err('Report not found')
-    }
     if (!canDeleteReport(session.user, existing.generatedById)) {
       return err('Report not found')
     }

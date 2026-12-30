@@ -15,7 +15,6 @@ import { findOrCreateCompanyByName } from '@/services/company.service'
 import { getDealSubStatusHistory } from '@/services/deal.service'
 import type { DealSubStatusHistoryEntry } from '@/lib/deal-sub-status'
 import { findOrCreateContactByName } from '@/services/contact.service'
-import { recomputeDealNextFollowUp } from '@/app/follow-ups/actions'
 import { toMoney, computeLineTotal, sumMoney, toQuantity } from '@/lib/sales-money'
 import { productOptionLabel } from '@/types/sales'
 import {
@@ -318,30 +317,8 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
        email2: data.email2 || null,
        phone: data.phone || data.contactMobile || null,
        phone2: data.phone2 || null,
-      // nextFollowUp will be set via FollowUp table; keep column in sync
-      nextFollowUp: data.nextFollowUp ? new Date(data.nextFollowUp) : null,
     },
   })
-
-  // If nextFollowUp is provided, create a FollowUp row (single source of truth)
-  if (data.nextFollowUp) {
-    await prisma.followUp.create({
-      data: {
-        title: `Follow up on ${deal.name}`,
-        description: '',
-        dueDate: new Date(data.nextFollowUp),
-        priority: data.priority ?? 'MEDIUM',
-        status: 'PENDING',
-        organizationId: session.user.organizationId,
-        ownerId: data.ownerId || session.user.id,
-        companyId,
-        contactId,
-        dealId: deal.id,
-      },
-    })
-  }
-  // Sync the Deal.nextFollowUp column from the FollowUp table
-  await recomputeDealNextFollowUp(deal.id, session.user.organizationId)
 
   await createDealItems(deal.id, session.user.organizationId, lineItems)
 
@@ -459,9 +436,7 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
     await replaceDealItems(id, session.user.organizationId, lineItems)
   }
 
-  // nextFollowUp column is derived from the FollowUp table; the explicit
-  // value from buildDealCaptureUpdateData is overridden here and re-synced
-  // via recomputeDealNextFollowUp after the FollowUp rows are adjusted.
+
   await prisma.deal.update({
     where: { id },
     data: {
@@ -482,9 +457,7 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
        email: data.email || data.contactEmail || null,
        email2: data.email2 || null,
        phone: data.phone || data.contactMobile || null,
-       phone2: data.phone2 || null,
-      // Let recomputeDealNextFollowUp derive this from the FollowUp table
-      nextFollowUp: null,
+        phone2: data.phone2 || null,
     },
   })
 
@@ -506,48 +479,6 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
       actor,
     })
   }
-
-  // Handle nextFollowUp: create, update or cancel FollowUp rows (single source of truth)
-  if (data.nextFollowUp) {
-    const existingFollowUp = await prisma.followUp.findFirst({
-      where: { dealId: id, organizationId: session.user.organizationId, status: 'PENDING' },
-      orderBy: { dueDate: 'asc' },
-    })
-    if (existingFollowUp) {
-      await prisma.followUp.update({
-        where: { id: existingFollowUp.id },
-        data: {
-          dueDate: new Date(data.nextFollowUp),
-          priority: data.priority ?? existingFollowUp.priority,
-          title: `Follow up on ${data.name}`,
-        },
-      })
-    } else {
-      await prisma.followUp.create({
-        data: {
-          title: `Follow up on ${data.name}`,
-          description: '',
-          dueDate: new Date(data.nextFollowUp),
-          priority: data.priority ?? 'MEDIUM',
-          status: 'PENDING',
-          organizationId: session.user.organizationId,
-          ownerId: data.ownerId || existing.ownerId,
-          companyId,
-          contactId,
-          dealId: id,
-        },
-      })
-    }
-  } else {
-    // Field cleared: cancel any pending follow-ups for this deal
-    await prisma.followUp.updateMany({
-      where: { dealId: id, organizationId: session.user.organizationId, status: 'PENDING' },
-      data: { status: 'CANCELLED' },
-    })
-  }
-
-  // Sync the Deal.nextFollowUp column from the (now updated) FollowUp table
-  await recomputeDealNextFollowUp(id, session.user.organizationId)
 
   await logAudit({
     organizationId: session.user.organizationId,
@@ -1032,8 +963,6 @@ export async function importDealsAction(formData: FormData): Promise<DealImportR
   let created = 0
   for (let start = 0; start < parsed.rows.length; start += IMPORT_CHUNK_SIZE) {
     const chunk = parsed.rows.slice(start, start + IMPORT_CHUNK_SIZE)
-
-    // Pre-compute derived IDs per row so they can be reused for FollowUp creation
     const actor: ChangeDealStageActor = {
       id: session.user.id,
       name: session.user.name,
@@ -1104,7 +1033,6 @@ export async function importDealsAction(formData: FormData): Promise<DealImportR
             samplingStatus: data.samplingStatus || null,
             rndFeedback: data.rdFeedback || null,
             remark: data.remark || null,
-            nextFollowUp: data.nextFollowUp ?? null,
             loaStatus: data.loaStatus || null,
             city: data.city || null,
             country: data.country || null,
@@ -1119,29 +1047,6 @@ export async function importDealsAction(formData: FormData): Promise<DealImportR
       )
     )
     created += chunkCreated.length
-
-    // Create FollowUp rows for deals with nextFollowUp, using the IDs
-    // returned from the transaction instead of a separate findFirst query.
-    for (let i = 0; i < validRows.length; i++) {
-      const { data, ownerId, companyId, contactId } = validRows[i]
-      const dealRecord = chunkCreated[i] as { id: string } | null | undefined
-      if (data.nextFollowUp && dealRecord?.id) {
-        await prisma.followUp.create({
-          data: {
-            title: `Follow up on ${data.name}`,
-            description: '',
-            dueDate: new Date(data.nextFollowUp),
-            priority: 'MEDIUM',
-            status: 'PENDING',
-            organizationId: session.user.organizationId,
-            ownerId,
-            companyId,
-            contactId,
-            dealId: dealRecord.id,
-          },
-        })
-      }
-    }
   }
 
   await prisma.activity.create({
@@ -1312,58 +1217,6 @@ export async function bulkReassignDealsAction(ids: string[], ownerId: string): P
     return { updated: result.count }
   } catch (err) {
     return { error: err instanceof Error ? err.message : 'Failed to reassign deals' }
-  }
-}
-
-export async function backfillDealFollowUpsAction(): Promise<{ created: number; error?: string }> {
-  await validateCsrf()
-  const session = await assertPermission(PERMISSIONS['deals.update'].name)
-
-  try {
-    // Find deals with nextFollowUp set but no PENDING follow-up
-    const deals = await prisma.deal.findMany({
-      where: {
-        organizationId: session.user.organizationId,
-        nextFollowUp: { not: null },
-        followUps: { none: { status: 'PENDING' } },
-      },
-      select: {
-        id: true,
-        name: true,
-        nextFollowUp: true,
-        companyId: true,
-        contactId: true,
-        ownerId: true,
-        priority: true,
-      },
-    })
-
-    let created = 0
-    for (const deal of deals) {
-      if (!deal.nextFollowUp) continue
-      await prisma.followUp.create({
-        data: {
-          title: `Follow up on ${deal.name}`,
-          description: '',
-          dueDate: deal.nextFollowUp,
-          priority: deal.priority ?? 'MEDIUM',
-          status: 'PENDING',
-          organizationId: session.user.organizationId,
-          ownerId: deal.ownerId,
-          companyId: deal.companyId,
-          contactId: deal.contactId,
-          dealId: deal.id,
-        },
-      })
-      created++
-    }
-
-    revalidatePath('/deals')
-    revalidatePath('/dashboard')
-    revalidatePath('/follow-ups')
-    return { created }
-  } catch (err) {
-    return { created: 0, error: err instanceof Error ? err.message : 'Failed to backfill follow-ups' }
   }
 }
 

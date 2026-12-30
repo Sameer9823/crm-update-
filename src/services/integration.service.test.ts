@@ -129,25 +129,13 @@ describe('integration access', () => {
       text: vi.fn().mockResolvedValue('delivered'),
     })
 
-    await expect(testWebhookIntegration('int-1')).resolves.toEqual({
-      success: true,
-      message: 'Test webhook sent successfully',
-    })
+      await expect(testWebhookIntegration('int-1')).resolves.toEqual({
+        success: true,
+        message: 'Test webhook delivered successfully.',
+      })
     expect(mocks.fetch).toHaveBeenCalledWith(
       'https://example.com/hook',
       expect.objectContaining({ method: 'POST' })
-    )
-    expect(mocks.webhookDeliveryCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          integrationId: 'int-1',
-          event: 'test',
-          url: 'https://example.com/hook',
-          success: true,
-          responseStatus: 200,
-          attempt: 1,
-        }),
-      })
     )
   })
 
@@ -167,15 +155,6 @@ describe('integration access', () => {
       success: false,
       message: expect.stringContaining('500'),
     })
-    expect(mocks.webhookDeliveryCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          success: false,
-          responseStatus: 500,
-          error: expect.stringContaining('500'),
-        }),
-      })
-    )
   })
 
   it('denies retrying a delivery without organizations.update', async () => {
@@ -260,7 +239,7 @@ describe('integration access', () => {
 
       await expect(testWebhookIntegration('int-1')).resolves.toEqual({
         success: true,
-        message: 'Test webhook sent successfully',
+        message: 'Test webhook delivered successfully.',
       })
       expect(mocks.fetch).toHaveBeenCalledWith(
         'https://example.com/hook',
@@ -327,7 +306,7 @@ describe('integration access', () => {
 
       await expect(testWebhookIntegration('int-1')).resolves.toEqual({
         success: true,
-        message: 'Test webhook sent successfully',
+        message: 'Test webhook delivered successfully.',
       })
       expect(mocks.fetch).toHaveBeenCalled()
     })

@@ -5,7 +5,6 @@ import { mobileGuard, badRequest } from '@/lib/mobile-api'
 import { getStartOfDayInKolkata } from '@/lib/date'
 import { findOrCreateCompanyByName } from '@/services/company.service'
 import { findOrCreateContactByName } from '@/services/contact.service'
-import { getStartOfDayInKolkata } from '@/lib/date'
 
 /** My visits (assigned to me), newest schedule first. ?scope=today|upcoming|all */
 export async function GET(request: Request) {

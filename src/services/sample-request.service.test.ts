@@ -924,7 +924,7 @@ describe('Sample Request Service', () => {
 
   describe('dispatchSampleAction', () => {
     it('dispatches with all required fields', async () => {
-      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false, contact: { id: 'contact-1', name: 'Test Contact', email: 'client@test.com' } })
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false, contact: { id: 'contact-1', name: 'Test Contact', email: 'contact@test.com' } })
       mockPrismaSampleRequestFindUnique.mockResolvedValue({
         id: 'sr-1',
         number: 1,
@@ -1132,7 +1132,7 @@ describe('Sample Request Service', () => {
 
   describe('rejectSampleAction', () => {
     it('rejects REQUESTED/TEAM_IN_PROCESS with reason', async () => {
-      mockSampleRequestFindFirst({ status: 'REQUESTED' })
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS' })
       mockPrismaSampleRequestFindUnique.mockResolvedValue({
         id: 'sr-1',
         number: 1,
@@ -1177,7 +1177,7 @@ describe('Sample Request Service', () => {
     })
 
     it('requires reason for rejection', async () => {
-      mockSampleRequestFindFirst({ status: 'REQUESTED' })
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS' })
 
       await expect(rejectSampleAction('sr-1', '', sampleActor)).rejects.toThrow('requires a reason')
     })
@@ -1375,17 +1375,6 @@ describe('Sample Status Engine', () => {
       expect(canTransition('REQUESTED', 'TEAM_IN_PROCESS', ['SAMPLE_TEAM'])).toEqual({ ok: true })
     })
 
-    it('allows REQUESTED -> REJECTED for SAMPLE_TEAM with reason', () => {
-      expect(canTransition('REQUESTED', 'REJECTED', ['SAMPLE_TEAM'], { hasReason: true })).toEqual({ ok: true })
-    })
-
-    it('blocks REQUESTED -> REJECTED without reason', () => {
-      expect(canTransition('REQUESTED', 'REJECTED', ['SAMPLE_TEAM'])).toEqual({
-        ok: false,
-        error: 'Moving to REJECTED requires a reason',
-      })
-    })
-
     it('allows REQUESTED -> CANCELLED for SALES_EXECUTIVE with reason', () => {
       expect(canTransition('REQUESTED', 'CANCELLED', ['SALES_EXECUTIVE'], { hasReason: true })).toEqual({ ok: true })
     })
@@ -1447,7 +1436,7 @@ describe('Sample Status Engine', () => {
 
   describe('getAllowedNextStatuses', () => {
     it('returns correct statuses for SAMPLE_TEAM from REQUESTED', () => {
-      expect(getAllowedNextStatuses('REQUESTED', ['SAMPLE_TEAM']).sort()).toEqual(['TEAM_IN_PROCESS', 'REJECTED', 'CANCELLED'].sort())
+      expect(getAllowedNextStatuses('REQUESTED', ['SAMPLE_TEAM']).sort()).toEqual(['TEAM_IN_PROCESS', 'CANCELLED'].sort())
     })
 
     it('returns CANCELLED for SALES_EXECUTIVE from REQUESTED', () => {

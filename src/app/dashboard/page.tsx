@@ -9,7 +9,6 @@ import { FieldActivityCard } from '@/components/dashboard/field-activity-card'
 import { LiveMapCard } from '@/components/dashboard/live-map-card'
 import { CountryDealsCard } from '@/components/dashboard/country-deals-card'
 import { LeadSourceChart } from '@/components/dashboard/lead-source-chart'
-import { FollowUpList } from '@/components/dashboard/follow-up-list'
 import { RecentActivities } from '@/components/dashboard/recent-activities'
 import { TopProductsCard } from '@/components/dashboard/top-products-card'
 import Link from 'next/link'
@@ -67,9 +66,6 @@ export default async function DashboardPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <ExportMenu report={exportReport} />
-            <Link href="/dashboard/daily-report">
-              <Button variant="outline" className="gap-1.5"><ClipboardCheck className="h-4 w-4" /> Submit today&apos;s report</Button>
-            </Link>
             <NewActionDropdown />
           </div>
         </div>
@@ -100,10 +96,9 @@ export default async function DashboardPage() {
         {/* Deals by country */}
         <CountryDealsCard countryDeals={metrics.countryDeals} />
 
-        {/* Leads by source / Upcoming follow-ups / Top Products */}
+        {/* Leads by source / Top Products */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
           <LeadSourceChart sources={metrics.leadSources} total={metrics.totalLeads} />
-          <FollowUpList items={metrics.upcomingFollowUps} />
           <TopProductsCard items={metrics.topProducts} />
         </div>
 

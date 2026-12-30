@@ -473,6 +473,20 @@ export async function decideQuotationApproval(
             actorId: approverActor?.id ?? quotation.createdBy.id,
           },
         })
+
+        // Advance deal stage to APPROVED inside the same transaction for approve decisions
+        if (decision === 'approve' && quotation.deal) {
+          const dealActor: ChangeDealStageActor = {
+            id: approverActor?.id ?? quotation.createdBy.id,
+            name: approverActor?.name ?? quotation.createdBy.name ?? 'System',
+            organizationId: quotation.organizationId,
+            roles: ['ADMIN'],
+          }
+          const stageResult = await advanceDealStage({ dealId: quotation.deal.id, toStage: 'APPROVED', actor: dealActor, tx })
+          if (!stageResult.success) {
+            throw new Error(stageResult.error ?? 'Failed to advance deal stage to APPROVED.')
+          }
+        }
       })
     } catch (err) {
       if (alreadyDecided) {

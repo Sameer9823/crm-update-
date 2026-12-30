@@ -32,10 +32,6 @@ vi.mock('@/lib/record-scope', () => ({
   getRecordScope: vi.fn(() => 'ALL'),
 }))
 
-vi.mock('@/app/follow-ups/actions', () => ({
-  recomputeDealNextFollowUp: vi.fn(),
-}))
-
 vi.mock('@/lib/lead-import', () => ({
   importLeadsFromFile: vi.fn(),
 }))

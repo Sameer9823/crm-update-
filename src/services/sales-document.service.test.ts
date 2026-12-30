@@ -361,9 +361,9 @@ describe('createSalesDocument - creation guards', () => {
 
 describe('createSalesDocument - seq conflict retry', () => {
   it('retries with a new sequence number when the seq is a duplicate', async () => {
-    const p2002 = new Error('Unique constraint failed on the fields: (`seq`)') as Error & { code?: string; meta?: { target?: string[] } }
+    const p2002 = new Error('Unique constraint failed on the fields: (`seq`)') as Error & { code?: string; meta?: { driverAdapterError?: { cause?: { constraint?: string | null } } } }
     p2002.code = 'P2002'
-    p2002.meta = { target: ['seq'] }
+    p2002.meta = { driverAdapterError: { cause: { constraint: 'SalesDocument_seq_key' } } }
 
     mockPrisma.salesDocument.aggregate
       .mockResolvedValueOnce({ _max: { seq: 0 } })

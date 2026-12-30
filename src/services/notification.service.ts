@@ -22,7 +22,6 @@ import type {
   MentionNotificationTemplateProps,
 } from '@/lib/email/templates'
 import { sendEmail } from '@/lib/email'
-import { getStartOfDayInKolkata } from '@/lib/date'
 
 /**
  * Notification Service

@@ -2,7 +2,6 @@ import 'server-only'
 import dns from 'dns/promises'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
-import dns from 'dns/promises'
 
 function isPrivateOrLocalhostIp(ip: string): boolean {
   // IPv4 loopback
@@ -118,41 +117,40 @@ function isRestrictedIp(ip: string): boolean {
 /** Validates a webhook URL: HTTPS only, resolves via DNS, rejects
  *  loopback/private/link-local/unique-local/unspecified addresses (IPv4 + IPv6).
  *  Strips IPv6 brackets from the hostname. Refuses if DNS lookup fails. */
-async function validateWebhookUrl(url: string): Promise<{ valid: boolean; error?: string; hostname: string }> {
+async function validateWebhookUrl(url: string): Promise<{ valid: boolean; error?: string; urlObj?: URL }> {
   let urlObj: URL
   try {
     urlObj = new URL(url)
   } catch {
-    return { valid: false, error: 'Invalid webhook URL', hostname: '' }
+    return { valid: false, error: 'Invalid webhook URL' }
   }
 
   if (urlObj.protocol !== 'https:') {
-    return { valid: false, error: 'Webhook URL must use HTTPS', hostname: urlObj.hostname }
+    return { valid: false, error: 'Webhook URL must use HTTPS' }
   }
 
-  // Strip IPv6 brackets
+  // Strip IPv6 brackets and resolve via DNS; refuse on DNS failure
   const hostname = stripIpv6Brackets(urlObj.hostname)
-
   let ips: string[]
   try {
     const result = await dns.lookup(hostname, { all: true, family: 0 })
     const records = Array.isArray(result) ? result : [result]
     ips = records.map((r: { address: string }) => r.address)
   } catch {
-    return { valid: false, error: 'DNS lookup failed for webhook URL', hostname }
+    return { valid: false, error: 'DNS lookup failed for webhook URL' }
   }
 
   if (ips.length === 0) {
-    return { valid: false, error: 'DNS lookup returned no addresses', hostname }
+    return { valid: false, error: 'DNS lookup returned no addresses' }
   }
 
   for (const ip of ips) {
-    if (isRestrictedIp(ip)) {
-      return { valid: false, error: `Webhook URL resolves to a restricted address (${ip})`, hostname }
+    if (isRestrictedIp(ip) || ip.startsWith('::ffff:')) {
+      return { valid: false, error: `Webhook URL resolves to a restricted address (${ip})` }
     }
   }
 
-  return { valid: true, hostname }
+  return { valid: true, urlObj }
 }
 
 export function getIntegrationTypes() {
@@ -249,30 +247,6 @@ interface WebhookDeliveryResult {
   error: string | null
 }
 
-async function validateWebhookUrl(url: string): Promise<{ valid: boolean; error?: string; urlObj?: URL }> {
-  let urlObj: URL
-  try {
-    urlObj = new URL(url)
-  } catch {
-    return { valid: false, error: 'Invalid webhook URL' }
-  }
-
-  // HTTPS only
-  if (urlObj.protocol !== 'https:') {
-    return { valid: false, error: 'Webhook URL must use HTTPS' }
-  }
-
-  // Resolve IP and refuse localhost, private, and link-local addresses
-  const ips = await resolveHostname(urlObj.hostname)
-  for (const ip of ips) {
-    if (isPrivateOrLocalhostIp(ip)) {
-      return { valid: false, error: `Webhook URL resolves to a restricted address (${ip})` }
-    }
-  }
-
-  return { valid: true, urlObj }
-}
-
 async function deliverWebhook(input: { url: string; event: string; payload: unknown }): Promise<WebhookDeliveryResult> {
   const validation = await validateWebhookUrl(input.url)
   if (!validation.valid) {
@@ -346,8 +320,7 @@ export async function testWebhookIntegration(integrationId: string): Promise<{ s
     throw new Error(validation.error)
   }
 
-  // Queue a test webhook
-  const jobId = await queueWebhook({
+  const result = await deliverWebhook({
     url,
     event: 'test',
     payload: {
@@ -359,7 +332,7 @@ export async function testWebhookIntegration(integrationId: string): Promise<{ s
 
   return {
     success: result.success,
-    message: result.success ? 'Test webhook sent successfully' : `Test webhook failed: ${result.error}`,
+    message: result.success ? 'Test webhook delivered successfully.' : `Test webhook failed: ${result.error ?? 'unknown error'}`,
   }
 }
 

@@ -26,20 +26,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   })
   if (!r) return NextResponse.json({ error: 'Visit not found' }, { status: 404 })
 
-  // Query follow-ups linked to this visit's company/contact.
-  const followUpWhere: { organizationId: string; companyId?: string; contactId?: string } = {
-    organizationId: session.user.organizationId,
-  }
-  if (r.companyId) followUpWhere.companyId = r.companyId
-  if (r.contactId) followUpWhere.contactId = r.contactId
-
-  const followUps = await prisma.followUp.findMany({
-    where: followUpWhere,
-    select: { id: true, title: true, dueDate: true, status: true },
-    orderBy: { createdAt: 'desc' },
-    take: 50,
-  })
-
   return NextResponse.json({
     visit: {
       id: r.id,
@@ -63,12 +49,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
           }
         : null,
       purposeMeta: r.purposeMeta as { productIds?: string[]; purposeOther?: string } | null,
-      followUps: followUps.map((f) => ({
-        id: f.id,
-        title: f.title,
-        dueDate: f.dueDate.toISOString(),
-        status: f.status,
-      })),
     },
   })
 }
