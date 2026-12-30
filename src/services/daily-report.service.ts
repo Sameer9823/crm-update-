@@ -5,6 +5,13 @@ import { isMissedStatus } from '@/lib/daily-report-status'
 import { requireApiSession } from '@/lib/session'
 import type { Prisma } from '@/generated/prisma'
 import { ok, err, Result } from '@/lib/result'
+import {
+  getStartOfDayInKolkata,
+  getUtcMidnightOfIndiaDate,
+  getYesterdayInKolkata,
+  getWeekStartInKolkata,
+  getMonthStartInKolkata,
+} from '@/lib/date'
 
 export interface DailyReportDraft {
   tasksCompletedCount: number
@@ -83,18 +90,27 @@ export interface EmployeeProfileData {
   performanceAnalytics: { date: string; tasksCompleted: number; crmRecordsUpdated: number; leadsWorkedOn: number; filesUploaded: number; activeMinutes: number }[]
 }
 
-function startOfDay(d = new Date()): Date {
+function startOfDayForDate(d = new Date()): Date {
+  return getUtcMidnightOfIndiaDate(d)
+}
+
+function startOfDayForTimestamp(d = new Date()): Date {
   return getStartOfDayInKolkata(d)
 }
 
-function endOfDay(d = new Date()): Date {
+function endOfDayForDate(d = new Date()): Date {
+  const start = getUtcMidnightOfIndiaDate(d)
+  return new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
+}
+
+function endOfDayForTimestamp(d = new Date()): Date {
   const start = getStartOfDayInKolkata(d)
   return new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
 }
 
 function daysAgo(n: number): Date {
-  const d = getStartOfDayInKolkata()
-  d.setDate(d.getDate() - n)
+  const d = getUtcMidnightOfIndiaDate()
+  d.setUTCDate(d.getUTCDate() - n)
   return d
 }
 
@@ -136,38 +152,40 @@ export async function getTodayReportDraft(targetUserId?: string): Promise<Result
   if (!userIdResult.success) return err(userIdResult.error)
   const userId = userIdResult.data
 
-  const today = startOfDay()
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  const todayForDate = startOfDayForDate()
+  const tomorrowForDate = new Date(todayForDate.getTime() + 24 * 60 * 60 * 1000)
+
+  const todayForTs = startOfDayForTimestamp()
+  const tomorrowForTs = new Date(todayForTs.getTime() + 24 * 60 * 60 * 1000 - 1)
 
   const existingReport = await prisma.dailyReport.findFirst({
-    where: { organizationId, userId, date: { gte: today, lt: tomorrow } },
+    where: { organizationId, userId, date: { gte: todayForDate, lt: tomorrowForDate } },
     include: { user: { select: { id: true, name: true, email: true } }, aiReport: { select: { id: true, content: true } } },
   })
 
   const [followUpsCompleted, activityCount, distinctLeadIds, activeSessions, visitReportsCount, checkInsCount] = await Promise.all([
-    prisma.followUp.count({ where: { organizationId, ownerId: userId, status: 'COMPLETED', completedAt: { gte: today, lt: tomorrow } } }),
-    prisma.activity.count({ where: { organizationId, actorId: userId, createdAt: { gte: today, lt: tomorrow } } }),
+    prisma.followUp.count({ where: { organizationId, ownerId: userId, status: 'COMPLETED', completedAt: { gte: todayForTs, lt: tomorrowForTs } } }),
+    prisma.activity.count({ where: { organizationId, actorId: userId, createdAt: { gte: todayForTs, lt: tomorrowForTs } } }),
     prisma.activity.findMany({
-      where: { organizationId, actorId: userId, createdAt: { gte: today, lt: tomorrow }, leadId: { not: null } },
+      where: { organizationId, actorId: userId, createdAt: { gte: todayForTs, lt: tomorrowForTs }, leadId: { not: null } },
       select: { leadId: true },
     }),
     prisma.session.findMany({
       where: {
         userId,
-        OR: [{ lastSeenAt: { gte: today } }, { createdAt: { gte: today } }],
+        OR: [{ lastSeenAt: { gte: todayForTs } }, { createdAt: { gte: todayForTs } }],
       },
       select: { createdAt: true, lastSeenAt: true, updatedAt: true },
     }),
-    prisma.visitReport.count({ where: { createdById: userId, createdAt: { gte: today, lt: tomorrow } } }),
-    prisma.checkIn.count({ where: { userId, createdAt: { gte: today, lt: tomorrow } } }),
+    prisma.visitReport.count({ where: { createdById: userId, createdAt: { gte: todayForTs, lt: tomorrowForTs } } }),
+    prisma.checkIn.count({ where: { userId, createdAt: { gte: todayForTs, lt: tomorrowForTs } } }),
   ])
 
   const leadsWorkedOnCount = new Set(distinctLeadIds.map((r) => r.leadId).filter(Boolean)).size
   const heuristicMinutes = Math.min(480, activityCount * 8)
   let sessionMinutes = 0
   if (activeSessions.length) {
-    const todayMs = today.getTime()
+    const todayMs = todayForTs.getTime()
     const earliestRaw = Math.min(...activeSessions.map((s) => s.createdAt.getTime()))
     const earliest = Math.max(earliestRaw, todayMs)
     const latest = Math.max(...activeSessions.map((s) => (s.lastSeenAt ?? s.updatedAt).getTime()))
@@ -220,9 +238,8 @@ export async function submitDailyReport(input: DailyReportInput & { targetUserId
   if (!userIdResult.success) return err(userIdResult.error)
   const userId = userIdResult.data
 
-  const day = startOfDay(input.date)
-  const nextDay = new Date(day)
-  nextDay.setDate(nextDay.getDate() + 1)
+  const day = startOfDayForDate(input.date)
+  const nextDay = new Date(day.getTime() + 24 * 60 * 60 * 1000)
 
   const draftResult = await getTodayReportDraft(userId)
   if (!draftResult.success) return err(draftResult.error)
@@ -335,8 +352,8 @@ export async function listDailyReports(filters?: { from?: Date; to?: Date; statu
   }
   if (filters?.from || filters?.to) {
     where.date = {}
-    if (filters.from) (where.date as Prisma.DateTimeFilter).gte = startOfDay(filters.from)
-    if (filters.to) (where.date as Prisma.DateTimeFilter).lte = endOfDay(filters.to)
+    if (filters.from) (where.date as Prisma.DateTimeFilter).gte = startOfDayForDate(filters.from)
+    if (filters.to) (where.date as Prisma.DateTimeFilter).lte = endOfDayForDate(filters.to)
   }
   if (filters?.status) where.status = filters.status as never
 
@@ -394,21 +411,24 @@ export async function getEmployeeProfile(userId: string, dateRange?: { from: Dat
   })
   if (!target) throw new Error('User not found')
 
-  const from = dateRange?.from ?? daysAgo(29)
-  const to = dateRange?.to ?? endOfDay()
+  const fromForDate = dateRange?.from ?? daysAgo(29)
+  const toForDate = dateRange?.to ?? endOfDayForDate()
+
+  const fromForTs = dateRange?.from ?? startOfDayForTimestamp(daysAgo(29))
+  const toForTs = dateRange?.to ?? endOfDayForTimestamp()
 
   const [allReports, recentReports, activities, sessions, fieldVisits] = await Promise.all([
-    prisma.dailyReport.findMany({ where: { organizationId, userId, date: { gte: from, lte: to } } }),
+    prisma.dailyReport.findMany({ where: { organizationId, userId, date: { gte: fromForDate, lte: toForDate } } }),
     prisma.dailyReport.findMany({
       where: { organizationId, userId },
       include: { user: { select: { id: true, name: true, email: true } }, aiReport: { select: { id: true, content: true } } },
       orderBy: { date: 'desc' },
       take: 10,
     }),
-    prisma.activity.findMany({ where: { organizationId, actorId: userId, createdAt: { gte: from, lte: to } }, orderBy: { createdAt: 'desc' }, take: 50 }),
-    prisma.session.findMany({ where: { userId, createdAt: { gte: from, lte: to } }, orderBy: { createdAt: 'desc' }, take: 20 }),
+    prisma.activity.findMany({ where: { organizationId, actorId: userId, createdAt: { gte: fromForTs, lte: toForTs } }, orderBy: { createdAt: 'desc' }, take: 50 }),
+    prisma.session.findMany({ where: { userId, createdAt: { gte: fromForTs, lte: toForTs } }, orderBy: { createdAt: 'desc' }, take: 20 }),
     prisma.fieldVisit.findMany({
-      where: { organizationId, assigneeId: userId, scheduledAt: { gte: from, lte: to } },
+      where: { organizationId, assigneeId: userId, scheduledAt: { gte: fromForTs, lte: toForTs } },
       select: { scheduledAt: true, _count: { select: { visitReports: true } } },
     }),
   ])
@@ -436,10 +456,9 @@ export async function getEmployeeProfile(userId: string, dateRange?: { from: Dat
   }
 
   const perfMap = new Map<string, { tasksCompleted: number; crmRecordsUpdated: number; leadsWorkedOn: number; filesUploaded: number; activeMinutes: number }>()
-  const daysDiff = Math.ceil((to.getTime() - from.getTime()) / 86400000) + 1
+  const daysDiff = Math.ceil((toForTs.getTime() - fromForTs.getTime()) / 86400000) + 1
   for (let i = 0; i < daysDiff; i++) {
-    const d = new Date(from)
-    d.setDate(d.getDate() + i)
+    const d = new Date(fromForTs.getTime() + i * 24 * 60 * 60 * 1000)
     perfMap.set(formatDateKey(d), { tasksCompleted: 0, crmRecordsUpdated: 0, leadsWorkedOn: 0, filesUploaded: 0, activeMinutes: 0 })
   }
   for (const r of allReports) {

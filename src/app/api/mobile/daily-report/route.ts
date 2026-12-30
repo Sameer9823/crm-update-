@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { mobileGuard } from '@/lib/mobile-api'
 import { getTodayReportDraft } from '@/services/daily-report.service'
-import { getStartOfDayInKolkata } from '@/lib/date'
+import { getUtcMidnightOfIndiaDate } from '@/lib/date'
 
 /** Today's daily-report draft for the mobile user — prefilled counts so the
  * "Submit Daily Report" screen can show activity summary. */
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   const { session } = g
 
   const body = await request.json().catch(() => null)
-  const today = getStartOfDayInKolkata(new Date())
+  const today = getUtcMidnightOfIndiaDate()
   const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
 
   const existing = await prisma.dailyReport.findFirst({

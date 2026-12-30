@@ -7,6 +7,7 @@ import { createNotification } from '@/services/notification.service'
 import { logAudit } from '@/lib/audit-log'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { toMoney } from '@/lib/sales-money'
+import { isUniqueConstraintError } from '@/lib/db-errors'
 import type { Prisma } from '@/generated/prisma'
 import { generateDocumentPDF, type PDFDocumentData, type PDFItem } from '@/lib/pdf-builder'
 
@@ -255,8 +256,10 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
     throw new Error(`Deal is ${deal.stage}. Reopen the deal first before creating a sales document.`)
   }
 
+  // Generate sequence number with retry on unique constraint (P2002)
+  const SALES_DOCUMENT_SEQ_CONSTRAINT = 'SalesDocument_seq_key'
   let lastError: unknown
-  let result: SalesDocumentWithItems | undefined = undefined
+  let result: any = undefined
   for (let attempt = 0; attempt < 3; attempt++) {
     const maxSeq = await prisma.salesDocument.aggregate({
       where: { organizationId: session.user.organizationId },
@@ -266,7 +269,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
 
     try {
       result = await prisma.$transaction(async (tx) => {
-        const { document } = await copyQuoteToSalesDocument(quotation, input.type, input, actor, nextSeq, tx)
+        const { document } = await copyQuoteToSalesDocument(quotation, input.type, input, actor, nextSeq)
 
         if (deal.stage !== 'WON') {
           const stageResult = await changeDealStage({
@@ -274,14 +277,13 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
             toStage: 'WON',
             reason: `Marked Won via ${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number}`,
             actor,
-            tx,
           })
           if (!stageResult.success) {
             throw new Error(`Failed to advance deal to WON: ${stageResult.error}`)
           }
         }
 
-        const dealValueDiff = deal.value !== document.taxableTotal.toNumber()
+         const dealValueDiff = Number(deal.value) !== Number(document.taxableTotal)
         if (dealValueDiff) {
           await tx.deal.update({
             where: { id: deal.id },
@@ -290,7 +292,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
           await tx.activity.create({
             data: {
               type: 'DEAL_UPDATED',
-              description: `Deal value changed from ${Number(deal.value).toLocaleString('en-IN')} to ${document.taxableTotal.toNumber().toLocaleString('en-IN')} by ${document.number}`,
+               description: `Deal value changed from ${Number(deal.value).toLocaleString('en-IN')} to ${Number(document.taxableTotal).toLocaleString('en-IN')} by ${document.number}`,
               organizationId: actor.organizationId,
               actorId: actor.id,
               dealId: deal.id,
@@ -330,12 +332,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
       break
     } catch (err) {
       lastError = err
-      const isSeqConflict =
-        err != null &&
-        (err as { code?: string }).code === 'P2002' &&
-        Array.isArray((err as { meta?: { target?: unknown } }).meta?.target) &&
-        ((err as { meta?: { target?: unknown } }).meta?.target as unknown[]).includes('seq')
-      if (!isSeqConflict || attempt === 2) throw err
+      if (!isUniqueConstraintError(err, SALES_DOCUMENT_SEQ_CONSTRAINT) || attempt === 2) throw err
     }
   }
 
@@ -352,7 +349,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
       number: result.number,
       dealId: deal.id,
       quotationId: input.quotationId,
-      grandTotal: result.grandTotal.toNumber(),
+      grandTotal: Number(result.grandTotal),
     },
   })
 

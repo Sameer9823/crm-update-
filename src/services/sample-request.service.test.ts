@@ -207,7 +207,8 @@ function mockSampleRequestFindFirst(overrides: Record<string, unknown> = {}) {
     requestedById: 'user-1',
     dealId: 'deal-1',
     items: [],
-    deal: { owner: { id: 'owner-1', name: 'Deal Owner', email: 'owner@test.com' } },
+    deal: { id: 'deal-1', owner: { id: 'owner-1', name: 'Deal Owner', email: 'owner@test.com' }, email: 'owner@test.com' },
+    contact: { email: 'contact@test.com' },
     requestedBy: { id: 'user-1', name: 'Test User', email: 'requester@test.com' },
     ...overrides,
   } as never)
@@ -288,6 +289,9 @@ function mockSampleRequestFindUnique(overrides: Record<string, unknown> = {}) {
     dealId: 'deal-1',
     items: [],
     events: [],
+    deal: { id: 'deal-1', owner: { id: 'owner-1', name: 'Deal Owner', email: 'owner@test.com' } },
+    requestedBy: { id: 'user-1', name: 'Test User', email: 'requester@test.com' },
+    contact: { email: 'contact@test.com' },
     ...overrides,
   } as never)
 }
@@ -737,6 +741,9 @@ describe('Sample Request Service', () => {
         dealId: 'deal-1',
         items: [],
         events: [],
+        deal: { id: 'deal-1', owner: { id: 'owner-1', name: 'Deal Owner', email: 'owner@test.com' } },
+        requestedBy: { id: 'user-1', name: 'Test User', email: 'requester@test.com' },
+        contact: { email: 'contact@test.com' },
       } as never)
       mockPrismaSampleRequestUpdate.mockResolvedValue({} as never)
 
@@ -752,7 +759,7 @@ describe('Sample Request Service', () => {
       }))
       expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
         to: 'owner@test.com',
-        cc: 'requester@test.com',
+        cc: 'contact@test.com,requester@test.com',
         subject: 'Sample in process: SR-000001 - Test Customer',
       }))
     })
@@ -813,7 +820,7 @@ describe('Sample Request Service', () => {
       }))
       expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
         to: 'owner@test.com',
-        cc: 'requester@test.com',
+        cc: 'contact@test.com,requester@test.com',
         subject: 'Sample dispatch date updated: SR-000001 - Test Customer',
       }))
       expect(mockCreateNotification).toHaveBeenCalledWith(expect.objectContaining({
@@ -967,7 +974,7 @@ describe('Sample Request Service', () => {
       expect(result.status).toBe('DISPATCHED')
       expect(mockCreateNotification).toHaveBeenCalled()
       expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
-        to: 'client@test.com',
+        to: 'contact@test.com',
         cc: 'owner@test.com,requester@test.com',
         subject: 'Your sample has been dispatched - SR-000001 | Kawman ExAct',
       }))

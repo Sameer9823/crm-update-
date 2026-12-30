@@ -8,6 +8,7 @@ import type { Session } from '@/lib/auth'
 import type { Prisma } from '@/generated/prisma'
 import { ok, err, Result } from '@/lib/result'
 import { CLOSED_STAGES } from '@/lib/deal-pipeline'
+import { getStartOfDayInKolkata, getUtcMidnightOfIndiaDate, getWeekStartInKolkata, getMonthStartInKolkata } from '@/lib/date'
 
 // ============================================================
 // Org data grounding — pulls a real CRM snapshot so the model
@@ -28,14 +29,11 @@ function scopeFilterForAI(user: Session['user']): { ownerFilter: Prisma.LeadWher
 }
 
 async function buildOrgContext(organizationId: string, user?: Session['user']): Promise<string> {
-  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
-  const today = getStartOfDayInKolkata(new Date())
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
-  const weekStart = new Date(today)
-  weekStart.setDate(weekStart.getDate() - weekStart.getDay())
-  const weekEnd = new Date(weekStart)
-  weekEnd.setDate(weekEnd.getDate() + 7)
+  const today = getStartOfDayInKolkata()
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000 - 1)
+  const weekStart = getWeekStartInKolkata()
+  const weekEnd = new Date(weekStart.getTime() + 7 * 24 * 60 * 60 * 1000 - 1)
+  const monthStart = getMonthStartInKolkata()
 
   const s = user ? scopeFilterForAI(user) : null
   const leadWhere: Prisma.LeadWhereInput = { organizationId, ...(s?.ownerFilter ?? {}) }
@@ -717,28 +715,30 @@ export async function generateFieldSalesDailySummary(opts?: { date?: Date }): Pr
   const session = await requireApiSession()
   const organizationId = session.user.organizationId
   const day = opts?.date ?? new Date()
-  const start = getStartOfDayInKolkata(day)
-  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
-  const dateLabel = formatKolkataDate(day)
+  const startForTs = getStartOfDayInKolkata(day)
+  const endForTs = new Date(startForTs.getTime() + 24 * 60 * 60 * 1000 - 1)
+  const startForDate = getUtcMidnightOfIndiaDate(day)
+  const endForDate = new Date(startForDate.getTime() + 24 * 60 * 60 * 1000)
+  const dateLabel = startForDate.toISOString().slice(0, 10)
 
   try {
     const [visitReports, dailyReport, checkIns, visitsToday, openDeals] = await Promise.all([
       prisma.visitReport.findMany({
-        where: { createdById: session.user.id, createdAt: { gte: start, lt: end }, visit: { organizationId } },
+        where: { createdById: session.user.id, createdAt: { gte: startForTs, lt: endForTs }, visit: { organizationId } },
         include: { visit: { select: { title: true, company: { select: { name: true } } } } },
         orderBy: { createdAt: 'asc' },
         take: 30,
       }),
       prisma.dailyReport.findFirst({
-        where: { organizationId, userId: session.user.id, date: { gte: start, lt: end } },
+        where: { organizationId, userId: session.user.id, date: { gte: startForDate, lt: endForDate } },
       }),
       prisma.checkIn.findMany({
-        where: { userId: session.user.id, createdAt: { gte: start, lt: end }, visit: { organizationId } },
+        where: { userId: session.user.id, createdAt: { gte: startForTs, lt: endForTs }, visit: { organizationId } },
         include: { visit: { select: { title: true } } },
         orderBy: { createdAt: 'asc' },
         take: 30,
       }),
-      prisma.fieldVisit.count({ where: { organizationId, assigneeId: session.user.id, scheduledAt: { gte: start, lt: end } } }),
+      prisma.fieldVisit.count({ where: { organizationId, assigneeId: session.user.id, scheduledAt: { gte: startForTs, lt: endForTs } } }),
       prisma.deal.findMany({
         where: { organizationId, ownerId: session.user.id, stage: { notIn: [...CLOSED_STAGES] } },
         orderBy: { value: 'desc' },

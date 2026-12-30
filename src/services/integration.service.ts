@@ -1,4 +1,5 @@
 import 'server-only'
+import dns from 'dns/promises'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import dns from 'dns/promises'
@@ -60,6 +61,99 @@ const CONFIG_TYPES = [
   { type: 'calendar', label: 'Calendar sync', description: 'Sync meetings and field visits to an external calendar feed.' },
   { type: 'email', label: 'Email forwarding', description: 'Forward specific notification types to an external inbox.' },
 ] as const
+
+function isIpv4Loopback(ip: string): boolean {
+  return ip === '127.0.0.1' || ip.startsWith('127.')
+}
+
+function isIpv6Loopback(ip: string): boolean {
+  return ip === '::1' || ip === '0:0:0:0:0:0:0:1'
+}
+
+function isIpv4LinkLocal(ip: string): boolean {
+  return ip.startsWith('169.254.')
+}
+
+function isIpv4Private(ip: string): boolean {
+  if (ip.startsWith('10.')) return true
+  if (ip.startsWith('172.')) {
+    const parts = ip.split('.')
+    if (parts.length === 4) {
+      const second = Number(parts[1])
+      if (!isNaN(second) && second >= 16 && second <= 31) return true
+    }
+  }
+  if (ip.startsWith('192.168.')) return true
+  return false
+}
+
+function isIpv6UniqueLocal(ip: string): boolean {
+  return ip.startsWith('fc00:') || ip.startsWith('fd')
+}
+
+function isIpv6LinkLocal(ip: string): boolean {
+  return ip.startsWith('fe80:')
+}
+
+function isIpUnspecified(ip: string): boolean {
+  return ip === '0.0.0.0' || ip === '::'
+}
+
+function stripIpv6Brackets(hostname: string): string {
+  return hostname.replace(/^[\[\]]|[\[\]]$/g, '')
+}
+
+function isRestrictedIp(ip: string): boolean {
+  return (
+    isIpv4Loopback(ip) ||
+    isIpv6Loopback(ip) ||
+    isIpv4LinkLocal(ip) ||
+    isIpv4Private(ip) ||
+    isIpv6UniqueLocal(ip) ||
+    isIpv6LinkLocal(ip) ||
+    isIpUnspecified(ip)
+  )
+}
+
+/** Validates a webhook URL: HTTPS only, resolves via DNS, rejects
+ *  loopback/private/link-local/unique-local/unspecified addresses (IPv4 + IPv6).
+ *  Strips IPv6 brackets from the hostname. Refuses if DNS lookup fails. */
+async function validateWebhookUrl(url: string): Promise<{ valid: boolean; error?: string; hostname: string }> {
+  let urlObj: URL
+  try {
+    urlObj = new URL(url)
+  } catch {
+    return { valid: false, error: 'Invalid webhook URL', hostname: '' }
+  }
+
+  if (urlObj.protocol !== 'https:') {
+    return { valid: false, error: 'Webhook URL must use HTTPS', hostname: urlObj.hostname }
+  }
+
+  // Strip IPv6 brackets
+  const hostname = stripIpv6Brackets(urlObj.hostname)
+
+  let ips: string[]
+  try {
+    const result = await dns.lookup(hostname, { all: true, family: 0 })
+    const records = Array.isArray(result) ? result : [result]
+    ips = records.map((r: { address: string }) => r.address)
+  } catch {
+    return { valid: false, error: 'DNS lookup failed for webhook URL', hostname }
+  }
+
+  if (ips.length === 0) {
+    return { valid: false, error: 'DNS lookup returned no addresses', hostname }
+  }
+
+  for (const ip of ips) {
+    if (isRestrictedIp(ip)) {
+      return { valid: false, error: `Webhook URL resolves to a restricted address (${ip})`, hostname }
+    }
+  }
+
+  return { valid: true, hostname }
+}
 
 export function getIntegrationTypes() {
   return CONFIG_TYPES
@@ -252,25 +346,14 @@ export async function testWebhookIntegration(integrationId: string): Promise<{ s
     throw new Error(validation.error)
   }
 
-  const payload = {
-    message: 'This is a test webhook from Kawman ExAct',
-    timestamp: new Date().toISOString(),
-    integrationName: integration.name,
-  }
-
-  const result = await deliverWebhook({ url, event: 'test', payload })
-
-  await prisma.webhookDelivery.create({
-    data: {
-      integrationId: integration.id,
-      event: 'test',
-      url,
-      payload,
-      success: result.success,
-      responseStatus: result.responseStatus,
-      responseBody: result.responseBody,
-      error: result.error,
-      attempt: 1,
+  // Queue a test webhook
+  const jobId = await queueWebhook({
+    url,
+    event: 'test',
+    payload: {
+      message: 'This is a test webhook from Kawman ExAct',
+      timestamp: new Date().toISOString(),
+      integrationName: integration.name,
     },
   })
 

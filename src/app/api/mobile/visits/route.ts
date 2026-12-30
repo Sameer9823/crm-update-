@@ -5,6 +5,7 @@ import { mobileGuard, badRequest } from '@/lib/mobile-api'
 import { getStartOfDayInKolkata } from '@/lib/date'
 import { findOrCreateCompanyByName } from '@/services/company.service'
 import { findOrCreateContactByName } from '@/services/contact.service'
+import { getStartOfDayInKolkata } from '@/lib/date'
 
 /** My visits (assigned to me), newest schedule first. ?scope=today|upcoming|all */
 export async function GET(request: Request) {
@@ -13,8 +14,8 @@ export async function GET(request: Request) {
   const { session } = g
   const scope = new URL(request.url).searchParams.get('scope') ?? 'all'
 
-  const start = getStartOfDayInKolkata(new Date())
-  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000)
+  const start = getStartOfDayInKolkata()
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
   const when =
     scope === 'today' ? { scheduledAt: { gte: start, lt: end } } :
     scope === 'upcoming' ? { scheduledAt: { gte: start } } : {}

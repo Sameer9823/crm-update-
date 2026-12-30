@@ -1,7 +1,7 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
-import { getStartOfDayInKolkata } from '@/lib/date'
+import { getStartOfDayInKolkata, getUtcMidnightOfIndiaDate } from '@/lib/date'
 import type { FieldVisit, CheckIn, GeoFence, VisitReport, LiveMapVisit, VisitStatus, ActiveUserPin, DutySessionInfo } from '@/types/field-sales'
 import { ok, err, Result } from '@/lib/result'
 
@@ -172,8 +172,8 @@ export async function getFieldVisitsPage(query: FieldVisitQuery = {}): Promise<F
 
 export async function getTodaysVisits(): Promise<FieldVisit[]> {
   const session = await requireApiSession()
-  const today = getStartOfDayInKolkata(new Date())
-  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+  const today = getStartOfDayInKolkata()
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000 - 1)
   const rows = await fetchVisits(session.user.organizationId, { scheduledAt: { gte: today, lt: tomorrow } })
   return rows.map(mapVisit)
 }
@@ -192,8 +192,8 @@ export async function getFieldVisitById(id: string): Promise<FieldVisit | null> 
 /** Visits with coordinates scheduled today or currently in progress — what the live map plots. */
 export async function getLiveMapVisits(): Promise<LiveMapVisit[]> {
   const session = await requireApiSession()
-  const today = getStartOfDayInKolkata(new Date())
-  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
+  const today = getStartOfDayInKolkata()
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000 - 1)
 
   const rows = await prisma.fieldVisit.findMany({
     where: {
@@ -435,7 +435,7 @@ export async function createCheckIn(input: {
 // ============================================================
 
 function startOfDayForReport(d = new Date()): Date {
-  return getStartOfDayInKolkata(d)
+  return getUtcMidnightOfIndiaDate(d)
 }
 
 export interface VisitReportDailyInput {
@@ -471,8 +471,7 @@ export interface VisitReportDailyResult {
  */
 export async function appendVisitReportToDailyReport(input: VisitReportDailyInput): Promise<VisitReportDailyResult> {
   const today = startOfDayForReport()
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
 
   const fieldSnippet = [
     `Field Visit: ${input.visitTitle}${input.companyName ? ` — ${input.companyName}` : ''}`,

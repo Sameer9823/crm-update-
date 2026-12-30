@@ -2,6 +2,7 @@ import 'server-only'
 
 import { prisma } from '@/lib/db'
 import { logAudit } from '@/lib/audit-log'
+import { isUniqueConstraintError } from '@/lib/db-errors'
 import type { Quotation, QuotationItem, QuotationStatus } from '@/generated/prisma'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { sendEmail } from '@/lib/email'
@@ -285,6 +286,8 @@ export async function createQuotation(
   }))
   const totals = recalculateForDb(lineInputs, isInterState)
 
+  // Generate quotation number with retry on unique constraint (P2002)
+  const QUOTATION_NUMBER_CONSTRAINT = 'Quotation_quotationNumber_key'
   let lastError: unknown
   let result: QuotationWithRelations | undefined = undefined
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -376,12 +379,7 @@ export async function createQuotation(
       break
     } catch (err) {
       lastError = err
-      const isSeqConflict =
-        err != null &&
-        (err as { code?: string }).code === 'P2002' &&
-        Array.isArray((err as { meta?: { target?: unknown } }).meta?.target) &&
-        ((err as { meta?: { target?: unknown } }).meta?.target as unknown[]).includes('quotationNumber')
-      if (!isSeqConflict || attempt === 2) throw err
+      if (!isUniqueConstraintError(err, QUOTATION_NUMBER_CONSTRAINT) || attempt === 2) throw err
     }
   }
 

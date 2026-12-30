@@ -410,84 +410,75 @@ export async function decideQuotationApproval(
       if (user) approverActor = user
     }
 
-    const outcome = await prisma.$transaction(async (tx): Promise<{ ok: boolean; error?: string }> => {
-      const updated = await tx.quotation.updateMany({
-        where: {
-          id: quotation.id,
-          approvalTokenHash: tokenHash,
-          status: 'REQUESTED',
-        },
-        data: decision === 'approve'
-          ? {
-              status: 'APPROVED',
-              approvedById: approverActor?.id ?? null,
-              approvedAt: decidedAt,
-              approverEmail: null,
-              approvalFromEmail: null,
-              approvalTokenHash: null,
-              approvalTokenExpiresAt: null,
-              approvalSentAt: null,
-              approvalDecisionAt: decidedAt,
-            }
-          : {
-              status: 'REJECTED',
-              rejectedReason: reason?.trim() ?? null,
-              rejectedById: approverActor?.id ?? null,
-              rejectedAt: decidedAt,
-              approverEmail: null,
-              approvalFromEmail: null,
-              approvalTokenHash: null,
-              approvalTokenExpiresAt: null,
-              approvalSentAt: null,
-              approvalDecisionAt: decidedAt,
-            },
-      })
+    let alreadyDecided = false
+    try {
+      await prisma.$transaction(async (tx) => {
+        const updated = await tx.quotation.updateMany({
+          where: {
+            id: quotation.id,
+            approvalTokenHash: tokenHash,
+            status: 'REQUESTED',
+          },
+          data: decision === 'approve'
+            ? {
+                status: 'APPROVED',
+                approvedById: approverActor?.id ?? null,
+                approvedAt: decidedAt,
+                approverEmail: null,
+                approvalFromEmail: null,
+                approvalTokenHash: null,
+                approvalTokenExpiresAt: null,
+                approvalSentAt: null,
+                approvalDecisionAt: decidedAt,
+              }
+            : {
+                status: 'REJECTED',
+                rejectedReason: reason?.trim() ?? null,
+                rejectedById: approverActor?.id ?? null,
+                rejectedAt: decidedAt,
+                approverEmail: null,
+                approvalFromEmail: null,
+                approvalTokenHash: null,
+                approvalTokenExpiresAt: null,
+                approvalSentAt: null,
+                approvalDecisionAt: decidedAt,
+              },
+        })
 
-      if (updated.count !== 1) return { ok: false }
-
-      // Write Activity row with approver as actor
-      const actorName = approverActor?.name ?? `Manager ${quotation.approverEmail ?? ''}`
-      const actorEmail = approverActor?.email ?? quotation.approverEmail ?? ''
-      await tx.activity.create({
-        data: {
-          type: decision === 'approve' ? 'QUOTATION_APPROVED' : 'QUOTATION_REJECTED',
-          description: `${actorName} ${decision === 'approve' ? 'approved' : 'rejected'} quotation ${quotation.quotationNumber}${decision === 'reject' ? `: ${reason}` : ''}`,
-          organizationId: quotation.organizationId,
-          actorId: approverActor?.id ?? quotation.createdBy.id,
-          dealId: quotation.dealId,
-        },
-      })
-
-      await tx.auditLog.create({
-        data: {
-          action: 'UPDATE',
-          resource: 'Quotation',
-          resourceId: quotation.id,
-          metadata: { quotationNumber: quotation.quotationNumber, change: decision, reason: decision === 'reject' ? reason : null },
-          organizationId: quotation.organizationId,
-          actorId: approverActor?.id ?? quotation.createdBy.id,
-        },
-      })
-
-      // Advance deal stage inside the same transaction for approve decisions.
-      if (decision === 'approve' && quotation.deal) {
-        const stageActor: ChangeDealStageActor = {
-          id: approverActor?.id ?? quotation.createdBy.id,
-          name: approverActor?.name ?? quotation.createdBy.name ?? 'System',
-          organizationId: quotation.organizationId,
-          roles: ['ADMIN'],
+        if (updated.count !== 1) {
+          alreadyDecided = true
+          throw new Error('QUOTATION_ALREADY_DECIDED')
         }
-        const stageResult = await advanceDealStage({ dealId: quotation.deal.id, toStage: 'APPROVED', actor: stageActor, tx })
-        if (!stageResult.success) {
-          return { ok: false, error: stageResult.error ?? 'Failed to advance the deal to APPROVED.' }
-        }
+
+        // Write Activity row with approver as actor
+        const actorName = approverActor?.name ?? `Manager ${quotation.approverEmail ?? ''}`
+        const actorEmail = approverActor?.email ?? quotation.approverEmail ?? ''
+        await tx.activity.create({
+          data: {
+            type: decision === 'approve' ? 'QUOTATION_APPROVED' : 'QUOTATION_REJECTED',
+            description: `${actorName} ${decision === 'approve' ? 'approved' : 'rejected'} quotation ${quotation.quotationNumber}${decision === 'reject' ? `: ${reason}` : ''}`,
+            organizationId: quotation.organizationId,
+            actorId: approverActor?.id ?? quotation.createdBy.id,
+            dealId: quotation.dealId,
+          },
+        })
+
+        await tx.auditLog.create({
+          data: {
+            action: 'UPDATE',
+            resource: 'Quotation',
+            resourceId: quotation.id,
+            metadata: { quotationNumber: quotation.quotationNumber, change: decision, reason: decision === 'reject' ? reason : null },
+            organizationId: quotation.organizationId,
+            actorId: approverActor?.id ?? quotation.createdBy.id,
+          },
+        })
+      })
+    } catch (err) {
+      if (alreadyDecided) {
+        return { success: false, error: 'This approval link is no longer valid or has already been used.' }
       }
-
-      return { ok: true }
-    })
-
-    if (!outcome.ok) {
-      return { success: false, error: (outcome as { error?: string }).error ?? 'This approval link is no longer valid or has already been used.' }
+      throw err
     }
 
     const details = toDetails(quotation as unknown as QuotationApprovalRecord, null)
