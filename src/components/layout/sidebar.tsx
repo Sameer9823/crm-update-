@@ -80,7 +80,7 @@ const NAV_GROUPS: NavGroup[] = [
       { name: 'Companies', href: '/companies', icon: Building2 },
       { name: 'Contacts', href: '/contacts', icon: User },
       {
-        name: 'Projects & Pipeline',
+        name: 'Projects',
         href: '/deals',
         icon: Handshake,
         matchPrefixes: ['/leads'],

@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/crm/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { getEmployeeProfile } from '@/services/daily-report.service'
+import { getUtcMidnightOfIndiaDate, getYesterdayInKolkata, getWeekStartInKolkata, getMonthStartInKolkata, endOfDayForDate } from '@/lib/date'
 import { isAIConfigured } from '@/lib/ai'
 import { getInitials } from '@/lib/utils'
 import { requireSession } from '@/lib/session'
@@ -18,23 +19,23 @@ function parseDateRange(sp: Record<string, string | string[] | undefined>) {
   const rawFrom = typeof sp.from === 'string' ? sp.from : undefined
   const rawTo = typeof sp.to === 'string' ? sp.to : undefined
   if (rawPreset === 'today') {
-    const d = new Date(); d.setHours(0,0,0,0)
-    const to = new Date(d); to.setHours(23,59,59,999)
-    return { from: d, to, preset: 'today' }
+    const from = getUtcMidnightOfIndiaDate()
+    const to = endOfDayForDate()
+    return { from, to, preset: 'today' }
   }
   if (rawPreset === 'yesterday') {
-    const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-1)
-    const to = new Date(d); to.setHours(23,59,59,999)
-    return { from: d, to, preset: 'yesterday' }
+    const from = getYesterdayInKolkata()
+    const to = endOfDayForDate(from)
+    return { from, to, preset: 'yesterday' }
   }
   if (rawPreset === 'week') {
-    const to = new Date(); to.setHours(23,59,59,999)
-    const from = new Date(); from.setHours(0,0,0,0); from.setDate(from.getDate()-6)
+    const from = getWeekStartInKolkata()
+    const to = endOfDayForDate()
     return { from, to, preset: 'week' }
   }
   if (rawPreset === 'month') {
-    const to = new Date(); to.setHours(23,59,59,999)
-    const from = new Date(); from.setHours(0,0,0,0); from.setDate(1)
+    const from = getMonthStartInKolkata()
+    const to = endOfDayForDate()
     return { from, to, preset: 'month' }
   }
   if (rawFrom || rawTo) return { from: rawFrom ? new Date(rawFrom) : undefined, to: rawTo ? new Date(rawTo) : undefined, preset: 'custom' }

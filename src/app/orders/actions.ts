@@ -98,7 +98,7 @@ export async function createSalesDocumentAction(input: CreateSalesDocumentInput)
       documentNumber: result.number,
       warnDealMarkedWon: dealWasMarkedWon,
     }
-  } catch (error) {
+   } catch (error) {
     if (error instanceof Error && (error.message.includes('Not authenticated') || error.message.includes('session') || error.message.includes('No session'))) {
       return { success: false, error: 'No active session.' }
     }

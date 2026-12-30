@@ -8,51 +8,56 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
+  let session
   try {
-    const { id } = await params
-    const session = await requireApiSession()
+    session = await requireApiSession()
+  } catch {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
 
-    if (!(session.user.permissions as string[]).includes(PERMISSIONS['quotes.view'].name)) {
-      return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
-    }
+  if (!(session.user.permissions as string[]).includes(PERMISSIONS['quotes.view'].name)) {
+    return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
+  }
 
-    const quotation = await getQuotationById(id, {
+  let quotation
+  try {
+    quotation = await getQuotationById(id, {
       organizationId: session.user.organizationId,
       id: session.user.id,
       roles: session.user.roles,
     })
-    if (!quotation) {
-      return NextResponse.json({ error: 'Quotation not found' }, { status: 404 })
-    }
-
-    const seller = quotation.sellerSnapshot ?? (quotation as any).organization ?? {}
-
-    const pdfBuffer = await generateQuotePDF({
-      quotation,
-      organization: {
-        name: seller.name ?? null,
-        logo: seller.logo ?? null,
-        address: seller.address ?? null,
-        phone: seller.phone ?? null,
-        email: seller.email ?? null,
-        gstin: seller.gstin ?? null,
-        bankAccountName: seller.bankAccountName ?? null,
-        bankName: seller.bankName ?? null,
-        bankBranch: seller.bankBranch ?? null,
-        bankAccountNo: seller.bankAccountNo ?? null,
-        bankIfsc: seller.bankIfsc ?? null,
-      },
-      termsSnapshot: quotation.termsSnapshot ?? null,
-    })
-
-    return new NextResponse(Buffer.from(pdfBuffer), {
-      headers: {
-        'Content-Type': 'application/pdf',
-        'Content-Disposition': `inline; filename="${quotation.quotationNumber}.pdf"`,
-        'Cache-Control': 'private, max-age=3600',
-      },
-    })
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to generate PDF' }, { status: 500 })
+  } catch {
+    return NextResponse.json({ error: 'Failed to fetch quotation' }, { status: 500 })
   }
+  if (!quotation) {
+    return NextResponse.json({ error: 'Quotation not found' }, { status: 404 })
+  }
+
+  const seller = quotation.sellerSnapshot ?? (quotation as any).organization ?? {}
+  const pdfBuffer = await generateQuotePDF({
+    quotation,
+    organization: {
+      name: seller.name ?? null,
+      logo: seller.logo ?? null,
+      address: seller.address ?? null,
+      phone: seller.phone ?? null,
+      email: seller.email ?? null,
+      gstin: seller.gstin ?? null,
+      bankAccountName: seller.bankAccountName ?? null,
+      bankName: seller.bankName ?? null,
+      bankBranch: seller.bankBranch ?? null,
+      bankAccountNo: seller.bankAccountNo ?? null,
+      bankIfsc: seller.bankIfsc ?? null,
+    },
+    termsSnapshot: quotation.termsSnapshot ?? null,
+  })
+
+  return new NextResponse(Buffer.from(pdfBuffer), {
+    headers: {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `inline; filename="${quotation.quotationNumber}.pdf"`,
+      'Cache-Control': 'private, max-age=3600',
+    },
+  })
 }

@@ -21,6 +21,7 @@ import type {
   MentionNotificationTemplateProps,
 } from '@/lib/email/templates'
 import { sendEmail } from '@/lib/email'
+import { getStartOfDayInKolkata } from '@/lib/date'
 
 /**
  * Notification Service
@@ -742,7 +743,7 @@ export async function runDailyReminders(): Promise<void> {
             userId: quote.deal.ownerId,
             type: 'QUOTE_UPDATE',
             data: { path: ['quotationId'], equals: quote.id },
-            createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
+            createdAt: { gte: getStartOfDayInKolkata(today) },
           },
         })
 
@@ -778,7 +779,7 @@ export async function runDailyReminders(): Promise<void> {
             userId: sample.requestedById,
             type: 'SAMPLE_UPDATE',
             data: { path: ['sampleRequestId'], equals: sample.id },
-            createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
+            createdAt: { gte: getStartOfDayInKolkata(today) },
           },
         })
 
@@ -814,7 +815,7 @@ export async function runDailyReminders(): Promise<void> {
             userId: quote.deal.ownerId,
             type: 'QUOTE_UPDATE',
             data: { path: ['quotationId'], equals: quote.id },
-            createdAt: { gte: new Date(today.setHours(0, 0, 0, 0)) },
+            createdAt: { gte: getStartOfDayInKolkata(today) },
           },
         })
 

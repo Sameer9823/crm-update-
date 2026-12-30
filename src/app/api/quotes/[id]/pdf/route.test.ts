@@ -91,7 +91,7 @@ describe('GET /api/quotes/[id]/pdf', () => {
   it('denies without session', async () => {
     mockRequireApiSession.mockRejectedValue(new Error('Unauthorized'))
     const response = await get()
-    expect(response.status).toBe(500)
+    expect(response.status).toBe(401)
   })
 
   it('denies without quotes.view permission', async () => {

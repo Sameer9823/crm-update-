@@ -7,6 +7,7 @@ import { createNotification } from '@/services/notification.service'
 import { logAudit } from '@/lib/audit-log'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { toMoney } from '@/lib/sales-money'
+import { isUniqueConstraintError } from '@/lib/db-errors'
 import type { Prisma } from '@/generated/prisma'
 import { generateDocumentPDF, type PDFDocumentData, type PDFItem } from '@/lib/pdf-builder'
 
@@ -253,73 +254,87 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
     throw new Error(`Deal is ${deal.stage}. Reopen the deal first before creating a sales document.`)
   }
 
-  const maxSeq = await prisma.salesDocument.aggregate({
-    where: { organizationId: session.user.organizationId },
-    _max: { seq: true },
-  })
-  const nextSeq = (maxSeq._max.seq ?? 0) + 1
-
-  const result = await prisma.$transaction(async (tx) => {
-    const { document } = await copyQuoteToSalesDocument(quotation, input.type, input, actor, nextSeq)
-
-    if (deal.stage !== 'WON') {
-      const stageResult = await changeDealStage({
-        dealId: deal.id,
-        toStage: 'WON',
-        reason: `Marked Won via ${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number}`,
-        actor,
-      })
-      if (!stageResult.success) {
-        throw new Error(`Failed to advance deal to WON: ${stageResult.error}`)
-      }
-    }
-
-    const dealValueDiff = deal.value !== document.taxableTotal.toNumber()
-    if (dealValueDiff) {
-      await tx.deal.update({
-        where: { id: deal.id },
-        data: { value: document.taxableTotal },
-      })
-      await tx.activity.create({
-        data: {
-          type: 'DEAL_UPDATED',
-          description: `Deal value changed from ${Number(deal.value).toLocaleString('en-IN')} to ${document.taxableTotal.toNumber().toLocaleString('en-IN')} by ${document.number}`,
-          organizationId: actor.organizationId,
-          actorId: actor.id,
-          dealId: deal.id,
-        },
-      })
-    }
-
-    await tx.notification.create({
-      data: {
-        type: 'DEAL_UPDATED',
-        title: `${input.type} Created`,
-        message: `${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number} created for ${deal.name}`,
-        data: { dealId: deal.id, documentId: document.id, documentNumber: document.number },
-        isRead: false,
-        organizationId: actor.organizationId,
-        userId: deal.ownerId,
-      },
+  // Generate sequence number with retry on unique constraint (P2002)
+  const SALES_DOCUMENT_SEQ_CONSTRAINT = 'SalesDocument_seq_key'
+  let lastError: unknown
+  let result: any = undefined
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const maxSeq = await prisma.salesDocument.aggregate({
+      where: { organizationId: session.user.organizationId },
+      _max: { seq: true },
     })
+    const nextSeq = (maxSeq._max.seq ?? 0) + 1
 
-    const fullDocument = await tx.salesDocument.findUnique({
-      where: { id: document.id },
-      include: {
-        items: {
-          include: { product: { select: { id: true, name: true, variant: true, unit: true } } },
-          orderBy: { sort: 'asc' },
-        },
-        deal: { select: { id: true, name: true, stage: true, value: true, ownerId: true } },
-        quotation: { select: { id: true, quotationNumber: true, status: true } },
-        createdBy: { select: { id: true, name: true } },
-        cancelledBy: { select: { id: true, name: true } },
-        billingBranch: { select: { id: true, name: true } },
-      },
-    })
+    try {
+      result = await prisma.$transaction(async (tx) => {
+        const { document } = await copyQuoteToSalesDocument(quotation, input.type, input, actor, nextSeq)
 
-    return fullDocument!
-  })
+        if (deal.stage !== 'WON') {
+          const stageResult = await changeDealStage({
+            dealId: deal.id,
+            toStage: 'WON',
+            reason: `Marked Won via ${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number}`,
+            actor,
+          })
+          if (!stageResult.success) {
+            throw new Error(`Failed to advance deal to WON: ${stageResult.error}`)
+          }
+        }
+
+         const dealValueDiff = Number(deal.value) !== Number(document.taxableTotal)
+        if (dealValueDiff) {
+          await tx.deal.update({
+            where: { id: deal.id },
+            data: { value: document.taxableTotal },
+          })
+          await tx.activity.create({
+            data: {
+              type: 'DEAL_UPDATED',
+               description: `Deal value changed from ${Number(deal.value).toLocaleString('en-IN')} to ${Number(document.taxableTotal).toLocaleString('en-IN')} by ${document.number}`,
+              organizationId: actor.organizationId,
+              actorId: actor.id,
+              dealId: deal.id,
+            },
+          })
+        }
+
+        await tx.notification.create({
+          data: {
+            type: 'DEAL_UPDATED',
+            title: `${input.type} Created`,
+            message: `${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number} created for ${deal.name}`,
+            data: { dealId: deal.id, documentId: document.id, documentNumber: document.number },
+            isRead: false,
+            organizationId: actor.organizationId,
+            userId: deal.ownerId,
+          },
+        })
+
+        const fullDocument = await tx.salesDocument.findUnique({
+          where: { id: document.id },
+          include: {
+            items: {
+              include: { product: { select: { id: true, name: true, variant: true, unit: true } } },
+              orderBy: { sort: 'asc' },
+            },
+            deal: { select: { id: true, name: true, stage: true, value: true, ownerId: true } },
+            quotation: { select: { id: true, quotationNumber: true, status: true } },
+            createdBy: { select: { id: true, name: true } },
+            cancelledBy: { select: { id: true, name: true } },
+            billingBranch: { select: { id: true, name: true } },
+          },
+        })
+
+        return fullDocument!
+      })
+      break
+    } catch (err) {
+      lastError = err
+      if (!isUniqueConstraintError(err, SALES_DOCUMENT_SEQ_CONSTRAINT) || attempt === 2) throw err
+    }
+  }
+
+  if (!result) throw lastError
 
   await logAudit({
     organizationId: session.user.organizationId,
@@ -332,7 +347,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
       number: result.number,
       dealId: deal.id,
       quotationId: input.quotationId,
-      grandTotal: result.grandTotal.toNumber(),
+      grandTotal: Number(result.grandTotal),
     },
   })
 

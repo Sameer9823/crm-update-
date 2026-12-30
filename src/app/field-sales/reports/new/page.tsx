@@ -4,6 +4,7 @@ import { getFieldVisits } from '@/services/field-visit.service'
 import { isAIConfigured } from '@/lib/ai'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
+import { getUtcMidnightOfIndiaDate } from '@/lib/date'
 import { VisitReportForm } from '../report-form'
 
 export const metadata = { title: 'New Field Report | Kawman ExAct' }
@@ -18,9 +19,8 @@ export default async function NewVisitReportPage() {
   const session = await requireApiSession()
   const [visits, aiConfigured] = await Promise.all([getFieldVisits(), Promise.resolve(isAIConfigured())])
 
-  const today = startOfDay(new Date())
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  const today = getUtcMidnightOfIndiaDate()
+  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
   const existingDaily = await prisma.dailyReport.findFirst({
     where: { organizationId: session.user.organizationId, userId: session.user.id, date: { gte: today, lt: tomorrow } },
     select: { id: true },

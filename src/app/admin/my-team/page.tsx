@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { getTeamDashboardMetrics } from '@/services/team.service'
 import { listReports, type ReportSummary } from '@/services/ai.service'
 import { isAIConfigured } from '@/lib/ai'
+import { getUtcMidnightOfIndiaDate, getYesterdayInKolkata, getWeekStartInKolkata, getMonthStartInKolkata, endOfDayForDate } from '@/lib/date'
 import { Users, UserCheck, UserX, ClipboardCheck, Clock } from 'lucide-react'
 import { TeamProductivityChart } from './productivity-chart'
 import { TeamSummaryPanel } from './team-summary-panel'
@@ -20,45 +21,31 @@ function parseDateRange(searchParams: Record<string, string | string[] | undefin
   const rawFrom = typeof searchParams.from === 'string' ? searchParams.from : undefined
   const rawTo = typeof searchParams.to === 'string' ? searchParams.to : undefined
   if (rawPreset === 'today') {
-    const d = new Date()
-    d.setHours(0, 0, 0, 0)
-    const to = new Date(d)
-    to.setHours(23, 59, 59, 999)
-    return { from: d, to, preset: 'today' }
+    const from = getUtcMidnightOfIndiaDate()
+    const to = endOfDayForDate()
+    return { from, to, preset: 'today' }
   }
   if (rawPreset === 'yesterday') {
-    const d = new Date()
-    d.setHours(0, 0, 0, 0)
-    d.setDate(d.getDate() - 1)
-    const to = new Date(d)
-    to.setHours(23, 59, 59, 999)
-    return { from: d, to, preset: 'yesterday' }
+    const from = getYesterdayInKolkata()
+    const to = endOfDayForDate(from)
+    return { from, to, preset: 'yesterday' }
   }
   if (rawPreset === 'week') {
-    const to = new Date()
-    to.setHours(23, 59, 59, 999)
-    const from = new Date()
-    from.setHours(0, 0, 0, 0)
-    from.setDate(from.getDate() - 6)
+    const from = getWeekStartInKolkata()
+    const to = endOfDayForDate()
     return { from, to, preset: 'week' }
   }
   if (rawPreset === 'month') {
-    const to = new Date()
-    to.setHours(23, 59, 59, 999)
-    const from = new Date()
-    from.setHours(0, 0, 0, 0)
-    from.setDate(1)
+    const from = getMonthStartInKolkata()
+    const to = endOfDayForDate()
     return { from, to, preset: 'month' }
   }
   if (rawFrom || rawTo) {
     return { from: rawFrom ? new Date(rawFrom) : undefined, to: rawTo ? new Date(rawTo) : undefined, preset: 'custom' }
   }
   // default This Week
-  const to = new Date()
-  to.setHours(23, 59, 59, 999)
-  const from = new Date()
-  from.setHours(0, 0, 0, 0)
-  from.setDate(from.getDate() - 6)
+  const from = getWeekStartInKolkata()
+  const to = endOfDayForDate()
   return { from, to, preset: 'week' }
 }
 

@@ -213,10 +213,11 @@ function getSampleRequestMailRecipients(request: SampleRequestWithMailRelations)
   const contactEmail = request.contact?.email ?? undefined
   const ownerEmail = request.deal?.owner?.email ?? undefined
   const requesterEmail = request.requestedBy?.email ?? undefined
-  const to = contactEmail || ownerEmail || requesterEmail
+  // Prefer deal owner, then contact, then requester
+  const to = ownerEmail || contactEmail || requesterEmail
   const ccList: string[] = []
-  if (ownerEmail && ownerEmail !== to) ccList.push(ownerEmail)
-  if (requesterEmail && requesterEmail !== to && requesterEmail !== ownerEmail) ccList.push(requesterEmail)
+  if (contactEmail && contactEmail !== to) ccList.push(contactEmail)
+  if (requesterEmail && requesterEmail !== to && requesterEmail !== contactEmail) ccList.push(requesterEmail)
   const cc = ccList.length ? ccList.join(',') : undefined
   return { to, cc }
 }
@@ -921,6 +922,7 @@ export async function dispatchSampleAction(
   })
 
   // Notify the client contact; CC the sales person and requester (when different).
+  let mailWarning: string | undefined
   const recipients = getDispatchMailRecipients(existing as any)
   const to = dispatchData.to ?? recipients.to
   const cc = dispatchData.cc ?? recipients.cc
@@ -965,10 +967,10 @@ export async function dispatchSampleAction(
 
     if (!sent.delivered) {
       console.warn('[SAMPLE_REQUEST] Dispatch notification could not be sent; the dispatch was still recorded')
-      ;(result as any).mailWarning = 'The dispatch was recorded, but the notification email could not be sent. Use Resend to try again.'
+      mailWarning = 'The dispatch was recorded, but the notification email could not be sent. Use Resend to try again.'
     }
   } else {
-    ;(result as any).mailWarning = 'No client contact email is available to notify. The dispatch was recorded without sending mail.'
+      mailWarning = 'No client contact email is available to notify. The dispatch was recorded without sending mail.'
   }
 
   // In-app notification
@@ -989,7 +991,7 @@ export async function dispatchSampleAction(
     include: { items: true, events: true },
   })
 
-  return { ...full!, mailWarning: (result as any).mailWarning }
+  return { ...full!, mailWarning }
 }
 
 export async function resendDispatchSampleMail(

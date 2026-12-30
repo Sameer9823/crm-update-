@@ -35,6 +35,9 @@ vi.mock('@/lib/db', () => ({
       count: vi.fn(),
       aggregate: vi.fn(),
     },
+    salesDocumentItem: {
+      createMany: vi.fn(),
+    },
     sampleRequest: {
       findFirst: vi.fn(),
       findMany: vi.fn(),
@@ -42,6 +45,12 @@ vi.mock('@/lib/db', () => ({
       create: vi.fn(),
       update: vi.fn(),
       count: vi.fn(),
+    },
+    sampleRequestEvent: {
+      create: vi.fn(),
+    },
+    notification: {
+      create: vi.fn(),
     },
     dealEmail: {
       findFirst: vi.fn(),
@@ -105,6 +114,7 @@ vi.mock('@/lib/permissions-data', () => ({
 
 vi.mock('@/lib/record-scope-helpers', () => ({
   ownerScopeWhere: vi.fn(() => ({})),
+  sampleRequestOwnerScopeWhere: vi.fn(() => ({})),
 }))
 
 vi.mock('@/services/deal-stage.service', () => ({
@@ -114,6 +124,10 @@ vi.mock('@/services/deal-stage.service', () => ({
 
 vi.mock('@/services/notification.service', () => ({
   createNotification: vi.fn().mockResolvedValue(undefined),
+}))
+
+vi.mock('next/cache', () => ({
+  revalidatePath: vi.fn(),
 }))
 
 vi.mock('@/lib/audit-log', () => ({
@@ -147,7 +161,7 @@ function createMockSession(overrides: Partial<{
       email: overrides.email ?? 'test@kawmanexact.com',
       organizationId: overrides.organizationId ?? BASE_ORG_ID,
       roles: overrides.roles ?? ['SALES_EXECUTIVE'],
-      permissions: overrides.permissions ?? ['deals.view', 'deals.update', 'quotes.view', 'orders.view'],
+      permissions: overrides.permissions ?? ['deals.view', 'deals.update', 'quotes.view', 'orders.view', 'orders.create'],
     },
   }
 }
@@ -183,13 +197,14 @@ function resetAllMocks() {
     organizationId: BASE_ORG_ID,
     dealId: 'deal-1',
     createdById: BASE_USER_ID,
-    validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-    subtotal: 100000,
-    gstAmount: 18000,
-    totalAmount: 118000,
-    isInterState: false,
-    items: [],
-  })
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        subtotal: 100000,
+        gstAmount: 18000,
+        totalAmount: 118000,
+        isInterState: false,
+        items: [],
+        deal: { id: 'deal-1', stage: 'APPROVED', value: 100000, ownerId: BASE_USER_ID },
+      })
   mockPrisma.salesDocument.findFirst.mockResolvedValue(null)
   mockPrisma.salesDocument.aggregate.mockResolvedValue({ _max: { seq: 0 } })
   mockPrisma.salesDocument.create.mockResolvedValue({
@@ -209,6 +224,19 @@ function resetAllMocks() {
     status: 'REQUESTED',
     createdById: BASE_USER_ID,
   })
+  mockPrisma.salesDocument.findUnique.mockResolvedValue({
+    id: 'doc-1',
+    seq: 1,
+    number: 'SO-000001',
+    type: 'SALES_ORDER',
+    status: 'ISSUED',
+    taxableTotal: 100000,
+    gstTotal: 18000,
+    grandTotal: 118000,
+    dealId: 'deal-1',
+    deal: { stage: 'WON' },
+  })
+  mockPrisma.deal.update.mockResolvedValue({})
   mockPrisma.organization.findUnique.mockResolvedValue({ name: 'Acme Org' })
   mockPrisma.dealDocument.findMany.mockResolvedValue([
     { id: 'doc-1', name: 'spec.pdf', mimeType: 'application/pdf', fileUrl: 'https://example.com/doc.pdf', sizeBytes: 1024 },
@@ -369,12 +397,12 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
   // ============================================================
   describe('Phase 5: Sample Request Actions', () => {
     let createSampleRequestAction: any
-    let dispatchSampleRequestAction: any
+    let dispatchSampleAction: any
 
     beforeAll(async () => {
       const actions = await import('@/app/samples/actions')
       createSampleRequestAction = actions.createSampleRequestAction
-      dispatchSampleRequestAction = actions.dispatchSampleRequestAction
+      dispatchSampleAction = actions.dispatchSampleAction
     })
 
     it('DENIED: no session for create sample request', async () => {
@@ -396,31 +424,66 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
     })
 
     it('DENIED: deal from another organization', async () => {
+      mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['SALES_EXECUTIVE'], permissions: ['samples.create', 'deals.view', 'deals.update'] } })
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
       mockPrisma.deal.findFirst.mockResolvedValue(null)
       await expectDenied(() => createSampleRequestAction({
         dealId: 'deal-1',
+        customerName: 'Test Customer',
+        requestedDate: new Date().toISOString(),
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         items: [{ productName: 'Test', quantity: 1, uom: 'kg' }],
       }), 'not found')
     })
 
     it('DENIED: only samples.manage can dispatch', async () => {
       mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['SALES_EXECUTIVE'], permissions: ['samples.create', 'samples.update'] } })
-      await expectDenied(() => dispatchSampleRequestAction('sr-1', { trackingNumber: 'TRACK123' }), 'permission')
+      await expectDenied(() => dispatchSampleAction('sr-1', { trackingNumber: 'TRACK123' }), 'permission')
     })
 
     it('ALLOWED: samples.manage can dispatch', async () => {
-      mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['SAMPLE_MANAGER'], permissions: ['samples.manage'] } })
+      mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['SAMPLE_TEAM'], permissions: ['samples.manage'] } })
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
       mockPrisma.sampleRequest.findFirst.mockResolvedValue({
         id: 'sr-1',
         organizationId: BASE_ORG_ID,
-        status: 'REQUESTED',
+        status: 'TEAM_IN_PROCESS',
         createdById: 'user-1',
+        selfDelivery: false,
+        dealId: 'deal-1',
+        number: 1,
+        customerName: 'Test Customer',
+        customerLocation: 'Test Location',
+        contactName: 'Test Contact',
+        requestedDate: new Date(),
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        expectedDeliveryDate: null,
+        instructions: null,
+        deliveryAddress: null,
+        projectQuantity: null,
+        projectPrice: null,
+        rejectedReason: null,
+        cancelledReason: null,
+        docketNo: null,
+        courierName: null,
+        transportMode: null,
+        dispatchedAt: null,
+        dispatchedById: null,
+        reachedAt: null,
+        teamNotifiedAt: null,
+        items: [],
+        deal: { id: 'deal-1', ownerId: 'user-1', organizationId: BASE_ORG_ID },
+        requestedBy: { id: 'user-1', name: 'Test User', email: 'requester@test.com' },
+        contact: { email: 'contact@test.com' },
       })
-      const result = await dispatchSampleRequestAction('sr-1', { trackingNumber: 'TRACK123' })
+      const result = await dispatchSampleAction('sr-1', {
+        docketNo: 'DN-123',
+        courierName: 'Blue Dart',
+        transportMode: 'Road',
+        dispatchedAt: new Date(),
+      })
       expect(result.success).toBe(true)
     })
   })
@@ -607,7 +670,20 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
     it('DENIED: deal is LOST', async () => {
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
-      mockPrisma.deal.findFirst.mockResolvedValue({ id: 'deal-1', stage: 'LOST', organizationId: BASE_ORG_ID })
+      mockPrisma.quotation.findFirst.mockResolvedValue({
+        id: 'quote-1',
+        organizationId: BASE_ORG_ID,
+        status: 'APPROVED',
+        dealId: 'deal-1',
+        createdById: 'user-1',
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        subtotal: 100000,
+        gstAmount: 18000,
+        totalAmount: 118000,
+        isInterState: false,
+        items: [],
+        deal: { id: 'deal-1', stage: 'LOST', value: 100000, ownerId: BASE_USER_ID },
+      })
       await expectDenied(() => createSalesDocumentAction({
         quotationId: 'quote-1',
         type: 'SALES_ORDER',
@@ -618,7 +694,20 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
     it('DENIED: deal is REJECTED', async () => {
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
-      mockPrisma.deal.findFirst.mockResolvedValue({ id: 'deal-1', stage: 'REJECTED', organizationId: BASE_ORG_ID })
+      mockPrisma.quotation.findFirst.mockResolvedValue({
+        id: 'quote-1',
+        organizationId: BASE_ORG_ID,
+        status: 'APPROVED',
+        dealId: 'deal-1',
+        createdById: 'user-1',
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        subtotal: 100000,
+        gstAmount: 18000,
+        totalAmount: 118000,
+        isInterState: false,
+        items: [],
+        deal: { id: 'deal-1', stage: 'REJECTED', value: 100000, ownerId: BASE_USER_ID },
+      })
       await expectDenied(() => createSalesDocumentAction({
         quotationId: 'quote-1',
         type: 'SALES_ORDER',
@@ -629,7 +718,35 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
     it('ALLOWED: deal is WON', async () => {
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
-      mockPrisma.deal.findFirst.mockResolvedValue({ id: 'deal-1', stage: 'WON', organizationId: BASE_ORG_ID, ownerId: 'user-1' })
+      mockPrisma.quotation.findFirst.mockResolvedValue({
+        id: 'quote-1',
+        organizationId: BASE_ORG_ID,
+        status: 'APPROVED',
+        dealId: 'deal-1',
+        createdById: 'user-1',
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        subtotal: 100000,
+        gstAmount: 18000,
+        totalAmount: 118000,
+        isInterState: false,
+        items: [],
+        deal: { id: 'deal-1', stage: 'WON', value: 100000, ownerId: 'user-1' },
+      })
+      mockPrisma.salesDocument.findFirst.mockResolvedValue(null)
+      mockPrisma.salesDocument.aggregate.mockResolvedValue({ _max: { seq: 0 } })
+      mockPrisma.salesDocument.create.mockResolvedValue({
+        id: 'doc-1',
+        seq: 1,
+        number: 'SO-000001',
+        type: 'SALES_ORDER',
+        status: 'ISSUED',
+        taxableTotal: 100000,
+        gstTotal: 18000,
+        grandTotal: 118000,
+        dealId: 'deal-1',
+      })
+      mockPrisma.deal.findFirst.mockResolvedValue({ id: 'deal-1', stage: 'WON', organizationId: BASE_ORG_ID })
+      mockPrisma.deal.update.mockResolvedValue({})
       const result = await createSalesDocumentAction({
         quotationId: 'quote-1',
         type: 'SALES_ORDER',
@@ -672,7 +789,38 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
       mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['SAMPLE_TEAM'], permissions: ['samples.manage'] } })
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
-      mockPrisma.sampleRequest.findFirst.mockResolvedValue({ id: 'sr-1', organizationId: BASE_ORG_ID, status: 'TEAM_IN_PROCESS', createdById: 'user-1', selfDelivery: false })
+      mockPrisma.sampleRequest.findFirst.mockResolvedValue({
+        id: 'sr-1',
+        organizationId: BASE_ORG_ID,
+        status: 'TEAM_IN_PROCESS',
+        createdById: 'user-1',
+        selfDelivery: false,
+        dealId: 'deal-1',
+        number: 1,
+        customerName: 'Test Customer',
+        customerLocation: 'Test Location',
+        contactName: 'Test Contact',
+        requestedDate: new Date(),
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        expectedDeliveryDate: null,
+        instructions: null,
+        deliveryAddress: null,
+        projectQuantity: null,
+        projectPrice: null,
+        rejectedReason: null,
+        cancelledReason: null,
+        docketNo: null,
+        courierName: null,
+        transportMode: null,
+        dispatchedAt: null,
+        dispatchedById: null,
+        reachedAt: null,
+        teamNotifiedAt: null,
+        items: [],
+        deal: { id: 'deal-1', ownerId: 'user-1', organizationId: BASE_ORG_ID },
+        requestedBy: { id: 'user-1', name: 'Test User', email: 'requester@test.com' },
+        contact: { email: 'contact@test.com' },
+      })
       const result = await dispatchSampleAction('sr-1', dispatchInput)
       expect(result.success).toBe(true)
     })

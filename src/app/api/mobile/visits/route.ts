@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db'
 import { mobileGuard, badRequest } from '@/lib/mobile-api'
 import { findOrCreateCompanyByName } from '@/services/company.service'
 import { findOrCreateContactByName } from '@/services/contact.service'
+import { getStartOfDayInKolkata } from '@/lib/date'
 
 /** My visits (assigned to me), newest schedule first. ?scope=today|upcoming|all */
 export async function GET(request: Request) {
@@ -12,10 +13,8 @@ export async function GET(request: Request) {
   const { session } = g
   const scope = new URL(request.url).searchParams.get('scope') ?? 'all'
 
-  const start = new Date()
-  start.setHours(0, 0, 0, 0)
-  const end = new Date(start)
-  end.setDate(end.getDate() + 1)
+  const start = getStartOfDayInKolkata()
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
   const when =
     scope === 'today' ? { scheduledAt: { gte: start, lt: end } } :
     scope === 'upcoming' ? { scheduledAt: { gte: start } } : {}
