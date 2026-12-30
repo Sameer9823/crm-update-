@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({
   sendEmail: vi.fn(),
   findFirst: vi.fn(),
+  findFirstUser: vi.fn(),
   update: vi.fn(),
   updateMany: vi.fn(),
   transaction: vi.fn(),
@@ -21,7 +22,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/db', () => ({
   prisma: {
     quotation: { findFirst: mocks.findFirst, update: mocks.update, updateMany: mocks.updateMany },
-    user: { findUnique: mocks.userFindUnique },
+    user: { findUnique: mocks.userFindUnique, findFirst: mocks.findFirstUser },
     resourceGrant: { findMany: mocks.resourceGrantFindMany },
     activity: { create: mocks.activityCreate },
     dealEmail: { create: mocks.dealEmailCreate },
@@ -137,6 +138,14 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
       organizationId: 'org-1',
       roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
     })
+    mocks.findFirstUser.mockResolvedValue({
+      id: 'user-approver',
+      name: 'Manager',
+      email: 'manager@example.com',
+      status: 'ACTIVE',
+      organizationId: 'org-1',
+      roles: [{ id: 'role-1', roleId: 'role-1', role: { id: 'role-1', name: 'ADMIN' } }],
+    })
     mocks.resourceGrantFindMany.mockResolvedValue([{ roleId: 'role-1', permission: 'quotes.approve' }])
     mocks.transaction.mockImplementation(async (callback: any) => callback({
       quotation: { update: mocks.update, updateMany: mocks.updateMany },
@@ -179,12 +188,14 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     // Step 3: Manager approves via token → deal advances to APPROVED
     mocks.findFirst.mockResolvedValue(makeQuotation({
       status: 'REQUESTED',
+      approverEmail: 'manager@example.com',
       approvalTokenHash: createHash('sha256').update(token).digest('hex'),
       approvalTokenExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     }))
     mocks.updateMany.mockResolvedValue({ count: 1 })
     mocks.transaction.mockImplementation(async (callback: any) => callback({
       quotation: { update: mocks.update, updateMany: mocks.updateMany },
+      deal: { findUnique: mocks.findFirst },
       activity: { create: mocks.activityCreate },
       auditLog: { create: mocks.auditLogCreate },
     }))
@@ -253,12 +264,14 @@ describe('E2E: quotation approval → deal stage advance → client mail flow', 
     // Manager rejects
     mocks.findFirst.mockResolvedValue(makeQuotation({
       status: 'REQUESTED',
+      approverEmail: 'manager@example.com',
       approvalTokenHash: createHash('sha256').update(token).digest('hex'),
       approvalTokenExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     }))
     mocks.updateMany.mockResolvedValue({ count: 1 })
     mocks.transaction.mockImplementation(async (callback: any) => callback({
       quotation: { update: mocks.update, updateMany: mocks.updateMany },
+      deal: { findUnique: mocks.findFirst },
       activity: { create: mocks.activityCreate },
       auditLog: { create: mocks.auditLogCreate },
     }))

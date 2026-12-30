@@ -9,6 +9,7 @@ import type { SampleRequest, SampleStatus } from '@/generated/prisma'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
 import { getSampleTeamEmails } from '@/services/sample-request.service'
+import { resolveApprovalManager } from '@/services/approver.validation'
 import {
   SampleRequestApprovalTemplate,
   SampleRequestTeamTemplate,
@@ -202,6 +203,12 @@ export async function sendForApproval(
       return { success: false, error: 'This request has already been decided.' }
     }
 
+    await resolveApprovalManager({
+      managerEmail,
+      organizationId: request.organizationId,
+      blockedEmails: [actor.email, request.requestedBy.email].filter((e): e is string => Boolean(e)),
+    })
+
     const token = newToken()
     const tokenHash = hashToken(token)
     const expiresAt = new Date(Date.now() + APPROVAL_TOKEN_TTL_MS)
@@ -309,6 +316,18 @@ items: { orderBy: { createdAt: 'asc' } },
     }
     if (!request.approvalContentUpdatedAt || request.updatedAt > request.approvalContentUpdatedAt) {
       return { success: false, error: 'This request was edited after the approval email was sent. Please ask the sender to resend the approval email.' }
+    }
+    if (!request.managerEmail) {
+      return { success: false, error: 'This approval link is no longer valid.' }
+    }
+    try {
+      await resolveApprovalManager({
+        managerEmail: request.managerEmail,
+        organizationId: request.organizationId,
+        blockedEmails: [request.requestedBy.email],
+      })
+    } catch {
+      return { success: false, error: 'This approval link is no longer valid: the manager is not an active user with a manager role.' }
     }
 
     const decidedAt = new Date()

@@ -1,6 +1,7 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireSession } from '@/lib/session'
+import { getStartOfDayInKolkata } from '@/lib/date'
 import type { DashboardMetrics, RecentActivity, LiveVisitMarker, ProductSalesMetric } from '@/types/dashboard'
 import { logger } from '@/lib/logger'
 import { formatCompactCurrency } from '@/lib/currency'
@@ -50,9 +51,7 @@ const ACTIVITY_COLOR: Record<string, RecentActivity['color']> = {
 }
 
 function startOfDay(d = new Date()): Date {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
+  return getStartOfDayInKolkata(d)
 }
 function daysAgo(n: number): Date {
   const d = startOfDay()

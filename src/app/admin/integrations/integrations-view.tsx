@@ -90,8 +90,8 @@ function IntegrationRow({ integration }: { integration: IntegrationItem }) {
     try {
       const res = await fetch('/api/admin/integrations/' + integration.id + '/test', { method: 'POST' })
       const data = await res.json()
-      if (data.success) {
-        alert('Test webhook queued successfully!')
+        if (data.success) {
+        alert('Test webhook sent successfully!')
         setShowDeliveries(true)
         setDeliveriesOffset(0)
         await loadDeliveries(false)
@@ -114,7 +114,7 @@ function IntegrationRow({ integration }: { integration: IntegrationItem }) {
       })
       const data = await res.json()
       if (data.success) {
-        alert('Retry queued successfully!')
+        alert('Retry sent successfully!')
         await loadDeliveries(false)
       } else {
         alert('Failed to queue retry: ' + data.message)

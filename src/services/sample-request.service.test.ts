@@ -924,7 +924,7 @@ describe('Sample Request Service', () => {
 
   describe('dispatchSampleAction', () => {
     it('dispatches with all required fields', async () => {
-      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false })
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false, contact: { id: 'contact-1', name: 'Test Contact', email: 'client@test.com' } })
       mockPrismaSampleRequestFindUnique.mockResolvedValue({
         id: 'sr-1',
         number: 1,
@@ -981,7 +981,7 @@ describe('Sample Request Service', () => {
     })
 
     it('keeps the dispatch recorded when the dispatch mail fails', async () => {
-      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false })
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false, contact: { id: 'contact-1', name: 'Test Contact', email: 'client@test.com' } })
       mockPrismaSampleRequestFindUnique.mockResolvedValue(mockDispatchRequest())
       mockPrismaSampleRequestUpdate.mockResolvedValue({} as never)
       mockSendEmail.mockResolvedValue({ delivered: false })
@@ -1001,7 +1001,7 @@ describe('Sample Request Service', () => {
     })
 
     it('rejects dispatch without docket/courier for non-self-delivery', async () => {
-      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false })
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false, contact: { id: 'contact-1', name: 'Test Contact', email: 'client@test.com' } })
 
       await expect(dispatchSampleAction('sr-1', {
         docketNo: '',
@@ -1672,7 +1672,7 @@ describe('Server-Side Amount Calculation', () => {
 
 describe('Dispatch Validation', () => {
   it('rejects dispatch without docket/courier for non-self-delivery', async () => {
-    mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false })
+    mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS', selfDelivery: false, contact: { id: 'contact-1', name: 'Test Contact', email: 'client@test.com' } })
 
     await expect(dispatchSampleAction('sr-1', {
       docketNo: '',

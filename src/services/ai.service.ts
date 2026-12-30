@@ -1,6 +1,7 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
+import { getStartOfDayInKolkata, formatKolkataDate } from '@/lib/date'
 import { generateCompletion, isAIConfigured, type AIChatMessage } from '@/lib/ai'
 import { getRecordScope } from '@/lib/record-scope'
 import type { Session } from '@/lib/auth'

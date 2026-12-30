@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll } from 'vitest'
 import { getQueue, addJob, getQueueStats, closeQueues, QUEUE_NAMES } from './queue'
-import { queueEmail, queueNotification } from '@/services/queue.service'
+import { queueNotification } from '@/services/queue.service'
 
 /**
  * Queue Infrastructure Tests
@@ -74,16 +74,6 @@ describe.skipIf(!REDIS_AVAILABLE)('Queue Infrastructure', () => {
   })
 
   describe('Queue Service Helpers', () => {
-    it('should queue an email', async () => {
-      const jobId = await queueEmail({
-        to: 'test@example.com',
-        subject: 'Test Email',
-        html: '<p>Test</p>',
-      })
-
-      expect(jobId).toBeDefined()
-    })
-
     it('should queue a notification', async () => {
       const jobId = await queueNotification({
         organizationId: 'test-org',

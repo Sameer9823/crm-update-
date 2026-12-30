@@ -134,6 +134,11 @@ vi.mock('@/lib/audit-log', () => ({
   logAudit: vi.fn().mockResolvedValue(undefined),
 }))
 
+vi.mock('next/cache', () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+}))
+
 vi.mock('@/lib/email', () => ({
   sendEmail: vi.fn().mockResolvedValue({ delivered: true }),
 }))
@@ -405,6 +410,46 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
       dispatchSampleAction = actions.dispatchSampleAction
     })
 
+    function mockDispatchableRequest(overrides: Record<string, unknown> = {}) {
+      return {
+        id: 'sr-1',
+        number: 1,
+        organizationId: BASE_ORG_ID,
+        dealId: 'deal-1',
+        companyId: 'company-1',
+        contactId: 'contact-1',
+        requestedById: 'user-1',
+        customerName: 'Test Customer',
+        customerLocation: 'Test Location',
+        contactName: 'Test Contact',
+        requestedDate: new Date(),
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        expectedDeliveryDate: null,
+        instructions: null,
+        deliveryAddress: null,
+        selfDelivery: false,
+        projectQuantity: null,
+        projectPrice: null,
+        status: 'TEAM_IN_PROCESS',
+        rejectedReason: null,
+        cancelledReason: null,
+        docketNo: null,
+        courierName: null,
+        transportMode: null,
+        dispatchedAt: null,
+        dispatchedById: null,
+        reachedAt: null,
+        teamNotifiedAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        items: [],
+        deal: { owner: { id: 'owner-1', name: 'Deal Owner', email: 'owner@test.com', phone: '123' } },
+        requestedBy: { id: 'user-1', name: 'Test User', email: 'requester@test.com' },
+        contact: { id: 'contact-1', name: 'Test Contact', email: 'contact@test.com' },
+        ...overrides,
+      } as never
+    }
+
     it('DENIED: no session for create sample request', async () => {
       const { requireApiSession } = await import('@/lib/session')
       const mockRequireApiSession = vi.mocked(requireApiSession)
@@ -427,6 +472,7 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
       mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['SALES_EXECUTIVE'], permissions: ['samples.create', 'deals.view', 'deals.update'] } })
       const { prisma } = await import('@/lib/db')
       const mockPrisma = vi.mocked(prisma)
+      mockRequireApiSession.mockResolvedValue({ user: { id: 'user-1', name: 'Test User', email: 'test@kawmanexact.com', organizationId: BASE_ORG_ID, roles: ['SALES_EXECUTIVE'], permissions: ['samples.create', 'deals.view'] } })
       mockPrisma.deal.findFirst.mockResolvedValue(null)
       await expectDenied(() => createSampleRequestAction({
         dealId: 'deal-1',
@@ -529,6 +575,12 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
         organizationId: BASE_ORG_ID,
         status: 'REQUESTED',
         createdById: BASE_USER_ID,
+        quotationNumber: 'QT-001',
+        dealId: 'deal-1',
+        company: {},
+        quoteToSnapshot: null,
+        deliveryAddressType: 'SAME',
+        deliveryAddress: null,
       })
       await expectDenied(() => approveQuotationAction('quote-1'), 'Cannot approve your own')
     })
@@ -542,6 +594,12 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
         organizationId: BASE_ORG_ID,
         status: 'REQUESTED',
         createdById: BASE_USER_ID,
+        quotationNumber: 'QT-001',
+        dealId: 'deal-1',
+        company: {},
+        quoteToSnapshot: null,
+        deliveryAddressType: 'SAME',
+        deliveryAddress: null,
       })
       const result = await approveQuotationAction('quote-1')
       expect(result.success).toBe(true)
@@ -556,6 +614,12 @@ describe('Authorization Tests - Pipeline Phases 1, 3-4, 5, 6, 7', () => {
         organizationId: BASE_ORG_ID,
         status: 'REQUESTED',
         createdById: BASE_USER_ID,
+        quotationNumber: 'QT-001',
+        dealId: 'deal-1',
+        company: {},
+        quoteToSnapshot: null,
+        deliveryAddressType: 'SAME',
+        deliveryAddress: null,
       })
       const result = await approveQuotationAction('quote-1')
       expect(result.success).toBe(true)

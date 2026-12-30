@@ -2,7 +2,38 @@ import 'server-only'
 import dns from 'dns/promises'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
-import { queueWebhook } from '@/services/queue.service'
+import dns from 'dns/promises'
+
+function isPrivateOrLocalhostIp(ip: string): boolean {
+  // IPv4 loopback
+  if (ip === '127.0.0.1' || ip.startsWith('127.')) return true
+  // IPv6 loopback
+  if (ip === '::1' || ip === '0:0:0:0:0:0:0:1') return true
+  // IPv4 link-local 169.254.0.0/16
+  if (ip.startsWith('169.254.')) return true
+  // IPv4 private 10.0.0.0/8
+  if (ip.startsWith('10.')) return true
+  // IPv4 private 172.16.0.0/12
+  if (ip.startsWith('172.')) {
+    const parts = ip.split('.')
+    if (parts.length === 4) {
+      const second = Number(parts[1])
+      if (!isNaN(second) && second >= 16 && second <= 31) return true
+    }
+  }
+  // IPv4 private 192.168.0.0/16
+  if (ip.startsWith('192.168.')) return true
+  return false
+}
+
+async function resolveHostname(hostname: string): Promise<string[]> {
+  try {
+    const result = await dns.lookup(hostname, { all: true })
+    return result.map((entry) => entry.address)
+  } catch {
+    return []
+  }
+}
 
 export interface IntegrationItem {
   id: string
@@ -139,8 +170,16 @@ function summarize(config: unknown): string {
   return 'Configured'
 }
 
-export async function getIntegrations(): Promise<IntegrationItem[]> {
+async function assertIntegrationAccess() {
   const session = await requireApiSession()
+  if (!(session.user.permissions as string[]).includes('organizations.update')) {
+    throw new Error('You do not have permission to do this.')
+  }
+  return session
+}
+
+export async function getIntegrations(): Promise<IntegrationItem[]> {
+  const session = await assertIntegrationAccess()
   const rows = await prisma.integration.findMany({
     where: { organizationId: session.user.organizationId },
     orderBy: { createdAt: 'desc' },
@@ -163,7 +202,7 @@ export async function getWebhookDeliveries(
   limit = 50,
   offset = 0
 ): Promise<{ deliveries: WebhookDeliveryItem[]; total: number; hasMore: boolean }> {
-  const session = await requireApiSession()
+  const session = await assertIntegrationAccess()
 
   // Verify integration belongs to organization
   const integration = await prisma.integration.findFirst({
@@ -203,11 +242,85 @@ export async function getWebhookDeliveries(
   }
 }
 
+interface WebhookDeliveryResult {
+  success: boolean
+  responseStatus: number | null
+  responseBody: string | null
+  error: string | null
+}
+
+async function validateWebhookUrl(url: string): Promise<{ valid: boolean; error?: string; urlObj?: URL }> {
+  let urlObj: URL
+  try {
+    urlObj = new URL(url)
+  } catch {
+    return { valid: false, error: 'Invalid webhook URL' }
+  }
+
+  // HTTPS only
+  if (urlObj.protocol !== 'https:') {
+    return { valid: false, error: 'Webhook URL must use HTTPS' }
+  }
+
+  // Resolve IP and refuse localhost, private, and link-local addresses
+  const ips = await resolveHostname(urlObj.hostname)
+  for (const ip of ips) {
+    if (isPrivateOrLocalhostIp(ip)) {
+      return { valid: false, error: `Webhook URL resolves to a restricted address (${ip})` }
+    }
+  }
+
+  return { valid: true, urlObj }
+}
+
+async function deliverWebhook(input: { url: string; event: string; payload: unknown }): Promise<WebhookDeliveryResult> {
+  const validation = await validateWebhookUrl(input.url)
+  if (!validation.valid) {
+    return {
+      success: false,
+      responseStatus: null,
+      responseBody: null,
+      error: validation.error ?? null,
+    }
+  }
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 5_000)
+  try {
+    const response = await fetch(validation.urlObj!.href, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Kawman-Event': input.event,
+      },
+      body: JSON.stringify(input.payload),
+      signal: controller.signal,
+    })
+    const responseBody = await response.text().catch(() => '')
+    return {
+      success: response.ok,
+      responseStatus: response.status,
+      responseBody: responseBody.slice(0, 1000) || null,
+      error: response.ok ? null : `Webhook responded with ${response.status}`,
+    }
+  } catch (err) {
+    return {
+      success: false,
+      responseStatus: null,
+      responseBody: null,
+      error: err instanceof Error ? err.message : 'Webhook request failed',
+    }
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 /**
  * Test a webhook integration by sending a test payload
  */
 export async function testWebhookIntegration(integrationId: string): Promise<{ success: boolean; message: string }> {
-  const session = await requireApiSession()
+  const session = await assertIntegrationAccess()
 
   const integration = await prisma.integration.findFirst({
     where: {
@@ -223,7 +336,6 @@ export async function testWebhookIntegration(integrationId: string): Promise<{ s
 
   const config = integration.config as Record<string, unknown>
   const url = config.url as string
-  const secret = config.secret as string | undefined
 
   if (!url) {
     throw new Error('Webhook URL not configured')
@@ -243,23 +355,19 @@ export async function testWebhookIntegration(integrationId: string): Promise<{ s
       timestamp: new Date().toISOString(),
       integrationName: integration.name,
     },
-    secret,
-    organizationId: session.user.organizationId,
-    integrationId: integration.id,
   })
 
-  if (!jobId) {
-    return { success: false, message: 'Failed to queue test webhook (Redis not available)' }
+  return {
+    success: result.success,
+    message: result.success ? 'Test webhook sent successfully' : `Test webhook failed: ${result.error}`,
   }
-
-  return { success: true, message: 'Test webhook queued successfully' }
 }
 
 /**
  * Retry a failed webhook delivery
  */
 export async function retryWebhookDelivery(deliveryId: string): Promise<{ success: boolean; message: string }> {
-  const session = await requireApiSession()
+  const session = await assertIntegrationAccess()
 
   const delivery = await prisma.webhookDelivery.findFirst({
     where: {
@@ -281,22 +389,26 @@ export async function retryWebhookDelivery(deliveryId: string): Promise<{ succes
     return { success: false, message: 'Delivery was already successful' }
   }
 
-  const config = delivery.integration.config as Record<string, unknown>
-  const secret = config.secret as string | undefined
-
-  // Queue a retry
-  const jobId = await queueWebhook({
+  const result = await deliverWebhook({
     url: delivery.url,
     event: delivery.event,
-    payload: delivery.payload as Record<string, unknown>,
-    secret,
-    organizationId: session.user.organizationId,
-    integrationId: delivery.integrationId,
+    payload: delivery.payload,
   })
 
-  if (!jobId) {
-    return { success: false, message: 'Failed to queue retry (Redis not available)' }
-  }
+  await prisma.webhookDelivery.update({
+    where: { id: delivery.id },
+    data: {
+      success: result.success,
+      responseStatus: result.responseStatus,
+      responseBody: result.responseBody,
+      error: result.error,
+      attempt: delivery.attempt + 1,
+      deliveredAt: new Date(),
+    },
+  })
 
-  return { success: true, message: 'Retry queued successfully' }
+  return {
+    success: result.success,
+    message: result.success ? 'Retry sent successfully' : `Retry failed: ${result.error}`,
+  }
 }

@@ -83,6 +83,12 @@ typecheck-output.txt
 # Agent Manager / Kilo local state (worktrees, session state)
 .kilo/
 
+# Data audit output (real customer data — never commit)
+docs/data-audit/
+
+# Data audit connection (contains real credentials — never commit)
+.env.audit
+
 # debug output
 fail*.txt
 failmsgs*.txt

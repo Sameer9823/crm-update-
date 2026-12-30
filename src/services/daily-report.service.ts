@@ -1,5 +1,6 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
+import { getStartOfDayInKolkata } from '@/lib/date'
 import { isMissedStatus } from '@/lib/daily-report-status'
 import { requireApiSession } from '@/lib/session'
 import type { Prisma } from '@/generated/prisma'
@@ -221,7 +222,7 @@ export async function getTodayReportDraft(targetUserId?: string): Promise<Result
     tasksCompletedCount: followUpsCompleted,
     crmRecordsUpdatedCount: activityCount,
     leadsWorkedOnCount,
-    filesUploadedCount: 0,
+filesUploadedCount: 0,
     activeWorkingTimeMinutes,
     visitReportsCount,
     checkInsCount,

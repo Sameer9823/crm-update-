@@ -532,17 +532,9 @@ export async function updateQuotation(
   }))
   const totals = recalculateForDb(lineInputs, isInterState)
 
-  // If the delivery address changes on a quotation that already has an approval
-  // link sent, cancel the link so it must be re-sent for approval.
-  const addressChanged =
-    updateData.deliveryAddressType !== undefined && updateData.deliveryAddressType !== existing.deliveryAddressType ||
-    updateData.deliveryAddress !== undefined && updateData.deliveryAddress !== existing.deliveryAddress ||
-    updateData.deliveryCity !== undefined && updateData.deliveryCity !== existing.deliveryCity ||
-    updateData.deliveryState !== undefined && updateData.deliveryState !== existing.deliveryState ||
-    updateData.deliveryCountry !== undefined && updateData.deliveryCountry !== existing.deliveryCountry ||
-    updateData.deliveryPinCode !== undefined && updateData.deliveryPinCode !== existing.deliveryPinCode
-
-  const clearApproval = addressChanged && existing.status === 'REQUESTED' && Boolean(existing.approvalTokenHash)
+  // Every edit to a requested quotation cancels any live approval link so the
+  // customer must re-approve the revised content.
+  const clearApproval = existing.status === 'REQUESTED' && Boolean(existing.approvalTokenHash)
 
   const result = await prisma.$transaction(async (tx) => {
     const quotation = await tx.quotation.update({
@@ -691,13 +683,16 @@ export async function approveQuotation(
     })
 
     // Atomic: advance deal stage inside the same transaction
-    await advanceDealStage({
+    const stageResult = await advanceDealStage({
       dealId: existing.dealId,
       toStage: 'APPROVED',
       actor,
       note: `Quotation ${existing.quotationNumber} approved`,
       tx,
     })
+    if (!stageResult.success) {
+      throw new Error(stageResult.error ?? 'Failed to advance the deal to APPROVED.')
+    }
 
     return quotation
   })

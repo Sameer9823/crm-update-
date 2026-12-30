@@ -1,27 +1,20 @@
 import 'server-only'
 import { addJob, QUEUE_NAMES } from '@/lib/queue'
-import type { EmailJobData, NotificationJobData, WebhookJobData, AIReportJobData, FileProcessingJobData } from '@/workers/types'
+import type {
+  NotificationJobData,
+  AIReportJobData,
+  FileProcessingJobData,
+} from '@/workers/types'
 
 /**
  * Queue Service
- * 
+ *
  * High-level API for adding jobs to queues.
  * Provides type-safe methods for each queue type.
+ * Email and webhook dispatch are handled directly via Next `after()` and
+ * fetch (see notification.service.ts and integration.service.ts), so the
+ * queue helpers below are no longer used for email/webhook traffic.
  */
-
-// ============================================================
-// Email Queue
-// ============================================================
-
-export async function queueEmail(data: EmailJobData): Promise<string | null> {
-  return addJob(QUEUE_NAMES.EMAIL, 'send-email', data, {
-    priority: 1, // High priority for transactional emails
-  })
-}
-
-export async function queueBulkEmails(emails: EmailJobData[]): Promise<(string | null)[]> {
-  return Promise.all(emails.map((email) => queueEmail(email)))
-}
 
 // ============================================================
 // Notification Queue
@@ -37,21 +30,6 @@ export async function queueBulkNotifications(
   notifications: NotificationJobData[]
 ): Promise<(string | null)[]> {
   return Promise.all(notifications.map((notification) => queueNotification(notification)))
-}
-
-// ============================================================
-// Webhook Queue
-// ============================================================
-
-export async function queueWebhook(data: WebhookJobData): Promise<string | null> {
-  return addJob(QUEUE_NAMES.WEBHOOK, 'deliver-webhook', data, {
-    priority: 3, // Lower priority (can be retried)
-    attempts: 5, // More retries for webhooks
-    backoff: {
-      type: 'exponential',
-      delay: 2000,
-    },
-  })
 }
 
 // ============================================================

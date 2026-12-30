@@ -142,18 +142,20 @@ async function copyQuoteToSalesDocument(
   type: 'SALES_ORDER' | 'PROFORMA_INVOICE',
   input: CreateSalesDocumentInput,
   actor: { id: string; name: string | null; organizationId: string; roles: string[] },
-  seq: number
+  seq: number,
+  tx: Prisma.TransactionClient
 ): Promise<{ document: any; items: any[] }> {
+  const db = tx ?? prisma
   const number = formatNumber(seq, type)
 
-  const deal = await prisma.deal.findFirst({
+  const deal = await db.deal.findFirst({
     where: { id: quotation.dealId, organizationId: actor.organizationId },
     select: { id: true, name: true, stage: true, value: true, ownerId: true }
   })
 
   if (!deal) throw new Error('Deal not found')
 
-  const document = await prisma.salesDocument.create({
+  const document = await db.salesDocument.create({
     data: {
       organizationId: actor.organizationId,
       dealId: quotation.dealId,
@@ -186,7 +188,7 @@ async function copyQuoteToSalesDocument(
     }
   })
 
-  const items = await prisma.salesDocumentItem.createMany({
+  const items = await db.salesDocumentItem.createMany({
     data: quotation.items.map((item: any, index: number) => ({
       salesDocumentId: document.id,
       productId: item.productId ?? null,

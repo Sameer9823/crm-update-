@@ -13,8 +13,13 @@ import { TeamProductivityChart } from './productivity-chart'
 import { TeamSummaryPanel } from './team-summary-panel'
 import { TeamDateFilter } from './team-date-filter'
 import { isOk } from '@/lib/result'
+import { getStartOfDayInKolkata } from '@/lib/date'
 
 export const metadata = { title: 'My Team | Kawman ExAct' }
+
+function endOfDay(d: Date): Date {
+  return new Date(d.getTime() + 24 * 60 * 60 * 1000 - 1)
+}
 
 function parseDateRange(searchParams: Record<string, string | string[] | undefined>): { from?: Date; to?: Date; preset: string } {
   const rawPreset = typeof searchParams.preset === 'string' ? searchParams.preset : undefined

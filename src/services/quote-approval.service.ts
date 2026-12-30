@@ -8,6 +8,7 @@ import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { formatAddress } from '@/lib/address'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
+import { resolveApprovalManager } from '@/services/approver.validation'
 
 export const APPROVAL_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -239,6 +240,12 @@ export async function sendForApproval(
       return { success: false, error: 'CC cannot duplicate the To address.' }
     }
 
+    const approver = await resolveApprovalManager({
+      managerEmail,
+      organizationId: quotation.organizationId,
+      blockedEmails: [actor.email, quotation.createdBy.email],
+    })
+
     const token = newToken()
     const tokenHash = hashToken(token)
     const expiresAt = new Date(Date.now() + APPROVAL_TOKEN_TTL_MS)
@@ -321,7 +328,7 @@ export async function sendForApproval(
         where: { id: quotation.id },
         data: {
           approverEmail: managerEmail,
-          approverUserId: null,
+          approverUserId: approver.id,
           approvalFromEmail: actor.email,
           approvalTokenHash: tokenHash,
           approvalTokenExpiresAt: expiresAt,
@@ -375,6 +382,19 @@ export async function decideQuotationApproval(
     }
     if (quotation.approvalDecisionAt) {
       return { success: false, error: 'This quotation has already been decided.' }
+    }
+
+    if (!quotation.approverEmail) {
+      return { success: false, error: 'This approval link is no longer valid.' }
+    }
+    try {
+      await resolveApprovalManager({
+        managerEmail: quotation.approverEmail,
+        organizationId: quotation.organizationId,
+        blockedEmails: [quotation.approvalFromEmail ?? '', quotation.createdBy.email],
+      })
+    } catch {
+      return { success: false, error: 'This approval link is no longer valid: the manager is not an active user with a manager role.' }
     }
 
     const decidedAt = new Date()
@@ -465,21 +485,6 @@ export async function decideQuotationApproval(
     const quotationUrl = `${baseUrl}/quotes/${quotation.id}`
 
     if (decision === 'approve') {
-      // Atomic: advance deal stage inside same transaction context via nested call
-      let stageWarning: string | undefined
-      if (quotation.deal) {
-        const actor: ChangeDealStageActor = {
-          id: approverActor?.id ?? quotation.createdBy.id,
-          name: approverActor?.name ?? quotation.createdBy.name ?? 'System',
-          organizationId: quotation.organizationId,
-          roles: ['ADMIN'],
-        }
-        const stageResult = await advanceDealStage({ dealId: quotation.deal.id, toStage: 'APPROVED', actor })
-        if (!stageResult.success) {
-          stageWarning = stageResult.error ?? 'The deal stage did not move to APPROVED.'
-        }
-      }
-
       const to = quotation.approvalFromEmail ?? quotation.createdBy.email
       if (to) {
         await sendEmail({
@@ -489,7 +494,7 @@ export async function decideQuotationApproval(
           text: `Quotation ${details.quotationId} approved. Approved by: ${approverActor?.name ?? quotation.approverEmail ?? 'Manager'}. View: ${quotationUrl}`,
         })
       }
-      return { success: true, status: 'APPROVED', warning: stageWarning }
+      return { success: true, status: 'APPROVED' }
     }
 
     const to = quotation.approvalFromEmail ?? quotation.createdBy.email

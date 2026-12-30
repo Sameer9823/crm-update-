@@ -9,12 +9,6 @@ import { VisitReportForm } from '../report-form'
 
 export const metadata = { title: 'New Field Report | Kawman ExAct' }
 
-function startOfDay(d = new Date()): Date {
-  const x = new Date(d)
-  x.setHours(0, 0, 0, 0)
-  return x
-}
-
 export default async function NewVisitReportPage() {
   const session = await requireApiSession()
   const [visits, aiConfigured] = await Promise.all([getFieldVisits(), Promise.resolve(isAIConfigured())])
