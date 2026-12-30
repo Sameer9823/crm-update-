@@ -1,14 +1,13 @@
 import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
-import { getStartOfDayInKolkata, formatKolkataDate } from '@/lib/date'
+import { getStartOfDayInKolkata, formatKolkataDate, getUtcMidnightOfIndiaDate, getWeekStartInKolkata, getMonthStartInKolkata } from '@/lib/date'
 import { generateCompletion, isAIConfigured, type AIChatMessage } from '@/lib/ai'
 import { getRecordScope } from '@/lib/record-scope'
 import type { Session } from '@/lib/auth'
 import type { Prisma } from '@/generated/prisma'
 import { ok, err, Result } from '@/lib/result'
 import { CLOSED_STAGES } from '@/lib/deal-pipeline'
-import { getStartOfDayInKolkata, getUtcMidnightOfIndiaDate, getWeekStartInKolkata, getMonthStartInKolkata } from '@/lib/date'
 
 // ============================================================
 // Org data grounding — pulls a real CRM snapshot so the model

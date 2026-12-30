@@ -269,7 +269,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
 
     try {
       result = await prisma.$transaction(async (tx) => {
-        const { document } = await copyQuoteToSalesDocument(quotation, input.type, input, actor, nextSeq)
+        const { document } = await copyQuoteToSalesDocument(quotation, input.type, input, actor, nextSeq, tx)
 
         if (deal.stage !== 'WON') {
           const stageResult = await changeDealStage({
@@ -277,6 +277,7 @@ export async function createSalesDocument(input: CreateSalesDocumentInput): Prom
             toStage: 'WON',
             reason: `Marked Won via ${input.type === 'SALES_ORDER' ? 'Sales Order' : 'Proforma Invoice'} ${document.number}`,
             actor,
+            tx,
           })
           if (!stageResult.success) {
             throw new Error(`Failed to advance deal to WON: ${stageResult.error}`)
