@@ -17,12 +17,15 @@ import { toast } from 'sonner'
 
 const itemSchema = z.object({
     productId: z.string().optional(),
-    productName: z.string().min(1, 'Product name is required'),
+    productName: z.string().optional(),
     quantity: z.coerce.number().gt(0, 'Quantity must be greater than 0'),
-  uom: z.string().min(1, 'UOM is required'),
-  batchCount: z.coerce.number().int().min(1).default(1),
-  price: z.coerce.number().min(0).optional(),
-})
+    uom: z.string().min(1, 'UOM is required'),
+    batchCount: z.coerce.number().int().min(1).default(1),
+    price: z.coerce.number().min(0).optional(),
+  }).refine((data) => data.productId || data.productName, {
+    message: 'Either product ID or product name is required',
+    path: ['productName'],
+  })
 
 const baseSchema = z.object({
   dealId: z.string().min(1, 'Deal is required'),
@@ -77,7 +80,7 @@ function toDateInput(value?: string | Date | null): string {
 function defaultItems(prefill: any, request?: any): any[] {
   if (prefill?.items?.length) return prefill.items
   if (request?.items?.length) return request.items
-  return [{ productName: '', quantity: 1, uom: 'kg', batchCount: 1 }]
+  return [{ quantity: 1, uom: 'kg', batchCount: 1 }]
 }
 
 export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, disabled = false }: SampleRequestFormProps) {
@@ -352,7 +355,7 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-medium">Items</h3>
-            <Button type="button" variant="outline" size="sm" onClick={() => append({ productName: '', quantity: 1, uom: 'kg', batchCount: 1 })}>
+            <Button type="button" variant="outline" size="sm" onClick={() => append({ quantity: 1, uom: 'kg', batchCount: 1 })}>
               <Plus className="h-4 w-4 mr-1" /> Add item
             </Button>
           </div>
@@ -377,13 +380,13 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
                     <td className="p-2">{index + 1}</td>
                     <td className="p-2">
                       <Select
-                        value={(watch(`items.${index}.productId`) as string) || (watch(`items.${index}.productName`) as string)}
+                        value={watch(`items.${index}.productId`) || ''}
                         onValueChange={(v) => {
                           setValue(`items.${index}.productId`, v)
                           const p = (prefill?.products ?? []).find((x: any) => x.id === v)
                           if (p) {
-    setValue(`items.${index}.productName`, p.name + (p.variant ? ` (${p.variant})` : ''))
-    setValue(`items.${index}.uom`, p.unit ?? 'kg')
+                            setValue(`items.${index}.productName`, p.name + (p.variant ? ` (${p.variant})` : ''))
+                            setValue(`items.${index}.uom`, p.unit ?? 'kg')
                             setValue(`items.${index}.price`, p.defaultUnitPrice != null ? Number(p.defaultUnitPrice) : undefined)
                           }
                         }}
@@ -393,16 +396,11 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
                           {(prefill?.products ?? []).map((p: any) => (
                             <SelectItem key={p.id} value={p.id}>{p.name}{p.variant ? ` (${p.variant})` : ''}</SelectItem>
                           ))}
+                          {(!watch(`items.${index}.productId`) && watch(`items.${index}.productName`)) && (
+                            <SelectItem value="__legacy__">Legacy: {watch(`items.${index}.productName`)}</SelectItem>
+                          )}
                         </SelectContent>
                       </Select>
-                      {!watch(`items.${index}.productId`) && (
-                        <Input
-                          value={watch(`items.${index}.productName`) as string}
-                          onChange={(e) => setValue(`items.${index}.productName`, e.target.value)}
-                          className="mt-1"
-                          placeholder="Custom product"
-                        />
-                      )}
                     </td>
                     <td className="p-2"><Input type="number" {...register(`items.${index}.quantity`)} className="w-20" /></td>
                     <td className="p-2">

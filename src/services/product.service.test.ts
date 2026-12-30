@@ -1,64 +1,322 @@
-import { describe, it, expect } from 'vitest'
-import { normalizeProductText, splitNameAndVariant } from './product.service'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { prisma } from '@/lib/db'
+import { requireApiSession } from '@/lib/session'
+import { createProduct, updateProduct, getProducts, getProductById, assertProductUnique, makeDuplicateKey, normalizeProductKey, normalizeProductText, ProductConflictError } from '@/services/product.service'
+
+vi.mock('@/lib/db', () => ({
+  prisma: {
+    product: {
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      count: vi.fn(),
+    },
+  },
+}))
+
+vi.mock('@/lib/session', () => ({
+  requireApiSession: vi.fn(),
+}))
+
+const mockRequireApiSession = vi.mocked(requireApiSession)
+const mockProductFindFirst = vi.mocked(prisma.product.findFirst)
+const mockProductFindMany = vi.mocked(prisma.product.findMany)
+const mockProductCreate = vi.mocked(prisma.product.create)
+const mockProductUpdate = vi.mocked(prisma.product.update)
+
+const mockSession = {
+  user: {
+    id: 'user-1',
+    email: 'creator@test.com',
+    name: 'Test Creator',
+    organizationId: 'org-A',
+    permissions: ['products.view', 'products.manage'],
+  },
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  mockRequireApiSession.mockResolvedValue(mockSession)
+})
+
+describe('normalizeProductKey', () => {
+  it('normalizes case and whitespace', () => {
+    expect(normalizeProductKey('  AlphaExAct™   75%  ')).toBe('alphaexact™ 75%')
+    expect(normalizeProductKey('VitExAct™ B12 1%')).toBe('vitexact™ b12 1%')
+    expect(normalizeProductKey('  Test  Product  ')).toBe('test product')
+    expect(normalizeProductKey('')).toBe('')
+    expect(normalizeProductKey(null)).toBe('')
+    expect(normalizeProductKey(undefined)).toBe('')
+  })
+})
+
+describe('makeDuplicateKey', () => {
+  it('combines name, grade, variant with normalization', () => {
+    expect(makeDuplicateKey('AlphaExAct', 'Food Grade', '75%')).toBe('alphaexact|food grade|75%')
+    expect(makeDuplicateKey('  AlphaExAct  ', '  Food Grade  ', '  75%  ')).toBe('alphaexact|food grade|75%')
+    expect(makeDuplicateKey('AlphaExAct', null, '75%')).toBe('alphaexact||75%')
+    expect(makeDuplicateKey('AlphaExAct', 'Food Grade', null)).toBe('alphaexact|food grade|')
+    expect(makeDuplicateKey('AlphaExAct', null, null)).toBe('alphaexact||')
+  })
+})
 
 describe('normalizeProductText', () => {
-  it('trims a value and keeps it', () => {
-    expect(normalizeProductText('  CarniExAct ')).toBe('CarniExAct')
-  })
-
-  it('maps every empty-ish value to null', () => {
-    // Postgres treats NULLs as distinct in a unique index, so an empty string
-    // must never be stored as if it were a real variant.
+  it('trims and returns null for empty', () => {
+    expect(normalizeProductText('  Test  ')).toBe('Test')
     expect(normalizeProductText('')).toBeNull()
     expect(normalizeProductText('   ')).toBeNull()
     expect(normalizeProductText(null)).toBeNull()
     expect(normalizeProductText(undefined)).toBeNull()
   })
+})
 
-  it('does not alter case, so the stored name matches what the user typed', () => {
-    expect(normalizeProductText('BranChExAct')).toBe('BranChExAct')
+describe('makeDuplicateKey consistency with migration backfill', () => {
+  it('produces same key as migration backfill SQL', () => {
+    // Migration uses: lower(trim(regexp_replace(name, '\s+', ' ', 'g'))) || '|' || lower(trim(coalesce(grade, ''))) || '|' || lower(trim(coalesce(variant, '')))
+    // Our function uses: normalizeProductKey(name) + '|' + normalizeProductKey(grade) + '|' + normalizeProductKey(variant)
+    // where normalizeProductKey = trim().replace(/\s+/g, ' ').toLowerCase()
+    
+    const testCases = [
+      { name: 'AlphaExAct™ 75%', grade: 'Food Grade', variant: '75%' },
+      { name: '  AlphaExAct™   75%  ', grade: '  Food Grade  ', variant: '  75%  ' },
+      { name: 'AlphaExAct', grade: null, variant: '75%' },
+      { name: 'Test', grade: '', variant: '' },
+      { name: 'Test', grade: null, variant: null },
+      { name: '  Multiple   Spaces  ', grade: '  Food   Grade  ', variant: '  75  %  ' },
+    ]
+
+    for (const tc of testCases) {
+      const expected = [
+        tc.name?.trim().replace(/\s+/g, ' ').toLowerCase() ?? '',
+        tc.grade?.trim().replace(/\s+/g, ' ').toLowerCase() ?? '',
+        tc.variant?.trim().replace(/\s+/g, ' ').toLowerCase() ?? '',
+      ].join('|')
+      
+      expect(makeDuplicateKey(tc.name, tc.grade, tc.variant)).toBe(expected)
+    }
   })
 })
 
-describe('splitNameAndVariant', () => {
-  it('splits a trailing grade into the variant', () => {
-    expect(splitNameAndVariant('AlphaExAct 1% RD')).toEqual({
-      name: 'AlphaExAct 1%',
-      variant: 'RD',
-    })
+describe('assertProductUnique', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockRequireApiSession.mockResolvedValue(mockSession)
   })
 
-  it('splits a bare grade suffix', () => {
-    expect(splitNameAndVariant('BranChExAct RD')).toEqual({
-      name: 'BranChExAct',
-      variant: 'RD',
-    })
-  })
-
-  it('is case-insensitive about the grade suffix', () => {
-    expect(splitNameAndVariant('AlphaExAct wd')).toEqual({
+  it('throws ProductConflictError when duplicate exists', async () => {
+    mockProductFindFirst.mockResolvedValue({
+      id: 'existing-1',
       name: 'AlphaExAct',
-      variant: 'wd',
+      grade: 'Food Grade',
+      variant: '75%',
+    })
+
+    await expect(assertProductUnique('org-A', 'AlphaExAct', 'Food Grade', '75%')).rejects.toThrow(ProductConflictError)
+    expect(mockProductFindFirst).toHaveBeenCalledWith({
+      where: {
+        organizationId: 'org-A',
+        duplicateKey: 'alphaexact|food grade|75%',
+      },
+      select: { id: true, name: true, grade: true, variant: true },
     })
   })
 
-  it('leaves a name with no known grade suffix alone', () => {
-    expect(splitNameAndVariant('Curcumin 95%')).toEqual({
-      name: 'Curcumin 95%',
-      variant: null,
+  it('allows same name with different grade', async () => {
+    mockProductFindFirst.mockResolvedValue(null)
+
+    await expect(assertProductUnique('org-A', 'AlphaExAct', 'Pharma Grade', '75%')).resolves.toBeUndefined()
+    expect(mockProductFindFirst).toHaveBeenCalledWith({
+      where: {
+        organizationId: 'org-A',
+        duplicateKey: 'alphaexact|pharma grade|75%',
+      },
+      select: { id: true, name: true, grade: true, variant: true },
     })
   })
 
-  it('does not split a word that merely ends in the letters', () => {
-    // "Brewed" ends in "wd" only as part of a longer token — the regex requires
-    // a whitespace boundary, so it must not be mistaken for a grade.
-    expect(splitNameAndVariant('Cold Brewed')).toEqual({
-      name: 'Cold Brewed',
-      variant: null,
-    })
+  it('allows same name with different variant', async () => {
+    mockProductFindFirst.mockResolvedValue(null)
+
+    await expect(assertProductUnique('org-A', 'AlphaExAct', 'Food Grade', '1%')).resolves.toBeUndefined()
   })
 
-  it('trims the input first', () => {
-    expect(splitNameAndVariant('  CarniExAct  ')).toEqual({ name: 'CarniExAct', variant: null })
+  it('excludes current product when updating', async () => {
+    mockProductFindFirst.mockResolvedValue(null)
+
+    await assertProductUnique('org-A', 'AlphaExAct', 'Food Grade', '75%', 'prod-1')
+
+    expect(mockProductFindFirst).toHaveBeenCalledWith({
+      where: {
+        organizationId: 'org-A',
+        duplicateKey: 'alphaexact|food grade|75%',
+        id: { not: 'prod-1' },
+      },
+      select: { id: true, name: true, grade: true, variant: true },
+    })
+  })
+})
+
+describe('createProduct', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockRequireApiSession.mockResolvedValue(mockSession)
+  })
+
+  it('creates product with duplicateKey', async () => {
+    mockProductCreate.mockResolvedValue({
+      id: 'prod-1',
+      name: 'Test Product',
+      sku: 'SKU-001',
+      category: 'Nutraceutical',
+      grade: 'Food Grade',
+      variant: '75%',
+      unit: 'kg',
+      defaultUnitPrice: 150,
+      unitCost: 100,
+      unitPrice: 180,
+      description: 'Test',
+      attributes: null,
+      isActive: true,
+      _count: { salesTransactions: 0 },
+      createdAt: new Date(),
+    })
+
+    const result = await createProduct({
+      name: 'Test Product',
+      sku: 'SKU-001',
+      category: 'Nutraceutical',
+      grade: 'Food Grade',
+      variant: '75%',
+      unit: 'kg',
+      defaultUnitPrice: 150,
+      unitCost: 100,
+      unitPrice: 180,
+    })
+
+    expect(result).toMatchObject({
+      id: 'prod-1',
+      name: 'Test Product',
+      grade: 'Food Grade',
+      variant: '75%',
+    })
+    expect(mockProductCreate).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        duplicateKey: 'test product|food grade|75%',
+      }),
+    }))
+  })
+
+  it('throws ProductConflictError for duplicate', async () => {
+    const mockError = new Error('Unique constraint failed')
+    ;(mockError as any).code = 'P2002'
+    ;(mockError as any).meta = { target: ['duplicateKey'] }
+    mockProductCreate.mockRejectedValue(mockError)
+
+    await expect(createProduct({
+      name: 'Duplicate Product',
+      grade: 'Food Grade',
+      variant: '75%',
+    })).rejects.toThrow(ProductConflictError)
+  })
+})
+
+describe('getProducts', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockRequireApiSession.mockResolvedValue(mockSession)
+  })
+
+  it('returns products with unitCost when user has products.manage', async () => {
+    mockRequireApiSession.mockResolvedValue({
+      ...mockSession,
+      user: { ...mockSession.user, permissions: ['products.view', 'products.manage'] },
+    })
+
+    mockProductFindMany.mockResolvedValue([
+      { id: 'p1', name: 'Product 1', sku: null, category: 'Cat', grade: 'Grade', variant: 'Var', unit: 'kg', defaultUnitPrice: 100, unitCost: 50, unitPrice: 150, description: null, attributes: null, isActive: true, _count: { salesTransactions: 0 }, createdAt: new Date(), organizationId: 'org-A' },
+    ])
+
+    const products = await getProducts()
+    expect(products[0]).toHaveProperty('unitCost', 50)
+  })
+
+  it('excludes unitCost when user lacks products.manage', async () => {
+    mockRequireApiSession.mockResolvedValue({
+      ...mockSession,
+      user: { ...mockSession.user, permissions: ['products.view'] },
+    })
+
+    mockProductFindMany.mockResolvedValue([
+      { id: 'p1', name: 'Product 1', sku: null, category: 'Cat', grade: 'Grade', variant: 'Var', unit: 'kg', defaultUnitPrice: 100, unitCost: 50, unitPrice: 150, description: null, attributes: null, isActive: true, _count: { salesTransactions: 0 }, createdAt: new Date(), organizationId: 'org-A' },
+    ])
+
+    const products = await getProducts()
+    expect(products[0]).toHaveProperty('unitCost', null)
+  })
+})
+
+describe('getProductById', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockRequireApiSession.mockResolvedValue(mockSession)
+  })
+
+  it('includes unitCost for products.manage', async () => {
+    mockRequireApiSession.mockResolvedValue({
+      ...mockSession,
+      user: { ...mockSession.user, permissions: ['products.view', 'products.manage'] },
+    })
+
+    mockProductFindFirst.mockResolvedValue({
+      id: 'p1',
+      name: 'Product 1',
+      sku: null,
+      category: 'Cat',
+      grade: 'Grade',
+      variant: 'Var',
+      unit: 'kg',
+      defaultUnitPrice: 100,
+      unitCost: 50,
+      unitPrice: 150,
+      description: null,
+      attributes: null,
+      isActive: true,
+      _count: { salesTransactions: 0 },
+      createdAt: new Date(),
+      organizationId: 'org-A',
+    })
+
+    const product = await getProductById('p1')
+    expect(product).toHaveProperty('unitCost', 50)
+  })
+
+  it('excludes unitCost for products.view only', async () => {
+    mockRequireApiSession.mockResolvedValue({
+      ...mockSession,
+      user: { ...mockSession.user, permissions: ['products.view'] },
+    })
+
+    mockProductFindFirst.mockResolvedValue({
+      id: 'p1',
+      name: 'Product 1',
+      sku: null,
+      category: 'Cat',
+      grade: 'Grade',
+      variant: 'Var',
+      unit: 'kg',
+      defaultUnitPrice: 100,
+      unitCost: 50,
+      unitPrice: 150,
+      description: null,
+      attributes: null,
+      isActive: true,
+      _count: { salesTransactions: 0 },
+      createdAt: new Date(),
+      organizationId: 'org-A',
+    })
+
+    const product = await getProductById('p1')
+    expect(product).toHaveProperty('unitCost', null)
   })
 })

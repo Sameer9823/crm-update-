@@ -123,6 +123,16 @@ beforeEach(() => {
   } as never)
   mockDealUpdate.mockResolvedValue({} as never)
   mockProductCount.mockResolvedValue(0)
+  mockProductFindMany.mockImplementation(async ({ where }: { where?: any }) => {
+    const allProducts = [
+      { id: 'prod-1', isActive: true, name: 'Product 1', variant: 'v1' },
+      { id: 'prod-2', isActive: true, name: 'Product 2', variant: 'v2' },
+    ]
+    if (where?.id?.in) {
+      return allProducts.filter(p => where.id.in.includes(p.id))
+    }
+    return allProducts
+  })
 })
 
 describe('createDealAction', () => {

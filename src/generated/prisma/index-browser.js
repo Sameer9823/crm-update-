@@ -527,7 +527,8 @@ exports.Prisma.ProductScalarFieldEnum = {
   updatedAt: 'updatedAt',
   unitCost: 'unitCost',
   unitPrice: 'unitPrice',
-  supplierGroup: 'supplierGroup'
+  supplierGroup: 'supplierGroup',
+  duplicateKey: 'duplicateKey'
 };
 
 exports.Prisma.SalesTransactionScalarFieldEnum = {
