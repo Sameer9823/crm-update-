@@ -65,18 +65,6 @@ export function buildDashboardReport(opts: {
     })),
     tables: [
       {
-        title: 'Upcoming Follow-ups',
-        columns: [
-          { key: 'company', header: 'Company' },
-          { key: 'purpose', header: 'Purpose' },
-          { key: 'dateLabel', header: 'Date' },
-          { key: 'timeLabel', header: 'Time' },
-          { key: 'assigneeName', header: 'Assignee' },
-        ],
-        rows: m.upcomingFollowUps as unknown as Record<string, unknown>[],
-        emptyMessage: 'No upcoming follow-ups.',
-      },
-      {
         title: 'Recent Activities',
         columns: [
           { key: 'description', header: 'Activity' },

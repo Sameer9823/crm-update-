@@ -62,9 +62,6 @@ export function VisitReportForm({
           <Button variant="outline" onClick={() => router.push('/field-sales/reports')}>
             Back to reports
           </Button>
-          <Button variant="outline" asChild>
-            <Link href="/dashboard/daily-report">Open daily report</Link>
-          </Button>
           <Button onClick={handleGenerateSalesSummary} disabled={!aiConfigured || aiLoading} className="gap-1.5">
             {aiLoading ? (
               <>

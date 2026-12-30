@@ -310,9 +310,9 @@ describe('getDealStatus tool — scope enforcement', () => {
 })
 
 describe('buildVoiceTools / buildVoiceAgent', () => {
-  it('exposes exactly 13 tools with correct names', () => {
+  it('exposes exactly 12 tools with correct names', () => {
     const tools = buildVoiceTools()
-    expect(tools).toHaveLength(13)
+    expect(tools).toHaveLength(12)
     expect(tools.map((t) => t.name)).toEqual([
       'getTodaysActivitySummary',
       'getCrmSummary',
@@ -322,7 +322,6 @@ describe('buildVoiceTools / buildVoiceAgent', () => {
       'getEmployeeInfo',
       'getVisitInfo',
       'getFieldSalesSummary',
-      'getEmployeeReports',
       'getVisitHistory',
       'getCheckInInfo',
       'getLiveLocation',
