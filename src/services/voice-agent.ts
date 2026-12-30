@@ -22,7 +22,7 @@ export function resolveVoiceScope(): VoiceScope {
 }
 
 interface VoiceScopeFilters {
-  ownerFilter: Prisma.LeadWhereInput & Prisma.DealWhereInput & Prisma.FollowUpWhereInput
+  ownerFilter: Prisma.LeadWhereInput & Prisma.DealWhereInput
   contactFilter: Prisma.ContactWhereInput
   activityFilter: Prisma.ActivityWhereInput
   visitFilter: Prisma.FieldVisitWhereInput
@@ -58,7 +58,7 @@ export async function getTodaysActivitySummaryData(
   tomorrow.setDate(tomorrow.getDate() + 1)
   const filters = buildVoiceScopeFilters()
 
-  const [activities, leadsAdded, dealsUpdated, followUpsCompleted, visitsLogged] = await Promise.all([
+  const [activities, leadsAdded, dealsUpdated, visitsLogged] = await Promise.all([
     prisma.activity.findMany({
       where: {
         organizationId: orgId,
@@ -83,14 +83,6 @@ export async function getTodaysActivitySummaryData(
         updatedAt: { gte: today, lt: tomorrow },
       },
     }),
-    prisma.followUp.count({
-      where: {
-        organizationId: orgId,
-        ...filters.ownerFilter,
-        status: 'COMPLETED',
-        completedAt: { gte: today, lt: tomorrow },
-      },
-    }),
     prisma.fieldVisit.count({
       where: {
         organizationId: orgId,
@@ -110,7 +102,6 @@ export async function getTodaysActivitySummaryData(
     summary: {
       leadsAdded,
       dealsUpdated,
-      followUpsCompleted,
       visitsLogged,
       activityCount: activities.length,
       recentActivityTypes: Array.from(activityTypes.entries()),
@@ -151,7 +142,7 @@ export async function getCrmSummaryData(
   const filters = buildVoiceScopeFilters()
   const now = new Date()
 
-  const [pipelineByStage, openLeadsCount, overdueFollowUps] = await Promise.all([
+  const [pipelineByStage, openLeadsCount] = await Promise.all([
     prisma.deal.groupBy({
       by: ['stage'],
       where: {
@@ -169,17 +160,6 @@ export async function getCrmSummaryData(
         status: { notIn: ['WON', 'LOST', 'REJECTED'] },
       },
     }),
-    prisma.followUp.findMany({
-      where: {
-        organizationId: orgId,
-        ...filters.ownerFilter,
-        status: 'PENDING',
-        dueDate: { lt: now },
-      },
-      include: { company: { select: { name: true } }, lead: { select: { name: true } }, deal: { select: { name: true } } },
-      orderBy: { dueDate: 'asc' },
-      take: 10,
-    }),
   ])
 
   const pipelineValue = pipelineByStage.reduce((sum, row) => sum + Number(row._sum?.value ?? 0), 0)
@@ -192,11 +172,6 @@ export async function getCrmSummaryData(
       byStage: pipelineByStage.map((row) => ({ stage: row.stage, count: row._count?._all ?? 0, value: Number(row._sum?.value ?? 0) })),
     },
     openLeads: openLeadsCount,
-    overdueFollowUps: overdueFollowUps.map((f) => ({
-      title: f.title,
-      dueDate: f.dueDate.toISOString(),
-      linkedTo: f.company?.name ?? f.lead?.name ?? f.deal?.name ?? null,
-    })),
   })
 }
 
@@ -639,83 +614,6 @@ export function getFieldSalesSummaryTool(): ToolDefinition {
 }
 
 // ============================================================
-// Tool 10: getEmployeeReports
-// ============================================================
-
-const employeeReportsSchema = z.object({
-  userId: z.string().optional(),
-  dateRange: z.enum(['today', 'week', 'month']).optional(),
-  scope: z.enum(['org', 'team', 'me']).optional(),
-})
-
-export function getEmployeeReportsTool(): ToolDefinition {
-  return {
-    name: 'getEmployeeReports',
-    description: 'Get employee daily reports with work descriptions, completed work, pending work, blockers, and tomorrow plans. Filter by user, date range, and scope.',
-    parameters: employeeReportsSchema,
-    execute: async (args) => {
-      const session = await requireApiSession()
-      const filters = buildVoiceScopeFilters()
-      const orgId = session.user.organizationId
-
-      const todayStart = startOfDay()
-      let dateFilter: Prisma.DateTimeFilter
-      if (args.dateRange === 'week') {
-        const weekStart = new Date(todayStart)
-        weekStart.setDate(weekStart.getDate() - 7)
-        dateFilter = { gte: weekStart }
-      } else if (args.dateRange === 'month') {
-        const monthStart = new Date(todayStart)
-        monthStart.setMonth(monthStart.getMonth() - 1)
-        dateFilter = { gte: monthStart }
-      } else {
-        const tomorrow = new Date(todayStart)
-        tomorrow.setDate(tomorrow.getDate() + 1)
-        dateFilter = { gte: todayStart, lt: tomorrow }
-      }
-
-      const where: Prisma.DailyReportWhereInput = {
-        organizationId: orgId,
-        ...(filters.ownerFilter as object),
-        createdAt: dateFilter,
-        ...(args.userId ? { userId: args.userId } : {}),
-      }
-
-      const reports = await prisma.dailyReport.findMany({
-        where,
-        include: {
-          user: { select: { id: true, name: true, email: true, department: { select: { name: true } } } },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-      })
-
-      return JSON.stringify({
-        reports: reports.map((r) => ({
-          id: r.id,
-          date: r.createdAt.toISOString().split('T')[0],
-          user: r.user?.name ?? 'Unknown',
-          email: r.user?.email ?? null,
-          department: r.user?.department?.name ?? null,
-          workDescription: r.workDescription ?? null,
-          completedWork: r.completedWork ?? null,
-          pendingWork: r.pendingWork ?? null,
-          blockers: r.blockers ?? null,
-          tomorrowPlan: r.tomorrowPlan ?? null,
-          tasksCompletedCount: r.tasksCompletedCount,
-          crmRecordsUpdatedCount: r.crmRecordsUpdatedCount,
-          leadsWorkedOnCount: r.leadsWorkedOnCount,
-          filesUploadedCount: r.filesUploadedCount,
-          activeWorkingTimeMinutes: r.activeWorkingTimeMinutes,
-          status: r.status,
-        })),
-        total: reports.length,
-      })
-    },
-  }
-}
-
-// ============================================================
 // Tool 11: getVisitHistory
 // ============================================================
 
@@ -966,16 +864,7 @@ export function getReportSummaryTool(): ToolDefinition {
       const monthStart = new Date(todayStart)
       monthStart.setMonth(monthStart.getMonth() - 1)
 
-      const [dailyReports, pipelineValue, activityCount, conversionStats] = await Promise.all([
-        prisma.dailyReport.findMany({
-          where: {
-            organizationId: orgId,
-            createdAt: { gte: weekStart },
-          },
-          include: { user: { select: { name: true } } },
-          orderBy: { createdAt: 'desc' },
-          take: 10,
-        }),
+      const [pipelineValue, activityCount, conversionStats] = await Promise.all([
         prisma.deal.groupBy({
           by: ['stage'],
           where: {
@@ -1008,12 +897,6 @@ export function getReportSummaryTool(): ToolDefinition {
 
       return JSON.stringify({
         reports: {
-          dailyReports: dailyReports.map((r) => ({
-            id: r.id,
-            date: r.createdAt.toISOString().split('T')[0],
-            user: r.user?.name ?? 'Unknown',
-            summary: r.workDescription ?? r.completedWork ?? null,
-          })),
           pipeline: {
             totalValue: totalPipeline,
             totalOpenDeals,
@@ -1036,19 +919,18 @@ export function getReportSummaryTool(): ToolDefinition {
 const VOICE_AGENT_INSTRUCTIONS = `You are a voice assistant inside a CRM dashboard. You have access to all CRM data the current user is authorized to see — already filtered before it reaches you. Never claim to know about data outside what a tool call returned. Keep spoken answers concise — 2-4 sentences unless the user asks for detail.
 
 Available tools:
-- getTodaysActivitySummary: today's activity counts (leads, deals, follow-ups, visits, activities)
-- getCrmSummary: pipeline overview, open leads, overdue follow-ups
+- getTodaysActivitySummary: today's activity counts (leads, deals, visits, activities)
+- getCrmSummary: pipeline overview, open leads
 - getDealStatus: look up deal by name or ID
 - getContactInfo: look up contact by name or email
 - getLeadInfo: look up lead by name or email
 - getEmployeeInfo: look up team member/employee by name or email
 - getVisitInfo: look up field visit by ID or title
 - getFieldSalesSummary: field sales overview (visits, check-ins, live locations, geo-fences)
-- getEmployeeReports: employee daily reports with work descriptions, tasks completed, blockers
 - getVisitHistory: complete visit history with check-ins, visit reports, and activity logs
 - getCheckInInfo: detailed check-in information with verification status, location, photos
 - getLiveLocation: live GPS locations of field team members currently tracking
-- getReportSummary: daily reports, pipeline, activity, conversion metrics
+- getReportSummary: pipeline, activity, conversion metrics
 
 When you need specific CRM data, use the tools available to you. Tool results come back as JSON strings — parse them and summarize the key facts in plain English for the user's spoken response.`
 
@@ -1066,7 +948,6 @@ export function buildVoiceTools(): VoiceTool[] {
     getEmployeeInfoTool(),
     getVisitInfoTool(),
     getFieldSalesSummaryTool(),
-    getEmployeeReportsTool(),
     getVisitHistoryTool(),
     getCheckInInfoTool(),
     getLiveLocationTool(),

@@ -140,13 +140,11 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     totalLeadsCount,
     activeDealsCount,
     todaysVisitsCount,
-    followUpsDueCount,
     wonDealsThisMonth,
   ] = await Promise.all([
     safe(prisma.deal.count({ where: { organizationId } }), 0),
     safe(prisma.deal.count({ where: { organizationId, stage: { notIn: [...CLOSED_STAGES] } } }), 0),
     safe(prisma.fieldVisit.count({ where: { organizationId, scheduledAt: { gte: today, lt: tomorrow } } }), 0),
-    safe(prisma.followUp.count({ where: { organizationId, status: { in: ['PENDING', 'OVERDUE'] }, dueDate: { lt: tomorrow } } }), 0),
     safe(prisma.deal.aggregate({ where: { organizationId, stage: 'WON', closedAt: { gte: monthStart } }, _sum: { value: true } }), { _sum: { value: null } } as unknown as Awaited<ReturnType<typeof prisma.deal.aggregate>>),
   ])
 
@@ -191,7 +189,6 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     leadDates,
     dealDates,
     visitDates,
-    followUpDates,
     dealsByStage,
     leadsBySourceUnused,
     countryDealRows,
@@ -199,7 +196,6 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     safe(prisma.deal.findMany({ where: { organizationId, createdAt: { gte: windowStart } }, select: { createdAt: true } }), [] as { createdAt: Date }[]),
     safe(prisma.deal.findMany({ where: { organizationId, createdAt: { gte: windowStart } }, select: { createdAt: true } }), [] as { createdAt: Date }[]),
     safe(prisma.fieldVisit.findMany({ where: { organizationId, scheduledAt: { gte: windowStart } }, select: { scheduledAt: true } }), [] as { scheduledAt: Date }[]),
-    safe(prisma.followUp.findMany({ where: { organizationId, createdAt: { gte: windowStart } }, select: { createdAt: true } }), [] as { createdAt: Date }[]),
     safe(prisma.deal.groupBy({ by: ['stage'], where: { organizationId }, _count: { _all: true }, _sum: { value: true } }), [] as unknown as Awaited<ReturnType<typeof prisma.deal.groupBy>>),
     safe(prisma.deal.groupBy({ by: ['source'], where: { organizationId }, _count: { _all: true } }), [] as unknown as Awaited<ReturnType<typeof prisma.deal.groupBy>>),
     safe(
@@ -225,7 +221,6 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     geoVerifiedToday,
     activeVisitsToday,
     leadSourceRows,
-    upcomingFollowUps,
     recentActivities,
     topProductRows,
   ] = await Promise.all([
@@ -242,15 +237,6 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
     ),
     safe(prisma.deal.groupBy({ by: ['source'], where: { organizationId }, _count: { _all: true } }), [] as unknown as Awaited<ReturnType<typeof prisma.deal.groupBy>>),
     safe(
-      prisma.followUp.findMany({
-        where: { organizationId, status: 'PENDING' },
-        orderBy: { dueDate: 'asc' },
-        take: 4,
-        include: { owner: { select: { name: true } }, company: { select: { name: true } }, lead: { select: { company: true } }, deal: { include: { company: { select: { name: true } } } } },
-      }),
-      [] as unknown as Awaited<ReturnType<typeof prisma.followUp.findMany>>,
-    ),
-    safe(
       prisma.activity.findMany({ where: { organizationId }, orderBy: { createdAt: 'desc' }, take: 6, include: { actor: { select: { name: true } } } }),
       [] as unknown as Awaited<ReturnType<typeof prisma.activity.findMany>>,
     ),
@@ -266,7 +252,6 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
   const leadTrend = bucketCounts(leadDates.map((r) => r.createdAt))
   const dealTrend = bucketCounts(dealDates.map((r) => r.createdAt))
   const visitTrend = bucketCounts(visitDates.map((r) => r.scheduledAt))
-  const followUpTrend = bucketCounts(followUpDates.map((r) => r.createdAt))
 
   // Won-value trend needs the raw rows (already summed above for the KPI number).
   const wonDealRows = await prisma.deal
@@ -330,12 +315,11 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
   // --- AI insights: deterministic, computed straight from the org's own
   // data (no external AI call unless an AI provider key is configured —
   // see services/ai.service.ts for that upgrade path).
-  const [highPriorityLeadsCount, stuckDeals, topOpenDeal, followUpsDueTodayCount] =
+  const [highPriorityLeadsCount, stuckDeals, topOpenDeal] =
     await Promise.all([
       prisma.deal.count({ where: { organizationId, stage: { in: ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY'] } } }).catch(() => 0),
       prisma.deal.count({ where: { organizationId, stage: 'APPROVED', updatedAt: { lt: daysAgo(15) } } }).catch(() => 0),
       prisma.deal.findFirst({ where: { organizationId, stage: { notIn: [...CLOSED_STAGES] } }, orderBy: { value: 'desc' }, include: { company: { select: { name: true } } } }).catch(() => null),
-      prisma.followUp.count({ where: { organizationId, status: 'PENDING', dueDate: { gte: today, lt: tomorrow } } }).catch(() => 0),
     ])
 
   // Build pipeline with all 9 stages and InProcess sub-status split
@@ -511,17 +495,7 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
         trendDirection: pctChange(visitTrend).direction,
         sparkline: visitTrend,
         icon: 'visits',
-      },
-      {
-        id: 'followups-due',
-        label: 'Follow-ups Due',
-        value: String(followUpsDueCount),
-        rawValue: followUpsDueCount,
-        trendLabel: pctChange(followUpTrend).label,
-        trendDirection: pctChange(followUpTrend).direction,
-        sparkline: followUpTrend,
-        icon: 'followups',
-      },
+       },
       {
         id: 'won-deals',
         label: 'Won Projects (This Month)',
@@ -545,12 +519,9 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
 
     aiSummary: {
       title: 'Workspace Insight',
-      description:
-        followUpsDueTodayCount > 0
-          ? followUpsDueTodayCount + ' follow-up' + (followUpsDueTodayCount === 1 ? '' : 's') + ' due today.' + (topOpenDeal ? ' ' + (topOpenDeal.company?.name ?? '—') + ' is your highest-value open opportunity.' : '')
-          : topOpenDeal
-            ? 'No follow-ups due today. ' + (topOpenDeal.company?.name ?? '—') + ' is your highest-value open opportunity.'
-            : 'No follow-ups due today. Add some project leads and projects to see insights here.',
+      description: topOpenDeal
+        ? topOpenDeal.company?.name ?? '—' + ' is your highest-value open opportunity.'
+        : 'Add some project leads and projects to see insights here.',
     },
     aiInsights: [
       {
@@ -591,16 +562,6 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
       leadSourceRows.map((r) => ({ source: r.source ?? null, count: r._count._all })),
     ).sources,
 
-    upcomingFollowUps: upcomingFollowUps.map((f) => ({
-      id: f.id,
-      company: f.company?.name ?? f.deal?.company?.name ?? f.lead?.company ?? '—',
-      purpose: f.title,
-      dateLabel: formatDueDateLabel(f.dueDate),
-      timeLabel: f.dueDate.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }),
-      assigneeInitials: initials(f.owner.name ?? 'U'),
-      assigneeName: f.owner.name ?? 'Unassigned',
-    })),
-
     recentActivities: recentActivities.map((a) => ({
       id: a.id,
       icon: ACTIVITY_ICON[a.type] ?? 'lead',
@@ -616,14 +577,4 @@ export async function getDashboardMetrics(): Promise<DashboardMetrics> {
 
     topProducts,
   }
-}
-
-function formatDueDateLabel(date: Date): string {
-  const today = startOfDay()
-  const target = startOfDay(date)
-  const diffDays = Math.round((target.getTime() - today.getTime()) / 86_400_000)
-  if (diffDays === 0) return 'Today'
-  if (diffDays === 1) return 'Tomorrow'
-  if (diffDays < 0) return 'Overdue'
-  return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' })
 }

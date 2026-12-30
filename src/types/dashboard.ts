@@ -127,7 +127,6 @@ export interface DashboardMetrics {
   leadSources: LeadSource[]
   totalLeads: number
   countryDeals?: CountryDealsData
-  upcomingFollowUps: FollowUp[]
   recentActivities: RecentActivity[]
   storage: { usedGb: number; totalGb: number }
   topProducts: ProductSalesMetric[]

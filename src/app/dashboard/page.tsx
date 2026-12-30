@@ -66,9 +66,6 @@ export default async function DashboardPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <ExportMenu report={exportReport} />
-            <Link href="/dashboard/daily-report">
-              <Button variant="outline" className="gap-1.5"><ClipboardCheck className="h-4 w-4" /> Submit today&apos;s report</Button>
-            </Link>
             <NewActionDropdown />
           </div>
         </div>

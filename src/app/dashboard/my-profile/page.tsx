@@ -2,10 +2,9 @@ import { MainLayout } from '@/components/layout'
 import { PageHeader } from '@/components/crm/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { isAIConfigured } from '@/lib/ai'
 import { getInitials } from '@/lib/utils'
+import { isAIConfigured } from '@/lib/ai'
 import { requireSession } from '@/lib/session'
-import { listEmployeeReports, type ReportSummary } from '@/services/ai.service'
 import { MailLink } from '@/components/ui/mail-link'
 
 export const metadata = { title: 'My Profile | Kawman ExAct' }
@@ -13,10 +12,7 @@ export const metadata = { title: 'My Profile | Kawman ExAct' }
 export default async function MyProfilePage() {
   const session = await requireSession()
 
-  const [aiConfigured, employeeReports] = await Promise.all([
-    Promise.resolve(isAIConfigured()),
-    listEmployeeReports(session.user.id).catch(() => [] as ReportSummary[]),
-  ])
+  const aiConfigured = isAIConfigured()
 
   return (
     <MainLayout>

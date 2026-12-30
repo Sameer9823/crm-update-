@@ -37,7 +37,6 @@ import { requireApiSession } from '@/lib/session'
 import { generateCompletion, isAIConfigured } from '@/lib/ai'
 import { getRecordScope } from '@/lib/record-scope'
 import {
-  generateEmployeeDailySummary,
   generateFieldSalesDailySummary,
   analyzeQuestion,
   deleteReport,
@@ -85,51 +84,6 @@ describe('ai.service', () => {
     mockPrisma.dailyReport.findMany.mockResolvedValue([])
     mockPrisma.activity.findMany.mockResolvedValue([])
     mockPrisma.session.findMany.mockResolvedValue([])
-  })
-
-  describe('generateEmployeeDailySummary', () => {
-    it('generates summary and saves AI report', async () => {
-      mockPrisma.dailyReport.findFirst.mockResolvedValue({
-        id: 'report-1',
-        date: new Date('2026-01-15'),
-        workDescription: 'Worked on leads',
-        completedWork: 'Completed 5 calls',
-        pendingWork: 'Follow up tomorrow',
-        blockers: null,
-        tomorrowPlan: 'More calls',
-        tasksCompletedCount: 5,
-        crmRecordsUpdatedCount: 3,
-        leadsWorkedOnCount: 2,
-        filesUploadedCount: 1,
-        activeWorkingTimeMinutes: 240,
-        status: 'SUBMITTED',
-        user: { name: 'Test User', email: 'test@example.com' },
-        aiReport: null,
-      })
-      mockPrisma.aIReport.create.mockResolvedValue({ id: 'ai-report-1' })
-      mockGenerateCompletion.mockResolvedValue('AI generated summary')
-
-      const result = await generateEmployeeDailySummary('report-1')
-
-      expect(result).toEqual({ success: true, data: { id: 'ai-report-1' } })
-      expect(mockPrisma.aIReport.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
-            type: 'employee_daily_summary',
-            organizationId: 'org-1',
-            generatedById: 'user-1',
-          }),
-        })
-      )
-    })
-
-    it('returns error when no reports found for date', async () => {
-      mockPrisma.dailyReport.findFirst.mockResolvedValue(null)
-
-      const result = await generateEmployeeDailySummary('report-1')
-
-      expect(result).toEqual({ success: false, error: 'Daily report not found' })
-    })
   })
 
   describe('generateFieldDailySummary', () => {
