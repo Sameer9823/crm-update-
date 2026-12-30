@@ -32,6 +32,9 @@ jobs:
       - name: Run tests
         run: npm run test
 
+      - name: Build
+        run: npm run build
+
       - name: Run lint (baseline: 294 old errors remain)
         continue-on-error: true
         run: npm run lint

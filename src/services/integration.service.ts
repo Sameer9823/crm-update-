@@ -3,37 +3,6 @@ import dns from 'dns/promises'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 
-function isPrivateOrLocalhostIp(ip: string): boolean {
-  // IPv4 loopback
-  if (ip === '127.0.0.1' || ip.startsWith('127.')) return true
-  // IPv6 loopback
-  if (ip === '::1' || ip === '0:0:0:0:0:0:0:1') return true
-  // IPv4 link-local 169.254.0.0/16
-  if (ip.startsWith('169.254.')) return true
-  // IPv4 private 10.0.0.0/8
-  if (ip.startsWith('10.')) return true
-  // IPv4 private 172.16.0.0/12
-  if (ip.startsWith('172.')) {
-    const parts = ip.split('.')
-    if (parts.length === 4) {
-      const second = Number(parts[1])
-      if (!isNaN(second) && second >= 16 && second <= 31) return true
-    }
-  }
-  // IPv4 private 192.168.0.0/16
-  if (ip.startsWith('192.168.')) return true
-  return false
-}
-
-async function resolveHostname(hostname: string): Promise<string[]> {
-  try {
-    const result = await dns.lookup(hostname, { all: true })
-    return result.map((entry) => entry.address)
-  } catch {
-    return []
-  }
-}
-
 export interface IntegrationItem {
   id: string
   name: string
@@ -98,6 +67,27 @@ function isIpUnspecified(ip: string): boolean {
   return ip === '0.0.0.0' || ip === '::'
 }
 
+function isIpv4ZeroNetwork(ip: string): boolean {
+  // 0.0.0.0/8 (covers 0.0.0.0 too)
+  return ip.startsWith('0.')
+}
+
+function isIpv4Cgnat(ip: string): boolean {
+  // 100.64.0.0/10 (carrier-grade NAT)
+  const parts = ip.split('.')
+  if (parts.length !== 4 || parts[0] !== '100') return false
+  const second = Number(parts[1])
+  return !isNaN(second) && second >= 64 && second <= 127
+}
+
+function isIpv6LinkLocalExtended(ip: string): boolean {
+  // fe80::/10 (fe80:: – febf::)
+  const m = ip.match(/^([0-9a-f]{1,4})/i)
+  if (!m) return false
+  const hextet = parseInt(m[1], 16)
+  return hextet >= 0xfe80 && hextet <= 0xfebf
+}
+
 function stripIpv6Brackets(hostname: string): string {
   return hostname.replace(/^[\[\]]|[\[\]]$/g, '')
 }
@@ -110,7 +100,10 @@ function isRestrictedIp(ip: string): boolean {
     isIpv4Private(ip) ||
     isIpv6UniqueLocal(ip) ||
     isIpv6LinkLocal(ip) ||
-    isIpUnspecified(ip)
+    isIpUnspecified(ip) ||
+    isIpv4ZeroNetwork(ip) ||
+    isIpv4Cgnat(ip) ||
+    isIpv6LinkLocalExtended(ip)
   )
 }
 

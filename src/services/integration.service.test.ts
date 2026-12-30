@@ -295,6 +295,30 @@ describe('integration access', () => {
       expect(mocks.fetch).not.toHaveBeenCalled()
     })
 
+    it('refuses 0.0.0.0/8 addresses', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: '0.1.2.3', family: 4 }])
+      setupIntegration()
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('restricted address')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
+    it('refuses 100.64.0.0/10 (CGNAT) addresses', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: '100.100.0.1', family: 4 }])
+      setupIntegration()
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('restricted address')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
+    it('refuses fe80::/10 link-local IPv6 addresses', async () => {
+      mocks.dnsLookup.mockResolvedValue([{ address: 'fe80::1', family: 6 }])
+      setupIntegration()
+
+      await expect(testWebhookIntegration('int-1')).rejects.toThrow('restricted address')
+      expect(mocks.fetch).not.toHaveBeenCalled()
+    })
+
     it('allows public IP addresses', async () => {
       mocks.dnsLookup.mockResolvedValue([{ address: '93.184.216.34', family: 4 }])
       setupIntegration()
