@@ -12,7 +12,7 @@ import { PERMISSIONS } from '@/lib/permissions-data'
 import { isCloudinaryConfigured, uploadToCloudinary } from '@/lib/cloudinary'
 import { findOrCreateCompanyByName } from '@/services/company.service'
 import { findOrCreateContactByName } from '@/services/contact.service'
-import { createCheckIn as createCheckInRow, appendVisitReportToDailyReport } from '@/services/field-visit.service'
+import { createCheckIn as createCheckInRow } from '@/services/field-visit.service'
 import { getUserPermissions } from '@/services/permission.service'
 import { canManageAssignments } from '@/lib/record-scope'
 import { sendPushToUser } from '@/services/push.service'
@@ -519,25 +519,9 @@ export async function createVisitReportAction(
       },
     })
 
-    const dailyResult = await appendVisitReportToDailyReport({
-      organizationId: session.user.organizationId,
-      userId: session.user.id,
-      visitTitle: visit.title,
-      companyName: visit.company?.name ?? null,
-      purpose: data.purpose,
-      discussion: data.discussion,
-      requirements: data.requirements || null,
-      competitorInfo: data.competitorInfo || null,
-      customerFeedback: data.customerFeedback || null,
-      nextSteps: data.nextSteps,
-    })
-
     revalidatePath('/field-sales/reports')
-    revalidatePath('/dashboard/daily-report')
-    revalidatePath('/admin/my-team')
-    revalidatePath('/admin/my-team/reports')
 
-    return { success: true, reportId: report.id, dailyReportId: dailyResult.dailyReportId ?? undefined }
+    return { success: true, reportId: report.id }
   } catch (err) {
     return { error: err instanceof Error ? err.message : 'Failed to save field report' }
   }

@@ -208,6 +208,7 @@ function mockSampleRequestFindFirst(overrides: Record<string, unknown> = {}) {
     dealId: 'deal-1',
     items: [],
     deal: { owner: { id: 'owner-1', name: 'Deal Owner', email: 'owner@test.com' } },
+    contact: { id: 'contact-1', email: 'contact@test.com' },
     requestedBy: { id: 'user-1', name: 'Test User', email: 'requester@test.com' },
     ...overrides,
   } as never)
@@ -751,8 +752,8 @@ describe('Sample Request Service', () => {
         }),
       }))
       expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
-        to: 'owner@test.com',
-        cc: 'requester@test.com',
+        to: 'contact@test.com',
+        cc: 'owner@test.com,requester@test.com',
         subject: 'Sample in process: SR-000001 - Test Customer',
       }))
     })
@@ -812,8 +813,8 @@ describe('Sample Request Service', () => {
         data: expect.objectContaining({ estimatedDispatchDate: newDate }),
       }))
       expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
-        to: 'owner@test.com',
-        cc: 'requester@test.com',
+        to: 'contact@test.com',
+        cc: 'owner@test.com,requester@test.com',
         subject: 'Sample dispatch date updated: SR-000001 - Test Customer',
       }))
       expect(mockCreateNotification).toHaveBeenCalledWith(expect.objectContaining({
@@ -967,8 +968,8 @@ describe('Sample Request Service', () => {
       expect(result.status).toBe('DISPATCHED')
       expect(mockCreateNotification).toHaveBeenCalled()
       expect(mockSendEmail).toHaveBeenCalledWith(expect.objectContaining({
-        to: 'owner@test.com',
-        cc: 'requester@test.com',
+        to: 'contact@test.com',
+        cc: 'owner@test.com,requester@test.com',
         subject: 'Your sample has been dispatched - SR-000001 | Kawman ExAct',
       }))
     })
@@ -1124,54 +1125,15 @@ describe('Sample Request Service', () => {
   })
 
   describe('rejectSampleAction', () => {
-    it('rejects REQUESTED/TEAM_IN_PROCESS with reason', async () => {
+    it('rejects REQUESTED -> REJECTED (not allowed)', async () => {
       mockSampleRequestFindFirst({ status: 'REQUESTED' })
-      mockPrismaSampleRequestFindUnique.mockResolvedValue({
-        id: 'sr-1',
-        number: 1,
-        organizationId: 'org-A',
-        dealId: 'deal-1',
-        companyId: 'company-1',
-        contactId: 'contact-1',
-        requestedById: 'user-1',
-        customerName: 'Test Customer',
-        customerLocation: 'Test Location',
-        contactName: 'Test Contact',
-        requestedDate: new Date(),
-        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        expectedDeliveryDate: null,
-        instructions: null,
-        deliveryAddress: null,
-        selfDelivery: false,
-        projectQuantity: null,
-        projectPrice: null,
-        status: 'REJECTED',
-        rejectedReason: 'Customer not interested',
-        cancelledReason: null,
-        docketNo: null,
-        courierName: null,
-        transportMode: null,
-        dispatchedAt: null,
-        dispatchedById: null,
-        reachedAt: null,
-        teamNotifiedAt: null,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        requestedById: 'user-1',
-        dealId: 'deal-1',
-        items: [],
-        events: [],
-      } as never)
-      mockPrismaSampleRequestUpdate.mockResolvedValue({} as never)
-
-      const result = await rejectSampleAction('sr-1', 'Customer not interested', sampleActor)
-
-      expect(result.status).toBe('REJECTED')
+      await expect(rejectSampleAction('sr-1', 'Customer not interested', sampleActor)).rejects.toThrow(
+        'Cannot transition from REQUESTED to REJECTED'
+      )
     })
 
-    it('requires reason for rejection', async () => {
-      mockSampleRequestFindFirst({ status: 'REQUESTED' })
-
+    it('requires reason for TEAM_IN_PROCESS rejection', async () => {
+      mockSampleRequestFindFirst({ status: 'TEAM_IN_PROCESS' })
       await expect(rejectSampleAction('sr-1', '', sampleActor)).rejects.toThrow('requires a reason')
     })
   })
@@ -1368,14 +1330,17 @@ describe('Sample Status Engine', () => {
       expect(canTransition('REQUESTED', 'TEAM_IN_PROCESS', ['SAMPLE_TEAM'])).toEqual({ ok: true })
     })
 
-    it('allows REQUESTED -> REJECTED for SAMPLE_TEAM with reason', () => {
-      expect(canTransition('REQUESTED', 'REJECTED', ['SAMPLE_TEAM'], { hasReason: true })).toEqual({ ok: true })
+    it('blocks REQUESTED -> REJECTED for SAMPLE_TEAM (not an allowed transition)', () => {
+      expect(canTransition('REQUESTED', 'REJECTED', ['SAMPLE_TEAM'], { hasReason: true })).toEqual({
+        ok: false,
+        error: 'Cannot transition from REQUESTED to REJECTED',
+      })
     })
 
-    it('blocks REQUESTED -> REJECTED without reason', () => {
+    it('blocks REQUESTED -> REJECTED for SAMPLE_TEAM without reason (not an allowed transition)', () => {
       expect(canTransition('REQUESTED', 'REJECTED', ['SAMPLE_TEAM'])).toEqual({
         ok: false,
-        error: 'Moving to REJECTED requires a reason',
+        error: 'Cannot transition from REQUESTED to REJECTED',
       })
     })
 
@@ -1440,7 +1405,7 @@ describe('Sample Status Engine', () => {
 
   describe('getAllowedNextStatuses', () => {
     it('returns correct statuses for SAMPLE_TEAM from REQUESTED', () => {
-      expect(getAllowedNextStatuses('REQUESTED', ['SAMPLE_TEAM']).sort()).toEqual(['TEAM_IN_PROCESS', 'REJECTED', 'CANCELLED'].sort())
+      expect(getAllowedNextStatuses('REQUESTED', ['SAMPLE_TEAM']).sort()).toEqual(['TEAM_IN_PROCESS', 'CANCELLED'].sort())
     })
 
     it('returns CANCELLED for SALES_EXECUTIVE from REQUESTED', () => {

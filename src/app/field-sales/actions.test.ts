@@ -38,7 +38,6 @@ vi.mock('@/services/contact.service', () => ({
 
 vi.mock('@/services/field-visit.service', () => ({
   createCheckIn: vi.fn(),
-  appendVisitReportToDailyReport: vi.fn(),
 }))
 
 vi.mock('@/services/push.service', () => ({

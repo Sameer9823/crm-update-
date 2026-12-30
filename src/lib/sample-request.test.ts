@@ -30,14 +30,14 @@ const fromStatuses = [...new Set(SAMPLE_STATUS_TRANSITIONS.map((t) => t.from))]
   })
 
   describe('getAllowedNextStatuses', () => {
-    it('returns TEAM_IN_PROCESS, REJECTED, CANCELLED for REQUESTED with SAMPLE_TEAM role', () => {
+    it('returns TEAM_IN_PROCESS, CANCELLED for REQUESTED with SAMPLE_TEAM role', () => {
       const next = getAllowedNextStatuses('REQUESTED', SAMPLE_TEAM_ROLES)
-      expect(next.sort()).toEqual(['TEAM_IN_PROCESS', 'REJECTED', 'CANCELLED'].sort())
+      expect(next.sort()).toEqual(['TEAM_IN_PROCESS', 'CANCELLED'].sort())
     })
 
-    it('returns TEAM_IN_PROCESS, REJECTED, CANCELLED for REQUESTED with ADMIN role', () => {
+    it('returns TEAM_IN_PROCESS, CANCELLED for REQUESTED with ADMIN role', () => {
       const next = getAllowedNextStatuses('REQUESTED', ADMIN_ROLES)
-      expect(next.sort()).toEqual(['TEAM_IN_PROCESS', 'REJECTED', 'CANCELLED'].sort())
+      expect(next.sort()).toEqual(['TEAM_IN_PROCESS', 'CANCELLED'].sort())
     })
 
     it('returns only CANCELLED for REQUESTED with SALES_EXECUTIVE role', () => {
@@ -71,14 +71,17 @@ const fromStatuses = [...new Set(SAMPLE_STATUS_TRANSITIONS.map((t) => t.from))]
       expect(canTransition('REQUESTED', 'TEAM_IN_PROCESS', SAMPLE_TEAM_ROLES)).toEqual({ ok: true })
     })
 
-    it('allows REQUESTED -> REJECTED for SAMPLE_TEAM with reason', () => {
-      expect(canTransition('REQUESTED', 'REJECTED', SAMPLE_TEAM_ROLES, { hasReason: true })).toEqual({ ok: true })
+    it('blocks REQUESTED -> REJECTED for SAMPLE_TEAM (not an allowed transition)', () => {
+      expect(canTransition('REQUESTED', 'REJECTED', SAMPLE_TEAM_ROLES, { hasReason: true })).toEqual({
+        ok: false,
+        error: 'Cannot transition from REQUESTED to REJECTED',
+      })
     })
 
-    it('blocks REQUESTED -> REJECTED for SAMPLE_TEAM without reason', () => {
+    it('blocks REQUESTED -> REJECTED for SAMPLE_TEAM without reason (not an allowed transition)', () => {
       expect(canTransition('REQUESTED', 'REJECTED', SAMPLE_TEAM_ROLES)).toEqual({
         ok: false,
-        error: 'Moving to REJECTED requires a reason',
+        error: 'Cannot transition from REQUESTED to REJECTED',
       })
     })
 

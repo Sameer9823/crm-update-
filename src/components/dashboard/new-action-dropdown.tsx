@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Plus, Building2, User, Handshake, ClipboardList, Upload, ClipboardCheck } from 'lucide-react'
+import { Plus, Building2, User, Handshake, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -14,9 +14,7 @@ const ACTIONS = [
   { label: 'New Company', href: '/companies/new', icon: Building2 },
   { label: 'New Contact', href: '/contacts/new', icon: User },
   { label: 'New Project', href: '/deals/new', icon: Handshake },
-  { label: 'Create Follow-up', href: '/follow-ups/new', icon: ClipboardList },
   { label: 'Upload Document', href: '/files/upload', icon: Upload },
-  { label: "Submit Daily Report", href: '/dashboard/daily-report', icon: ClipboardCheck },
 ]
 
 export function NewActionDropdown() {
