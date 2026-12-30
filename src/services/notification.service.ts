@@ -10,15 +10,13 @@ import {
   AIReportReadyTemplate,
   FileSharedTemplate,
   MentionNotificationTemplate,
-} from '@/lib/email/templates'
-import type {
-  LeadAssignedTemplateProps,
-  DealStageChangedTemplateProps,
-  DailyReportReminderTemplateProps,
-  FieldVisitAssignedTemplateProps,
-  AIReportReadyTemplateProps,
-  FileSharedTemplateProps,
-  MentionNotificationTemplateProps,
+  type LeadAssignedTemplateProps,
+  type DealStageChangedTemplateProps,
+  type DailyReportReminderTemplateProps,
+  type FieldVisitAssignedTemplateProps,
+  type AIReportReadyTemplateProps,
+  type FileSharedTemplateProps,
+  type MentionNotificationTemplateProps,
 } from '@/lib/email/templates'
 import { sendEmail } from '@/lib/email'
 

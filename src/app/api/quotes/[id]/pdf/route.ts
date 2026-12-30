@@ -53,6 +53,9 @@ export async function GET(
       },
     })
   } catch (error) {
+    if (error instanceof Error && (error.message.includes('Not authenticated') || error.message.includes('session') || error.message.includes('No session'))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
     return NextResponse.json({ error: 'Failed to generate PDF' }, { status: 500 })
   }
 }

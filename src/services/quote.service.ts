@@ -14,6 +14,7 @@ import { generateQuotePDF } from '@/lib/quote-pdf'
 import { formatAddress } from '@/lib/address'
 import { getStateCode } from '@/lib/state-codes'
 import { getStateNameFromGstin } from '@/lib/gstin-state'
+import { isUniqueConstraintError } from '@/lib/db-errors'
 
 export interface QuotationWithRelations extends Quotation {
   items: QuotationItem[]
@@ -285,91 +286,103 @@ export async function createQuotation(
   }))
   const totals = recalculateForDb(lineInputs, isInterState)
 
-  // Generate quotation number
-  const maxSeq = await prisma.quotation.aggregate({
-    where: { organizationId: actor.organizationId },
-    _max: { seq: true },
-  })
-  const nextSeq = (maxSeq._max.seq ?? 0) + 1
-  const quotationNumber = `QT-${String(nextSeq).padStart(6, '0')}`
-
-  const result = await prisma.$transaction(async (tx) => {
-    const quotation = await tx.quotation.create({
-      data: {
-        dealId: quotationData.dealId,
-        companyId: quotationData.companyId,
-        contactId: quotationData.contactId,
-        customerName: quotationData.customerName,
-        customerLocation: quotationData.customerLocation,
-        contactName: quotationData.contactName,
-        contactEmail: quotationData.contactEmail,
-        contactPhone: quotationData.contactPhone,
-        salespersonName: quotationData.salespersonName,
-        quotationDate: quotationData.quotationDate,
-        validityDate: quotationData.validityDate,
-        deliveryDate: quotationData.deliveryDate,
-        contractType: quotationData.contractType,
-        freightLabel: quotationData.freightLabel,
-        billingBranchId: quotationData.billingBranchId,
-        termsTemplateId: quotationData.termsTemplateId,
-        organizationId: actor.organizationId,
-        createdById: actor.id,
-        status: 'REQUESTED',
-        subtotal: totals.subtotal,
-        gstAmount: totals.gstAmount,
-        totalAmount: totals.totalAmount,
-        isInterState,
-        sellerSnapshot: buildSellerSnapshot(organization, billingBranch),
-        termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
-        requestedAt: new Date(),
-        quotationNumber,
-        deliveryAddressType: deliveryAddressType,
-        deliveryAddress: quotationData.deliveryAddress ?? null,
-        deliveryCity: quotationData.deliveryCity ?? null,
-        deliveryState: quotationData.deliveryState ?? null,
-        deliveryCountry: quotationData.deliveryCountry ?? null,
-        deliveryPinCode: quotationData.deliveryPinCode ?? null,
-        deliveryRecipientName: quotationData.deliveryRecipientName ?? null,
-        deliveryRecipientPhone: quotationData.deliveryRecipientPhone ?? null,
-        items: {
-          create: totals.lines.map((line, index) => ({
-            productId: items[index].productId,
-            productName: items[index].productName,
-            hsnCode: items[index].hsnCode,
-            quantity: line.quantity,
-            unit: items[index].unit,
-            unitPrice: line.unitPrice,
-            gstRate: line.gstRate,
-            taxableAmount: line.taxableAmount,
-            gstAmount: line.gstAmount,
-            totalAmount: line.totalAmount,
-          })),
-        },
-      } as any,
-      include: { items: true },
+  const QUOTATION_NUMBER_CONSTRAINT = 'Quotation_quotationNumber_key'
+  let lastError: unknown
+  let result: any = undefined
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const maxSeq = await prisma.quotation.aggregate({
+      where: { organizationId: actor.organizationId },
+      _max: { seq: true },
     })
+    const nextSeq = (maxSeq._max.seq ?? 0) + 1
+    const quotationNumber = `QT-${String(nextSeq).padStart(6, '0')}`
 
-    await tx.activity.create({
-      data: {
-        type: 'QUOTATION_CREATED',
-        description: `${actor.name} created quotation ${quotation.quotationNumber}`,
-        organizationId: actor.organizationId,
-        actorId: actor.id,
-        dealId: quotationData.dealId,
-      },
-    })
+    try {
+      result = await prisma.$transaction(async (tx) => {
+        const quotation = await tx.quotation.create({
+          data: {
+            dealId: quotationData.dealId,
+            companyId: quotationData.companyId,
+            contactId: quotationData.contactId,
+            customerName: quotationData.customerName,
+            customerLocation: quotationData.customerLocation,
+            contactName: quotationData.contactName,
+            contactEmail: quotationData.contactEmail,
+            contactPhone: quotationData.contactPhone,
+            salespersonName: quotationData.salespersonName,
+            quotationDate: quotationData.quotationDate,
+            validityDate: quotationData.validityDate,
+            deliveryDate: quotationData.deliveryDate,
+            contractType: quotationData.contractType,
+            freightLabel: quotationData.freightLabel,
+            billingBranchId: quotationData.billingBranchId,
+            termsTemplateId: quotationData.termsTemplateId,
+            organizationId: actor.organizationId,
+            createdById: actor.id,
+            status: 'REQUESTED',
+            subtotal: totals.subtotal,
+            gstAmount: totals.gstAmount,
+            totalAmount: totals.totalAmount,
+            isInterState,
+            sellerSnapshot: buildSellerSnapshot(organization, billingBranch),
+            termsSnapshot: termsTemplate ? (termsTemplate.lines as string[]).join('\n') : null,
+            requestedAt: new Date(),
+            quotationNumber,
+            deliveryAddressType: deliveryAddressType,
+            deliveryAddress: quotationData.deliveryAddress ?? null,
+            deliveryCity: quotationData.deliveryCity ?? null,
+            deliveryState: quotationData.deliveryState ?? null,
+            deliveryCountry: quotationData.deliveryCountry ?? null,
+            deliveryPinCode: quotationData.deliveryPinCode ?? null,
+            deliveryRecipientName: quotationData.deliveryRecipientName ?? null,
+            deliveryRecipientPhone: quotationData.deliveryRecipientPhone ?? null,
+            items: {
+              create: totals.lines.map((line, index) => ({
+                productId: items[index].productId,
+                productName: items[index].productName,
+                hsnCode: items[index].hsnCode,
+                quantity: line.quantity,
+                unit: items[index].unit,
+                unitPrice: line.unitPrice,
+                gstRate: line.gstRate,
+                taxableAmount: line.taxableAmount,
+                gstAmount: line.gstAmount,
+                totalAmount: line.totalAmount,
+              })),
+            },
+          } as any,
+          include: { items: true },
+        })
 
-    await logAudit({
-      organizationId: actor.organizationId,
-      actorId: actor.id,
-      action: 'CREATE',
-      resource: 'Quotation',
-      resourceId: quotation.id,
-      metadata: { quotationNumber: quotation.quotationNumber, dealId: data.dealId },
-    })
+        await tx.activity.create({
+          data: {
+            type: 'QUOTATION_CREATED',
+            description: `${actor.name} created quotation ${quotation.quotationNumber}`,
+            organizationId: actor.organizationId,
+            actorId: actor.id,
+            dealId: quotationData.dealId,
+          },
+        })
 
-    return quotation
-  })
+        await logAudit({
+          organizationId: actor.organizationId,
+          actorId: actor.id,
+          action: 'CREATE',
+          resource: 'Quotation',
+          resourceId: quotation.id,
+          metadata: { quotationNumber: quotation.quotationNumber, dealId: quotationData.dealId },
+        })
+
+        return quotation
+      })
+      break
+    } catch (err) {
+      lastError = err
+      if (!isUniqueConstraintError(err, QUOTATION_NUMBER_CONSTRAINT)) throw err
+      // retry with a fresh sequence number
+    }
+  }
+  if (!result) throw lastError
 
   // Notify approvers
   const approvers = await prisma.user.findMany({

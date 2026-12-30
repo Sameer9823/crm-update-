@@ -158,7 +158,14 @@ describe('Contact email uniqueness (email-only rule)', () => {
 
     it('catches P2002 race: pre-check passes, create throws P2002', async () => {
       mockFindFirst.mockResolvedValueOnce(null as never)
-      mockCreate.mockRejectedValueOnce({ code: 'P2002' } as never)
+      mockCreate.mockRejectedValueOnce({
+        code: 'P2002',
+        meta: {
+          driverAdapterError: {
+            cause: { constraint: 'Contact_emailKey_key' },
+          },
+        },
+      } as never)
       mockFindFirst.mockResolvedValueOnce(EXISTING as never)
 
       const result = await createContactAction({} as ContactFormState, formData({

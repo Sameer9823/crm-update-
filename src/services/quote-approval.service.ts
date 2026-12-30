@@ -449,6 +449,20 @@ export async function decideQuotationApproval(
         },
       })
 
+      // Advance deal stage to APPROVED inside the same transaction for approve decisions
+      if (decision === 'approve' && quotation.deal) {
+        const dealActor: ChangeDealStageActor = {
+          id: approverActor?.id ?? quotation.createdBy.id,
+          name: approverActor?.name ?? quotation.createdBy.name ?? 'System',
+          organizationId: quotation.organizationId,
+          roles: ['ADMIN'],
+        }
+        const stageResult = await advanceDealStage({ dealId: quotation.deal.id, toStage: 'APPROVED', actor: dealActor, tx })
+        if (!stageResult.success) {
+          throw new Error(stageResult.error ?? 'Failed to advance deal stage to APPROVED.')
+        }
+      }
+
       return { ok: true }
     })
 
@@ -460,21 +474,6 @@ export async function decideQuotationApproval(
     const quotationUrl = `${baseUrl}/quotes/${quotation.id}`
 
     if (decision === 'approve') {
-      // Atomic: advance deal stage inside same transaction context via nested call
-      let stageWarning: string | undefined
-      if (quotation.deal) {
-        const actor: ChangeDealStageActor = {
-          id: approverActor?.id ?? quotation.createdBy.id,
-          name: approverActor?.name ?? quotation.createdBy.name ?? 'System',
-          organizationId: quotation.organizationId,
-          roles: ['ADMIN'],
-        }
-        const stageResult = await advanceDealStage({ dealId: quotation.deal.id, toStage: 'APPROVED', actor })
-        if (!stageResult.success) {
-          stageWarning = stageResult.error ?? 'The deal stage did not move to APPROVED.'
-        }
-      }
-
       const to = quotation.approvalFromEmail ?? quotation.createdBy.email
       if (to) {
         await sendEmail({
@@ -484,7 +483,7 @@ export async function decideQuotationApproval(
           text: `Quotation ${details.quotationId} approved. Approved by: ${approverActor?.name ?? quotation.approverEmail ?? 'Manager'}. View: ${quotationUrl}`,
         })
       }
-      return { success: true, status: 'APPROVED', warning: stageWarning }
+      return { success: true, status: 'APPROVED' }
     }
 
     const to = quotation.approvalFromEmail ?? quotation.createdBy.email

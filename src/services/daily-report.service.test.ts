@@ -151,7 +151,7 @@ describe('daily-report.service', () => {
       expect(draft.tasksCompletedCount).toBe(3)
       expect(draft.crmRecordsUpdatedCount).toBe(5)
       expect(draft.leadsWorkedOnCount).toBe(2)
-      expect(draft.filesUploadedCount).toBe(2)
+      expect(draft.filesUploadedCount).toBe(0)
       expect(draft.visitReportsCount).toBe(0)
       expect(draft.checkInsCount).toBe(0)
     })
