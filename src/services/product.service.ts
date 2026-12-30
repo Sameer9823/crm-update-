@@ -17,6 +17,23 @@ import type { ProductAttributes, ProductOption, ProductRow } from '@/types/sales
 import { STANDARD_PRODUCTS, PRODUCT_OTHER_OPTION } from '@/lib/products'
 
 /**
+ * Normalize a string for the duplicate key: trim, collapse internal whitespace to single space, lowercase.
+ * Null/empty becomes empty string.
+ */
+export function normalizeProductKey(value: string | null | undefined): string {
+  if (!value) return ''
+  return value.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+/**
+ * Generate the composite duplicate key for a product.
+ * Used for uniqueness checks: name + grade + variant, normalized.
+ */
+export function makeDuplicateKey(name: string | null | undefined, grade: string | null | undefined, variant: string | null | undefined): string {
+  return [normalizeProductKey(name), normalizeProductKey(grade), normalizeProductKey(variant)].join('|')
+}
+
+/**
  * Postgres treats NULLs as distinct in a unique index, so
  * @@unique([organizationId, name, variant]) does NOT block two products that
  * share a name and both have a NULL variant. This check closes that gap the
@@ -41,7 +58,7 @@ type ProductWithCount = Prisma.ProductGetPayload<{
   include: { _count: { select: { salesTransactions: true } } }
 }>
 
-function mapProduct(row: ProductWithCount): ProductRow {
+function mapProduct(row: ProductWithCount, includeCost: boolean): ProductRow {
   return {
     id: row.id,
     name: row.name,
@@ -51,7 +68,7 @@ function mapProduct(row: ProductWithCount): ProductRow {
     variant: row.variant,
     unit: row.unit,
     defaultUnitPrice: row.defaultUnitPrice ? toMoney(row.defaultUnitPrice).toNumber() : null,
-    unitCost: row.unitCost ? toMoney(row.unitCost).toNumber() : null,
+    unitCost: includeCost && row.unitCost ? toMoney(row.unitCost).toNumber() : null,
     unitPrice: row.unitPrice ? toMoney(row.unitPrice).toNumber() : null,
     description: row.description,
     attributes: mapAttributes(row.attributes),
@@ -88,61 +105,44 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
     orderBy: [{ isActive: 'desc' }, { name: 'asc' }, { variant: 'asc' }],
     include: { _count: { select: { salesTransactions: true } } },
   })
-  return rows.map(mapProduct)
+
+  const includeCost = (session.user.permissions as string[]).includes('products.manage')
+  return rows.map(row => mapProduct(row, includeCost))
 }
 
 /** Active products only, for dropdowns. */
 export async function getActiveProductOptions(): Promise<ProductOption[]> {
-  await requireApiSession()
-  
-  // Map standardized products to ProductOption format
-  const standardProducts: ProductOption[] = (STANDARD_PRODUCTS as readonly string[]).map((fullName: string, index: number) => {
-    // Extract variant from product name if present
-    const knownVariants = ['75%', '15%', 'RD', 'WD', 'WS', 'CWD', 'CWS', '0.1%', '1%', '10% / 20% Emulsion']
-    let name = fullName
-    let variant: string | null = null
-    
-    for (const v of knownVariants) {
-      if (fullName.endsWith(` ${v}`)) {
-        name = fullName.slice(0, -v.length - 1).trim()
-        variant = v
-        break
-      }
-    }
-    
-    // Handle special cases with " - "
-    if (!variant && fullName.includes(' - ')) {
-      const parts = fullName.split(' - ')
-      if (parts.length === 2) {
-        name = parts[0].trim()
-        variant = parts[1].trim()
-      }
-    }
-    
-    // Assign category based on product
-    let category: string
-    if (['VitExAct™ B12 0.1%', 'VitExAct™ B12 1%', 'CoQExAct™', 'CoQExAct™ 10% / 20% Emulsion'].includes(fullName)) {
-      category = 'Nutraceutical'
-    } else if (['CafRelExAct™', 'DHA ExAct™ - CWD', 'SoluExAct™ MCT - CWS'].includes(fullName)) {
-      category = 'Food & Beverage'
-    } else {
-      category = 'Nutraceutical'
-    }
-    
-    return {
-      id: `std-${index}`, // Stable ID for standardized products
-      name,
-      variant,
-      category,
-      unit: 'kg',
-      defaultUnitPrice: null,
-      unitCost: null,
-      unitPrice: null,
-    }
+  const session = await requireApiSession()
+  const includeCost = (session.user.permissions as string[]).includes('products.manage')
+
+  const rows = await prisma.product.findMany({
+    where: { organizationId: session.user.organizationId, isActive: true },
+    orderBy: [{ name: 'asc' }, { variant: 'asc' }],
+    select: {
+      id: true,
+      name: true,
+      variant: true,
+      category: true,
+      unit: true,
+      defaultUnitPrice: true,
+      unitPrice: true,
+      ...(includeCost ? { unitCost: true } : {}),
+    },
   })
-  
-  // Add the "Other" option
-  standardProducts.push({
+
+  const options: ProductOption[] = rows.map((row: any) => ({
+    id: row.id,
+    name: row.name,
+    variant: row.variant,
+    category: row.category,
+    unit: row.unit,
+    defaultUnitPrice: row.defaultUnitPrice ? toMoney(row.defaultUnitPrice).toNumber() : null,
+    unitCost: includeCost && row.unitCost ? toMoney(row.unitCost).toNumber() : null,
+    unitPrice: row.unitPrice ? toMoney(row.unitPrice).toNumber() : null,
+  }))
+
+  // Add the "Other" option for free-text fallback
+  options.push({
     id: PRODUCT_OTHER_OPTION,
     name: PRODUCT_OTHER_OPTION,
     variant: null,
@@ -152,8 +152,8 @@ export async function getActiveProductOptions(): Promise<ProductOption[]> {
     unitCost: null,
     unitPrice: null,
   })
-  
-  return standardProducts
+
+  return options
 }
 
 export async function getProductById(id: string): Promise<ProductRow | null> {
@@ -162,7 +162,9 @@ export async function getProductById(id: string): Promise<ProductRow | null> {
     where: { id, organizationId: session.user.organizationId },
     include: { _count: { select: { salesTransactions: true } } },
   })
-  return row ? mapProduct(row) : null
+  if (!row) return null
+  const includeCost = (session.user.permissions as string[]).includes('products.manage')
+  return mapProduct(row, includeCost)
 }
 
 /** Distinct categories already in use, for the filter dropdown. */
@@ -179,7 +181,7 @@ export async function getProductCategories(): Promise<string[]> {
 
 export class ProductConflictError extends Error {}
 
-/** Insert a product, rejecting a same-org duplicate (name, variant). */
+/** Insert a product, rejecting a same-org duplicate (name, grade, variant) ignoring case/whitespace. */
 export async function createProduct(input: {
   name: string
   sku?: string | null
@@ -195,28 +197,39 @@ export async function createProduct(input: {
 }): Promise<ProductRow> {
   const session = await requireApiSession()
   const name = input.name.trim()
+  const grade = normalizeProductText(input.grade)
   const variant = normalizeProductText(input.variant)
 
-  await assertProductUnique(session.user.organizationId, name, variant)
+  await assertProductUnique(session.user.organizationId, name, grade, variant)
 
-  const row = await prisma.product.create({
-    data: {
-      organizationId: session.user.organizationId,
-      name,
-      sku: normalizeProductText(input.sku),
-      category: normalizeProductText(input.category),
-      grade: normalizeProductText(input.grade),
-      variant,
-      unit: normalizeProductText(input.unit) ?? 'kg',
-      defaultUnitPrice: input.defaultUnitPrice ? toMoney(input.defaultUnitPrice) : null,
-      unitCost: input.unitCost ? toMoney(input.unitCost) : null,
-      unitPrice: input.unitPrice ? toMoney(input.unitPrice) : null,
-      description: normalizeProductText(input.description),
-      attributes: (input.attributes ?? null) as Prisma.InputJsonValue | undefined,
-    },
-    include: { _count: { select: { salesTransactions: true } } },
-  })
-  return mapProduct(row)
+  const duplicateKey = makeDuplicateKey(input.name, input.grade, input.variant)
+
+  try {
+    const row = await prisma.product.create({
+      data: {
+        organizationId: session.user.organizationId,
+        name,
+        sku: normalizeProductText(input.sku),
+        category: normalizeProductText(input.category),
+        grade,
+        variant: normalizeProductText(input.variant),
+        unit: normalizeProductText(input.unit) ?? 'kg',
+        defaultUnitPrice: input.defaultUnitPrice ? toMoney(input.defaultUnitPrice) : null,
+        unitCost: input.unitCost ? toMoney(input.unitCost) : null,
+        unitPrice: input.unitPrice ? toMoney(input.unitPrice) : null,
+        description: normalizeProductText(input.description),
+        attributes: (input.attributes ?? null) as Prisma.InputJsonValue | undefined,
+        duplicateKey: duplicateKey,
+      },
+      include: { _count: { select: { salesTransactions: true } } },
+    })
+    return mapProduct(row, true)
+  } catch (err: any) {
+    if (err.code === 'P2002' && err.meta?.target?.includes('duplicateKey')) {
+      throw new ProductConflictError('A product with the same name, grade, and variant already exists in this catalog.')
+    }
+    throw err
+  }
 }
 
 export async function updateProduct(
@@ -238,17 +251,24 @@ export async function updateProduct(
 ): Promise<ProductRow> {
   const session = await requireApiSession()
   const name = input.name.trim()
+  const grade = normalizeProductText(input.grade)
   const variant = normalizeProductText(input.variant)
 
-  await assertProductUnique(session.user.organizationId, name, variant, id)
+  await assertProductUnique(session.user.organizationId, name, grade, variant, id)
+
+  const duplicateKey = [
+    normalizeProductKey(input.name),
+    normalizeProductKey(input.grade),
+    normalizeProductKey(input.variant)
+  ].join('|')
 
   const row = await prisma.product.update({
     where: { id, organizationId: session.user.organizationId },
     data: {
-      name,
+      name: input.name.trim(),
       sku: normalizeProductText(input.sku),
       category: normalizeProductText(input.category),
-      grade: normalizeProductText(input.grade),
+      grade,
       variant,
       unit: normalizeProductText(input.unit) ?? 'kg',
       defaultUnitPrice: input.defaultUnitPrice ? toMoney(input.defaultUnitPrice) : null,
@@ -256,11 +276,16 @@ export async function updateProduct(
       unitPrice: input.unitPrice ? toMoney(input.unitPrice) : null,
       description: normalizeProductText(input.description),
       attributes: (input.attributes ?? null) as Prisma.InputJsonValue | undefined,
+      duplicateKey: [
+        normalizeProductKey(input.name),
+        normalizeProductKey(input.grade),
+        normalizeProductKey(input.variant)
+      ].join('|'),
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
     },
     include: { _count: { select: { salesTransactions: true } } },
   })
-  return mapProduct(row)
+  return mapProduct(row, true)
 }
 
 /** Deactivate instead of deleting when sales reference the product. */
@@ -309,7 +334,7 @@ export async function createProductFromOtherName(name: string): Promise<ProductR
     where: { organizationId: session.user.organizationId, name: { equals: trimmed, mode: 'insensitive' } },
     include: { _count: { select: { salesTransactions: true } } },
   })
-  if (existing) return mapProduct(existing)
+  if (existing) return mapProduct(existing, true)
 
   // The name may already carry a variant ("AlphaExAct™ 1% WD"); split it off so
   // the catalog gets the same (name, variant) shape as the seed data.
@@ -332,24 +357,30 @@ export function splitNameAndVariant(input: string): { name: string; variant: str
   return { name: trimmed, variant: null }
 }
 
-async function assertProductUnique(
+export async function assertProductUnique(
   organizationId: string,
   name: string,
+  grade: string | null,
   variant: string | null,
   excludeId?: string
 ): Promise<void> {
+  const duplicateKey = [
+    normalizeProductKey(name),
+    normalizeProductKey(grade),
+    normalizeProductKey(variant)
+  ].join('|')
+
   const existing = await prisma.product.findFirst({
     where: {
       organizationId,
-      name: { equals: name, mode: 'insensitive' },
-      ...(variant === null ? { variant: null } : { variant: { equals: variant, mode: 'insensitive' } }),
+      duplicateKey: duplicateKey,
       ...(excludeId ? { id: { not: excludeId } } : {}),
     },
-    select: { id: true, name: true, variant: true },
+    select: { id: true, name: true, grade: true, variant: true },
   })
   if (existing) {
     throw new ProductConflictError(
-      `A product named "${existing.name}"${existing.variant ? ` (${existing.variant})` : ''} already exists in this catalog.`
+      `A product named "${existing.name}"${existing.grade ? ` (${existing.grade})` : ''}${existing.variant ? ` (${existing.variant})` : ''} already exists in this catalog.`
     )
   }
 }

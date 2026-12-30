@@ -481,7 +481,7 @@ export function SalesForm({
                         {productOptionLabel(option)}
                       </option>
                     ))}
-                    <option value={OTHER_PRODUCT_SENTINEL}>Other (type name)</option>
+                    <option value={OTHER_PRODUCT_SENTINEL}>Legacy: {line?.otherProductName}</option>
                   </select>
                   {lineErrors.productId && (
                     <p className="text-xs text-red-400">{lineErrors.productId.message}</p>
@@ -492,12 +492,12 @@ export function SalesForm({
                   <>
                     <div className="space-y-1.5 lg:col-span-2">
                       <label htmlFor={`lines.${index}.otherProductName`} className="text-sm text-white/70">
-                        Other product name<span className="text-red-400"> *</span>
+                        Legacy product name<span className="text-red-400"> *</span>
                       </label>
                       <Input
                         id={`lines.${index}.otherProductName`}
                         {...register(`lines.${index}.otherProductName` as const)}
-                        placeholder="Type the product name"
+                        placeholder="Legacy product name"
                         maxLength={120}
                         aria-invalid={Boolean(lineErrors.otherProductName)}
                       />

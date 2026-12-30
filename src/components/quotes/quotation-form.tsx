@@ -23,15 +23,29 @@ import { getSellerStateAction } from '@/app/quotes/actions'
 import { getStateCode } from '@/lib/state-codes'
 import type { Deal } from '@/types/crm'
 
+interface ProductOption {
+  id: string
+  name: string
+  variant: string | null
+  category: string | null
+  unit: string
+  defaultUnitPrice: number | null
+  unitCost: number | null
+  unitPrice: number | null
+}
+
 const itemSchema = z.object({
   id: z.string().optional(),
   productId: z.string().optional(),
-  productName: z.string().min(1, 'Product name is required'),
+  productName: z.string().optional(),
   hsnCode: z.string().optional(),
   quantity: z.coerce.number().gt(0, 'Quantity must be greater than 0'),
   unit: z.string().min(1, 'UOM is required'),
   unitPrice: z.coerce.number().min(0, 'Unit price cannot be negative'),
   gstRate: z.coerce.number().min(0).max(28, 'GST rate must be between 0 and 28'),
+}).refine((data) => data.productId || data.productName, {
+  message: 'Either product or product name is required',
+  path: ['productName'],
 })
 
 const createQuotationSchema = z.object({
@@ -86,7 +100,7 @@ type FormData = z.infer<typeof createQuotationSchema>
 interface ItemFormData {
   id?: string
   productId?: string
-  productName: string
+  productName?: string
   hsnCode?: string
   quantity: number
   unit: string
@@ -99,6 +113,7 @@ interface QuotationFormProps {
   billingBranches: Array<{ id: string; name: string; state?: string | null }>
   sellerStateFallback?: string
   termsTemplates: Array<{ id: string; name: string; lines: string[]; isDefault: boolean }>
+  products: Array<{ id: string; name: string; variant: string | null; category: string | null; unit: string; defaultUnitPrice: number | null; unitCost: number | null; unitPrice: number | null }>
   onSuccess?: () => void
   onClose: () => void
   initialData?: FormData
@@ -112,8 +127,8 @@ function formatDateForInput(date: Date): string {
 export function QuotationForm({
   deal,
   billingBranches,
-  sellerStateFallback,
   termsTemplates,
+  products,
   onSuccess,
   onClose,
   initialData,
@@ -340,7 +355,7 @@ export function QuotationForm({
   }, [watch('termsTemplateId'), termsTemplates, initialData, setValue, watch])
 
   const addItem = () => {
-    setItems(prev => [...prev, { productName: '', quantity: 1, unit: 'kg', unitPrice: 0, gstRate: 18 }])
+    setItems(prev => [...prev, { quantity: 1, unit: 'kg', unitPrice: 0, gstRate: 18 }])
   }
 
   const removeItem = (index: number) => {
@@ -741,12 +756,32 @@ export function QuotationForm({
                   {items.map((item, index) => (
                     <tr key={index} className="border-b border-[var(--color-border)]/50">
                       <td className="py-2 pr-4">
-                        <Input
-                          value={item.productName}
-                          onChange={e => updateItem(index, 'productName', e.target.value)}
-                          placeholder="Product name"
-                          className="w-full"
-                        />
+                        <Select
+                          value={item.productId || (item.productName ? '__legacy__' : '')}
+                          onValueChange={(v) => {
+                            if (v === '__legacy__') {
+                              // Keep legacy product name, don't change
+                              return
+                            }
+                            updateItem(index, 'productId', v)
+                            const p = products.find((p: any) => p.id === v)
+                            if (p) {
+                              updateItem(index, 'productName', p.name + (p.variant ? ` (${p.variant})` : ''))
+                              updateItem(index, 'unit', p.unit ?? 'kg')
+                              updateItem(index, 'unitPrice', p.defaultUnitPrice ?? 0)
+                            }
+                          }}
+                        >
+                          <SelectTrigger className="w-full"><SelectValue placeholder="Select product" /></SelectTrigger>
+                          <SelectContent>
+                            {products.map((p: any) => (
+                              <SelectItem key={p.id} value={p.id}>{p.name}{p.variant ? ` (${p.variant})` : ''}</SelectItem>
+                            ))}
+                            {(item.productName && !item.productId) && (
+                              <SelectItem value="__legacy__">Legacy: {item.productName}</SelectItem>
+                            )}
+                          </SelectContent>
+                        </Select>
                       </td>
                       <td className="py-2 pr-4">
                         <Input

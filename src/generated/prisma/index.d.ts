@@ -37327,6 +37327,7 @@ export namespace Prisma {
     unitCost: Decimal | null
     unitPrice: Decimal | null
     supplierGroup: string | null
+    duplicateKey: string | null
   }
 
   export type ProductMaxAggregateOutputType = {
@@ -37346,6 +37347,7 @@ export namespace Prisma {
     unitCost: Decimal | null
     unitPrice: Decimal | null
     supplierGroup: string | null
+    duplicateKey: string | null
   }
 
   export type ProductCountAggregateOutputType = {
@@ -37366,6 +37368,7 @@ export namespace Prisma {
     unitCost: number
     unitPrice: number
     supplierGroup: number
+    duplicateKey: number
     _all: number
   }
 
@@ -37399,6 +37402,7 @@ export namespace Prisma {
     unitCost?: true
     unitPrice?: true
     supplierGroup?: true
+    duplicateKey?: true
   }
 
   export type ProductMaxAggregateInputType = {
@@ -37418,6 +37422,7 @@ export namespace Prisma {
     unitCost?: true
     unitPrice?: true
     supplierGroup?: true
+    duplicateKey?: true
   }
 
   export type ProductCountAggregateInputType = {
@@ -37438,6 +37443,7 @@ export namespace Prisma {
     unitCost?: true
     unitPrice?: true
     supplierGroup?: true
+    duplicateKey?: true
     _all?: true
   }
 
@@ -37545,6 +37551,7 @@ export namespace Prisma {
     unitCost: Decimal | null
     unitPrice: Decimal | null
     supplierGroup: string | null
+    duplicateKey: string
     _count: ProductCountAggregateOutputType | null
     _avg: ProductAvgAggregateOutputType | null
     _sum: ProductSumAggregateOutputType | null
@@ -37584,6 +37591,7 @@ export namespace Prisma {
     unitCost?: boolean
     unitPrice?: boolean
     supplierGroup?: boolean
+    duplicateKey?: boolean
     dealItems?: boolean | Product$dealItemsArgs<ExtArgs>
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     QuotationItem?: boolean | Product$QuotationItemArgs<ExtArgs>
@@ -37611,6 +37619,7 @@ export namespace Prisma {
     unitCost?: boolean
     unitPrice?: boolean
     supplierGroup?: boolean
+    duplicateKey?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["product"]>
 
@@ -37632,6 +37641,7 @@ export namespace Prisma {
     unitCost?: boolean
     unitPrice?: boolean
     supplierGroup?: boolean
+    duplicateKey?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["product"]>
 
@@ -37653,9 +37663,10 @@ export namespace Prisma {
     unitCost?: boolean
     unitPrice?: boolean
     supplierGroup?: boolean
+    duplicateKey?: boolean
   }
 
-  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "name" | "sku" | "category" | "grade" | "variant" | "unit" | "defaultUnitPrice" | "description" | "attributes" | "isActive" | "createdAt" | "updatedAt" | "unitCost" | "unitPrice" | "supplierGroup", ExtArgs["result"]["product"]>
+  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "name" | "sku" | "category" | "grade" | "variant" | "unit" | "defaultUnitPrice" | "description" | "attributes" | "isActive" | "createdAt" | "updatedAt" | "unitCost" | "unitPrice" | "supplierGroup" | "duplicateKey", ExtArgs["result"]["product"]>
   export type ProductInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     dealItems?: boolean | Product$dealItemsArgs<ExtArgs>
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -37719,6 +37730,10 @@ export namespace Prisma {
       unitCost: Prisma.Decimal | null
       unitPrice: Prisma.Decimal | null
       supplierGroup: string | null
+      /**
+       * Normalized duplicate key: lower(trim(name)) + '|' + lower(trim(grade)) + '|' + lower(trim(variant)), used for case/space-insensitive uniqueness.
+       */
+      duplicateKey: string
     }, ExtArgs["result"]["product"]>
     composites: {}
   }
@@ -38165,6 +38180,7 @@ export namespace Prisma {
     readonly unitCost: FieldRef<"Product", 'Decimal'>
     readonly unitPrice: FieldRef<"Product", 'Decimal'>
     readonly supplierGroup: FieldRef<"Product", 'String'>
+    readonly duplicateKey: FieldRef<"Product", 'String'>
   }
     
 
@@ -76218,7 +76234,8 @@ export namespace Prisma {
     updatedAt: 'updatedAt',
     unitCost: 'unitCost',
     unitPrice: 'unitPrice',
-    supplierGroup: 'supplierGroup'
+    supplierGroup: 'supplierGroup',
+    duplicateKey: 'duplicateKey'
   };
 
   export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
@@ -79991,6 +80008,7 @@ export namespace Prisma {
     unitCost?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     unitPrice?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: StringNullableFilter<"Product"> | string | null
+    duplicateKey?: StringFilter<"Product"> | string
     dealItems?: DealItemListRelationFilter
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     QuotationItem?: QuotationItemListRelationFilter
@@ -80017,6 +80035,7 @@ export namespace Prisma {
     unitCost?: SortOrderInput | SortOrder
     unitPrice?: SortOrderInput | SortOrder
     supplierGroup?: SortOrderInput | SortOrder
+    duplicateKey?: SortOrder
     dealItems?: DealItemOrderByRelationAggregateInput
     organization?: OrganizationOrderByWithRelationInput
     QuotationItem?: QuotationItemOrderByRelationAggregateInput
@@ -80027,7 +80046,7 @@ export namespace Prisma {
 
   export type ProductWhereUniqueInput = Prisma.AtLeast<{
     id?: string
-    organizationId_name_variant?: ProductOrganizationIdNameVariantCompoundUniqueInput
+    organizationId_duplicateKey?: ProductOrganizationIdDuplicateKeyCompoundUniqueInput
     AND?: ProductWhereInput | ProductWhereInput[]
     OR?: ProductWhereInput[]
     NOT?: ProductWhereInput | ProductWhereInput[]
@@ -80047,13 +80066,14 @@ export namespace Prisma {
     unitCost?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     unitPrice?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: StringNullableFilter<"Product"> | string | null
+    duplicateKey?: StringFilter<"Product"> | string
     dealItems?: DealItemListRelationFilter
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     QuotationItem?: QuotationItemListRelationFilter
     salesDocumentItems?: SalesDocumentItemListRelationFilter
     salesTransactions?: SalesTransactionListRelationFilter
     sampleItems?: SampleItemListRelationFilter
-  }, "id" | "organizationId_name_variant">
+  }, "id" | "organizationId_duplicateKey">
 
   export type ProductOrderByWithAggregationInput = {
     id?: SortOrder
@@ -80073,6 +80093,7 @@ export namespace Prisma {
     unitCost?: SortOrderInput | SortOrder
     unitPrice?: SortOrderInput | SortOrder
     supplierGroup?: SortOrderInput | SortOrder
+    duplicateKey?: SortOrder
     _count?: ProductCountOrderByAggregateInput
     _avg?: ProductAvgOrderByAggregateInput
     _max?: ProductMaxOrderByAggregateInput
@@ -80101,6 +80122,7 @@ export namespace Prisma {
     unitCost?: DecimalNullableWithAggregatesFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     unitPrice?: DecimalNullableWithAggregatesFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: StringNullableWithAggregatesFilter<"Product"> | string | null
+    duplicateKey?: StringWithAggregatesFilter<"Product"> | string
   }
 
   export type SalesTransactionWhereInput = {
@@ -86697,6 +86719,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemCreateNestedManyWithoutProductInput
     organization: OrganizationCreateNestedOneWithoutProductsInput
     QuotationItem?: QuotationItemCreateNestedManyWithoutProductInput
@@ -86723,6 +86746,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemUncheckedCreateNestedManyWithoutProductInput
     QuotationItem?: QuotationItemUncheckedCreateNestedManyWithoutProductInput
     salesDocumentItems?: SalesDocumentItemUncheckedCreateNestedManyWithoutProductInput
@@ -86747,6 +86771,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUpdateManyWithoutProductNestedInput
     organization?: OrganizationUpdateOneRequiredWithoutProductsNestedInput
     QuotationItem?: QuotationItemUpdateManyWithoutProductNestedInput
@@ -86773,6 +86798,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUncheckedUpdateManyWithoutProductNestedInput
     QuotationItem?: QuotationItemUncheckedUpdateManyWithoutProductNestedInput
     salesDocumentItems?: SalesDocumentItemUncheckedUpdateManyWithoutProductNestedInput
@@ -86798,6 +86824,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
   }
 
   export type ProductUpdateManyMutationInput = {
@@ -86817,6 +86844,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
   }
 
   export type ProductUncheckedUpdateManyInput = {
@@ -86837,6 +86865,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
   }
 
   export type SalesTransactionCreateInput = {
@@ -92953,10 +92982,9 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
-  export type ProductOrganizationIdNameVariantCompoundUniqueInput = {
+  export type ProductOrganizationIdDuplicateKeyCompoundUniqueInput = {
     organizationId: string
-    name: string
-    variant: string
+    duplicateKey: string
   }
 
   export type ProductCountOrderByAggregateInput = {
@@ -92977,6 +93005,7 @@ export namespace Prisma {
     unitCost?: SortOrder
     unitPrice?: SortOrder
     supplierGroup?: SortOrder
+    duplicateKey?: SortOrder
   }
 
   export type ProductAvgOrderByAggregateInput = {
@@ -93002,6 +93031,7 @@ export namespace Prisma {
     unitCost?: SortOrder
     unitPrice?: SortOrder
     supplierGroup?: SortOrder
+    duplicateKey?: SortOrder
   }
 
   export type ProductMinOrderByAggregateInput = {
@@ -93021,6 +93051,7 @@ export namespace Prisma {
     unitCost?: SortOrder
     unitPrice?: SortOrder
     supplierGroup?: SortOrder
+    duplicateKey?: SortOrder
   }
 
   export type ProductSumOrderByAggregateInput = {
@@ -104572,6 +104603,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemCreateNestedManyWithoutProductInput
     QuotationItem?: QuotationItemCreateNestedManyWithoutProductInput
     salesDocumentItems?: SalesDocumentItemCreateNestedManyWithoutProductInput
@@ -104596,6 +104628,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemUncheckedCreateNestedManyWithoutProductInput
     QuotationItem?: QuotationItemUncheckedCreateNestedManyWithoutProductInput
     salesDocumentItems?: SalesDocumentItemUncheckedCreateNestedManyWithoutProductInput
@@ -106329,6 +106362,7 @@ export namespace Prisma {
     unitCost?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     unitPrice?: DecimalNullableFilter<"Product"> | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: StringNullableFilter<"Product"> | string | null
+    duplicateKey?: StringFilter<"Product"> | string
   }
 
   export type QuotationUpsertWithWhereUniqueWithoutOrganizationInput = {
@@ -122526,6 +122560,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     organization: OrganizationCreateNestedOneWithoutProductsInput
     QuotationItem?: QuotationItemCreateNestedManyWithoutProductInput
     salesDocumentItems?: SalesDocumentItemCreateNestedManyWithoutProductInput
@@ -122551,6 +122586,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     QuotationItem?: QuotationItemUncheckedCreateNestedManyWithoutProductInput
     salesDocumentItems?: SalesDocumentItemUncheckedCreateNestedManyWithoutProductInput
     salesTransactions?: SalesTransactionUncheckedCreateNestedManyWithoutProductInput
@@ -122895,6 +122931,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     organization?: OrganizationUpdateOneRequiredWithoutProductsNestedInput
     QuotationItem?: QuotationItemUpdateManyWithoutProductNestedInput
     salesDocumentItems?: SalesDocumentItemUpdateManyWithoutProductNestedInput
@@ -122920,6 +122957,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     QuotationItem?: QuotationItemUncheckedUpdateManyWithoutProductNestedInput
     salesDocumentItems?: SalesDocumentItemUncheckedUpdateManyWithoutProductNestedInput
     salesTransactions?: SalesTransactionUncheckedUpdateManyWithoutProductNestedInput
@@ -123739,6 +123777,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemCreateNestedManyWithoutProductInput
     organization: OrganizationCreateNestedOneWithoutProductsInput
     QuotationItem?: QuotationItemCreateNestedManyWithoutProductInput
@@ -123764,6 +123803,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemUncheckedCreateNestedManyWithoutProductInput
     QuotationItem?: QuotationItemUncheckedCreateNestedManyWithoutProductInput
     salesDocumentItems?: SalesDocumentItemUncheckedCreateNestedManyWithoutProductInput
@@ -124118,6 +124158,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUpdateManyWithoutProductNestedInput
     organization?: OrganizationUpdateOneRequiredWithoutProductsNestedInput
     QuotationItem?: QuotationItemUpdateManyWithoutProductNestedInput
@@ -124143,6 +124184,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUncheckedUpdateManyWithoutProductNestedInput
     QuotationItem?: QuotationItemUncheckedUpdateManyWithoutProductNestedInput
     salesDocumentItems?: SalesDocumentItemUncheckedUpdateManyWithoutProductNestedInput
@@ -137227,6 +137269,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemCreateNestedManyWithoutProductInput
     organization: OrganizationCreateNestedOneWithoutProductsInput
     QuotationItem?: QuotationItemCreateNestedManyWithoutProductInput
@@ -137252,6 +137295,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemUncheckedCreateNestedManyWithoutProductInput
     QuotationItem?: QuotationItemUncheckedCreateNestedManyWithoutProductInput
     salesTransactions?: SalesTransactionUncheckedCreateNestedManyWithoutProductInput
@@ -137386,6 +137430,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUpdateManyWithoutProductNestedInput
     organization?: OrganizationUpdateOneRequiredWithoutProductsNestedInput
     QuotationItem?: QuotationItemUpdateManyWithoutProductNestedInput
@@ -137411,6 +137456,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUncheckedUpdateManyWithoutProductNestedInput
     QuotationItem?: QuotationItemUncheckedUpdateManyWithoutProductNestedInput
     salesTransactions?: SalesTransactionUncheckedUpdateManyWithoutProductNestedInput
@@ -139468,6 +139514,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemCreateNestedManyWithoutProductInput
     organization: OrganizationCreateNestedOneWithoutProductsInput
     salesDocumentItems?: SalesDocumentItemCreateNestedManyWithoutProductInput
@@ -139493,6 +139540,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemUncheckedCreateNestedManyWithoutProductInput
     salesDocumentItems?: SalesDocumentItemUncheckedCreateNestedManyWithoutProductInput
     salesTransactions?: SalesTransactionUncheckedCreateNestedManyWithoutProductInput
@@ -139661,6 +139709,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUpdateManyWithoutProductNestedInput
     organization?: OrganizationUpdateOneRequiredWithoutProductsNestedInput
     salesDocumentItems?: SalesDocumentItemUpdateManyWithoutProductNestedInput
@@ -139686,6 +139735,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUncheckedUpdateManyWithoutProductNestedInput
     salesDocumentItems?: SalesDocumentItemUncheckedUpdateManyWithoutProductNestedInput
     salesTransactions?: SalesTransactionUncheckedUpdateManyWithoutProductNestedInput
@@ -141312,6 +141362,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemCreateNestedManyWithoutProductInput
     organization: OrganizationCreateNestedOneWithoutProductsInput
     QuotationItem?: QuotationItemCreateNestedManyWithoutProductInput
@@ -141337,6 +141388,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
     dealItems?: DealItemUncheckedCreateNestedManyWithoutProductInput
     QuotationItem?: QuotationItemUncheckedCreateNestedManyWithoutProductInput
     salesDocumentItems?: SalesDocumentItemUncheckedCreateNestedManyWithoutProductInput
@@ -141507,6 +141559,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUpdateManyWithoutProductNestedInput
     organization?: OrganizationUpdateOneRequiredWithoutProductsNestedInput
     QuotationItem?: QuotationItemUpdateManyWithoutProductNestedInput
@@ -141532,6 +141585,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUncheckedUpdateManyWithoutProductNestedInput
     QuotationItem?: QuotationItemUncheckedUpdateManyWithoutProductNestedInput
     salesDocumentItems?: SalesDocumentItemUncheckedUpdateManyWithoutProductNestedInput
@@ -142841,6 +142895,7 @@ export namespace Prisma {
     unitCost?: Decimal | DecimalJsLike | number | string | null
     unitPrice?: Decimal | DecimalJsLike | number | string | null
     supplierGroup?: string | null
+    duplicateKey: string
   }
 
   export type QuotationCreateManyOrganizationInput = {
@@ -144455,6 +144510,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUpdateManyWithoutProductNestedInput
     QuotationItem?: QuotationItemUpdateManyWithoutProductNestedInput
     salesDocumentItems?: SalesDocumentItemUpdateManyWithoutProductNestedInput
@@ -144479,6 +144535,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
     dealItems?: DealItemUncheckedUpdateManyWithoutProductNestedInput
     QuotationItem?: QuotationItemUncheckedUpdateManyWithoutProductNestedInput
     salesDocumentItems?: SalesDocumentItemUncheckedUpdateManyWithoutProductNestedInput
@@ -144503,6 +144560,7 @@ export namespace Prisma {
     unitCost?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     unitPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     supplierGroup?: NullableStringFieldUpdateOperationsInput | string | null
+    duplicateKey?: StringFieldUpdateOperationsInput | string
   }
 
   export type QuotationUpdateWithoutOrganizationInput = {

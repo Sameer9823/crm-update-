@@ -88,6 +88,7 @@ docs/data-audit/
 
 # Data audit connection (contains real credentials — never commit)
 .env.audit
+.env.scratch
 
 # debug output
 fail*.txt

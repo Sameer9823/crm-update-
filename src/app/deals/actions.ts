@@ -155,6 +155,23 @@ function computeDealValue(lineItems: LineItem[], fallback?: number): number {
 
 async function createDealItems(dealId: string, organizationId: string, lineItems: LineItem[]): Promise<void> {
   if (lineItems.length === 0) return
+
+  // Validate productIds belong to this organization and are active
+  const productIds = lineItems.map((li) => li.productId).filter(Boolean)
+  if (productIds.length > 0) {
+    const products = await prisma.product.findMany({
+      where: { organizationId, id: { in: productIds } },
+      select: { id: true, isActive: true, name: true, variant: true },
+    })
+    if (products.length !== productIds.length) {
+      throw new Error('One of the selected products no longer exists. Reload the page.')
+    }
+    const inactive = products.find((p) => !p.isActive)
+    if (inactive) {
+      throw new Error(`"${inactive.name}${inactive.variant ? ` (${inactive.variant})` : ''}" is deactivated and cannot be added.`)
+    }
+  }
+
   await prisma.dealItem.createMany({
     data: lineItems.map((li) => ({
       dealId,
@@ -168,6 +185,22 @@ async function createDealItems(dealId: string, organizationId: string, lineItems
 }
 
 async function replaceDealItems(dealId: string, organizationId: string, lineItems: LineItem[]): Promise<void> {
+  // Validate productIds belong to this organization and are active
+  const productIds = lineItems.map((li) => li.productId).filter(Boolean)
+  if (productIds.length > 0) {
+    const products = await prisma.product.findMany({
+      where: { organizationId, id: { in: productIds } },
+      select: { id: true, isActive: true, name: true, variant: true },
+    })
+    if (products.length !== productIds.length) {
+      throw new Error('One of the selected products no longer exists. Reload the page.')
+    }
+    const inactive = products.find((p) => !p.isActive)
+    if (inactive) {
+      throw new Error(`"${inactive.name}${inactive.variant ? ` (${inactive.variant})` : ''}" is deactivated and cannot be added.`)
+    }
+  }
+
   await prisma.dealItem.deleteMany({ where: { dealId, organizationId } })
   await createDealItems(dealId, organizationId, lineItems)
 }

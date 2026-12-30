@@ -36,6 +36,12 @@ function normalizeProductText(value: string | null | undefined): string | null {
   return trimmed === '' ? null : trimmed
 }
 
+/** Normalize for the duplicate key: trim, collapse whitespace, lowercase. */
+function normalizeProductKey(value: string | null | undefined): string {
+  if (!value) return ''
+  return value.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
 interface SeedProduct {
   name: string
   variant: string | null
@@ -200,6 +206,11 @@ async function main() {
       created += 1
       console.log(`[seed-products]   create  ${seed.name}${variant ? ` (${variant})` : ''}`)
       if (!dryRun) {
+        const duplicateKey = [
+          normalizeProductKey(seed.name),
+          normalizeProductKey(seed.grade),
+          normalizeProductKey(variant)
+        ].join('|')
         await prisma.product.create({
           data: {
             organizationId: org.id,
@@ -210,6 +221,11 @@ async function main() {
             description: seed.description,
             unit: 'kg',
             // defaultUnitPrice is omitted on purpose — no prices are invented.
+            duplicateKey: [
+              normalizeProductKey(seed.name),
+              normalizeProductKey(seed.grade),
+              normalizeProductKey(variant)
+            ].join('|'),
           },
         })
       }

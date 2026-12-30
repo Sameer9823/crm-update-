@@ -692,6 +692,8 @@ model Product {
   unitCost           Decimal?            @db.Decimal(15, 2)
   unitPrice          Decimal?            @db.Decimal(15, 2)
   supplierGroup      String?
+  /// Normalized duplicate key: lower(trim(name)) + '|' + lower(trim(grade)) + '|' + lower(trim(variant)), used for case/space-insensitive uniqueness.
+  duplicateKey       String
   dealItems          DealItem[]
   organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   QuotationItem      QuotationItem[]
@@ -699,7 +701,7 @@ model Product {
   salesTransactions  SalesTransaction[]
   sampleItems        SampleItem[]
 
-  @@unique([organizationId, name, variant])
+  @@unique([organizationId, duplicateKey])
   @@index([organizationId])
   @@index([name])
   @@index([isActive])

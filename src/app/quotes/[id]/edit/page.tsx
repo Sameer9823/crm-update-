@@ -5,13 +5,14 @@ import { Button } from '@/components/ui/button'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { QuotationFormClient } from '@/components/quotes/quotation-form-client'
- import { getQuotationById } from '@/services/quote.service'
- import { getDealById } from '@/services/deal.service'
- import { getBillingBranches, getTermsTemplates } from '@/services/quote.service'
- import { requireApiSession } from '@/lib/session'
- import { prisma } from '@/lib/db'
- import { getStateNameFromGstin } from '@/lib/gstin-state'
- import { PERMISSIONS } from '@/lib/permissions-data'
+import { getQuotationById } from '@/services/quote.service'
+import { getDealById } from '@/services/deal.service'
+import { getBillingBranches, getTermsTemplates } from '@/services/quote.service'
+import { getActiveProductOptions } from '@/services/product.service'
+import { requireApiSession } from '@/lib/session'
+import { prisma } from '@/lib/db'
+import { getStateNameFromGstin } from '@/lib/gstin-state'
+import { PERMISSIONS } from '@/lib/permissions-data'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 
 export const metadata = { title: 'Edit Quotation | Kawman ExAct' }
@@ -26,7 +27,7 @@ export default async function EditQuotationPage({
   const canUpdate = (session.user.permissions as string[]).includes(PERMISSIONS['quotes.update'].name)
   if (!canUpdate) return notFound()
 
-  const [quotation, billingBranches, termsTemplates] = await Promise.all([
+  const [quotation, billingBranches, termsTemplates, products] = await Promise.all([
     getQuotationById(id, {
       organizationId: session.user.organizationId,
       id: session.user.id,
@@ -34,6 +35,7 @@ export default async function EditQuotationPage({
     }),
     getBillingBranches(session.user.organizationId),
     getTermsTemplates(session.user.organizationId),
+    getActiveProductOptions(),
   ])
 
   if (!quotation) return notFound()
@@ -104,6 +106,7 @@ export default async function EditQuotationPage({
           deal={dealData as any}
           billingBranches={(billingBranches ?? []) as any[]}
           termsTemplates={(termsTemplates ?? []) as any[]}
+          products={products as any[]}
           dealId={quotation.dealId}
           quotationId={id}
           initialData={initialData}

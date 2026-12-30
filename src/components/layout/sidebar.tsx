@@ -84,6 +84,7 @@ const NAV_GROUPS: NavGroup[] = [
         matchPrefixes: ['/leads'],
       },
       { name: 'Projects & Pipeline', href: '/deals', icon: Handshake, matchPrefixes: ['/leads'] },
+      { name: 'Products', href: '/products', icon: Package, permission: 'products.view', badge: 'New' },
       { name: 'Calendar', href: '/calendar', icon: Calendar },
       { name: 'Field Visits', href: '/field-sales', icon: MapPin },
       { name: 'Sales Reports', href: '/reports/sales', icon: BarChart3 },
