@@ -2,7 +2,7 @@ import 'server-only'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 
-export type CalendarEventType = 'visit' | 'followup'
+export type CalendarEventType = 'visit'
 
 export interface CalendarEvent {
   type: CalendarEventType
@@ -16,54 +16,35 @@ export interface CalendarEvent {
 }
 
 /**
- * Unified calendar (audit: "Calendar View — meetings/visits only in
- * table/list"). Pulls from the two remaining entities that already carry a
- * date — FieldVisit.scheduledAt and FollowUp.dueDate — rather than
- * introducing a new "event" concept the rest of the app doesn't have.
+ * Calendar (audit: "Calendar View — meetings/visits only in
+ * table/list"). Pulls FieldVisit.scheduledAt rather than introducing
+ * a new "event" concept the rest of the app doesn't have.
  */
 export async function getCalendarEvents(year: number, month: number): Promise<CalendarEvent[]> {
   const session = await requireApiSession()
   const organizationId = session.user.organizationId
 
-  // Widen by a few days on either side so events near month boundaries
-  // still show on the calendar week rows that spill into adjacent months.
   const rangeStart = new Date(year, month - 1, 1)
   rangeStart.setDate(rangeStart.getDate() - 7)
   const rangeEnd = new Date(year, month, 1)
   rangeEnd.setDate(rangeEnd.getDate() + 7)
 
-  const [visits, followUps] = await Promise.all([
-    prisma.fieldVisit.findMany({
-      where: { organizationId, scheduledAt: { gte: rangeStart, lt: rangeEnd } },
-      select: { id: true, title: true, scheduledAt: true, company: { select: { name: true } } },
-    }),
-    prisma.followUp.findMany({
-      where: { organizationId, dueDate: { gte: rangeStart, lt: rangeEnd } },
-      select: { id: true, title: true, dueDate: true, status: true },
-    }),
-  ])
+  const visits = await prisma.fieldVisit.findMany({
+    where: { organizationId, scheduledAt: { gte: rangeStart, lt: rangeEnd } },
+    select: { id: true, title: true, scheduledAt: true, company: { select: { name: true } } },
+  })
 
   const now = new Date()
 
-  const events: CalendarEvent[] = [
-    ...visits.map((v) => ({
-      type: 'visit' as const,
-      id: v.id,
-      title: v.title,
-      at: v.scheduledAt.toISOString(),
-      subtitle: v.company?.name ?? 'Field visit',
-      href: '/field-sales',
-    })),
-    ...followUps.map((f) => ({
-      type: 'followup' as const,
-      id: f.id,
-      title: f.title,
-      at: f.dueDate.toISOString(),
-      subtitle: 'Follow-up',
-      href: '/follow-ups',
-      isOverdue: f.status === 'PENDING' && f.dueDate < now,
-    })),
-  ]
+  const events: CalendarEvent[] = visits.map((v) => ({
+    type: 'visit',
+    id: v.id,
+    title: v.title,
+    at: v.scheduledAt.toISOString(),
+    subtitle: v.company?.name ?? 'Field visit',
+    href: '/field-sales',
+    isOverdue: v.scheduledAt < now,
+  }))
 
   return events.sort((a, b) => a.at.localeCompare(b.at))
 }

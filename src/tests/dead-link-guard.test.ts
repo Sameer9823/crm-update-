@@ -5,14 +5,14 @@ import { join, resolve } from 'path'
 const ROOT = resolve(__dirname, '..', '..')
 
 const KNOWN_ROUTES = new Set([
-  '/', '/leads', '/help', '/crm', '/forgot-password', '/follow-ups', '/reset-password',
+  '/', '/leads', '/help', '/crm', '/forgot-password', '/reset-password',
   '/login', '/settings', '/settings/profile', '/notifications', '/proforma-invoices',
   '/sales-tracking', '/sales-tracking/new', '/quotes', '/quotes/new', '/quotes/approvals',
   '/samples', '/samples/new', '/contacts', '/contacts/new', '/deals', '/deals/new',
-  '/dashboard', '/dashboard/my-profile', '/dashboard/daily-report', '/calendar',
+  '/dashboard', '/dashboard/my-profile', '/calendar',
   '/sales-orders', '/sales-documents', '/approval', '/companies', '/companies/new',
   '/reports/sales', '/reports/sales/by-employee', '/superadmin', '/admin',
-  '/ai/reports', '/ai/chat', '/ai/summary', '/ai/data-analysis',
+  '/ai/reports', '/ai/chat',
   '/field-sales', '/field-sales/new', '/field-sales/reports', '/field-sales/reports/new',
   '/field-sales/visits', '/field-sales/geofencing', '/field-sales/live-map',
   '/field-sales/checkins', '/field-sales/assigned',
@@ -20,8 +20,7 @@ const KNOWN_ROUTES = new Set([
   '/admin/users', '/admin/users/new', '/admin/roles', '/admin/roles/new',
   '/admin/departments', '/admin/teams', '/admin/organizations', '/admin/settings',
   '/admin/activity', '/admin/ai-analytics', '/admin/billing-branches',
-  '/admin/integrations', '/admin/dashboard', '/admin/my-team', '/admin/my-team/members',
-  '/admin/my-team/reports', '/admin/terms-templates',
+  '/admin/integrations', '/admin/dashboard', '/admin/terms-templates',
   '/files/my-files',
 ])
 

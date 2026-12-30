@@ -15,7 +15,6 @@ import { findOrCreateCompanyByName } from '@/services/company.service'
 import { getDealSubStatusHistory } from '@/services/deal.service'
 import type { DealSubStatusHistoryEntry } from '@/lib/deal-sub-status'
 import { findOrCreateContactByName } from '@/services/contact.service'
-import { recomputeDealNextFollowUp } from '@/app/follow-ups/actions'
 import { toMoney, computeLineTotal, sumMoney, toQuantity } from '@/lib/sales-money'
 import { productOptionLabel } from '@/types/sales'
 import {
@@ -341,8 +340,6 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
     })
   }
   // Sync the Deal.nextFollowUp column from the FollowUp table
-  await recomputeDealNextFollowUp(deal.id, session.user.organizationId)
-
   await createDealItems(deal.id, session.user.organizationId, lineItems)
 
   if (stage !== 'NEW') {
@@ -547,8 +544,6 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
   }
 
   // Sync the Deal.nextFollowUp column from the (now updated) FollowUp table
-  await recomputeDealNextFollowUp(id, session.user.organizationId)
-
   await logAudit({
     organizationId: session.user.organizationId,
     actorId: session.user.id,
@@ -1312,58 +1307,6 @@ export async function bulkReassignDealsAction(ids: string[], ownerId: string): P
     return { updated: result.count }
   } catch (err) {
     return { error: err instanceof Error ? err.message : 'Failed to reassign deals' }
-  }
-}
-
-export async function backfillDealFollowUpsAction(): Promise<{ created: number; error?: string }> {
-  await validateCsrf()
-  const session = await assertPermission(PERMISSIONS['deals.update'].name)
-
-  try {
-    // Find deals with nextFollowUp set but no PENDING follow-up
-    const deals = await prisma.deal.findMany({
-      where: {
-        organizationId: session.user.organizationId,
-        nextFollowUp: { not: null },
-        followUps: { none: { status: 'PENDING' } },
-      },
-      select: {
-        id: true,
-        name: true,
-        nextFollowUp: true,
-        companyId: true,
-        contactId: true,
-        ownerId: true,
-        priority: true,
-      },
-    })
-
-    let created = 0
-    for (const deal of deals) {
-      if (!deal.nextFollowUp) continue
-      await prisma.followUp.create({
-        data: {
-          title: `Follow up on ${deal.name}`,
-          description: '',
-          dueDate: deal.nextFollowUp,
-          priority: deal.priority ?? 'MEDIUM',
-          status: 'PENDING',
-          organizationId: session.user.organizationId,
-          ownerId: deal.ownerId,
-          companyId: deal.companyId,
-          contactId: deal.contactId,
-          dealId: deal.id,
-        },
-      })
-      created++
-    }
-
-    revalidatePath('/deals')
-    revalidatePath('/dashboard')
-    revalidatePath('/follow-ups')
-    return { created }
-  } catch (err) {
-    return { created: 0, error: err instanceof Error ? err.message : 'Failed to backfill follow-ups' }
   }
 }
 

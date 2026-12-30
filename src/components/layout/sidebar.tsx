@@ -68,9 +68,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'AI Intelligence',
     items: [
       { name: 'AI Chat', href: '/ai/chat', icon: Bot },
-      { name: 'AI Summary', href: '/ai/summary', icon: FileSearch },
       { name: 'AI Reports', href: '/ai/reports', icon: FileBarChart, badge: 'New' },
-      { name: 'Data Analysis', href: '/ai/data-analysis', icon: LineChart },
     ],
   },
   {
@@ -85,7 +83,7 @@ const NAV_GROUPS: NavGroup[] = [
         icon: Handshake,
         matchPrefixes: ['/leads'],
       },
-      { name: 'Follow-ups', href: '/follow-ups', icon: ClipboardList },
+      { name: 'Projects & Pipeline', href: '/deals', icon: Handshake, matchPrefixes: ['/leads'] },
       { name: 'Calendar', href: '/calendar', icon: Calendar },
       { name: 'Field Visits', href: '/field-sales', icon: MapPin },
       { name: 'Sales Reports', href: '/reports/sales', icon: BarChart3 },
@@ -131,16 +129,6 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'My Workspace',
     items: [
       { name: 'My Profile', href: '/dashboard/my-profile', icon: User },
-      { name: 'Submit Daily Report', href: '/dashboard/daily-report', icon: ClipboardCheck },
-    ],
-  },
-  {
-    label: 'My Team',
-    requiresAnyPermission: ['team.view_all'],
-    items: [
-      { name: 'Team Dashboard', href: '/admin/my-team', icon: Users, permission: 'team.view_all' },
-      { name: 'Daily Reports', href: '/admin/my-team/reports', icon: ClipboardCheck, permission: 'team.view_all' },
-      { name: 'Team Members', href: '/admin/my-team/members', icon: UserCog, permission: 'team.view_all' },
     ],
   },
   {

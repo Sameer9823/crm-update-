@@ -3,19 +3,17 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, CalendarClock, MapPin, ClipboardList } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CalendarClock, MapPin } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import type { CalendarEvent, CalendarEventType } from '@/services/calendar.service'
 
-const TYPE_ICON: Record<CalendarEventType, typeof CalendarClock> = {
+const TYPE_ICON: Record<CalendarEventType, typeof MapPin> = {
   visit: MapPin,
-  followup: ClipboardList,
 }
 
 const TYPE_DOT: Record<CalendarEventType, string> = {
   visit: 'bg-emerald-400',
-  followup: 'bg-orange-400',
 }
 
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
