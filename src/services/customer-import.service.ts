@@ -139,6 +139,27 @@ export async function importCustomersCore(
           companyId = created.id
           createdCompanyId = created.id
           companyCreated = true
+
+          await tx.activity.create({
+            data: {
+              type: 'COMPANY_CREATED',
+              description: `${ctx.actorName ?? 'Import'} added company "${prepared.companyName}"`,
+              organizationId,
+              actorId: ownerId,
+              companyId: created.id,
+            },
+          })
+          await logAudit(
+            {
+              organizationId,
+              actorId: ownerId,
+              action: 'CREATE',
+              resource: 'Company',
+              resourceId: created.id,
+              metadata: { name: prepared.companyName, source: 'customer-import' },
+            },
+            tx,
+          )
         }
 
         if (resolution.createContact && prepared.contactPerson) {
@@ -161,52 +182,38 @@ export async function importCustomersCore(
           createdContactId = created.id
           contactIsPrimary = isPrimary
           contactCreated = true
+
+          await tx.activity.create({
+            data: {
+              type: 'CONTACT_CREATED',
+              description: `${ctx.actorName ?? 'Import'} added contact "${prepared.contactPerson}"`,
+              organizationId,
+              actorId: ownerId,
+              contactId: created.id,
+              companyId,
+            },
+          })
+          await logAudit(
+            {
+              organizationId,
+              actorId: ownerId,
+              action: 'CREATE',
+              resource: 'Contact',
+              resourceId: created.id,
+              metadata: { name: prepared.contactPerson, companyId, source: 'customer-import' },
+            },
+            tx,
+          )
         }
       })
 
       // Apply matcher state only after a successful commit.
       if (companyCreated && createdCompanyId) {
         matcher.markCompanyCreated(resolution.company, createdCompanyId)
-        await prisma.activity.create({
-          data: {
-            type: 'COMPANY_CREATED',
-            description: `${ctx.actorName ?? 'Import'} added company "${prepared.companyName}"`,
-            organizationId,
-            actorId: ownerId,
-            companyId: createdCompanyId,
-          },
-        })
-        await logAudit({
-          organizationId,
-          actorId: ownerId,
-          action: 'CREATE',
-          resource: 'Company',
-          resourceId: createdCompanyId,
-          metadata: { name: prepared.companyName, source: 'customer-import' },
-        })
         result.companiesCreated++
       }
       if (contactCreated && createdContactId) {
         matcher.markContactCreated(resolution.company, prepared, contactIsPrimary)
-        const companyId = createdCompanyId ?? resolution.company.id ?? ''
-        await prisma.activity.create({
-          data: {
-            type: 'CONTACT_CREATED',
-            description: `${ctx.actorName ?? 'Import'} added contact "${prepared.contactPerson}"`,
-            organizationId,
-            actorId: ownerId,
-            contactId: createdContactId,
-            companyId,
-          },
-        })
-        await logAudit({
-          organizationId,
-          actorId: ownerId,
-          action: 'CREATE',
-          resource: 'Contact',
-          resourceId: createdContactId,
-          metadata: { name: prepared.contactPerson, companyId, source: 'customer-import' },
-        })
         result.contactsCreated++
       }
     } catch (err) {

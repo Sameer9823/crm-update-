@@ -86,7 +86,7 @@ const FIELD_ORDER: CanonicalField[] = [
 ]
 
 function normalizeKey(value: unknown): string {
-  return String(value ?? '').trim().replace(/[^a-z0-9]/g, '').toLowerCase()
+  return String(value ?? '').trim().toLowerCase().replace(/[^a-z0-9]/g, '')
 }
 
 type XlsxLoadBuffer = Parameters<ExcelJS.Workbook['xlsx']['load']>[0]

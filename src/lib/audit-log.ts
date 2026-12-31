@@ -10,8 +10,9 @@ interface AuditInput {
   metadata?: Record<string, unknown>
 }
 
-export async function logAudit(input: AuditInput) {
-  await prisma.auditLog.create({
+export async function logAudit(input: AuditInput, client?: any) {
+  const db = client ?? prisma
+  await db.auditLog.create({
     data: {
       organizationId: input.organizationId,
       actorId: input.actorId,
