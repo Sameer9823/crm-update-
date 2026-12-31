@@ -92,7 +92,7 @@ export function CustomerImportDialog({ open, onOpenChange, onSuccess }: {
     if (result.errors.length > 0) {
       toast.error(`Import completed with ${result.errors.length} error(s)`)
     }
-    toast.success(`${result.created} customer(s) created${result.skipped ? `, ${result.skipped} skipped` : ''}`)
+    toast.success(`${result.companiesCreated} company(ies) and ${result.contactsCreated} contact(s) created${result.skipped ? `, ${result.skipped} skipped` : ''}`)
     onOpenChange(false)
     reset()
     onSuccess?.()
