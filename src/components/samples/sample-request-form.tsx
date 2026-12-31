@@ -8,6 +8,8 @@ import { X, Plus, Trash2, Loader2, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AddressFields } from '@/components/crm/address-fields'
+import { CompanySelect } from '@/components/crm/company-select'
+import { ContactSelect } from '@/components/crm/contact-select'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
@@ -223,43 +225,60 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
+          <div className="space-y-1">
             <Label>Customer name *</Label>
-            {(prefill?.companies ?? []).some((c: any) => c.id === watch('companyId')) ? (
-              <Select value={watch('companyId') || ''} onValueChange={setCustomer}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select company" /></SelectTrigger>
-                <SelectContent>
-                  {(prefill?.companies ?? []).map((c: any) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <Input value={prefill?.customerName ?? ''} readOnly className="mt-1" />
-            )}
+            <CompanySelect
+              companies={(prefill?.companies ?? []).map((c: any) => ({ id: c.id, name: c.name }))}
+              defaultValue={watch('companyId') ?? ''}
+              placeholder="Select a company or type a new one"
+              onChange={(companyId) => {
+                setValue('companyId', companyId)
+                if (companyId) {
+                  const company = (prefill?.companies ?? []).find((c: any) => c.id === companyId)
+                  if (company) {
+                    setValue('customerName', company.name)
+                    setValue('customerLocation', company.city ?? '')
+                    const contacts = (prefill?.contacts ?? []).filter((c: any) => c.companyId === companyId)
+                    if (contacts.length > 0) {
+                      setValue('contactId', contacts[0].id)
+                      setValue('contactName', contacts[0].name)
+                    } else {
+                      setValue('contactId', '')
+                      setValue('contactName', '')
+                    }
+                  }
+                } else {
+                  setValue('contactId', '')
+                  setValue('contactName', '')
+                }
+              }}
+            />
             {errors.customerName && <p className="text-xs text-red-600">{errors.customerName.message}</p>}
           </div>
-          <div>
+          <div className="space-y-1">
             <Label>Customer location *</Label>
             <Input {...register('customerLocation')} placeholder="Location" className="mt-1" />
           </div>
-          <div>
+          <div className="space-y-1">
             <Label>Contact person *</Label>
-            {(prefill?.contacts ?? []).some((c: any) => c.id === watch('contactId')) ? (
-              <Select value={watch('contactId') || ''} onValueChange={(v) => {
-                const c = (prefill?.contacts ?? []).find((x: any) => x.id === v)
-                setValue('contactId', v)
-                setValue('contactName', c?.name ?? '')
-              }}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select contact" /></SelectTrigger>
-                <SelectContent>
-                  {(prefill?.contacts ?? []).filter((c: any) => !watch('companyId') || c.companyId === watch('companyId'))
-                    .map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            ) : (
-              <Input value={prefill?.contactName ?? ''} readOnly className="mt-1" />
-            )}
+            <ContactSelect
+              contacts={(prefill?.contacts ?? []).map((c: any) => ({ id: c.id, name: c.name, email: c.email, phone: c.phone, companyId: c.companyId }))}
+              companyId={watch('companyId') ?? undefined}
+              defaultValue={watch('contactId') ?? ''}
+              placeholder="Select a contact or type an email"
+              onChange={(contactId) => {
+                setValue('contactId', contactId)
+                const contact = (prefill?.contacts ?? []).find((c: any) => c.id === contactId)
+                if (contact) {
+                  setValue('contactName', contact.name)
+                } else {
+                  setValue('contactName', '')
+                }
+              }}
+              onContactSelect={(contact) => {
+                setValue('contactName', contact.name)
+              }}
+            />
           </div>
           <div>
             <Label>Sales person *</Label>

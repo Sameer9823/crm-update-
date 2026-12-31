@@ -52,6 +52,8 @@ export interface CreateSampleRequestInput {
 }
 
 export interface UpdateSampleRequestInput {
+  companyId?: string | null
+  contactId?: string | null
   customerName?: string
   customerLocation?: string
   contactName?: string
@@ -405,6 +407,9 @@ export async function createSampleRequest(
       where: { id: data.contactId, organizationId: actor.organizationId },
     })
     if (!contact) throw new Error('Contact not found')
+    if (data.companyId && contact.companyId !== data.companyId) {
+      throw new Error('Contact does not belong to the selected company')
+    }
   }
 
   // Validate dates
@@ -583,6 +588,29 @@ export async function updateSampleRequest(
         productName: item.productName,
       }))
     )
+  }
+
+  // Validate company/contact: if contactId provided, it must belong to companyId (or existing companyId)
+  const newCompanyId = data.companyId ?? existing.companyId ?? undefined
+  const newContactId = data.contactId ?? existing.contactId ?? undefined
+  if (newContactId && newCompanyId) {
+    const contact = await prisma.contact.findFirst({
+      where: { id: newContactId, organizationId: actor.organizationId },
+    })
+    if (!contact) throw new Error('Contact not found')
+    if (contact.companyId !== newCompanyId) {
+      throw new Error('Contact does not belong to the selected company')
+    }
+  } else if (newContactId) {
+    const contact = await prisma.contact.findFirst({
+      where: { id: newContactId, organizationId: actor.organizationId },
+    })
+    if (!contact) throw new Error('Contact not found')
+  } else if (data.companyId !== undefined && data.companyId !== null) {
+    const company = await prisma.company.findFirst({
+      where: { id: data.companyId, organizationId: actor.organizationId },
+    })
+    if (!company) throw new Error('Company not found')
   }
 
   const result = await prisma.$transaction(async (tx) => {

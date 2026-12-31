@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 /**
  * Dropdown of existing contacts with an "Other" option to type a new email.
  * Other is shown as a separate button that opens a text input when clicked.
+ * Uses contact ID as the value (not email) since email can be null or shared.
  */
 export function ContactSelect({
   contacts,
@@ -18,20 +19,20 @@ export function ContactSelect({
   onChange,
   onContactSelect,
 }: {
-  contacts: { id: string; name: string; email: string; companyId?: string | null }[]
+  contacts: { id: string; name: string; email?: string | null; phone?: string | null; companyId?: string | null }[]
   companyId?: string
   defaultValue?: string
   placeholder?: string
   onChange?: (value: string) => void
-  onContactSelect?: (contact: { id: string; name: string; email: string }) => void
+  onContactSelect?: (contact: { id: string; name: string; email?: string | null; phone?: string | null }) => void
 }) {
   const [isOpen, setIsOpen] = useState(false)
   const [showOtherInput, setShowOtherInput] = useState(false)
   const [otherInputValue, setOtherInputValue] = useState('')
   const [selectedValue, setSelectedValue] = useState<string>(() => {
     if (defaultValue) {
-      const found = contacts.find((c) => c.email.toLowerCase() === defaultValue.toLowerCase())
-      return found ? found.email : defaultValue
+      const found = contacts.find((c) => c.id === defaultValue)
+      return found ? found.id : defaultValue
     }
     return ''
   })
@@ -70,8 +71,8 @@ export function ContactSelect({
   // Update selectedValue when defaultValue prop changes
   useEffect(() => {
     if (defaultValue) {
-      const found = contacts.find((c) => c.email.toLowerCase() === defaultValue.toLowerCase())
-      setSelectedValue(found ? found.email : defaultValue)
+      const found = contacts.find((c) => c.id === defaultValue)
+      setSelectedValue(found ? found.id : defaultValue)
     } else {
       setSelectedValue('')
     }
@@ -80,7 +81,7 @@ export function ContactSelect({
   // Clear selection if selected contact is no longer in filtered list (e.g., companyId changed)
   useEffect(() => {
     if (selectedValue && companyId) {
-      const found = contacts.find((c) => c.email.toLowerCase() === selectedValue.toLowerCase() && c.companyId === companyId)
+      const found = contacts.find((c) => c.id === selectedValue && c.companyId === companyId)
       if (!found) {
         setSelectedValue('')
       }
@@ -111,10 +112,10 @@ export function ContactSelect({
     setShowOtherInput(false)
   }
 
-  const handleSelectStandard = (contact: { id: string; name: string; email: string }) => {
-    setSelectedValue(contact.email)
+  const handleSelectStandard = (contact: { id: string; name: string; email?: string | null; phone?: string | null }) => {
+    setSelectedValue(contact.id)
     setIsOpen(false)
-    onChange?.(contact.email)
+    onChange?.(contact.id)
     onContactSelect?.(contact)
   }
 
@@ -126,10 +127,12 @@ export function ContactSelect({
   const handleAddCustom = () => {
     const trimmed = otherInputValue.trim()
     if (!trimmed) return
-    setSelectedValue(trimmed)
+    // For custom email, generate a synthetic ID
+    const customId = `custom:${trimmed}`
+    setSelectedValue(customId)
     setOtherInputValue('')
     setShowOtherInput(false)
-    onChange?.(trimmed)
+    onChange?.(customId)
   }
 
   const handleOtherKeyDown = (e: React.KeyboardEvent) => {
@@ -149,6 +152,15 @@ export function ContactSelect({
     ? contacts.filter(c => c.companyId === companyId)
     : contacts
 
+  const displayValue = selectedValue
+    ? (() => {
+        const found = contacts.find(c => c.id === selectedValue)
+        if (found) return found.name
+        if (selectedValue.startsWith('custom:')) return selectedValue.slice(7)
+        return selectedValue
+      })()
+    : ''
+
   return (
     <>
       <div className="relative">
@@ -162,8 +174,8 @@ export function ContactSelect({
             <div className="flex items-center gap-1.5 flex-wrap flex-1">
               <Badge variant="neutral" className="gap-1 h-5 px-2 py-0.5 text-xs">
                 <User className="h-3 w-3" />
-                <span className="truncate max-w-[180px]">{selectedValue}</span>
-                <X className="h-3 w-3 cursor-pointer hover:text-[var(--color-danger)]" onClick={(e) => { e.stopPropagation(); setSelectedValue(''); setIsOpen(false); }} />
+                <span className="truncate max-w-[180px]">{displayValue}</span>
+                <X className="h-3 w-3 cursor-pointer hover:text-[var(--color-danger)]" onClick={(e) => { e.stopPropagation(); setSelectedValue(''); setIsOpen(false); onChange?.('') }} />
               </Badge>
             </div>
           ) : (
@@ -191,16 +203,16 @@ export function ContactSelect({
                     type="button"
                     onClick={() => handleSelectStandard(contact)}
                     className={`w-full px-3 py-2 text-sm text-left rounded transition-colors ${
-                      selectedValue === contact.email
+                      selectedValue === contact.id
                         ? 'bg-[var(--color-primary)/15] text-[var(--color-primary)]'
                         : 'text-[var(--color-text-main)] hover:bg-[var(--color-bg-hover)]'
                     }`}
                   >
                     <span className="flex items-center gap-2">
                       <User className="h-4 w-4 text-[var(--color-text-muted)]" />
-                      <span className="truncate">{contact.name} ({contact.email})</span>
+                      <span className="truncate">{contact.name} {contact.email ? `(${contact.email})` : ''}</span>
                     </span>
-                    {selectedValue === contact.email && <span className="ml-2">✓</span>}
+                    {selectedValue === contact.id && <span className="ml-2">✓</span>}
                   </button>
                 ))}
                 <hr className="border-[var(--color-border)] my-1" />
