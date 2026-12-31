@@ -32,6 +32,8 @@ export const paymentStatusSchema = z.enum(['PAID', 'PARTIALLY_PAID', 'PENDING'])
  */
 export const salesLineSchema = z
   .object({
+    /** Existing line id on edit; empty for a newly added line. */
+    id: z.string().trim().default(''),
     productId: z.string().trim().default(''),
     otherProductName: z.string().trim().max(OTHER_PRODUCT_NAME_MAX, 'Max 120 characters').default(''),
     unit: z.string().trim().max(20, 'Unit max 20 characters').default(''),
@@ -131,6 +133,7 @@ export type SalesLineInput = z.infer<typeof salesLineSchema>
  */
 export const salesClientLineSchema = z
   .object({
+    id: z.string().trim().optional(),
     productId: z.string().trim(),
     otherProductName: z.string().trim(),
     unit: z.string().trim(),

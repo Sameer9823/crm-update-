@@ -28,7 +28,7 @@ import {
 } from '@/lib/sales-money'
 import { prisma } from '@/lib/db'
 import { deriveLineMoney, salesWriteWhere } from '@/services/sales.service'
-import { STANDARD_PRODUCTS } from '@/lib/products'
+import { STANDARD_PRODUCTS, isStandardProduct } from '@/lib/products'
 import { STAGE_PROBABILITIES, CLOSED_STAGES } from '@/lib/deal-pipeline'
 import type { DealStage } from '@/types/crm'
 
@@ -292,6 +292,19 @@ function salespersonForcedToSelf(session: Awaited<ReturnType<typeof assertPermis
   return !(session.user.permissions as string[]).includes(PERMISSIONS['sales.view_all'].name)
 }
 
+interface ExistingSalesLine {
+  id: string
+  productId: string | null
+  otherProductName: string | null
+}
+
+/** A line that was stored as a typed "Other" name, not a catalog/standard product. */
+function existingLineWasTypedName(line: ExistingSalesLine): boolean {
+  if (line.productId) return false
+  const name = line.otherProductName?.trim()
+  return Boolean(name && !isStandardProduct(name))
+}
+
 export async function saveSaleAction(
   _prev: SalesFormState,
   formData: FormData
@@ -353,13 +366,23 @@ async function runSave(
     }
   }
 
-  // New sales lines must reference a catalog product; legacy free-text lines
-  // are only accepted when editing an existing sale.
-  if (!isUpdate) {
-    for (const [index, line] of data.lines.entries()) {
-      if (line.productId === OTHER_PRODUCT_SENTINEL || (!line.productId && line.otherProductName)) {
-        return { fieldErrors: { [`lines.${index}.productId`]: 'New sales lines must use a catalog product' } }
-      }
+  // A typed "Other" name may only be kept on a line that already had one.
+  // New lines — and free-text edits to catalog lines — must use a catalog product.
+  const existingLines = new Map<string, ExistingSalesLine>()
+  if (isUpdate && groupId) {
+    const rows = await prisma.salesTransaction.findMany({
+      where: await salesWriteWhere(groupId),
+      select: { id: true, productId: true, otherProductName: true },
+    })
+    for (const row of rows) existingLines.set(row.id, row)
+  }
+
+  for (const [index, line] of data.lines.entries()) {
+    const usesOther = line.productId === OTHER_PRODUCT_SENTINEL || (!line.productId && line.otherProductName !== '')
+    if (!usesOther) continue
+    const existing = line.id ? existingLines.get(line.id) : undefined
+    if (!existing || !existingLineWasTypedName(existing)) {
+      return { fieldErrors: { [`lines.${index}.productId`]: 'New sales lines must use a catalog product' } }
     }
   }
 

@@ -162,7 +162,9 @@ function parseRow(
     ['defaultUnitPrice', 'defaultUnitPrice'],
     ['unitCost', 'unitCost'],
     ['unitPrice', 'unitPrice'],
-    ['fallbackPrice', 'unitPrice'],
+    // "price" is the fallback for the default selling price, not the sale-line
+    // price. Keep it separate so an explicit unitPrice always wins.
+    ['fallbackPrice', 'fallbackPrice'],
   ]
   const prices: Record<string, number | undefined> = {}
   for (const [field, label] of priceFields) {
@@ -184,9 +186,9 @@ function parseRow(
       grade: grade ?? undefined,
       variant: variant ?? undefined,
       unit: text(values.get('unit')) || 'kg',
-      defaultUnitPrice: prices.defaultUnitPrice,
+      defaultUnitPrice: prices.defaultUnitPrice ?? prices.fallbackPrice,
       unitCost: prices.unitCost,
-      unitPrice: prices.unitPrice ?? prices.fallbackPrice,
+      unitPrice: prices.unitPrice,
       description: optionalText(values.get('description')) ?? undefined,
       isActive: isActiveResult.value,
       status: 'duplicate',
@@ -203,9 +205,9 @@ function parseRow(
     grade: grade ?? undefined,
     variant: variant ?? undefined,
     unit: text(values.get('unit')) || 'kg',
-    defaultUnitPrice: prices.defaultUnitPrice,
+    defaultUnitPrice: prices.defaultUnitPrice ?? prices.fallbackPrice,
     unitCost: prices.unitCost,
-    unitPrice: prices.unitPrice ?? prices.fallbackPrice,
+    unitPrice: prices.unitPrice,
     description: optionalText(values.get('description')) ?? undefined,
     isActive: isActiveResult.value,
     status: 'new',
@@ -227,7 +229,10 @@ export async function parseProductFile(file: { name: string; arrayBuffer(): Prom
 
   let worksheet: ExcelJS.Worksheet
   if (lowerName.endsWith('.csv')) {
-    worksheet = await workbook.csv.read(Readable.from(buffer))
+    // ExcelJS coerces numeric-looking CSV cells by default ("00123" -> 123,
+    // "1.50" -> 1.5). Return the raw text so SKU/grade/variant keep their
+    // exact formatting; prices are still parsed numerically below.
+    worksheet = await workbook.csv.read(Readable.from(buffer), { map: (datum) => datum })
   } else {
     await workbook.xlsx.load(buffer as unknown as XlsxLoadBuffer)
     worksheet = workbook.worksheets[0]
