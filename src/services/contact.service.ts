@@ -7,6 +7,7 @@ import type { Prisma } from '@/generated/prisma'
 import { contactOwnerScopeWhere } from '@/lib/record-scope-helpers'
 import { toInitials } from '@/lib/utils'
 import { buildContactEmailKey } from '@/lib/contact-dedupe'
+import { buildContactIdentity } from '@/lib/customer-identity'
 
 /** See lib/record-scope.ts — the base "contacts.view" permission only
  * gates page access, not which rows come back. This adds that filter.
@@ -40,6 +41,8 @@ function mapContact(row: ContactRow): Contact {
     mobile: row.mobile ?? '',
     mobile2: row.mobile2 ?? '',
     address: row.address ?? '',
+    companyId: row.companyId,
+    isPrimary: row.isPrimary,
     owner: row.owner.name ?? 'Unassigned',
     ownerInitials: toInitials(row.owner.name ?? 'U'),
     status: row.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',
@@ -219,9 +222,13 @@ export async function findOrCreateContactByName(input: {
     return null
   }
 
-   // --- Normal path: look up by name ---
+   // --- Normal path: look up by name, scoped to the company when supplied ---
   const existing = await prisma.contact.findFirst({
-    where: { organizationId: input.organizationId, name: { equals: trimmedName, mode: 'insensitive' as const } },
+    where: {
+      organizationId: input.organizationId,
+      ...(input.companyId ? { companyId: input.companyId } : {}),
+      name: { equals: trimmedName, mode: 'insensitive' as const },
+    },
     select: { id: true, name: true, email: true, email2: true, mobile: true, mobile2: true, phone: true, phone2: true, address: true, designation: true, segment: true },
   })
 
@@ -276,10 +283,20 @@ export async function findOrCreateContactByName(input: {
       designation: input.designation ?? null,
       segment: input.segment ?? null,
       emailKey: buildContactEmailKey(input.email ?? null),
+      normalizedName: buildContactIdentity({ name: trimmedName }).normalizedName,
       lastActivityAt: new Date(),
     },
     select: { id: true, name: true },
   })
+  if (input.companyId && !(await prisma.contact.findFirst({
+    where: { organizationId: input.organizationId, companyId: input.companyId, isPrimary: true },
+    select: { id: true },
+  }))) {
+    await prisma.contact.update({
+      where: { id: created.id },
+      data: { isPrimary: true },
+    })
+  }
   return created
 }
 

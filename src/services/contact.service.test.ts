@@ -158,6 +158,7 @@ describe('findOrCreateContactByName — new contact creation', () => {
         designation: null,
         segment: null,
         emailKey: 'new@test.com',
+        normalizedName: 'BRAND NEW PERSON',
         lastActivityAt: expect.any(Date),
       },
       select: { id: true, name: true },

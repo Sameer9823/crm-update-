@@ -28195,6 +28195,8 @@ export namespace Prisma {
     revenue: Decimal | null
     status: string | null
     gstin: string | null
+    normalizedName: string | null
+    gstinNormalized: string | null
     organizationId: string | null
     ownerId: string | null
     createdAt: Date | null
@@ -28219,6 +28221,8 @@ export namespace Prisma {
     revenue: Decimal | null
     status: string | null
     gstin: string | null
+    normalizedName: string | null
+    gstinNormalized: string | null
     organizationId: string | null
     ownerId: string | null
     createdAt: Date | null
@@ -28243,6 +28247,8 @@ export namespace Prisma {
     revenue: number
     status: number
     gstin: number
+    normalizedName: number
+    gstinNormalized: number
     organizationId: number
     ownerId: number
     createdAt: number
@@ -28279,6 +28285,8 @@ export namespace Prisma {
     revenue?: true
     status?: true
     gstin?: true
+    normalizedName?: true
+    gstinNormalized?: true
     organizationId?: true
     ownerId?: true
     createdAt?: true
@@ -28303,6 +28311,8 @@ export namespace Prisma {
     revenue?: true
     status?: true
     gstin?: true
+    normalizedName?: true
+    gstinNormalized?: true
     organizationId?: true
     ownerId?: true
     createdAt?: true
@@ -28327,6 +28337,8 @@ export namespace Prisma {
     revenue?: true
     status?: true
     gstin?: true
+    normalizedName?: true
+    gstinNormalized?: true
     organizationId?: true
     ownerId?: true
     createdAt?: true
@@ -28438,6 +28450,8 @@ export namespace Prisma {
     revenue: Decimal | null
     status: string
     gstin: string | null
+    normalizedName: string | null
+    gstinNormalized: string | null
     organizationId: string
     ownerId: string
     createdAt: Date
@@ -28481,6 +28495,8 @@ export namespace Prisma {
     revenue?: boolean
     status?: boolean
     gstin?: boolean
+    normalizedName?: boolean
+    gstinNormalized?: boolean
     organizationId?: boolean
     ownerId?: boolean
     createdAt?: boolean
@@ -28518,6 +28534,8 @@ export namespace Prisma {
     revenue?: boolean
     status?: boolean
     gstin?: boolean
+    normalizedName?: boolean
+    gstinNormalized?: boolean
     organizationId?: boolean
     ownerId?: boolean
     createdAt?: boolean
@@ -28544,6 +28562,8 @@ export namespace Prisma {
     revenue?: boolean
     status?: boolean
     gstin?: boolean
+    normalizedName?: boolean
+    gstinNormalized?: boolean
     organizationId?: boolean
     ownerId?: boolean
     createdAt?: boolean
@@ -28570,6 +28590,8 @@ export namespace Prisma {
     revenue?: boolean
     status?: boolean
     gstin?: boolean
+    normalizedName?: boolean
+    gstinNormalized?: boolean
     organizationId?: boolean
     ownerId?: boolean
     createdAt?: boolean
@@ -28578,7 +28600,7 @@ export namespace Prisma {
     email2?: boolean
   }
 
-  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "industry" | "website" | "phone" | "email" | "address" | "city" | "state" | "country" | "pinCode" | "employees" | "revenue" | "status" | "gstin" | "organizationId" | "ownerId" | "createdAt" | "updatedAt" | "phone2" | "email2", ExtArgs["result"]["company"]>
+  export type CompanyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "industry" | "website" | "phone" | "email" | "address" | "city" | "state" | "country" | "pinCode" | "employees" | "revenue" | "status" | "gstin" | "normalizedName" | "gstinNormalized" | "organizationId" | "ownerId" | "createdAt" | "updatedAt" | "phone2" | "email2", ExtArgs["result"]["company"]>
   export type CompanyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     activities?: boolean | Company$activitiesArgs<ExtArgs>
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -28635,6 +28657,8 @@ export namespace Prisma {
       revenue: Prisma.Decimal | null
       status: string
       gstin: string | null
+      normalizedName: string | null
+      gstinNormalized: string | null
       organizationId: string
       ownerId: string
       createdAt: Date
@@ -29091,6 +29115,8 @@ export namespace Prisma {
     readonly revenue: FieldRef<"Company", 'Decimal'>
     readonly status: FieldRef<"Company", 'String'>
     readonly gstin: FieldRef<"Company", 'String'>
+    readonly normalizedName: FieldRef<"Company", 'String'>
+    readonly gstinNormalized: FieldRef<"Company", 'String'>
     readonly organizationId: FieldRef<"Company", 'String'>
     readonly ownerId: FieldRef<"Company", 'String'>
     readonly createdAt: FieldRef<"Company", 'DateTime'>
@@ -29778,6 +29804,8 @@ export namespace Prisma {
     companyId: string | null
     ownerId: string | null
     emailKey: string | null
+    normalizedName: string | null
+    isPrimary: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
     lastActivityAt: Date | null
@@ -29801,6 +29829,8 @@ export namespace Prisma {
     companyId: string | null
     ownerId: string | null
     emailKey: string | null
+    normalizedName: string | null
+    isPrimary: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
     lastActivityAt: Date | null
@@ -29824,6 +29854,8 @@ export namespace Prisma {
     companyId: number
     ownerId: number
     emailKey: number
+    normalizedName: number
+    isPrimary: number
     createdAt: number
     updatedAt: number
     lastActivityAt: number
@@ -29849,6 +29881,8 @@ export namespace Prisma {
     companyId?: true
     ownerId?: true
     emailKey?: true
+    normalizedName?: true
+    isPrimary?: true
     createdAt?: true
     updatedAt?: true
     lastActivityAt?: true
@@ -29872,6 +29906,8 @@ export namespace Prisma {
     companyId?: true
     ownerId?: true
     emailKey?: true
+    normalizedName?: true
+    isPrimary?: true
     createdAt?: true
     updatedAt?: true
     lastActivityAt?: true
@@ -29895,6 +29931,8 @@ export namespace Prisma {
     companyId?: true
     ownerId?: true
     emailKey?: true
+    normalizedName?: true
+    isPrimary?: true
     createdAt?: true
     updatedAt?: true
     lastActivityAt?: true
@@ -29991,6 +30029,8 @@ export namespace Prisma {
     companyId: string | null
     ownerId: string
     emailKey: string | null
+    normalizedName: string | null
+    isPrimary: boolean
     createdAt: Date
     updatedAt: Date
     lastActivityAt: Date | null
@@ -30031,6 +30071,8 @@ export namespace Prisma {
     companyId?: boolean
     ownerId?: boolean
     emailKey?: boolean
+    normalizedName?: boolean
+    isPrimary?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     lastActivityAt?: boolean
@@ -30065,6 +30107,8 @@ export namespace Prisma {
     companyId?: boolean
     ownerId?: boolean
     emailKey?: boolean
+    normalizedName?: boolean
+    isPrimary?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     lastActivityAt?: boolean
@@ -30091,6 +30135,8 @@ export namespace Prisma {
     companyId?: boolean
     ownerId?: boolean
     emailKey?: boolean
+    normalizedName?: boolean
+    isPrimary?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     lastActivityAt?: boolean
@@ -30117,6 +30163,8 @@ export namespace Prisma {
     companyId?: boolean
     ownerId?: boolean
     emailKey?: boolean
+    normalizedName?: boolean
+    isPrimary?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     lastActivityAt?: boolean
@@ -30128,7 +30176,7 @@ export namespace Prisma {
     phone2?: boolean
   }
 
-  export type ContactOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "designation" | "email" | "phone" | "mobile" | "status" | "organizationId" | "companyId" | "ownerId" | "emailKey" | "createdAt" | "updatedAt" | "lastActivityAt" | "address" | "department" | "segment" | "mobile2" | "email2" | "phone2", ExtArgs["result"]["contact"]>
+  export type ContactOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "designation" | "email" | "phone" | "mobile" | "status" | "organizationId" | "companyId" | "ownerId" | "emailKey" | "normalizedName" | "isPrimary" | "createdAt" | "updatedAt" | "lastActivityAt" | "address" | "department" | "segment" | "mobile2" | "email2" | "phone2", ExtArgs["result"]["contact"]>
   export type ContactInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     activities?: boolean | Contact$activitiesArgs<ExtArgs>
     company?: boolean | Contact$companyArgs<ExtArgs>
@@ -30179,6 +30227,8 @@ export namespace Prisma {
       companyId: string | null
       ownerId: string
       emailKey: string | null
+      normalizedName: string | null
+      isPrimary: boolean
       createdAt: Date
       updatedAt: Date
       lastActivityAt: Date | null
@@ -30632,6 +30682,8 @@ export namespace Prisma {
     readonly companyId: FieldRef<"Contact", 'String'>
     readonly ownerId: FieldRef<"Contact", 'String'>
     readonly emailKey: FieldRef<"Contact", 'String'>
+    readonly normalizedName: FieldRef<"Contact", 'String'>
+    readonly isPrimary: FieldRef<"Contact", 'Boolean'>
     readonly createdAt: FieldRef<"Contact", 'DateTime'>
     readonly updatedAt: FieldRef<"Contact", 'DateTime'>
     readonly lastActivityAt: FieldRef<"Contact", 'DateTime'>
@@ -76044,6 +76096,8 @@ export namespace Prisma {
     revenue: 'revenue',
     status: 'status',
     gstin: 'gstin',
+    normalizedName: 'normalizedName',
+    gstinNormalized: 'gstinNormalized',
     organizationId: 'organizationId',
     ownerId: 'ownerId',
     createdAt: 'createdAt',
@@ -76067,6 +76121,8 @@ export namespace Prisma {
     companyId: 'companyId',
     ownerId: 'ownerId',
     emailKey: 'emailKey',
+    normalizedName: 'normalizedName',
+    isPrimary: 'isPrimary',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     lastActivityAt: 'lastActivityAt',
@@ -78932,6 +78988,8 @@ export namespace Prisma {
     revenue?: DecimalNullableFilter<"Company"> | Decimal | DecimalJsLike | number | string | null
     status?: StringFilter<"Company"> | string
     gstin?: StringNullableFilter<"Company"> | string | null
+    normalizedName?: StringNullableFilter<"Company"> | string | null
+    gstinNormalized?: StringNullableFilter<"Company"> | string | null
     organizationId?: StringFilter<"Company"> | string
     ownerId?: StringFilter<"Company"> | string
     createdAt?: DateTimeFilter<"Company"> | Date | string
@@ -78968,6 +79026,8 @@ export namespace Prisma {
     revenue?: SortOrderInput | SortOrder
     status?: SortOrder
     gstin?: SortOrderInput | SortOrder
+    normalizedName?: SortOrderInput | SortOrder
+    gstinNormalized?: SortOrderInput | SortOrder
     organizationId?: SortOrder
     ownerId?: SortOrder
     createdAt?: SortOrder
@@ -79007,6 +79067,8 @@ export namespace Prisma {
     revenue?: DecimalNullableFilter<"Company"> | Decimal | DecimalJsLike | number | string | null
     status?: StringFilter<"Company"> | string
     gstin?: StringNullableFilter<"Company"> | string | null
+    normalizedName?: StringNullableFilter<"Company"> | string | null
+    gstinNormalized?: StringNullableFilter<"Company"> | string | null
     organizationId?: StringFilter<"Company"> | string
     ownerId?: StringFilter<"Company"> | string
     createdAt?: DateTimeFilter<"Company"> | Date | string
@@ -79043,6 +79105,8 @@ export namespace Prisma {
     revenue?: SortOrderInput | SortOrder
     status?: SortOrder
     gstin?: SortOrderInput | SortOrder
+    normalizedName?: SortOrderInput | SortOrder
+    gstinNormalized?: SortOrderInput | SortOrder
     organizationId?: SortOrder
     ownerId?: SortOrder
     createdAt?: SortOrder
@@ -79075,6 +79139,8 @@ export namespace Prisma {
     revenue?: DecimalNullableWithAggregatesFilter<"Company"> | Decimal | DecimalJsLike | number | string | null
     status?: StringWithAggregatesFilter<"Company"> | string
     gstin?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    normalizedName?: StringNullableWithAggregatesFilter<"Company"> | string | null
+    gstinNormalized?: StringNullableWithAggregatesFilter<"Company"> | string | null
     organizationId?: StringWithAggregatesFilter<"Company"> | string
     ownerId?: StringWithAggregatesFilter<"Company"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Company"> | Date | string
@@ -79098,6 +79164,8 @@ export namespace Prisma {
     companyId?: StringNullableFilter<"Contact"> | string | null
     ownerId?: StringFilter<"Contact"> | string
     emailKey?: StringNullableFilter<"Contact"> | string | null
+    normalizedName?: StringNullableFilter<"Contact"> | string | null
+    isPrimary?: BoolFilter<"Contact"> | boolean
     createdAt?: DateTimeFilter<"Contact"> | Date | string
     updatedAt?: DateTimeFilter<"Contact"> | Date | string
     lastActivityAt?: DateTimeNullableFilter<"Contact"> | Date | string | null
@@ -79131,6 +79199,8 @@ export namespace Prisma {
     companyId?: SortOrderInput | SortOrder
     ownerId?: SortOrder
     emailKey?: SortOrderInput | SortOrder
+    normalizedName?: SortOrderInput | SortOrder
+    isPrimary?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     lastActivityAt?: SortOrderInput | SortOrder
@@ -79168,6 +79238,8 @@ export namespace Prisma {
     companyId?: StringNullableFilter<"Contact"> | string | null
     ownerId?: StringFilter<"Contact"> | string
     emailKey?: StringNullableFilter<"Contact"> | string | null
+    normalizedName?: StringNullableFilter<"Contact"> | string | null
+    isPrimary?: BoolFilter<"Contact"> | boolean
     createdAt?: DateTimeFilter<"Contact"> | Date | string
     updatedAt?: DateTimeFilter<"Contact"> | Date | string
     lastActivityAt?: DateTimeNullableFilter<"Contact"> | Date | string | null
@@ -79201,6 +79273,8 @@ export namespace Prisma {
     companyId?: SortOrderInput | SortOrder
     ownerId?: SortOrder
     emailKey?: SortOrderInput | SortOrder
+    normalizedName?: SortOrderInput | SortOrder
+    isPrimary?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     lastActivityAt?: SortOrderInput | SortOrder
@@ -79230,6 +79304,8 @@ export namespace Prisma {
     companyId?: StringNullableWithAggregatesFilter<"Contact"> | string | null
     ownerId?: StringWithAggregatesFilter<"Contact"> | string
     emailKey?: StringNullableWithAggregatesFilter<"Contact"> | string | null
+    normalizedName?: StringNullableWithAggregatesFilter<"Contact"> | string | null
+    isPrimary?: BoolWithAggregatesFilter<"Contact"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Contact"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Contact"> | Date | string
     lastActivityAt?: DateTimeNullableWithAggregatesFilter<"Contact"> | Date | string | null
@@ -85429,6 +85505,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -85463,6 +85541,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -85497,6 +85577,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -85531,6 +85613,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -85565,6 +85649,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -85589,6 +85675,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -85611,6 +85699,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -85628,6 +85718,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -85661,6 +85753,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -85688,6 +85782,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -85721,6 +85817,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -85751,6 +85849,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -85771,6 +85871,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -85794,6 +85896,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -92267,6 +92371,8 @@ export namespace Prisma {
     revenue?: SortOrder
     status?: SortOrder
     gstin?: SortOrder
+    normalizedName?: SortOrder
+    gstinNormalized?: SortOrder
     organizationId?: SortOrder
     ownerId?: SortOrder
     createdAt?: SortOrder
@@ -92296,6 +92402,8 @@ export namespace Prisma {
     revenue?: SortOrder
     status?: SortOrder
     gstin?: SortOrder
+    normalizedName?: SortOrder
+    gstinNormalized?: SortOrder
     organizationId?: SortOrder
     ownerId?: SortOrder
     createdAt?: SortOrder
@@ -92320,6 +92428,8 @@ export namespace Prisma {
     revenue?: SortOrder
     status?: SortOrder
     gstin?: SortOrder
+    normalizedName?: SortOrder
+    gstinNormalized?: SortOrder
     organizationId?: SortOrder
     ownerId?: SortOrder
     createdAt?: SortOrder
@@ -92366,6 +92476,8 @@ export namespace Prisma {
     companyId?: SortOrder
     ownerId?: SortOrder
     emailKey?: SortOrder
+    normalizedName?: SortOrder
+    isPrimary?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     lastActivityAt?: SortOrder
@@ -92389,6 +92501,8 @@ export namespace Prisma {
     companyId?: SortOrder
     ownerId?: SortOrder
     emailKey?: SortOrder
+    normalizedName?: SortOrder
+    isPrimary?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     lastActivityAt?: SortOrder
@@ -92412,6 +92526,8 @@ export namespace Prisma {
     companyId?: SortOrder
     ownerId?: SortOrder
     emailKey?: SortOrder
+    normalizedName?: SortOrder
+    isPrimary?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     lastActivityAt?: SortOrder
@@ -103678,6 +103794,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -103711,6 +103829,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     ownerId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -103747,6 +103867,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -103778,6 +103900,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -105680,6 +105804,8 @@ export namespace Prisma {
     revenue?: DecimalNullableFilter<"Company"> | Decimal | DecimalJsLike | number | string | null
     status?: StringFilter<"Company"> | string
     gstin?: StringNullableFilter<"Company"> | string | null
+    normalizedName?: StringNullableFilter<"Company"> | string | null
+    gstinNormalized?: StringNullableFilter<"Company"> | string | null
     organizationId?: StringFilter<"Company"> | string
     ownerId?: StringFilter<"Company"> | string
     createdAt?: DateTimeFilter<"Company"> | Date | string
@@ -105719,6 +105845,8 @@ export namespace Prisma {
     companyId?: StringNullableFilter<"Contact"> | string | null
     ownerId?: StringFilter<"Contact"> | string
     emailKey?: StringNullableFilter<"Contact"> | string | null
+    normalizedName?: StringNullableFilter<"Contact"> | string | null
+    isPrimary?: BoolFilter<"Contact"> | boolean
     createdAt?: DateTimeFilter<"Contact"> | Date | string
     updatedAt?: DateTimeFilter<"Contact"> | Date | string
     lastActivityAt?: DateTimeNullableFilter<"Contact"> | Date | string | null
@@ -107162,6 +107290,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -107195,6 +107325,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -107231,6 +107363,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -107262,6 +107396,8 @@ export namespace Prisma {
     organizationId: string
     companyId?: string | null
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -115279,6 +115415,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -115312,6 +115450,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -115343,6 +115483,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -115375,6 +115517,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -115704,6 +115848,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -115737,6 +115883,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -115774,6 +115922,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -115806,6 +115956,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -116344,6 +116496,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -116375,6 +116529,8 @@ export namespace Prisma {
     organizationId: string
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -117619,6 +117775,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -117652,6 +117810,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -118597,6 +118757,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -118630,6 +118792,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -119039,6 +119203,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -119072,6 +119238,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -119103,6 +119271,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -119135,6 +119305,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -120187,6 +120359,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -120220,6 +120394,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -120257,6 +120433,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -120289,6 +120467,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -123592,6 +123772,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -123625,6 +123807,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -123961,6 +124145,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -123994,6 +124180,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -124451,6 +124639,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -124484,6 +124674,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -124515,6 +124707,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -124547,6 +124741,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -125106,6 +125302,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -125139,6 +125337,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -125176,6 +125376,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -125208,6 +125410,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -126179,6 +126383,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -126212,6 +126418,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -126243,6 +126451,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -126275,6 +126485,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -126828,6 +127040,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -126861,6 +127075,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -126898,6 +127114,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -126930,6 +127148,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -127645,6 +127865,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -127678,6 +127900,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -127709,6 +127933,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -127741,6 +127967,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -128263,6 +128491,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -128296,6 +128526,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -128333,6 +128565,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -128365,6 +128599,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -129063,6 +129299,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -129096,6 +129334,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -129258,6 +129498,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -129291,6 +129533,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -137580,6 +137824,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -137613,6 +137859,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -137644,6 +137892,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -137676,6 +137926,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -138586,6 +138838,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -138619,6 +138873,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -138656,6 +138912,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -138688,6 +138946,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -139930,6 +140190,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     phone2?: string | null
@@ -139963,6 +140225,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     ownerId: string
     createdAt?: Date | string
@@ -139994,6 +140258,8 @@ export namespace Prisma {
     mobile?: string | null
     status?: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -140026,6 +140292,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -140655,6 +140923,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -140688,6 +140958,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -140725,6 +140997,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -140757,6 +141031,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -142554,6 +142830,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     ownerId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -142572,6 +142850,8 @@ export namespace Prisma {
     companyId?: string | null
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -143416,6 +143696,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143449,6 +143731,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -143482,6 +143766,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -143498,6 +143784,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -143529,6 +143817,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -143558,6 +143848,8 @@ export namespace Prisma {
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -145653,6 +145945,8 @@ export namespace Prisma {
     revenue?: Decimal | DecimalJsLike | number | string | null
     status?: string
     gstin?: string | null
+    normalizedName?: string | null
+    gstinNormalized?: string | null
     organizationId: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -145671,6 +145965,8 @@ export namespace Prisma {
     organizationId: string
     companyId?: string | null
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -146730,6 +147026,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     phone2?: NullableStringFieldUpdateOperationsInput | string | null
@@ -146763,6 +147061,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -146796,6 +147096,8 @@ export namespace Prisma {
     revenue?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     status?: StringFieldUpdateOperationsInput | string
     gstin?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    gstinNormalized?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -146812,6 +147114,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146843,6 +147147,8 @@ export namespace Prisma {
     organizationId?: StringFieldUpdateOperationsInput | string
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -146872,6 +147178,8 @@ export namespace Prisma {
     organizationId?: StringFieldUpdateOperationsInput | string
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150281,6 +150589,8 @@ export namespace Prisma {
     organizationId: string
     ownerId: string
     emailKey?: string | null
+    normalizedName?: string | null
+    isPrimary?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     lastActivityAt?: Date | string | null
@@ -150660,6 +150970,8 @@ export namespace Prisma {
     mobile?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150691,6 +151003,8 @@ export namespace Prisma {
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -150720,6 +151034,8 @@ export namespace Prisma {
     organizationId?: StringFieldUpdateOperationsInput | string
     ownerId?: StringFieldUpdateOperationsInput | string
     emailKey?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedName?: NullableStringFieldUpdateOperationsInput | string | null
+    isPrimary?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     lastActivityAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

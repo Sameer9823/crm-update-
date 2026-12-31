@@ -29,6 +29,8 @@ export function ContactDetailForm({
   companies?: { id: string; name: string }[]
 }) {
   const router = useRouter()
+  const [companyName, setCompanyName] = useState(contact.company === '—' ? '' : contact.company)
+  const selectedCompany = (companies ?? []).find((company) => company.name.toLowerCase() === companyName.toLowerCase())
   const [deleting, startDelete] = useTransition()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const boundUpdate = updateContactAction.bind(null, contact.id)
@@ -56,8 +58,18 @@ export function ContactDetailForm({
           <Input name="name" defaultValue={contact.name} required />
         </Field>
         <Field label="Company" error={state.fieldErrors?.company}>
-          <CompanySelect companies={companies} defaultValue={contact.company === '—' ? '' : contact.company} />
+          <CompanySelect companies={companies} defaultValue={contact.company === '—' ? '' : contact.company} onChange={setCompanyName} />
+          <input type="hidden" name="companyId" value={selectedCompany?.id ?? ''} />
         </Field>
+        <label className="sm:col-span-2 flex items-center gap-2 text-sm text-[var(--color-text-main)]">
+          <input
+            type="checkbox"
+            name="isPrimary"
+            defaultChecked={contact.isPrimary ?? false}
+            className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] accent-[var(--color-primary)]"
+          />
+          Primary contact
+        </label>
         <Field label="Designation" error={state.fieldErrors?.designation}>
           <Input name="designation" defaultValue={contact.designation === '—' ? '' : contact.designation} />
         </Field>

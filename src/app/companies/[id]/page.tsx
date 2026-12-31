@@ -2,11 +2,14 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { MainLayout } from '@/components/layout'
 import { PageHeader } from '@/components/crm/page-header'
+import { Badge } from '@/components/ui/badge'
 import { getCompanyById } from '@/services/company.service'
 import { getOrgUserOptions } from '@/services/user.service'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { canManageAssignments } from '@/lib/record-scope'
+import { contactOwnerScopeWhere } from '@/lib/record-scope-helpers'
+import type { Prisma } from '@/generated/prisma'
 import { formatCurrency } from '@/lib/utils'
 import { CompanyDetailForm } from './company-detail-form'
 import type { UserOption } from '@/services/user.service'
@@ -25,10 +28,14 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
   const currentUser: UserOption = { id: session.user.id, name: session.user.name ?? 'Me' }
   const [contacts, deals, activities] = await Promise.all([
     prisma.contact.findMany({
-      where: { companyId: id, organizationId: session.user.organizationId },
+      where: {
+        companyId: id,
+        organizationId: session.user.organizationId,
+        ...contactOwnerScopeWhere<Prisma.ContactWhereInput>(session.user),
+      },
       orderBy: { createdAt: 'desc' },
       take: 10,
-      select: { id: true, name: true, designation: true, email: true },
+      select: { id: true, name: true, designation: true, email: true, isPrimary: true },
     }),
     prisma.deal.findMany({
       where: { companyId: id, organizationId: session.user.organizationId },
@@ -60,6 +67,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
                   <Link href={`/contacts/${c.id}`} className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-primary)]">
                     {c.name}
                     {c.designation && <span className="text-[var(--color-text-muted)]"> — {c.designation}</span>}
+                    {c.isPrimary && <Badge variant="success" className="ml-1">Primary</Badge>}
                   </Link>
                 </li>
               ))}

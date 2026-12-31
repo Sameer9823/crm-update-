@@ -18,7 +18,7 @@ import { deleteCompanyAction } from '@/app/companies/actions'
  * filtering happens in the DB query (see
  * services/company.service.ts#getCompaniesPage) — mirrors the deals table.
  */
-export function CompaniesTable({ result }: { result: CompanyPage }) {
+export function CompaniesTable({ result, detailBase = '/companies', newHref = '/companies/new' }: { result: CompanyPage; detailBase?: string; newHref?: string }) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -120,7 +120,7 @@ export function CompaniesTable({ result }: { result: CompanyPage }) {
             {companies.map((company) => (
               <tr key={company.id} className="border-b border-[var(--color-border)] hover:bg-[var(--color-bg-hover)] transition-colors">
                 <td className="px-4 py-3">
-                  <Link href={`/companies/${company.id}`} className="font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] transition-colors">
+                  <Link href={`${detailBase}/${company.id}`} className="font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] transition-colors">
                     {company.name}
                   </Link>
                   <p className="text-xs text-[var(--color-text-muted)] flex items-center gap-1 mt-0.5">
@@ -147,7 +147,7 @@ export function CompaniesTable({ result }: { result: CompanyPage }) {
                 <td className="px-4 py-3">
                   <DeleteRowButton
                     action={deleteCompanyAction.bind(null, company.id)}
-                    confirmLabel={`Delete ${company.name}? This also removes its contacts and deals.`}
+                    confirmLabel={`Delete ${company.name}? Related contacts and deals may be affected.`}
                   />
                 </td>
               </tr>
@@ -161,7 +161,7 @@ export function CompaniesTable({ result }: { result: CompanyPage }) {
                     <span className="flex flex-col items-center gap-3">
                       <span className="text-[var(--color-text-muted)]">No companies yet.</span>
                       <Link
-                        href="/companies/new"
+                        href={newHref}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors"
                       >
                         Create your first company
@@ -180,7 +180,7 @@ export function CompaniesTable({ result }: { result: CompanyPage }) {
         {companies.map((company) => (
           <div key={company.id} className="p-4 space-y-2">
             <div className="flex items-start justify-between gap-2">
-              <Link href={`/companies/${company.id}`} className="text-sm font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] truncate">
+              <Link href={`${detailBase}/${company.id}`} className="text-sm font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] truncate">
                 {company.name}
               </Link>
               <Badge variant={company.status === 'ACTIVE' ? 'success' : 'neutral'}>{company.status === 'ACTIVE' ? 'Active' : 'Inactive'}</Badge>
@@ -193,7 +193,7 @@ export function CompaniesTable({ result }: { result: CompanyPage }) {
               <span className="text-[var(--color-text-muted)]">Owner</span><span className="text-[var(--color-text-main)] text-right truncate">{company.owner}</span>
             </div>
             <div className="flex justify-end pt-1">
-              <DeleteRowButton action={deleteCompanyAction.bind(null, company.id)} confirmLabel={`Delete ${company.name}? This also removes its contacts and deals.`} />
+              <DeleteRowButton action={deleteCompanyAction.bind(null, company.id)} confirmLabel={`Delete ${company.name}? Related contacts and deals may be affected.`} />
             </div>
           </div>
         ))}
@@ -204,7 +204,7 @@ export function CompaniesTable({ result }: { result: CompanyPage }) {
             ) : (
               <span className="flex flex-col items-center gap-3">
                 <span className="text-sm text-[var(--color-text-muted)]">No companies yet.</span>
-                <Link href="/companies/new" className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors">Create your first company</Link>
+                <Link href={newHref} className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] transition-colors">Create your first company</Link>
               </span>
             )}
           </div>

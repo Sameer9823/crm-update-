@@ -7,8 +7,10 @@ vi.mock('@/lib/db', () => ({
       findMany: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
       deleteMany: vi.fn(),
     },
+    $transaction: vi.fn(async (fn: (client: typeof prisma) => Promise<unknown>) => fn(prisma)),
     activity: { create: vi.fn() },
     company: { findFirst: vi.fn(), create: vi.fn() },
   },
@@ -42,6 +44,7 @@ import { createContactAction, updateContactAction, type ContactFormState } from 
 const mockFindFirst = vi.mocked(prisma.contact.findFirst)
 const mockCreate = vi.mocked(prisma.contact.create)
 const mockUpdate = vi.mocked(prisma.contact.update)
+const mockCompanyFindFirst = vi.mocked(prisma.company.findFirst)
 const mockRequireApiSession = vi.mocked(requireApiSession)
 const mockValidateCsrf = vi.mocked(validateCsrf)
 
@@ -209,7 +212,46 @@ describe('Contact email uniqueness (email-only rule)', () => {
       expect(mockUpdate).not.toHaveBeenCalled()
     })
 
-    it('ACCEPTS: re-saving its own unchanged email (excludes self)', async () => {
+    it('REJECTS: same contact name in the same company with a different email', async () => {
+    mockCompanyFindFirst.mockResolvedValue({ id: 'comp-1' } as never)
+    mockFindFirst.mockResolvedValue({
+      id: 'c-existing',
+      name: 'Anjali Mehta',
+      emailKey: 'other@x.com',
+      company: { name: 'Acme' },
+    } as never)
+
+    const result = await createContactAction({} as ContactFormState, formData({
+      name: 'Anjali Mehta',
+      company: 'Acme',
+      companyId: 'comp-1',
+      email: 'anjali.new@x.com',
+    }))
+
+    expect(result.error).toContain('already exists')
+    expect(mockCreate).not.toHaveBeenCalled()
+  })
+
+  it('ACCEPTS: new contact and makes it primary when the company has no primary', async () => {
+    mockCompanyFindFirst.mockResolvedValue({ id: 'comp-1' } as never)
+    mockFindFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(null)
+    mockCreate.mockResolvedValue({ id: 'c-new' } as never)
+    mockUpdate.mockResolvedValue({} as never)
+
+    const result = await createContactAction({} as ContactFormState, formData({
+      name: 'Anjali Mehta',
+      company: 'Acme',
+      companyId: 'comp-1',
+      email: 'anjali@x.com',
+    }))
+
+    expect(result.success).toBe(true)
+    expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ isPrimary: true }),
+    }))
+  })
+
+  it('ACCEPTS: re-saving its own unchanged email (excludes self)', async () => {
       mockFindFirst.mockResolvedValueOnce({ id: 'c-1', organizationId: 'org-A', ownerId: 'user-1' } as never)
       mockFindFirst.mockResolvedValueOnce(null as never)
       mockUpdate.mockResolvedValue({} as never)

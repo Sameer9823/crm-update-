@@ -52,7 +52,9 @@ const createSchema = z.object({
   purpose: z.string().trim().min(2),
   scheduledAt: z.string().trim().min(1),
   company: z.string().trim().optional(),
+  companyId: z.string().trim().optional(),
   contactName: z.string().trim().optional(),
+  contactId: z.string().trim().optional(),
   contactEmail: z.string().trim().email().optional().or(z.literal('')),
   contactMobile: z.string().trim().optional(),
   address: z.string().trim().optional(),
@@ -81,19 +83,43 @@ export async function POST(request: Request) {
   // The mobile app always creates visits for the signed-in rep.
   const assigneeId = session.user.id
 
-  const company = d.company
-    ? await findOrCreateCompanyByName({ name: d.company, organizationId: session.user.organizationId, ownerId: assigneeId })
-    : null
-  const contact = d.contactName
-    ? await findOrCreateContactByName({
-        name: d.contactName,
-        email: d.contactEmail || null,
-        mobile: d.contactMobile || null,
-        organizationId: session.user.organizationId,
-        ownerId: assigneeId,
-        companyId: company?.id ?? null,
-      })
-    : null
+  const requestedCompanyId = d.companyId?.trim()
+  let companyId: string | null = null
+  if (requestedCompanyId) {
+    const company = await prisma.company.findFirst({
+      where: { id: requestedCompanyId, organizationId: session.user.organizationId },
+      select: { id: true },
+    })
+    if (!company) return badRequest('Invalid visit', { companyId: 'Company not found.' })
+    companyId = company.id
+  } else if (d.company) {
+    const company = await findOrCreateCompanyByName({ name: d.company, organizationId: session.user.organizationId, ownerId: assigneeId })
+    companyId = company?.id ?? null
+  }
+
+  const requestedContactId = d.contactId?.trim()
+  let contactId: string | null = null
+  if (requestedContactId) {
+    const contact = await prisma.contact.findFirst({
+      where: { id: requestedContactId, organizationId: session.user.organizationId },
+      select: { id: true, companyId: true },
+    })
+    if (!contact) return badRequest('Invalid visit', { contactId: 'Contact not found.' })
+    if (companyId && contact.companyId && contact.companyId !== companyId) {
+      return badRequest('Invalid visit', { contactId: 'Contact does not belong to this company.' })
+    }
+    contactId = contact.id
+  } else if (d.contactName) {
+    const contact = await findOrCreateContactByName({
+      name: d.contactName,
+      email: d.contactEmail || null,
+      mobile: d.contactMobile || null,
+      organizationId: session.user.organizationId,
+      ownerId: assigneeId,
+      companyId,
+    })
+    contactId = contact?.id ?? null
+  }
 
   // Validate productIds belong to the caller's organization (ignore unknown ids safely)
   let productIds: string[] | undefined
@@ -120,8 +146,8 @@ export async function POST(request: Request) {
       longitude: d.longitude ?? null,
       organizationId: session.user.organizationId,
       assigneeId,
-      companyId: company?.id ?? null,
-      contactId: contact?.id ?? null,
+      companyId,
+      contactId,
       purposeMeta,
     },
     select: { id: true },

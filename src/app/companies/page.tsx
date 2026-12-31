@@ -60,6 +60,9 @@ export default async function CompaniesPage({
           subtitle={`${result.total} companies tracked`}
           action={
             <div className="flex flex-wrap items-center gap-2">
+              <Link href="/customers" className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm text-[var(--color-text-muted)] hover:bg-[var(--color-bg-hover)]">
+                Customer Master
+              </Link>
               <ExportCsvButton href="/api/companies/export" />
               <ExportMenu report={exportReport} />
               <Button asChild className="gap-1.5">

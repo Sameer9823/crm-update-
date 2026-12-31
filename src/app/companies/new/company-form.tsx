@@ -35,6 +35,9 @@ export function CompanyForm({ owners, canAssign, currentUser }: { owners: UserOp
         <Field label="Website" error={state.fieldErrors?.website}>
           <Input name="website" placeholder="https://acme.com" />
         </Field>
+        <Field label="GSTIN" error={state.fieldErrors?.gstin}>
+          <Input name="gstin" placeholder="27AAACR5055K1Z7" />
+        </Field>
         <Field label="Phone" error={state.fieldErrors?.phone}>
           <Input name="phone" placeholder="+91 22 4000 1000" />
         </Field>

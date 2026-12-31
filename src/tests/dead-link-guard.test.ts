@@ -8,7 +8,7 @@ const KNOWN_ROUTES = new Set([
   '/', '/leads', '/help', '/crm', '/forgot-password', '/reset-password',
   '/login', '/settings', '/settings/profile', '/notifications', '/proforma-invoices',
   '/sales-tracking', '/sales-tracking/new', '/quotes', '/quotes/new', '/quotes/approvals',
-  '/samples', '/samples/new', '/contacts', '/contacts/new', '/deals', '/deals/new',
+  '/samples', '/samples/new', '/contacts', '/contacts/new', '/customers', '/deals', '/deals/new',
   '/dashboard', '/dashboard/my-profile', '/calendar',
   '/sales-orders', '/sales-documents', '/approval', '/companies', '/companies/new',
   '/reports/sales', '/reports/sales/by-employee', '/superadmin', '/admin',
