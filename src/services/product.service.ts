@@ -11,10 +11,10 @@
 import 'server-only'
 import type { Prisma } from '@/generated/prisma'
 import { prisma } from '@/lib/db'
+import { isUniqueConstraintError } from '@/lib/db-errors'
 import { requireApiSession } from '@/lib/session'
 import { toMoney } from '@/lib/sales-money'
 import type { ProductAttributes, ProductOption, ProductRow } from '@/types/sales'
-import { STANDARD_PRODUCTS, PRODUCT_OTHER_OPTION } from '@/lib/products'
 
 /**
  * Normalize a string for the duplicate key: trim, collapse internal whitespace to single space, lowercase.
@@ -52,6 +52,11 @@ function mapAttributes(value: unknown): ProductAttributes | null {
   )
   if (entries.length === 0) return null
   return Object.fromEntries(entries.map(([k, v]) => [k, String(v)]))
+}
+
+function optionalMoney(value: string | number | null | undefined): Prisma.Decimal | null {
+  if (value === undefined || value === null || value === '') return null
+  return toMoney(value)
 }
 
 type ProductWithCount = Prisma.ProductGetPayload<{
@@ -141,18 +146,6 @@ export async function getActiveProductOptions(): Promise<ProductOption[]> {
     unitPrice: row.unitPrice ? toMoney(row.unitPrice).toNumber() : null,
   }))
 
-  // Add the "Other" option for free-text fallback
-  options.push({
-    id: PRODUCT_OTHER_OPTION,
-    name: PRODUCT_OTHER_OPTION,
-    variant: null,
-    category: null,
-    unit: 'kg',
-    defaultUnitPrice: null,
-    unitCost: null,
-    unitPrice: null,
-  })
-
   return options
 }
 
@@ -194,6 +187,7 @@ export async function createProduct(input: {
   unitPrice?: string | number | null
   description?: string | null
   attributes?: ProductAttributes | null
+  isActive?: boolean
 }): Promise<ProductRow> {
   const session = await requireApiSession()
   const name = input.name.trim()
@@ -214,18 +208,19 @@ export async function createProduct(input: {
         grade,
         variant: normalizeProductText(input.variant),
         unit: normalizeProductText(input.unit) ?? 'kg',
-        defaultUnitPrice: input.defaultUnitPrice ? toMoney(input.defaultUnitPrice) : null,
-        unitCost: input.unitCost ? toMoney(input.unitCost) : null,
-        unitPrice: input.unitPrice ? toMoney(input.unitPrice) : null,
+        defaultUnitPrice: optionalMoney(input.defaultUnitPrice),
+        unitCost: optionalMoney(input.unitCost),
+        unitPrice: optionalMoney(input.unitPrice),
         description: normalizeProductText(input.description),
         attributes: (input.attributes ?? null) as Prisma.InputJsonValue | undefined,
         duplicateKey: duplicateKey,
+        isActive: input.isActive ?? true,
       },
       include: { _count: { select: { salesTransactions: true } } },
     })
     return mapProduct(row, true)
-  } catch (err: any) {
-    if (err.code === 'P2002' && err.meta?.target?.includes('duplicateKey')) {
+  } catch (err) {
+    if (isUniqueConstraintError(err, 'duplicateKey')) {
       throw new ProductConflictError('A product with the same name, grade, and variant already exists in this catalog.')
     }
     throw err
@@ -262,30 +257,37 @@ export async function updateProduct(
     normalizeProductKey(input.variant)
   ].join('|')
 
-  const row = await prisma.product.update({
-    where: { id, organizationId: session.user.organizationId },
-    data: {
-      name: input.name.trim(),
-      sku: normalizeProductText(input.sku),
-      category: normalizeProductText(input.category),
-      grade,
-      variant,
-      unit: normalizeProductText(input.unit) ?? 'kg',
-      defaultUnitPrice: input.defaultUnitPrice ? toMoney(input.defaultUnitPrice) : null,
-      unitCost: input.unitCost ? toMoney(input.unitCost) : null,
-      unitPrice: input.unitPrice ? toMoney(input.unitPrice) : null,
-      description: normalizeProductText(input.description),
-      attributes: (input.attributes ?? null) as Prisma.InputJsonValue | undefined,
-      duplicateKey: [
-        normalizeProductKey(input.name),
-        normalizeProductKey(input.grade),
-        normalizeProductKey(input.variant)
-      ].join('|'),
-      ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
-    },
-    include: { _count: { select: { salesTransactions: true } } },
-  })
-  return mapProduct(row, true)
+  try {
+    const row = await prisma.product.update({
+      where: { id, organizationId: session.user.organizationId },
+      data: {
+        name: input.name.trim(),
+        sku: normalizeProductText(input.sku),
+        category: normalizeProductText(input.category),
+        grade,
+        variant,
+        unit: normalizeProductText(input.unit) ?? 'kg',
+        defaultUnitPrice: optionalMoney(input.defaultUnitPrice),
+        unitCost: optionalMoney(input.unitCost),
+        unitPrice: optionalMoney(input.unitPrice),
+        description: normalizeProductText(input.description),
+        attributes: (input.attributes ?? null) as Prisma.InputJsonValue | undefined,
+        duplicateKey: [
+          normalizeProductKey(input.name),
+          normalizeProductKey(input.grade),
+          normalizeProductKey(input.variant)
+        ].join('|'),
+        ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+      },
+      include: { _count: { select: { salesTransactions: true } } },
+    })
+    return mapProduct(row, true)
+  } catch (err) {
+    if (isUniqueConstraintError(err, 'duplicateKey')) {
+      throw new ProductConflictError('A product with the same name, grade, and variant already exists in this catalog.')
+    }
+    throw err
+  }
 }
 
 /** Deactivate instead of deleting when sales reference the product. */

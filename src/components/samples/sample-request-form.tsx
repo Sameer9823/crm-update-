@@ -16,6 +16,7 @@ import { createSampleRequestAction, updateSampleRequestAction } from '@/app/samp
 import { toast } from 'sonner'
 
 const itemSchema = z.object({
+    id: z.string().optional(),
     productId: z.string().optional(),
     productName: z.string().optional(),
     quantity: z.coerce.number().gt(0, 'Quantity must be greater than 0'),
@@ -143,8 +144,18 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
   const onSubmit = async (data: SampleRequestFormValues) => {
     setError(null)
     setSubmitting(true)
+
+    // New lines (no existing id) must use a catalog product. Legacy lines keep
+    // their id and may retain a free-text name from an older request.
+    if (data.items.some((item) => !item.productId && (mode === 'create' || !item.id))) {
+      setError('Select a catalog product for every line.')
+      setSubmitting(false)
+      return
+    }
+
     try {
     const items = data.items.map((item) => ({
+      id: item.id,
       productId: item.productId || undefined,
       productName: item.productName,
       quantity: Number(item.quantity),

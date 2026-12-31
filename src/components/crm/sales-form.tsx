@@ -164,7 +164,10 @@ export function SalesForm({
   )
 
   const productOptions = useMemo(
-    () => [...products].sort((a, b) => productOptionLabel(a).localeCompare(productOptionLabel(b))),
+    () =>
+      [...products]
+        .filter((product) => product.id !== OTHER_PRODUCT_SENTINEL)
+        .sort((a, b) => productOptionLabel(a).localeCompare(productOptionLabel(b))),
     [products]
   )
 
@@ -481,7 +484,9 @@ export function SalesForm({
                         {productOptionLabel(option)}
                       </option>
                     ))}
-                    <option value={OTHER_PRODUCT_SENTINEL}>Legacy: {line?.otherProductName}</option>
+                    {usesOther && (
+                      <option value={OTHER_PRODUCT_SENTINEL}>Legacy: {line?.otherProductName}</option>
+                    )}
                   </select>
                   {lineErrors.productId && (
                     <p className="text-xs text-red-400">{lineErrors.productId.message}</p>

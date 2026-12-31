@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
-import { createProduct, updateProduct, getProducts, getProductById, assertProductUnique, makeDuplicateKey, normalizeProductKey, normalizeProductText, ProductConflictError } from '@/services/product.service'
+import { createProduct, updateProduct, getProducts, getProductById, getActiveProductOptions, assertProductUnique, makeDuplicateKey, normalizeProductKey, normalizeProductText, ProductConflictError } from '@/services/product.service'
 
 vi.mock('@/lib/db', () => ({
   prisma: {
@@ -210,7 +210,7 @@ describe('createProduct', () => {
   it('throws ProductConflictError for duplicate', async () => {
     const mockError = new Error('Unique constraint failed')
     ;(mockError as any).code = 'P2002'
-    ;(mockError as any).meta = { target: ['duplicateKey'] }
+    ;(mockError as any).meta = { driverAdapterError: { cause: { constraint: { index: 'duplicateKey' } } } }
     mockProductCreate.mockRejectedValue(mockError)
 
     await expect(createProduct({
@@ -218,6 +218,96 @@ describe('createProduct', () => {
       grade: 'Food Grade',
       variant: '75%',
     })).rejects.toThrow(ProductConflictError)
+  })
+
+  it('persists isActive and zero prices', async () => {
+    mockProductCreate.mockResolvedValue({
+      id: 'prod-zero',
+      name: 'Zero Product',
+      sku: null,
+      category: null,
+      grade: null,
+      variant: null,
+      unit: 'kg',
+      defaultUnitPrice: 150,
+      unitCost: 100,
+      unitPrice: 180,
+      description: null,
+      attributes: null,
+      isActive: false,
+      _count: { salesTransactions: 0 },
+      createdAt: new Date(),
+    })
+
+    const result = await createProduct({
+      name: 'Zero Product',
+      unit: 'kg',
+      defaultUnitPrice: 0,
+      unitCost: 0,
+      unitPrice: 0,
+      isActive: false,
+    })
+
+    expect(result.isActive).toBe(false)
+    const data = mockProductCreate.mock.calls[0][0].data
+    expect(data.isActive).toBe(false)
+    expect(data.defaultUnitPrice.toNumber()).toBe(0)
+    expect(data.unitCost.toNumber()).toBe(0)
+    expect(data.unitPrice.toNumber()).toBe(0)
+  })
+})
+
+describe('updateProduct', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockRequireApiSession.mockResolvedValue(mockSession)
+  })
+
+  it('maps duplicateKey driver-adapter constraint object to ProductConflictError', async () => {
+    mockProductFindFirst.mockResolvedValue(null)
+    const mockError = new Error('Unique constraint failed')
+    ;(mockError as any).code = 'P2002'
+    ;(mockError as any).meta = { driverAdapterError: { cause: { constraint: { index: 'duplicateKey' } } } }
+    mockProductUpdate.mockRejectedValue(mockError)
+
+    await expect(updateProduct('prod-1', { name: 'Renamed', unit: 'kg' })).rejects.toThrow(ProductConflictError)
+  })
+
+  it('persists zero prices and isActive', async () => {
+    mockProductFindFirst.mockResolvedValue(null)
+    mockProductUpdate.mockResolvedValue({
+      id: 'prod-1',
+      name: 'Updated',
+      sku: null,
+      category: null,
+      grade: null,
+      variant: null,
+      unit: 'kg',
+      defaultUnitPrice: 150,
+      unitCost: 100,
+      unitPrice: 180,
+      description: null,
+      attributes: null,
+      isActive: false,
+      _count: { salesTransactions: 0 },
+      createdAt: new Date(),
+    })
+
+    const result = await updateProduct('prod-1', {
+      name: 'Updated',
+      unit: 'kg',
+      defaultUnitPrice: 0,
+      unitCost: 0,
+      unitPrice: 0,
+      isActive: false,
+    })
+
+    expect(result.isActive).toBe(false)
+    const data = mockProductUpdate.mock.calls[0][0].data
+    expect(data.defaultUnitPrice.toNumber()).toBe(0)
+    expect(data.unitCost.toNumber()).toBe(0)
+    expect(data.unitPrice.toNumber()).toBe(0)
+    expect(data.isActive).toBe(false)
   })
 })
 
@@ -318,5 +408,24 @@ describe('getProductById', () => {
 
     const product = await getProductById('p1')
     expect(product).toHaveProperty('unitCost', null)
+  })
+})
+
+describe('getActiveProductOptions', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockRequireApiSession.mockResolvedValue(mockSession)
+  })
+
+  it('does not include a free-text sentinel option', async () => {
+    mockProductFindMany.mockResolvedValue([
+      { id: 'p1', name: 'Real Product', variant: null, category: null, unit: 'kg', defaultUnitPrice: 100, unitPrice: 100, unitCost: 50 },
+    ])
+
+    const options = await getActiveProductOptions()
+
+    expect(options).toHaveLength(1)
+    expect(options[0]).toMatchObject({ id: 'p1', name: 'Real Product' })
+    expect(options.some((option) => option.id === '__other__' || option.id === 'Other')).toBe(false)
   })
 })

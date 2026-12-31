@@ -6,7 +6,8 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { logAudit } from '@/lib/audit-log'
-import { ProductConflictError, createProduct, updateProduct, deactivateProduct, reactivateProduct, deleteProduct } from '@/services/product.service'
+import { ProductConflictError, createProduct, updateProduct, deactivateProduct, reactivateProduct, getProducts } from '@/services/product.service'
+import { parseProductFile, productImportKey } from '@/lib/product-import'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Product name is required'),
@@ -130,21 +131,6 @@ export async function setProductActiveAction(id: string, isActive: boolean) {
   return { success: true }
 }
 
-export async function deleteProductAction(id: string) {
-  await validateCsrf()
-  const session = await requireApiSession()
-  if (!(session.user.permissions as string[]).includes('products.manage')) {
-    throw new Error('You do not have permission to manage products.')
-  }
-  const { deleteProduct } = await import('@/services/product.service')
-  const result = await deleteProduct(id)
-  if (!result.deleted) {
-    throw new Error(result.reason ?? 'Cannot delete product')
-  }
-  revalidatePath('/products')
-  return { success: true }
-}
-
 export async function importProductsPreviewAction(file: File): Promise<{
   rows: Array<{ row: number; name: string; sku?: string; category?: string; grade?: string; variant?: string; unit?: string; defaultUnitPrice?: number; unitCost?: number; unitPrice?: number; description?: string; isActive: boolean; status: 'new' | 'duplicate' | 'invalid'; reason?: string }>
   counts: { new: number; duplicate: number; invalid: number }
@@ -157,80 +143,28 @@ export async function importProductsPreviewAction(file: File): Promise<{
       throw new Error('You do not have permission to import products.')
     }
 
-    const { default: ExcelJS } = await import('exceljs')
-    const arrayBuffer = await file.arrayBuffer()
-    const workbook = new ExcelJS.Workbook()
-
-    let rows: any[] = []
-    if (file.name.endsWith('.csv')) {
-      const text = Buffer.from(arrayBuffer).toString('utf-8')
-      const lines = text.split('\n').filter(l => l.trim())
-      const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/"/g, ''))
-      for (let i = 1; i < lines.length; i++) {
-        const values = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''))
-        const row: Record<string, string> = {}
-        headers.forEach((h, i) => { row[h] = values[i] ?? '' })
-        rows.push(row)
-      }
-    } else {
-      const workbook = new ExcelJS.Workbook()
-      await workbook.xlsx.load(arrayBuffer)
-      const worksheet = workbook.worksheets[0]
-      const headers: string[] = []
-      worksheet.getRow(1).eachCell((cell, colNumber) => { headers[colNumber - 1] = cell.value?.toString().trim().toLowerCase() ?? '' })
-      rows = []
-      worksheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
-        if (rowNumber === 1) return
-        const rowData: Record<string, any> = {}
-        row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
-          const header = headers[colNumber - 1]
-          if (header) rowData[header] = cell.value
-        })
-        rows.push(rowData)
-      })
-    }
-
-    const { getProducts, normalizeProductText, normalizeProductKey } = await import('@/services/product.service')
+    const parsedRows = await parseProductFile(file)
     const existingProducts = await getProducts({ isActive: undefined })
-    // Use the session from earlier in the function
-    const orgId = session.user.organizationId
-    // We'll check duplicates against the full org product list (active + inactive)
-    const orgProducts = await getProducts({ isActive: undefined })
 
-    const results = rows.map((row, idx) => {
-      const name = row.name?.trim() ?? ''
-      const sku = normalizeProductText(row.sku ?? row['product code'] ?? '')
-      const category = normalizeProductText(row.category ?? '')
-      const grade = normalizeProductText(row.grade ?? '')
-      const variant = normalizeProductText(row.variant ?? '')
-      const unit = row.unit?.trim() ?? 'kg'
-      const defaultUnitPrice = row.defaultUnitPrice ?? row['default price'] ?? row.price
-      const unitCost = row.unitCost ?? row.cost
-      const unitPrice = row.unitPrice ?? row.price
-      const description = normalizeProductText(row.description ?? '')
-      const isActive = row.isActive !== undefined ? (row.isActive === true || row.isActive === 'true' || row.isActive === '1' || row.isActive === 'yes') : true
-
-      if (!name) {
-        return { row: idx + 1, name: '', sku: sku ?? undefined, category: category ?? undefined, grade: grade ?? undefined, variant: variant ?? undefined, unit, defaultUnitPrice: defaultUnitPrice ? Number(defaultUnitPrice) : undefined, unitCost: unitCost ? Number(unitCost) : undefined, unitPrice: unitPrice ? Number(unitPrice) : undefined, description: description ?? undefined, isActive, status: 'invalid' as const, reason: 'Product name is required' }
+    const results = parsedRows.map((row) => {
+      if (row.status !== 'new') return row
+      const duplicate = existingProducts.find(
+        (product) =>
+          productImportKey(product.name, product.grade, product.variant) ===
+          productImportKey(row.name, row.grade, row.variant)
+      )
+      if (!duplicate) return row
+      return {
+        ...row,
+        status: 'duplicate' as const,
+        reason: `Duplicate of existing product "${duplicate.name}"${duplicate.grade ? ` (${duplicate.grade})` : ''}${duplicate.variant ? ` (${duplicate.variant})` : ''}`,
       }
-
-      const dupKey = [normalizeProductKey(name), normalizeProductKey(row.grade ?? ''), normalizeProductKey(row.variant ?? '')].join('|')
-      const duplicate = existingProducts.find(p => {
-        const existingKey = [p.name.toLowerCase().replace(/\s+/g, ' '), (p.grade ?? '').toLowerCase(), (p.variant ?? '').toLowerCase()].join('|')
-        return existingKey === [normalizeProductKey(name), normalizeProductKey(row.grade ?? ''), normalizeProductKey(row.variant ?? '')].join('|')
-      })
-
-      if (duplicate) {
-        return { row: idx + 1, name, sku: sku ?? undefined, category: category ?? undefined, grade: grade ?? undefined, variant: variant ?? undefined, unit, defaultUnitPrice: defaultUnitPrice ? Number(defaultUnitPrice) : undefined, unitCost: unitCost ? Number(unitCost) : undefined, unitPrice: unitPrice ? Number(unitPrice) : undefined, description: description ?? undefined, isActive, status: 'duplicate' as const, reason: `Duplicate of existing product "${duplicate.name}"${duplicate.grade ? ` (${duplicate.grade})` : ''}${duplicate.variant ? ` (${duplicate.variant})` : ''}` }
-      }
-
-      return { row: idx + 1, name: name.trim(), sku: sku ?? undefined, category: category ?? undefined, grade: grade ?? undefined, variant: variant ?? undefined, unit: unit ?? 'kg', defaultUnitPrice: defaultUnitPrice ? Number(defaultUnitPrice) : undefined, unitCost: unitCost ? Number(unitCost) : undefined, unitPrice: unitPrice ? Number(unitPrice) : undefined, description: description ?? undefined, isActive, status: 'new' as const }
     })
 
     const counts = {
-      new: results.filter(r => r.status === 'new').length,
-      duplicate: results.filter(r => r.status === 'duplicate').length,
-      invalid: results.filter(r => r.status === 'invalid').length,
+      new: results.filter((row) => row.status === 'new').length,
+      duplicate: results.filter((row) => row.status === 'duplicate').length,
+      invalid: results.filter((row) => row.status === 'invalid').length,
     }
 
     return { rows: results, counts }
@@ -247,12 +181,27 @@ export async function confirmProductsImportAction(rows: Array<{ name: string; sk
   }
 
   const { createProduct } = await import('@/services/product.service')
+  const { productImportKey } = await import('@/lib/product-import')
+
+  const seenKeys = new Set<string>()
+  const validRows = rows.flatMap((row) => {
+    if (!row.name?.trim()) return []
+    const isActive = row.isActive === undefined ? true : row.isActive
+    if (typeof isActive !== 'boolean') return []
+    if (row.defaultUnitPrice != null && (!Number.isFinite(row.defaultUnitPrice) || row.defaultUnitPrice < 0)) return []
+    if (row.unitCost != null && (!Number.isFinite(row.unitCost) || row.unitCost < 0)) return []
+    if (row.unitPrice != null && (!Number.isFinite(row.unitPrice) || row.unitPrice < 0)) return []
+    const key = productImportKey(row.name, row.grade, row.variant)
+    if (seenKeys.has(key)) return []
+    seenKeys.add(key)
+    return [{ ...row, isActive }]
+  })
 
   let created = 0
   let skipped = 0
   const errors: string[] = []
 
-  for (const row of rows) {
+  for (const row of validRows) {
     try {
       await createProduct({
         name: row.name,
@@ -265,6 +214,7 @@ export async function confirmProductsImportAction(rows: Array<{ name: string; sk
         unitCost: row.unitCost ?? null,
         unitPrice: row.unitPrice ?? null,
         description: row.description ?? null,
+        isActive: row.isActive,
       })
       created++
     } catch (err) {

@@ -353,6 +353,16 @@ async function runSave(
     }
   }
 
+  // New sales lines must reference a catalog product; legacy free-text lines
+  // are only accepted when editing an existing sale.
+  if (!isUpdate) {
+    for (const [index, line] of data.lines.entries()) {
+      if (line.productId === OTHER_PRODUCT_SENTINEL || (!line.productId && line.otherProductName)) {
+        return { fieldErrors: { [`lines.${index}.productId`]: 'New sales lines must use a catalog product' } }
+      }
+    }
+  }
+
   const invoiceKey = buildInvoiceKey(data.invoiceNumber)
   const conflict = await findConflictingInvoiceGroup({
     organizationId,

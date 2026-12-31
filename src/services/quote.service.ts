@@ -11,6 +11,7 @@ import { createNotification } from '@/services/notification.service'
 import { advanceDealStage } from '@/services/deal-stage.service'
 import type { ChangeDealStageActor } from '@/services/deal-stage.service'
 import { recalculateForDb, determineInterState } from '@/lib/quote-calc'
+import { assertLineItemsHaveActiveProducts } from '@/lib/line-item-products'
 import { generateQuotePDF } from '@/lib/quote-pdf'
 import { formatAddress } from '@/lib/address'
 import { getStateCode } from '@/lib/state-codes'
@@ -54,6 +55,7 @@ export interface CreateQuotationInput {
   billingBranchId?: string
   termsTemplateId?: string
   items: Array<{
+    id?: string
     productId?: string
     productName: string
     hsnCode?: string
@@ -196,15 +198,8 @@ export async function createQuotation(
     if (!contact) throw new Error('Contact not found')
   }
 
-  // Validate products
-  for (const item of items) {
-    if (item.productId) {
-      const product = await prisma.product.findFirst({
-        where: { id: item.productId, organizationId: actor.organizationId },
-      })
-      if (!product) throw new Error(`Product ${item.productId} not found`)
-    }
-  }
+  // Validate products: every new line needs an active in-org product
+  await assertLineItemsHaveActiveProducts(actor.organizationId, items)
 
   // Validate dates
   if (data.validityDate < data.quotationDate) {
@@ -455,6 +450,15 @@ export async function updateQuotation(
       if (item.unitPrice < 0) throw new Error('Unit price cannot be negative')
       if (item.gstRate < 0 || item.gstRate > 28) throw new Error('GST rate must be between 0 and 28')
     }
+    await assertLineItemsHaveActiveProducts(
+      actor.organizationId,
+      updateItems,
+      existing.items.map((item) => ({
+        id: item.id,
+        productId: item.productId,
+        productName: item.productName,
+      }))
+    )
   }
 
   // Get billing branch for seller snapshot

@@ -8,8 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner'
 import { ProductForm } from './product-form'
 import { ImportDialog } from './import-dialog'
-import { listProductsAction, setProductActiveAction, deleteProductAction } from './actions'
-import { DeleteRowButton } from '@/components/crm/delete-row-button'
+import { listProductsAction, setProductActiveAction } from './actions'
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { format } from 'date-fns'
@@ -70,16 +69,6 @@ export function ProductList() {
         loadProducts()
       }
     })
-  }
-
-  const handleDelete = async (id: string, name: string) => {
-    try {
-      await deleteProductAction(id)
-      toast.success('Product deleted')
-      loadProducts()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete')
-    }
   }
 
   const handleEdit = (product: typeof products[0]) => {
@@ -249,10 +238,6 @@ export function ProductList() {
                             <Button variant="ghost" size="icon" onClick={() => handleEdit(p)} className="text-blue-400 hover:text-blue-300" title="Edit">
                               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                             </Button>
-                            <DeleteRowButton
-                              action={() => deleteProductAction(p.id)}
-                              confirmLabel={`Delete ${p.name}? This will fail if the product is used in sales lines.`}
-                            />
                           </div>
                         </td>
                       </tr>
