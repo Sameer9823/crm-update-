@@ -14,6 +14,8 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { AddressFields } from '@/components/crm/address-fields'
+import { CompanySelect } from '@/components/crm/company-select'
+import { ContactSelect } from '@/components/crm/contact-select'
 import { formatAddress } from '@/lib/address'
 import { format, parseISO } from 'date-fns'
 import { TotalsDisplay } from './totals-display'
@@ -115,6 +117,8 @@ interface QuotationFormProps {
   sellerStateFallback?: string
   termsTemplates: Array<{ id: string; name: string; lines: string[]; isDefault: boolean }>
   products: Array<{ id: string; name: string; variant: string | null; category: string | null; unit: string; defaultUnitPrice: number | null; unitCost: number | null; unitPrice: number | null }>
+  companies: Array<{ id: string; name: string; address?: string | null; city?: string | null; state?: string | null; country?: string | null; gstin?: string | null; pinCode?: string | null }>
+  contacts: Array<{ id: string; name: string; email: string; phone?: string | null; companyId?: string | null; isPrimary: boolean }>
   onSuccess?: () => void
   onClose: () => void
   initialData?: FormData
@@ -130,6 +134,8 @@ export function QuotationForm({
   billingBranches,
   termsTemplates,
   products,
+  companies,
+  contacts,
   onSuccess,
   onClose,
   initialData,
@@ -226,6 +232,55 @@ export function QuotationForm({
           deliveryRecipientPhone: undefined,
         },
   })
+
+  // Transform companies/contacts for select components
+  const companyOptions = companies.map(c => ({ id: c.id, name: c.name }))
+  const contactOptions = contacts.map(c => ({ id: c.id, name: c.name, email: c.email, companyId: c.companyId ?? undefined }))
+
+  // Handle company selection: fill address, city, state, GST
+  const handleCompanySelect = (companyName: string) => {
+    const company = companies.find(c => c.name === companyName)
+    if (company) {
+      setValue('customerName', company.name)
+      setValue('customerAddress', company.address ?? '')
+      setValue('customerLocation', company.city ?? '')
+      setValue('customerState', company.state ?? '')
+      setValue('customerGstin', company.gstin ?? '')
+    } else {
+      // Custom company name entered
+      setValue('customerName', companyName)
+    }
+  }
+
+  // Handle contact selection: fill name, email, phone
+  const handleContactSelect = (contact: { id: string; name: string; email: string }) => {
+    setValue('contactName', contact.name)
+    setValue('contactEmail', contact.email)
+    const fullContact = contacts.find(c => c.id === contact.id)
+    if (fullContact?.phone) {
+      setValue('contactPhone', fullContact.phone)
+    }
+  }
+
+  // When company changes, clear contact if it doesn't belong to the new company
+  const watchedCompanyId = watch('companyId')
+  useEffect(() => {
+    if (watchedCompanyId) {
+      const selectedCompany = companies.find(c => c.id === watchedCompanyId)
+      if (selectedCompany) {
+        const currentContactId = watch('contactId')
+        if (currentContactId) {
+          const currentContact = contacts.find(c => c.id === currentContactId)
+          if (currentContact && currentContact.companyId !== watchedCompanyId) {
+            setValue('contactId', '')
+            setValue('contactName', '')
+            setValue('contactEmail', '')
+            setValue('contactPhone', '')
+          }
+        }
+      }
+    }
+  }, [watchedCompanyId, companies, contacts, watch, setValue])
 
   const watchedItems = watch('items')
   const watchedBillingBranchId = watch('billingBranchId')
@@ -505,22 +560,29 @@ export function QuotationForm({
           {/* Customer & Contact Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1 md:col-span-2">
-              <Label htmlFor="customerName">Customer Name *</Label>
-              <Input
-                id="customerName"
-                {...register('customerName')}
-                placeholder="Customer company name"
-                aria-invalid={errors.customerName ? 'true' : 'false'}
+              <Label>Company</Label>
+              <CompanySelect
+                companies={companyOptions}
+                defaultValue={watch('companyId') ? companies.find(c => c.id === watch('companyId'))?.name ?? '' : ''}
+                placeholder="Select a company or type a new one"
+                onChange={handleCompanySelect}
               />
-              {errors.customerName && <p className="text-sm text-[var(--color-danger)]" role="alert">{errors.customerName.message}</p>}
+              <input type="hidden" name="companyId" value={watch('companyId') ?? ''} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="customerLocation">Customer Location</Label>
-              <Input
-                id="customerLocation"
-                {...register('customerLocation')}
-                placeholder="City, State"
+              <Label>Contact</Label>
+              <ContactSelect
+                contacts={contactOptions}
+                companyId={watch('companyId') ?? undefined}
+                defaultValue={watch('contactId') ? contacts.find(c => c.id === watch('contactId'))?.email ?? '' : ''}
+                placeholder="Select a contact or type an email"
+                onChange={(email) => {
+                  const contact = contacts.find(c => c.email === email)
+                  if (contact) setValue('contactId', contact.id)
+                }}
+                onContactSelect={handleContactSelect}
               />
+              <input type="hidden" name="contactId" value={watch('contactId') ?? ''} />
             </div>
             <div className="space-y-1">
               <Label htmlFor="contactName">Contact Person</Label>
@@ -572,6 +634,14 @@ export function QuotationForm({
                 id="customerState"
                 {...register('customerState')}
                 placeholder="State (e.g., Maharashtra)"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="customerLocation">Customer Location</Label>
+              <Input
+                id="customerLocation"
+                {...register('customerLocation')}
+                placeholder="City, State"
               />
             </div>
           </div>
