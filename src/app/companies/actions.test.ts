@@ -116,4 +116,50 @@ describe('createCompanyAction — GSTIN state match', () => {
     expect(res.success).toBe(true)
     expect(mockCompanyCreate).toHaveBeenCalled()
   })
+
+  describe('state-name normalization', () => {
+    // Valid GSTINs: 21=Odisha, 34=Puducherry, 07=Delhi, 01=Jammu & Kashmir, 27=Maharashtra
+    const odisha = '21AAAAA0000L1ZR'
+    const pondicherry = '34AAAAA0000L1ZK'
+    const delhi = '07AAAAA0000L1ZH'
+    const jammu = '01AAAAA0000L1ZT'
+    const maharashtra = '27AAAAA0000L1ZF'
+
+    it('accepts Orissa for an Odisha GSTIN', async () => {
+      const res = await createCompanyAction({}, formData({ ...base, gstin: odisha, state: 'Orissa' }))
+      expect(res.success).toBe(true)
+      expect(mockCompanyCreate).toHaveBeenCalled()
+    })
+
+    it('accepts Pondicherry for a Puducherry GSTIN', async () => {
+      const res = await createCompanyAction({}, formData({ ...base, gstin: pondicherry, state: 'Pondicherry' }))
+      expect(res.success).toBe(true)
+      expect(mockCompanyCreate).toHaveBeenCalled()
+    })
+
+    it('accepts New Delhi for a Delhi GSTIN', async () => {
+      const res = await createCompanyAction({}, formData({ ...base, gstin: delhi, state: 'New Delhi' }))
+      expect(res.success).toBe(true)
+      expect(mockCompanyCreate).toHaveBeenCalled()
+    })
+
+    it('ignores case and surrounding spaces in the state', async () => {
+      const res = await createCompanyAction({}, formData({ ...base, gstin: maharashtra, state: '  maharASHTra ' }))
+      expect(res.success).toBe(true)
+      expect(mockCompanyCreate).toHaveBeenCalled()
+    })
+
+    it('treats "&" as "and" in the state', async () => {
+      const res = await createCompanyAction({}, formData({ ...base, gstin: jammu, state: 'Jammu & Kashmir' }))
+      expect(res.success).toBe(true)
+      expect(mockCompanyCreate).toHaveBeenCalled()
+    })
+
+    it('still rejects a mismatched state using the new GSTIN', async () => {
+      const res = await createCompanyAction({}, formData({ ...base, gstin: odisha, state: 'Maharashtra' }))
+      expect(res.success).toBeUndefined()
+      expect(res.fieldErrors?.state).toContain('does not match GSTIN state')
+      expect(mockCompanyCreate).not.toHaveBeenCalled()
+    })
+  })
 })

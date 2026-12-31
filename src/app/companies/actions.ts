@@ -16,6 +16,7 @@ import {
   getGstinState,
   isValidGstin,
   normalizeGstin,
+  statesMatch,
 } from '@/lib/customer-identity'
 
 const companySchema = z.object({
@@ -89,7 +90,7 @@ async function validateCompanyIdentity(
   // GSTIN state code (first 2 digits) must match the company's state.
   if (gstin && data.state?.trim()) {
     const gstinState = getGstinState(gstin)
-    if (gstinState && gstinState.toLowerCase().trim() !== data.state.trim().toLowerCase()) {
+    if (gstinState && !statesMatch(gstinState, data.state)) {
       return {
         fieldErrors: {
           state: `State "${data.state.trim()}" does not match GSTIN state "${gstinState}".`,

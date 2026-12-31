@@ -7,6 +7,8 @@ import {
   isValidGstin,
   normalizeGstin,
   normalizeName,
+  normalizeStateName,
+  statesMatch,
 } from '@/lib/customer-identity'
 
 describe('normalizeName', () => {
@@ -110,6 +112,45 @@ describe('buildCompanyIdentity', () => {
 describe('buildContactIdentity', () => {
   it('builds a normalized contact name', () => {
     expect(buildContactIdentity({ name: '  anjali   mehta ' }).normalizedName).toBe('ANJALI MEHTA')
+  })
+})
+
+describe('normalizeStateName / statesMatch', () => {
+  it('is case-, space- and "&"-insensitive', () => {
+    expect(statesMatch('Maharashtra', 'maharashtra')).toBe(true)
+    expect(statesMatch('Maharashtra', '  MAHARASHTRA ')).toBe(true)
+    expect(statesMatch('Jammu & Kashmir', 'Jammu and Kashmir')).toBe(true)
+    expect(statesMatch('Jammu and Kashmir', 'JAMMU&KASHMIR')).toBe(true)
+  })
+
+  it('accepts Orissa for Odisha', () => {
+    expect(statesMatch('Orissa', 'Odisha')).toBe(true)
+    expect(statesMatch('odisha', 'ORISSA')).toBe(true)
+  })
+
+  it('accepts Pondicherry for Puducherry', () => {
+    expect(statesMatch('Pondicherry', 'Puducherry')).toBe(true)
+    expect(statesMatch('puducherry', 'PONDICHERRY')).toBe(true)
+  })
+
+  it('accepts New Delhi for Delhi', () => {
+    expect(statesMatch('New Delhi', 'Delhi')).toBe(true)
+    expect(statesMatch('new delhi', 'DELHI')).toBe(true)
+    expect(statesMatch('Delhi', 'NEW DELHI')).toBe(true)
+  })
+
+  it('rejects genuinely different states', () => {
+    expect(statesMatch('Maharashtra', 'Karnataka')).toBe(false)
+    expect(statesMatch('Orissa', 'Kerala')).toBe(false)
+  })
+
+  it('normalizeStateName canonicalizes aliases', () => {
+    expect(normalizeStateName('New Delhi')).toBe('delhi')
+    expect(normalizeStateName('Orissa')).toBe('odisha')
+    expect(normalizeStateName('Pondicherry')).toBe('puducherry')
+    expect(normalizeStateName('Jammu & Kashmir')).toBe('jammuandkashmir')
+    expect(normalizeStateName('   ')).toBeNull()
+    expect(normalizeStateName(null)).toBeNull()
   })
 })
 

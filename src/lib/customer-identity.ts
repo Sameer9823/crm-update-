@@ -57,6 +57,39 @@ export function getGstinState(value: string | null | undefined): string | null {
   return gstin ? getStateNameFromGstin(gstin) : null
 }
 
+// State-name aliases that are equivalent to the canonical GSTIN state names.
+// Keys/values are compared in compacted form (lowercase, no spaces/punct,
+// "&" expanded to "and"), so "New Delhi", "new delhi" and "DELHI" all agree.
+const STATE_ALIASES: Record<string, string> = {
+  orissa: 'odisha',
+  pondicherry: 'puducherry',
+  newdelhi: 'delhi',
+}
+
+/** Lowercase, expand "&" to "and", drop every non-alphanumeric character. */
+function compactState(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]/g, '')
+}
+
+/** Canonical compacted form of a state name, or null when empty. */
+export function normalizeStateName(value: string | null | undefined): string | null {
+  if (!value) return null
+  const compact = compactState(value)
+  if (!compact) return null
+  return STATE_ALIASES[compact] ?? compact
+}
+
+/** True when two state names refer to the same state (case/space/"&"/alias insensitive). */
+export function statesMatch(a: string | null | undefined, b: string | null | undefined): boolean {
+  const ca = normalizeStateName(a)
+  const cb = normalizeStateName(b)
+  if (!ca || !cb) return false
+  return ca === cb
+}
+
 export function buildCompanyIdentity(input: { name?: string | null; gstin?: string | null }) {
   return {
     normalizedName: normalizeName(input.name) || null,

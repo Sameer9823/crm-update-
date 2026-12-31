@@ -6,6 +6,7 @@ import { CompaniesTable } from '@/components/crm/companies-table'
 import { ContactsTable } from '@/components/crm/contacts-table'
 import { getCompaniesPage, type CompanySortKey } from '@/services/company.service'
 import { getContactsPage, type ContactSortKey } from '@/services/contact.service'
+import { CustomerImportTrigger } from './import-dialog'
 
 export const metadata = { title: 'Customers | Kawman ExAct' }
 
@@ -55,6 +56,7 @@ export default async function CustomersPage({
                   <Plus className="h-4 w-4" />
                   New Contact
                 </Link>
+                <CustomerImportTrigger />
               </div>
             }
           />
@@ -87,14 +89,15 @@ export default async function CustomersPage({
                 <Plus className="h-4 w-4" />
                 New Company
               </Link>
-              <Link href="/contacts/new" className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-sm text-[var(--color-text-on-primary)]">
-                <Plus className="h-4 w-4" />
-                New Contact
-              </Link>
-            </div>
-          }
-        />
-        <CompaniesTable result={result} detailBase="/companies" newHref="/companies/new" />
+<Link href="/contacts/new" className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-sm text-[var(--color-text-on-primary)]">
+                  <Plus className="h-4 w-4" />
+                  New Contact
+                </Link>
+                <CustomerImportTrigger />
+              </div>
+            }
+          />
+          <CompaniesTable result={result} detailBase="/companies" newHref="/companies/new" />
       </div>
     </MainLayout>
   )

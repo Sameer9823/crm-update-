@@ -29,7 +29,7 @@ async function main() {
   // ── Companies ──
   const companies = await prisma.company.findMany({
     select: { id: true, name: true, gstin: true, normalizedName: true, gstinNormalized: true, organizationId: true },
-    orderBy: { organizationId: 'asc', name: 'asc' },
+    orderBy: [{ organizationId: 'asc' }, { name: 'asc' }],
   })
   console.log(`[recompute-normalized-name] found ${companies.length} companies`)
 
@@ -101,7 +101,7 @@ async function main() {
       organizationId: true,
       companyId: true,
     },
-    orderBy: { organizationId: 'asc', companyId: 'asc', name: 'asc' },
+    orderBy: [{ organizationId: 'asc' }, { companyId: 'asc' }, { name: 'asc' }],
   })
   console.log(`[recompute-normalized-name] found ${contacts.length} contacts`)
 
