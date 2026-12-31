@@ -14,8 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { AddressFields } from '@/components/crm/address-fields'
-import { CompanySelect } from '@/components/crm/company-select'
-import { ContactSelect } from '@/components/crm/contact-select'
+import { SearchableSelect } from '@/components/crm/searchable-select'
 import { formatAddress } from '@/lib/address'
 import { format, parseISO } from 'date-fns'
 import { TotalsDisplay } from './totals-display'
@@ -160,6 +159,10 @@ export function QuotationForm({
 
   const isEdit = Boolean(quotationId)
 
+  // Find deal's company ID and primary contact ID from the provided lists
+  const dealCompanyId = companies.find(c => c.name === deal.company)?.id
+  const dealPrimaryContactId = contacts.find(c => c.companyId === dealCompanyId && c.isPrimary)?.id
+
   // The quote dropdown must never offer the free-text sentinel; legacy lines
   // still render through the "__legacy__" option below.
   const productOptions = products.filter((product) => product.id !== OTHER_PRODUCT_SENTINEL)
@@ -209,8 +212,8 @@ export function QuotationForm({
         }
       : {
           dealId: deal.id,
-          companyId: undefined,
-          contactId: undefined,
+          companyId: dealCompanyId,
+          contactId: dealPrimaryContactId,
           customerName: deal.company,
           customerLocation: deal.city ?? undefined,
           contactName: (deal as any)?.contactPerson ?? undefined,
@@ -233,31 +236,41 @@ export function QuotationForm({
         },
   })
 
-  // Transform companies/contacts for select components
-  const companyOptions = companies.map(c => ({ id: c.id, name: c.name }))
-  const contactOptions = contacts.map(c => ({ id: c.id, name: c.name, email: c.email, companyId: c.companyId ?? undefined }))
+  // Transform companies/contacts for SearchableSelect (value = id, label = name)
+  const companyOptions = companies.map(c => ({ value: c.id, label: c.name }))
+  const contactOptions = contacts.map(c => ({ value: c.id, label: c.name }))
 
   // Handle company selection: fill address, city, state, GST
-  const handleCompanySelect = (companyName: string) => {
-    const company = companies.find(c => c.name === companyName)
+  const handleCompanySelect = (companyId: string) => {
+    const company = companies.find(c => c.id === companyId)
     if (company) {
+      setValue('companyId', company.id)
       setValue('customerName', company.name)
       setValue('customerAddress', company.address ?? '')
       setValue('customerLocation', company.city ?? '')
       setValue('customerState', company.state ?? '')
       setValue('customerGstin', company.gstin ?? '')
     } else {
-      // Custom company name entered
-      setValue('customerName', companyName)
+      // Custom company name entered (allowCustom creates value = typed text)
+      setValue('companyId', '')
+      setValue('customerName', companyId)
     }
   }
 
   // Handle contact selection: fill name, email, phone
-  const handleContactSelect = (contact: { id: string; name: string; email?: string | null; phone?: string | null }) => {
-    setValue('contactName', contact.name)
-    setValue('contactEmail', contact.email ?? '')
-    if (contact.phone) {
-      setValue('contactPhone', contact.phone)
+  const handleContactSelect = (contactId: string) => {
+    const contact = contacts.find(c => c.id === contactId)
+    if (contact) {
+      setValue('contactId', contact.id)
+      setValue('contactName', contact.name)
+      setValue('contactEmail', contact.email ?? '')
+      setValue('contactPhone', contact.phone ?? '')
+    } else {
+      // Custom contact entered (shouldn't happen with current setup, but handle gracefully)
+      setValue('contactId', '')
+      setValue('contactName', '')
+      setValue('contactEmail', '')
+      setValue('contactPhone', '')
     }
   }
 
@@ -278,6 +291,12 @@ export function QuotationForm({
           }
         }
       }
+    } else {
+      // Company cleared - also clear contact
+      setValue('contactId', '')
+      setValue('contactName', '')
+      setValue('contactEmail', '')
+      setValue('contactPhone', '')
     }
   }, [watchedCompanyId, companies, contacts, watch, setValue])
 
@@ -560,25 +579,25 @@ export function QuotationForm({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1 md:col-span-2">
               <Label>Company</Label>
-              <CompanySelect
-                companies={companyOptions}
-                defaultValue={watch('companyId') ? companies.find(c => c.id === watch('companyId'))?.name ?? '' : ''}
-                placeholder="Select a company or type a new one"
+              <SearchableSelect
+                options={companyOptions}
+                value={watch('companyId') ?? ''}
                 onChange={handleCompanySelect}
+                placeholder="Select a company or type a new one"
+                allowCustom
+                customLabel={(text) => `Use "${text}"`}
               />
               <input type="hidden" name="companyId" value={watch('companyId') ?? ''} />
             </div>
             <div className="space-y-1">
               <Label>Contact</Label>
-              <ContactSelect
-                contacts={contactOptions}
-                companyId={watch('companyId') ?? undefined}
-                defaultValue={watch('contactId') ?? ''}
-                placeholder="Select a contact or type an email"
-                onChange={(contactId) => {
-                  setValue('contactId', contactId)
-                }}
-                onContactSelect={handleContactSelect}
+              <SearchableSelect
+                options={contacts
+                  .filter(c => !watch('companyId') || c.companyId === watch('companyId'))
+                  .map(c => ({ value: c.id, label: c.name }))}
+                value={watch('contactId') ?? ''}
+                onChange={handleContactSelect}
+                placeholder="Select a contact"
               />
               <input type="hidden" name="contactId" value={watch('contactId') ?? ''} />
             </div>
