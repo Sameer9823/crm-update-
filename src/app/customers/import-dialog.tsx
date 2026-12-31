@@ -15,7 +15,7 @@ import {
 } from './import/actions'
 import type { CustomerImportRow } from '@/lib/customer-import'
 
-type Step = 'upload' | 'preview' | 'confirming'
+type Step = 'upload' | 'preview' | 'confirming' | 'result'
 
 function getStatusBadge(status: string) {
   switch (status) {
@@ -41,6 +41,7 @@ export function CustomerImportDialog({ open, onOpenChange, onSuccess }: {
   const [counts, setCounts] = useState({ new: 0, duplicate: 0, invalid: 0 })
   const [previewError, setPreviewError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const [resultSummary, setResultSummary] = useState<{ companiesCreated: number; contactsCreated: number; skipped: number; errors: string[] } | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const reset = () => {
@@ -49,6 +50,7 @@ export function CustomerImportDialog({ open, onOpenChange, onSuccess }: {
     setCounts({ new: 0, duplicate: 0, invalid: 0 })
     setPreviewError(null)
     setConfirming(false)
+    setResultSummary(null)
   }
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -89,12 +91,8 @@ export function CustomerImportDialog({ open, onOpenChange, onSuccess }: {
       toast.error(result.error)
       return
     }
-    if (result.errors.length > 0) {
-      toast.error(`Import completed with ${result.errors.length} error(s)`)
-    }
-    toast.success(`${result.companiesCreated} company(ies) and ${result.contactsCreated} contact(s) created${result.skipped ? `, ${result.skipped} skipped` : ''}`)
-    onOpenChange(false)
-    reset()
+    setResultSummary(result)
+    setStep('result')
     onSuccess?.()
     router.refresh()
   }
@@ -207,7 +205,38 @@ export function CustomerImportDialog({ open, onOpenChange, onSuccess }: {
             </div>
           )}
 
-          {step === 'confirming' && (
+          {step === 'result' && resultSummary && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div>
+                  <div className="text-2xl font-bold text-green-600">{resultSummary.companiesCreated}</div>
+                  <div className="text-sm text-gray-500">Companies created</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-green-600">{resultSummary.contactsCreated}</div>
+                  <div className="text-sm text-gray-500">Contacts created</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-yellow-600">{resultSummary.skipped}</div>
+                  <div className="text-sm text-gray-500">Skipped</div>
+                </div>
+              </div>
+              {resultSummary.errors.length > 0 && (
+                <div className="max-h-48 overflow-y-auto rounded border p-3 text-sm">
+                  <ul className="space-y-1">
+                    {resultSummary.errors.map((e, i) => (
+                      <li key={i} className="text-gray-700 dark:text-gray-300">{e}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className="flex justify-end gap-2 pt-4 border-t">
+                <Button variant="outline" onClick={() => { reset(); setStep('upload') }}>Import another</Button>
+                <Button onClick={() => { onOpenChange(false); reset() }}>Close</Button>
+              </div>
+            </div>
+          )}
+            {step === 'confirming' && (
             <div className="space-y-4 text-center py-8">
               <div className="mx-auto h-16 w-16 text-blue-500">
                 <svg className="animate-spin h-full w-full" viewBox="0 0 24 24">
