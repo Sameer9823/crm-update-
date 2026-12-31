@@ -37,22 +37,6 @@ export async function getTermsTemplates(organizationId: string) {
   })
 }
 
-export async function getCompaniesForQuotation(organizationId: string) {
-  return prisma.company.findMany({
-    where: { organizationId },
-    orderBy: { name: 'asc' },
-    select: { id: true, name: true, address: true, city: true, state: true, country: true, gstin: true, pinCode: true },
-  })
-}
-
-export async function getContactsForQuotation(organizationId: string) {
-  return prisma.contact.findMany({
-    where: { organizationId, status: 'ACTIVE' },
-    orderBy: { name: 'asc' },
-    select: { id: true, name: true, email: true, phone: true, companyId: true, isPrimary: true },
-  })
-}
-
 export interface CreateQuotationInput {
   dealId: string
   companyId?: string
@@ -93,8 +77,6 @@ export interface CreateQuotationInput {
 }
 
 export interface UpdateQuotationInput {
-  companyId?: string | null
-  contactId?: string | null
   customerName?: string
   customerLocation?: string
   contactName?: string
@@ -214,9 +196,6 @@ export async function createQuotation(
       where: { id: quotationData.contactId, organizationId: actor.organizationId },
     })
     if (!contact) throw new Error('Contact not found')
-    if (quotationData.companyId && contact.companyId !== quotationData.companyId) {
-      throw new Error('Contact does not belong to the selected company')
-    }
   }
 
   // Validate products: every new line needs an active in-org product
@@ -480,29 +459,6 @@ export async function updateQuotation(
         productName: item.productName,
       }))
     )
-  }
-
-  // Validate company/contact: if contactId provided, it must belong to companyId (or existing companyId)
-  const newCompanyId = updateData.companyId ?? existing.companyId ?? undefined
-  const newContactId = updateData.contactId ?? existing.contactId ?? undefined
-  if (newContactId && newCompanyId) {
-    const contact = await prisma.contact.findFirst({
-      where: { id: newContactId, organizationId: actor.organizationId },
-    })
-    if (!contact) throw new Error('Contact not found')
-    if (contact.companyId !== newCompanyId) {
-      throw new Error('Contact does not belong to the selected company')
-    }
-  } else if (newContactId) {
-    const contact = await prisma.contact.findFirst({
-      where: { id: newContactId, organizationId: actor.organizationId },
-    })
-    if (!contact) throw new Error('Contact not found')
-  } else if (updateData.companyId !== undefined && updateData.companyId !== null) {
-    const company = await prisma.company.findFirst({
-      where: { id: updateData.companyId, organizationId: actor.organizationId },
-    })
-    if (!company) throw new Error('Company not found')
   }
 
   // Get billing branch for seller snapshot

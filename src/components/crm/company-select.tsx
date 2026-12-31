@@ -8,8 +8,6 @@ import { Badge } from '@/components/ui/badge'
 /**
  * Dropdown of existing companies with an "Other" option to type a new name.
  * Other is shown as a separate button that opens a text input when clicked.
- * Picking an existing company passes its ID to onChange; typing a new name
- * or clearing passes an empty string. The displayed value is always the name.
  */
 export function CompanySelect({
   companies,
@@ -28,19 +26,8 @@ export function CompanySelect({
   const [otherInputValue, setOtherInputValue] = useState(defaultValue ?? '')
   const [selectedValue, setSelectedValue] = useState<string>(() => {
     if (defaultValue) {
-      const found = companies.find((c) => c.id === defaultValue)
-      if (found) return found.name
-      const foundByName = companies.find((c) => c.name.toLowerCase() === defaultValue.toLowerCase())
-      return foundByName ? foundByName.name : defaultValue
-    }
-    return ''
-  })
-  const [selectedId, setSelectedId] = useState<string>(() => {
-    if (defaultValue) {
-      const found = companies.find((c) => c.id === defaultValue)
-      if (found) return found.id
-      const foundByName = companies.find((c) => c.name.toLowerCase() === defaultValue.toLowerCase())
-      return foundByName ? foundByName.id : ''
+      const found = companies.find((c) => c.name.toLowerCase() === defaultValue.toLowerCase())
+      return found ? found.name : defaultValue
     }
     return ''
   })
@@ -70,48 +57,23 @@ export function CompanySelect({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Update selectedValue when defaultValue prop changes
-  useEffect(() => {
-    if (defaultValue) {
-      const found = companies.find((c) => c.id === defaultValue)
-      if (found) {
-        setSelectedValue(found.name)
-        setSelectedId(found.id)
-      } else {
-        const foundByName = companies.find((c) => c.name.toLowerCase() === defaultValue.toLowerCase())
-        if (foundByName) {
-          setSelectedValue(foundByName.name)
-          setSelectedId(foundByName.id)
-        } else {
-          setSelectedValue(defaultValue)
-          setSelectedId('')
-        }
-      }
-    } else {
-      setSelectedValue('')
-      setSelectedId('')
-    }
-  }, [defaultValue, companies])
-
   const handleToggle = () => {
     setIsOpen((prev) => !prev)
   }
 
-  const handleSelectStandard = (company: { id: string; name: string }) => {
-    setSelectedValue(company.name)
-    setSelectedId(company.id)
+  const handleSelectStandard = (name: string) => {
+    setSelectedValue(name)
     setIsOpen(false)
-    onChange?.(company.id)
+    onChange?.(name)
   }
 
   const handleAddCustom = () => {
     const trimmed = otherInputValue.trim()
     if (!trimmed) return
     setSelectedValue(trimmed)
-    setSelectedId('')
     setOtherInputValue('')
     setIsOpen(false)
-    onChange?.('')
+    onChange?.(trimmed)
   }
 
   const handleOtherKeyDown = (e: React.KeyboardEvent) => {
@@ -119,13 +81,6 @@ export function CompanySelect({
       e.preventDefault()
       handleAddCustom()
     }
-  }
-
-  const handleClear = () => {
-    setSelectedValue('')
-    setSelectedId('')
-    setIsOpen(false)
-    onChange?.('')
   }
 
   return (
@@ -143,7 +98,7 @@ export function CompanySelect({
               <Badge variant="neutral" className="gap-1 h-5 px-2 py-0.5 text-xs">
                 <Building2 className="h-3 w-3" />
                 <span className="truncate max-w-[180px]">{selectedValue}</span>
-                <X className="h-3 w-3 cursor-pointer hover:text-[var(--color-danger)]" onClick={(e) => { e.stopPropagation(); handleClear() }} />
+                <X className="h-3 w-3 cursor-pointer hover:text-[var(--color-danger)]" onClick={(e) => { e.stopPropagation(); setSelectedValue(''); setIsOpen(false); onChange?.('') }} />
               </Badge>
             </div>
           ) : (
@@ -168,10 +123,10 @@ export function CompanySelect({
                   <button
                     key={company.id}
                     type="button"
-                    onClick={() => handleSelectStandard(company)}
+                    onClick={() => handleSelectStandard(company.name)}
                     disabled={disabled}
                     className={`w-full px-3 py-2 text-sm text-left rounded transition-colors ${
-                      selectedId === company.id
+                      selectedValue === company.name
                         ? 'bg-[var(--color-primary)/15] text-[var(--color-primary)]'
                         : 'text-[var(--color-text-main)] hover:bg-[var(--color-bg-hover)]'
                     } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
@@ -180,7 +135,7 @@ export function CompanySelect({
                       <Building2 className="h-4 w-4 text-[var(--color-text-muted)]" />
                       <span className="truncate">{company.name}</span>
                     </span>
-                    {selectedId === company.id && <span className="ml-2">✓</span>}
+                    {selectedValue === company.name && <span className="ml-2">✓</span>}
                   </button>
                 ))}
                 <hr className="border-[var(--color-border)] my-1" />
@@ -219,10 +174,9 @@ export function CompanySelect({
                       const trimmed = otherInputValue.trim()
                       if (trimmed) {
                         setSelectedValue(trimmed)
-                        setSelectedId('')
                         setOtherInputValue('')
                         setIsOpen(false)
-                        onChange?.('')
+                        onChange?.(trimmed)
                       }
                     }
                   }}
@@ -238,10 +192,9 @@ export function CompanySelect({
                     const trimmed = otherInputValue.trim()
                     if (trimmed) {
                       setSelectedValue(trimmed)
-                      setSelectedId('')
                       setOtherInputValue('')
                       setIsOpen(false)
-                      onChange?.('')
+                      onChange?.(trimmed)
                     }
                   }}
                   disabled={disabled}
@@ -267,7 +220,6 @@ export function CompanySelect({
       </div>
 
       <input type="hidden" name="company" value={selectedValue} />
-      <input type="hidden" name="companyId" value={selectedId} />
     </>
   )
 }

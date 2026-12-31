@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { CompanySelect } from '@/components/crm/company-select'
+import { ContactSelect } from '@/components/crm/contact-select'
 import { RichTextEditor } from '@/components/ui/rich-text-editor'
 import { FileUpload } from '@/components/ui/file-upload'
 import type { DealDetail } from '@/services/deal.service'
