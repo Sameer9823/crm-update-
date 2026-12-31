@@ -1,4 +1,5 @@
 import { buildContactEmailKey } from '../lib/contact-dedupe'
+import { logAudit } from '../lib/audit-log'
 import {
   CustomerImportMatcher,
   type CustomerImportRow,
@@ -36,7 +37,8 @@ function prepareRow(row: CustomerImportRow): CustomerImportRow {
 }
 
 export interface ImportResult {
-  created: number
+  companiesCreated: number
+  contactsCreated: number
   skipped: number
   errors: string[]
 }
@@ -84,26 +86,33 @@ export async function fetchExistingForImport(
 export async function importCustomersCore(
   prisma: PrismaClientLike,
   rows: CustomerImportRow[],
-  ctx: { organizationId: string; ownerId: string },
+  ctx: { organizationId: string; ownerId: string; actorName?: string },
 ): Promise<ImportResult> {
   const { organizationId, ownerId } = ctx
   const { companies, contacts } = await fetchExistingForImport(prisma, organizationId)
   const matcher = new CustomerImportMatcher(companies, contacts)
 
-  const result: ImportResult = { created: 0, skipped: 0, errors: [] }
+  const result: ImportResult = { companiesCreated: 0, contactsCreated: 0, skipped: 0, errors: [] }
 
   for (const row of rows) {
     const prepared = prepareRow(row)
     const resolution = matcher.resolve(prepared)
     if (resolution.status === 'invalid') {
       result.skipped++
-      result.errors.push(`Row ${row.row}: ${prepared.reason ?? 'invalid row'}`)
+      result.errors.push(`Row ${row.row}: ${prepared.reason ?? resolution.reason ?? 'invalid row'}`)
       continue
     }
     if (resolution.status === 'duplicate') {
       result.skipped++
+      result.errors.push(`Row ${row.row}: ${resolution.reason ?? 'duplicate'}`)
       continue
     }
+
+    let createdCompanyId: string | null = null
+    let createdContactId: string | null = null
+    let contactIsPrimary = false
+    let companyCreated = false
+    let contactCreated = false
 
     try {
       await prisma.$transaction(async (tx) => {
@@ -127,13 +136,14 @@ export async function importCustomersCore(
             },
             select: { id: true },
           })
-          matcher.markCompanyCreated(resolution.company, created.id)
           companyId = created.id
+          createdCompanyId = created.id
+          companyCreated = true
         }
 
         if (resolution.createContact && prepared.contactPerson) {
           const isPrimary = matcher.shouldBePrimary(resolution.company)
-          await tx.contact.create({
+          const created = await tx.contact.create({
             data: {
               name: prepared.contactPerson,
               normalizedName: prepared.contactNormalizedName,
@@ -148,13 +158,61 @@ export async function importCustomersCore(
             },
             select: { id: true },
           })
-          matcher.markContactCreated(resolution.company, prepared, isPrimary)
+          createdContactId = created.id
+          contactIsPrimary = isPrimary
+          contactCreated = true
         }
       })
-      result.created++
+
+      // Apply matcher state only after a successful commit.
+      if (companyCreated && createdCompanyId) {
+        matcher.markCompanyCreated(resolution.company, createdCompanyId)
+        await prisma.activity.create({
+          data: {
+            type: 'COMPANY_CREATED',
+            description: `${ctx.actorName ?? 'Import'} added company "${prepared.companyName}"`,
+            organizationId,
+            actorId: ownerId,
+            companyId: createdCompanyId,
+          },
+        })
+        await logAudit({
+          organizationId,
+          actorId: ownerId,
+          action: 'CREATE',
+          resource: 'Company',
+          resourceId: createdCompanyId,
+          metadata: { name: prepared.companyName, source: 'customer-import' },
+        })
+        result.companiesCreated++
+      }
+      if (contactCreated && createdContactId) {
+        matcher.markContactCreated(resolution.company, prepared, contactIsPrimary)
+        const companyId = createdCompanyId ?? resolution.company.id ?? ''
+        await prisma.activity.create({
+          data: {
+            type: 'CONTACT_CREATED',
+            description: `${ctx.actorName ?? 'Import'} added contact "${prepared.contactPerson}"`,
+            organizationId,
+            actorId: ownerId,
+            contactId: createdContactId,
+            companyId,
+          },
+        })
+        await logAudit({
+          organizationId,
+          actorId: ownerId,
+          action: 'CREATE',
+          resource: 'Contact',
+          resourceId: createdContactId,
+          metadata: { name: prepared.contactPerson, companyId, source: 'customer-import' },
+        })
+        result.contactsCreated++
+      }
     } catch (err) {
       if (isUniqueViolation(err)) {
         result.skipped++
+        result.errors.push(`Row ${row.row}: duplicate (unique constraint)`)
       } else {
         result.skipped++
         result.errors.push(`Row ${row.row}: ${err instanceof Error ? err.message : 'Unknown error'}`)

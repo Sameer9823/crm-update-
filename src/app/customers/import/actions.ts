@@ -65,10 +65,11 @@ export async function confirmCustomerImportAction(rows: CustomerImportRow[]): Pr
     const result = await importCustomersCore(prisma, rows, {
       organizationId: session.user.organizationId,
       ownerId: session.user.id,
+      actorName: session.user.name,
     })
     revalidatePath('/customers')
     return result
   } catch (err) {
-    return { created: 0, skipped: 0, errors: [], error: err instanceof Error ? err.message : 'Failed to import customers' }
+    return { companiesCreated: 0, contactsCreated: 0, skipped: 0, errors: [], error: err instanceof Error ? err.message : 'Failed to import customers' }
   }
 }
