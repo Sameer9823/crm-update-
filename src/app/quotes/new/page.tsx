@@ -8,6 +8,8 @@ import { QuotationFormClient } from '@/components/quotes/quotation-form-client'
 import { getDealById } from '@/services/deal.service'
 import { getBillingBranches, getTermsTemplates } from '@/services/quote.service'
 import { getActiveProductOptions } from '@/services/product.service'
+import { getCompanyOptions } from '@/services/company.service'
+import { getContactOptions } from '@/services/contact.service'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
 
@@ -28,11 +30,13 @@ export default async function NewQuotationPage({
     redirect('/deals')
   }
 
-  const [deal, billingBranches, termsTemplates, products] = await Promise.all([
+  const [deal, billingBranches, termsTemplates, products, companies, contacts] = await Promise.all([
     getDealById(dealId),
     getBillingBranches(session.user.organizationId),
     getTermsTemplates(session.user.organizationId),
     getActiveProductOptions(),
+    getCompanyOptions(),
+    getContactOptions(),
   ])
 
   if (!deal) return notFound()
@@ -57,6 +61,8 @@ export default async function NewQuotationPage({
           billingBranches={(billingBranches ?? []) as any[]}
           termsTemplates={(termsTemplates ?? []) as any[]}
           products={products as any[]}
+          companies={companies}
+          contacts={contacts}
           dealId={dealId}
         />
       </div>

@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { AddressFields } from '@/components/crm/address-fields'
+import { SearchableSelect } from '@/components/crm/searchable-select'
 import { formatAddress } from '@/lib/address'
 import { format, parseISO } from 'date-fns'
 import { TotalsDisplay } from './totals-display'
@@ -109,7 +110,29 @@ interface ItemFormData {
   gstRate: number
 }
 
+export interface CompanyChoice {
+  id: string
+  name: string
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  pinCode?: string | null
+  gstin?: string | null
+}
+
+export interface ContactChoice {
+  id: string
+  name: string
+  email?: string | null
+  phone?: string | null
+  companyId?: string | null
+  isPrimary: boolean
+}
+
 interface QuotationFormProps {
+  companies?: CompanyChoice[]
+  contacts?: ContactChoice[]
   deal: Deal
   billingBranches: Array<{ id: string; name: string; state?: string | null }>
   sellerStateFallback?: string
@@ -130,6 +153,8 @@ export function QuotationForm({
   billingBranches,
   termsTemplates,
   products,
+  companies = [],
+  contacts = [],
   onSuccess,
   onClose,
   initialData,
@@ -153,6 +178,17 @@ export function QuotationForm({
   const [gstWarning, setGstWarning] = useState<string | null>(null)
 
   const isEdit = Boolean(quotationId)
+
+  // New quote: start from the records linked to the deal. The company's primary
+  // contact is used only when the deal names no contact of its own.
+  const dealCompanyId: string | undefined = (deal as any)?.companyId || undefined
+  const dealCompany = companies.find((c) => c.id === dealCompanyId)
+  const dealContactId: string | undefined = (deal as any)?.contactId || undefined
+  const dealContact = contacts.find((c) => c.id === dealContactId)
+  const dealContactFits = !dealContact?.companyId || dealContact.companyId === dealCompanyId
+  const primaryContact = dealCompanyId && !dealContactId && !(deal as any)?.contactPerson
+    ? contacts.find((c) => c.companyId === dealCompanyId && c.isPrimary)
+    : undefined
 
   // The quote dropdown must never offer the free-text sentinel; legacy lines
   // still render through the "__legacy__" option below.
@@ -203,13 +239,16 @@ export function QuotationForm({
         }
       : {
           dealId: deal.id,
-          companyId: undefined,
-          contactId: undefined,
+          companyId: dealCompanyId,
+          contactId: (dealContactFits ? dealContactId : undefined) ?? primaryContact?.id,
           customerName: deal.company,
-          customerLocation: deal.city ?? undefined,
-          contactName: (deal as any)?.contactPerson ?? undefined,
-          contactEmail: (deal as any)?.contactEmail ?? undefined,
-          contactPhone: (deal as any)?.contactMobile ?? undefined,
+          customerLocation: deal.city ?? dealCompany?.city ?? undefined,
+          customerGstin: dealCompany?.gstin ?? undefined,
+          customerAddress: dealCompany ? formatAddress(dealCompany) || undefined : undefined,
+          customerState: dealCompany?.state ?? (deal as any)?.companyState ?? undefined,
+          contactName: (deal as any)?.contactPerson ?? primaryContact?.name ?? undefined,
+          contactEmail: (deal as any)?.contactEmail ?? primaryContact?.email ?? undefined,
+          contactPhone: (deal as any)?.contactMobile ?? primaryContact?.phone ?? undefined,
           salespersonName: deal.owner ?? 'Sales Person',
           quotationDate: formatDateForInput(new Date()),
           validityDate: formatDateForInput(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)),
@@ -226,6 +265,66 @@ export function QuotationForm({
           deliveryRecipientPhone: undefined,
         },
   })
+// Handle company selection: fill address, city, state, GST
+  const handleCompanyChange = (value: string) => {
+    if (value && value === companyValue) return
+    const company = companies.find((c) => c.id === value)
+    if (company) {
+      setValue('companyId', company.id)
+      setValue('customerName', company.name)
+      setValue('customerAddress', formatAddress(company))
+      setValue('customerLocation', company.city ?? '')
+      setValue('customerState', company.state ?? '')
+      setValue('customerGstin', company.gstin ?? '')
+      fillContact(contacts.find((c) => c.companyId === company.id && c.isPrimary))
+      return
+    }
+    // A new name, or cleared. Details of a previously linked company must go.
+    setValue('customerName', value, { shouldValidate: true })
+    if (companyId) {
+      setValue('companyId', '')
+      setValue('customerAddress', '')
+      setValue('customerLocation', '')
+      setValue('customerState', '')
+      setValue('customerGstin', '')
+      fillContact()
+    }
+  }
+
+  // Handle contact selection: fill name, email, phone
+  const handleContactChange = (value: string) => {
+    const contact = contacts.find((c) => c.id === value)
+    if (contact) fillContact(contact)
+    // Clearing only removes the link; the typed contact details stay.
+    else if (!value) setValue('contactId', '')
+  }
+
+  const fillContact = (contact?: ContactChoice) => {
+    setValue('contactId', contact?.id ?? '')
+    setValue('contactName', contact?.name ?? '')
+    setValue('contactEmail', contact?.email ?? '')
+    setValue('contactPhone', contact?.phone ?? '')
+  }
+
+  const companyId = watch('companyId') || ''
+  const contactId = watch('contactId') || ''
+  const customerName = watch('customerName') || ''
+  const contactName = watch('contactName') || ''
+  const selectedCompany = companies.find((c) => c.id === companyId)
+
+  // The current selection is always listed, so a typed name, or a record the
+  // user cannot see, shows as its saved name and never as an id.
+  const companyOptions = companies.map((c) => ({ value: c.id, label: c.name }))
+  const companyValue = companyId || customerName
+  if (companyValue && !companies.some((c) => c.id === companyValue)) {
+    companyOptions.unshift({ value: companyValue, label: customerName })
+  }
+  const contactOptions = contacts
+    .filter((c) => !companyId || c.companyId === companyId)
+    .map((c) => ({ value: c.id, label: c.name }))
+  if (contactId && !contactOptions.some((o) => o.value === contactId)) {
+    contactOptions.unshift({ value: contactId, label: contactName || 'Linked contact' })
+  }
 
   const watchedItems = watch('items')
   const watchedBillingBranchId = watch('billingBranchId')
@@ -259,7 +358,7 @@ export function QuotationForm({
     const customerCountry =
       watchedDeliveryType === 'DIFFERENT'
         ? (watch('delivery')?.country ?? 'India')
-        : ((deal as any)?.companyCountry ?? 'India')
+        : (selectedCompany?.country ?? (deal as any)?.companyCountry ?? 'India')
 
     // Compare state codes, not typed text
     const sellerCode = getStateCode('India', sellerState ?? null)
@@ -289,7 +388,7 @@ export function QuotationForm({
       igstAmount: isInterState ? Number(result.gstAmount) : 0,
       isInterState,
     })
-  }, [items, watchedBillingBranchId, watchedCustomerState, watchedDeliveryType, watchedDeliveryState, billingBranches, gstinState, gstinLoading, deal])
+  }, [items, watchedBillingBranchId, watchedCustomerState, watchedDeliveryType, watchedDeliveryState, billingBranches, gstinState, gstinLoading, deal, selectedCompany?.country])
 
   // Prefill items from deal items (or productsDiscussed/customProductNames fallback)
   useEffect(() => {
@@ -406,6 +505,9 @@ export function QuotationForm({
       const d = delivery ?? {}
       const bodyData = {
         ...restData,
+        // An empty id means "not linked": null clears it on edit, omitted on create.
+        companyId: restData.companyId || (isEdit ? null : undefined),
+        contactId: restData.contactId || (isEdit ? null : undefined),
         deliveryAddressType,
         deliveryAddress: d.address ?? undefined,
         deliveryCity: d.city ?? undefined,
@@ -505,21 +607,31 @@ export function QuotationForm({
           {/* Customer & Contact Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1 md:col-span-2">
-              <Label htmlFor="customerName">Customer Name *</Label>
-              <Input
-                id="customerName"
-                {...register('customerName')}
-                placeholder="Customer company name"
-                aria-invalid={errors.customerName ? 'true' : 'false'}
+              <Label>Customer Name *</Label>
+              <SearchableSelect
+                options={companyOptions}
+                value={companyValue}
+                onChange={handleCompanyChange}
+                placeholder="Select a company or type a new one"
+                allowCustom
               />
               {errors.customerName && <p className="text-sm text-[var(--color-danger)]" role="alert">{errors.customerName.message}</p>}
             </div>
             <div className="space-y-1">
-              <Label htmlFor="customerLocation">Customer Location</Label>
+              <Label>Customer Location</Label>
               <Input
                 id="customerLocation"
                 {...register('customerLocation')}
                 placeholder="City, State"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label>Saved contact</Label>
+              <SearchableSelect
+                options={contactOptions}
+                value={contactId}
+                onChange={handleContactChange}
+                placeholder="Select a saved contact"
               />
             </div>
             <div className="space-y-1">

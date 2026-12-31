@@ -56,6 +56,9 @@ const createQuotationSchema = z.object({
   contactId: z.string().optional(),
   customerName: z.string().min(1, 'Customer name is required'),
   customerLocation: z.string().optional(),
+  customerGstin: z.string().optional(),
+  customerAddress: z.string().optional(),
+  customerState: z.string().optional(),
   contactName: z.string().optional(),
   contactEmail: z.string().email('Invalid email').optional().or(z.literal('')),
   contactPhone: z.string().optional(),
@@ -92,8 +95,13 @@ const createQuotationSchema = z.object({
 )
 
 const updateQuotationSchema = z.object({
+  companyId: z.string().min(1).nullable().optional(),
+  contactId: z.string().min(1).nullable().optional(),
   customerName: z.string().min(1).optional(),
   customerLocation: z.string().optional(),
+  customerGstin: z.string().optional(),
+  customerAddress: z.string().optional(),
+  customerState: z.string().optional(),
   contactName: z.string().optional(),
   contactEmail: z.string().email('Invalid email').optional().or(z.literal('')),
   contactPhone: z.string().optional(),

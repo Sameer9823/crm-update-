@@ -19,7 +19,7 @@ export default async function IntroductionStagePage({ params }: { params: Promis
   if (!deal) notFound()
 
   // Filter contacts to only include those with valid email for the contact selector
-  const contactsWithEmail = contacts.filter((c): c is { id: string; name: string; email: string; companyId: string | null } => c.email != null)
+  const contactsWithEmail = contacts.filter((c): c is typeof c & { email: string } => c.email != null)
 
   // Find the company ID for the deal's company to filter contacts
   const dealCompanyId = deal.companyId
