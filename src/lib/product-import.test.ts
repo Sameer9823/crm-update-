@@ -89,6 +89,34 @@ describe('parseProductFile', () => {
     })
   })
 
+  it('maps the price column to defaultUnitPrice, not unitPrice', async () => {
+    const rows = await parseProductFile(
+      file('products.csv', 'name,sku,price\nPriced Product,00456,99.50\n')
+    )
+
+    expect(rows[0]).toMatchObject({
+      name: 'Priced Product',
+      sku: '00456',
+      defaultUnitPrice: 99.5,
+      unitPrice: undefined,
+      status: 'new',
+    })
+  })
+
+  it('keeps sku, grade and variant exactly as typed with real exceljs', async () => {
+    const rows = await parseProductFile(
+      file('products.csv', 'name,sku,grade,variant\nExact Product,00123,1.50,1.50\n')
+    )
+
+    expect(rows[0]).toMatchObject({
+      name: 'Exact Product',
+      sku: '00123',
+      grade: '1.50',
+      variant: '1.50',
+      status: 'new',
+    })
+  })
+
   it('defaults missing prices and isActive to empty/true', async () => {
     const rows = await parseProductFile(
       file('products.csv', 'name,sku\nMinimal Product,M1\n')

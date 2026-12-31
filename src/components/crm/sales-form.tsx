@@ -39,6 +39,7 @@ const STATUS_VARIANT: Record<PaymentStatus, BadgeVariant> = {
 const SALES_ERROR_ANCHOR_ID = 'sales-error-anchor'
 
 export interface SalesFormLine {
+  id?: string
   productId: string
   otherProductName: string
   unit: string
@@ -57,6 +58,7 @@ export interface SalesFormLine {
 }
 
 const emptyLine = (): SalesFormLine => ({
+  id: '',
   productId: '',
   otherProductName: '',
   unit: '',
@@ -130,6 +132,7 @@ export function SalesForm({
             const isStandard = !row.isOtherProduct && !row.productId && row.otherProductName && STANDARD_PRODUCTS.includes(row.otherProductName as any)
             const stdIndex = isStandard ? STANDARD_PRODUCTS.indexOf(row.otherProductName as any) : -1
             return {
+              id: row.id,
               productId: row.isOtherProduct ? OTHER_PRODUCT_SENTINEL : (isStandard ? `std-${stdIndex}` : (row.productId ?? '')),
               otherProductName: row.otherProductName ?? '',
               unit: row.unit ?? '',
@@ -233,6 +236,7 @@ export function SalesForm({
       'lines',
       JSON.stringify(
         values.lines.map((line: SalesFormLine) => ({
+          id: line.id ?? '',
           productId: line.productId,
           otherProductName: line.otherProductName,
           quantity: line.quantity === '' ? 0 : Number(line.quantity),
