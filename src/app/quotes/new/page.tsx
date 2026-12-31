@@ -6,7 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { QuotationFormClient } from '@/components/quotes/quotation-form-client'
 import { getDealById } from '@/services/deal.service'
-import { getBillingBranches, getTermsTemplates } from '@/services/quote.service'
+import { getBillingBranches, getTermsTemplates, getCompaniesForQuotation, getContactsForQuotation } from '@/services/quote.service'
 import { getActiveProductOptions } from '@/services/product.service'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
@@ -28,11 +28,13 @@ export default async function NewQuotationPage({
     redirect('/deals')
   }
 
-  const [deal, billingBranches, termsTemplates, products] = await Promise.all([
+  const [deal, billingBranches, termsTemplates, products, companies, contacts] = await Promise.all([
     getDealById(dealId),
     getBillingBranches(session.user.organizationId),
     getTermsTemplates(session.user.organizationId),
     getActiveProductOptions(),
+    getCompaniesForQuotation(session.user.organizationId),
+    getContactsForQuotation(session.user.organizationId),
   ])
 
   if (!deal) return notFound()
@@ -57,6 +59,8 @@ export default async function NewQuotationPage({
           billingBranches={(billingBranches ?? []) as any[]}
           termsTemplates={(termsTemplates ?? []) as any[]}
           products={products as any[]}
+          companies={(companies ?? []) as any[]}
+          contacts={(contacts ?? []) as any[]}
           dealId={dealId}
         />
       </div>

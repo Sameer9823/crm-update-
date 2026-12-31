@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { QuotationFormClient } from '@/components/quotes/quotation-form-client'
 import { getQuotationById } from '@/services/quote.service'
 import { getDealById } from '@/services/deal.service'
-import { getBillingBranches, getTermsTemplates } from '@/services/quote.service'
+import { getBillingBranches, getTermsTemplates, getCompaniesForQuotation, getContactsForQuotation } from '@/services/quote.service'
 import { getActiveProductOptions } from '@/services/product.service'
 import { requireApiSession } from '@/lib/session'
 import { prisma } from '@/lib/db'
@@ -27,7 +27,7 @@ export default async function EditQuotationPage({
   const canUpdate = (session.user.permissions as string[]).includes(PERMISSIONS['quotes.update'].name)
   if (!canUpdate) return notFound()
 
-  const [quotation, billingBranches, termsTemplates, products] = await Promise.all([
+  const [quotation, billingBranches, termsTemplates, products, companies, contacts] = await Promise.all([
     getQuotationById(id, {
       organizationId: session.user.organizationId,
       id: session.user.id,
@@ -36,6 +36,8 @@ export default async function EditQuotationPage({
     getBillingBranches(session.user.organizationId),
     getTermsTemplates(session.user.organizationId),
     getActiveProductOptions(),
+    getCompaniesForQuotation(session.user.organizationId),
+    getContactsForQuotation(session.user.organizationId),
   ])
 
   if (!quotation) return notFound()
@@ -107,6 +109,8 @@ export default async function EditQuotationPage({
           billingBranches={(billingBranches ?? []) as any[]}
           termsTemplates={(termsTemplates ?? []) as any[]}
           products={products as any[]}
+          companies={(companies ?? []) as any[]}
+          contacts={(contacts ?? []) as any[]}
           dealId={quotation.dealId}
           quotationId={id}
           initialData={initialData}
