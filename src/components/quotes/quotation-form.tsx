@@ -21,6 +21,7 @@ import { CONTRACT_TYPES, FREIGHT_OPTIONS, SOURCE_OPTIONS, UOM_OPTIONS } from '@/
 import { recalculateForDb, determineInterState } from '@/lib/quote-calc'
 import { getSellerStateAction } from '@/app/quotes/actions'
 import { getStateCode } from '@/lib/state-codes'
+import { OTHER_PRODUCT_SENTINEL } from '@/lib/sales-money'
 import type { Deal } from '@/types/crm'
 
 interface ProductOption {
@@ -152,6 +153,10 @@ export function QuotationForm({
   const [gstWarning, setGstWarning] = useState<string | null>(null)
 
   const isEdit = Boolean(quotationId)
+
+  // The quote dropdown must never offer the free-text sentinel; legacy lines
+  // still render through the "__legacy__" option below.
+  const productOptions = products.filter((product) => product.id !== OTHER_PRODUCT_SENTINEL)
 
   const {
     register,
@@ -386,6 +391,14 @@ export function QuotationForm({
       return
     }
 
+    // New lines (no existing id) must use a catalog product. Legacy lines keep
+    // their id and may retain a free-text name from an older quotation.
+    if (items.some((item) => !item.productId && (!isEdit || !item.id))) {
+      setError('Select a catalog product for every line.')
+      setIsSubmitting(false)
+      return
+    }
+
     try {
       const url = isEdit ? `/api/quotes/${quotationId}` : '/api/quotes'
       const method = isEdit ? 'PATCH' : 'POST'
@@ -402,7 +415,8 @@ export function QuotationForm({
         deliveryRecipientName: restData.deliveryRecipientName ?? undefined,
         deliveryRecipientPhone: restData.deliveryRecipientPhone ?? undefined,
         items: items.map(item => ({
-          productId: item.productId,
+          id: item.id,
+          productId: item.productId === OTHER_PRODUCT_SENTINEL ? undefined : item.productId,
           productName: item.productName,
           hsnCode: item.hsnCode,
           quantity: item.quantity,
@@ -757,14 +771,14 @@ export function QuotationForm({
                     <tr key={index} className="border-b border-[var(--color-border)]/50">
                       <td className="py-2 pr-4">
                         <Select
-                          value={item.productId || (item.productName ? '__legacy__' : '')}
+                          value={item.productId === OTHER_PRODUCT_SENTINEL || (!item.productId && item.productName) ? '__legacy__' : (item.productId ?? '')}
                           onValueChange={(v) => {
                             if (v === '__legacy__') {
                               // Keep legacy product name, don't change
                               return
                             }
                             updateItem(index, 'productId', v)
-                            const p = products.find((p: any) => p.id === v)
+                            const p = productOptions.find((p: any) => p.id === v)
                             if (p) {
                               updateItem(index, 'productName', p.name + (p.variant ? ` (${p.variant})` : ''))
                               updateItem(index, 'unit', p.unit ?? 'kg')
@@ -774,10 +788,10 @@ export function QuotationForm({
                         >
                           <SelectTrigger className="w-full"><SelectValue placeholder="Select product" /></SelectTrigger>
                           <SelectContent>
-                            {products.map((p: any) => (
+                            {productOptions.map((p: any) => (
                               <SelectItem key={p.id} value={p.id}>{p.name}{p.variant ? ` (${p.variant})` : ''}</SelectItem>
                             ))}
-                            {(item.productName && !item.productId) && (
+                            {(item.productName && (!item.productId || item.productId === OTHER_PRODUCT_SENTINEL)) && (
                               <SelectItem value="__legacy__">Legacy: {item.productName}</SelectItem>
                             )}
                           </SelectContent>

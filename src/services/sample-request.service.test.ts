@@ -419,6 +419,31 @@ describe('Sample Request Service', () => {
       expect(mockAdvanceDealStage).toHaveBeenCalledWith(expect.objectContaining({ toStage: 'REQUESTED' }))
     })
 
+    it('rejects creation when a product is inactive or missing', async () => {
+      mockDeal()
+      mockPrismaProductFindFirst.mockResolvedValue(null)
+
+      await expect(createSampleRequest({
+        dealId: 'deal-1',
+        customerName: 'Test Customer',
+        requestedDate: new Date(),
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        items: [{ productId: 'product-1', productName: 'Product 1', quantity: 1, uom: 'kg' }],
+      }, actor)).rejects.toThrow('Product product-1 not found or is inactive')
+    })
+
+    it('rejects creation of a free-text line', async () => {
+      mockDeal()
+
+      await expect(createSampleRequest({
+        dealId: 'deal-1',
+        customerName: 'Test Customer',
+        requestedDate: new Date(),
+        validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        items: [{ productName: 'Free Text Product', quantity: 1, uom: 'kg' }],
+      }, actor)).rejects.toThrow('Product is required for every line')
+    })
+
     it('rejects creation when deal not found or not accessible', async () => {
       mockPrismaDealFindFirst.mockResolvedValue(null)
 
@@ -505,7 +530,7 @@ describe('Sample Request Service', () => {
         customerName: 'Test Customer',
         requestedDate: new Date(),
         validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        items: [{ productName: 'Product 1', quantity: 10, uom: 'kg', batchCount: 2, price: 100, amount: 5000 }], // Client sends wrong amount
+        items: [{ productId: 'product-1', productName: 'Product 1', quantity: 10, uom: 'kg', batchCount: 2, price: 100, amount: 5000 }], // Client sends wrong amount
       }
 
       await createSampleRequest(input, actor)
@@ -559,7 +584,7 @@ describe('Sample Request Service', () => {
         customerName: 'Test Customer',
         requestedDate: new Date(),
         validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        items: [{ productName: 'Product 1', quantity: 10, uom: 'kg' }],
+        items: [{ productId: 'product-1', productName: 'Product 1', quantity: 10, uom: 'kg' }],
       }, actor)
 
       expect(mockSendEmail).toHaveBeenCalledTimes(2)
@@ -613,7 +638,7 @@ describe('Sample Request Service', () => {
         customerName: 'Test Customer',
         requestedDate: new Date(),
         validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        items: [{ productName: 'Product 1', quantity: 10, uom: 'kg' }],
+        items: [{ productId: 'product-1', productName: 'Product 1', quantity: 10, uom: 'kg' }],
       }, actor)
 
       expect(result.id).toBe('sr-1')
@@ -683,6 +708,37 @@ describe('Sample Request Service', () => {
           expect.objectContaining({ batchCount: 2, amount: 2000 }),
         ]),
       }))
+    })
+
+    it('allows an unchanged legacy free-text line when updating', async () => {
+      mockSampleRequest({
+        status: 'REQUESTED',
+        requestedById: 'user-1',
+        items: [{ id: 'item-1', productId: null, productName: 'Old Free Text', quantity: 1, uom: 'kg', batchCount: 1, price: null }],
+      })
+      mockPrismaSampleRequestUpdate.mockResolvedValue({} as never)
+      mockPrismaSampleRequestFindUnique.mockResolvedValue({} as never)
+
+      await updateSampleRequest('sr-1', {
+        items: [{ id: 'item-1', productId: null, productName: 'Old Free Text', quantity: 1, uom: 'kg', batchCount: 1, price: null }],
+      }, actor)
+
+      expect(mockPrismaSampleRequestUpdate).toHaveBeenCalled()
+    })
+
+    it('rejects a new free-text line when updating', async () => {
+      mockSampleRequest({
+        status: 'REQUESTED',
+        requestedById: 'user-1',
+        items: [{ id: 'item-1', productId: 'product-1', productName: 'Product 1', quantity: 1, uom: 'kg', batchCount: 1, price: 100 }],
+      })
+
+      await expect(updateSampleRequest('sr-1', {
+        items: [
+          { id: 'item-1', productId: 'product-1', productName: 'Product 1', quantity: 1, uom: 'kg', batchCount: 1, price: 100 },
+          { id: 'item-2', productId: null, productName: 'New Free Text', quantity: 1, uom: 'kg', batchCount: 1, price: null },
+        ],
+      }, actor)).rejects.toThrow('Product is required for every line')
     })
 
     it('rejects update when status is not REQUESTED or PENDING_APPROVAL', async () => {
@@ -1599,7 +1655,7 @@ describe('Mail Failure Does Not Lose Request', () => {
       customerName: 'Test Customer',
       requestedDate: new Date(),
       validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      items: [{ productName: 'Product 1', quantity: 10, uom: 'kg' }],
+      items: [{ productId: 'product-1', productName: 'Product 1', quantity: 10, uom: 'kg' }],
     }, actor)
 
     expect(result.id).toBe('sr-1')
@@ -1651,7 +1707,7 @@ describe('Server-Side Amount Calculation', () => {
       customerName: 'Test Customer',
       requestedDate: new Date(),
       validityDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      items: [{ productName: 'Product 1', quantity: 10, uom: 'kg', batchCount: 2, price: 100 }],
+      items: [{ productId: 'product-1', productName: 'Product 1', quantity: 10, uom: 'kg', batchCount: 2, price: 100 }],
     }, actor)
 
     const createCall = mockPrismaSampleRequestCreate.mock.calls[0][0]

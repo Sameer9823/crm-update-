@@ -16,12 +16,14 @@ const mocks = vi.hoisted(() => ({
   quotationFindUnique: vi.fn(),
   quotationItemDeleteMany: vi.fn(),
   quotationItemCreateMany: vi.fn(),
+  productFindFirst: vi.fn(),
 }))
 
 vi.mock('@/lib/db', () => ({
   prisma: {
     quotation: { findFirst: mocks.findFirst, update: mocks.update, findUnique: mocks.quotationFindUnique },
     quotationItem: { deleteMany: mocks.quotationItemDeleteMany, createMany: mocks.quotationItemCreateMany },
+    product: { findFirst: mocks.productFindFirst },
     activity: { create: mocks.activityCreate },
     dealEmail: { create: mocks.dealEmailCreate },
     organization: { findUnique: mocks.organizationFindUnique },
@@ -237,6 +239,8 @@ describe('updateQuotation approval link cancellation', () => {
     mocks.quotationFindUnique.mockResolvedValue(makeQuotation({ status: 'REQUESTED' }))
     mocks.quotationItemDeleteMany.mockResolvedValue({ count: 1 })
     mocks.quotationItemCreateMany.mockResolvedValue({ count: 1 })
+    mocks.productFindFirst.mockReset()
+    mocks.productFindFirst.mockResolvedValue({ id: 'prod-1', isActive: true })
   })
 
   const liveApproval = {
@@ -264,6 +268,40 @@ describe('updateQuotation approval link cancellation', () => {
     expect(data.approvalFromEmail).toBeNull()
     expect(mocks.quotationItemDeleteMany).toHaveBeenCalledWith({ where: { quotationId: 'quote-1' } })
     expect(mocks.quotationItemCreateMany).toHaveBeenCalledTimes(1)
+  })
+
+  it('allows an unchanged legacy free-text line on update', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation({ status: 'REQUESTED' }))
+
+    await updateQuotation('quote-1', {
+      items: [
+        { id: 'item-1', productId: undefined, productName: 'Widget', quantity: 2, unit: 'pcs', unitPrice: 500, gstRate: 18 },
+      ],
+    }, actor)
+
+    expect(mocks.update).toHaveBeenCalled()
+  })
+
+  it('rejects a new free-text line on update', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation({ status: 'REQUESTED' }))
+
+    await expect(updateQuotation('quote-1', {
+      items: [
+        { id: 'item-1', productId: undefined, productName: 'Widget', quantity: 2, unit: 'pcs', unitPrice: 500, gstRate: 18 },
+        { productId: undefined, productName: 'Brand New Free Text', quantity: 1, unit: 'pcs', unitPrice: 10, gstRate: 18 },
+      ],
+    }, actor)).rejects.toThrow('Product is required for every line')
+  })
+
+  it('rejects changing a line to an inactive product on update', async () => {
+    mocks.findFirst.mockResolvedValue(makeQuotation({ status: 'REQUESTED' }))
+    mocks.productFindFirst.mockResolvedValue(null)
+
+    await expect(updateQuotation('quote-1', {
+      items: [
+        { id: 'item-1', productId: 'inactive', productName: 'Widget', quantity: 2, unit: 'pcs', unitPrice: 500, gstRate: 18 },
+      ],
+    }, actor)).rejects.toThrow('Product inactive not found or is inactive')
   })
 
   it('cancels the approval link on any other edit', async () => {

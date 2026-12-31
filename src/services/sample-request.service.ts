@@ -3,6 +3,7 @@ import 'server-only'
 import { resolveCc, resolveClientEmail } from '@/lib/sample-mail-recipients'
 
 import { prisma } from '@/lib/db'
+import { assertLineItemsHaveActiveProducts } from '@/lib/line-item-products'
 import { logAudit } from '@/lib/audit-log'
 import type { SampleStatus, SampleRequest, SampleItem, SampleRequestEvent, RoleType } from '@/generated/prisma'
 import { ownerScopeWhere, sampleRequestOwnerScopeWhere } from '@/lib/record-scope-helpers'
@@ -40,6 +41,7 @@ export interface CreateSampleRequestInput {
   projectQuantity?: number
   projectPrice?: number
   items: Array<{
+    id?: string
     productId?: string
     productName: string
     quantity: number
@@ -405,16 +407,6 @@ export async function createSampleRequest(
     if (!contact) throw new Error('Contact not found')
   }
 
-  // Validate products
-  for (const item of items) {
-    if (item.productId) {
-      const product = await prisma.product.findFirst({
-        where: { id: item.productId, organizationId: actor.organizationId },
-      })
-      if (!product) throw new Error(`Product ${item.productId} not found`)
-    }
-  }
-
   // Validate dates
   if (data.validityDate < data.requestedDate) {
     throw new Error('Validity date must not be before requested date')
@@ -429,6 +421,9 @@ export async function createSampleRequest(
       throw new Error('Number of batches must be greater than 0')
     }
   }
+
+  // Validate products: every new line needs an active in-org product
+  await assertLineItemsHaveActiveProducts(actor.organizationId, items)
 
   const initialStatus: SampleStatus = isSampleApprovalRequired() ? 'PENDING_APPROVAL' : 'REQUESTED'
 
@@ -579,6 +574,15 @@ export async function updateSampleRequest(
         throw new Error('Number of batches must be greater than 0')
       }
     }
+    await assertLineItemsHaveActiveProducts(
+      actor.organizationId,
+      items,
+      existing.items.map((item) => ({
+        id: item.id,
+        productId: item.productId,
+        productName: item.productName,
+      }))
+    )
   }
 
   const result = await prisma.$transaction(async (tx) => {

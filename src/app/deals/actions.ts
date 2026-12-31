@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/db'
+import { getExistingDealItemProductIds, validateDealItems } from '@/lib/deal-line-items'
 import type { Prisma } from '@/generated/prisma'
 import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
@@ -153,54 +154,23 @@ function computeDealValue(lineItems: LineItem[], fallback?: number): number {
   return fallback ?? 0
 }
 
+function dealItemValues(dealId: string, organizationId: string, lineItems: LineItem[]): Prisma.DealItemCreateManyInput[] {
+  return lineItems.map((li) => ({
+    dealId,
+    productId: li.productId,
+    quantity: toQuantity(li.quantity),
+    unitPrice: toMoney(li.unitPrice),
+    unitCost: toMoney(li.unitCost),
+    organizationId,
+  }))
+}
+
 async function createDealItems(dealId: string, organizationId: string, lineItems: LineItem[]): Promise<void> {
   if (lineItems.length === 0) return
-
-  // Validate productIds belong to this organization and are active
-  const productIds = lineItems.map((li) => li.productId).filter(Boolean)
-  if (productIds.length > 0) {
-    const products = await prisma.product.findMany({
-      where: { organizationId, id: { in: productIds } },
-      select: { id: true, isActive: true, name: true, variant: true },
-    })
-    if (products.length !== productIds.length) {
-      throw new Error('One of the selected products no longer exists. Reload the page.')
-    }
-    const inactive = products.find((p) => !p.isActive)
-    if (inactive) {
-      throw new Error(`"${inactive.name}${inactive.variant ? ` (${inactive.variant})` : ''}" is deactivated and cannot be added.`)
-    }
-  }
-
-  await prisma.dealItem.createMany({
-    data: lineItems.map((li) => ({
-      dealId,
-      productId: li.productId,
-      quantity: toQuantity(li.quantity),
-      unitPrice: toMoney(li.unitPrice),
-      unitCost: toMoney(li.unitCost),
-      organizationId,
-    })),
-  })
+  await prisma.dealItem.createMany({ data: dealItemValues(dealId, organizationId, lineItems) })
 }
 
 async function replaceDealItems(dealId: string, organizationId: string, lineItems: LineItem[]): Promise<void> {
-  // Validate productIds belong to this organization and are active
-  const productIds = lineItems.map((li) => li.productId).filter(Boolean)
-  if (productIds.length > 0) {
-    const products = await prisma.product.findMany({
-      where: { organizationId, id: { in: productIds } },
-      select: { id: true, isActive: true, name: true, variant: true },
-    })
-    if (products.length !== productIds.length) {
-      throw new Error('One of the selected products no longer exists. Reload the page.')
-    }
-    const inactive = products.find((p) => !p.isActive)
-    if (inactive) {
-      throw new Error(`"${inactive.name}${inactive.variant ? ` (${inactive.variant})` : ''}" is deactivated and cannot be added.`)
-    }
-  }
-
   await prisma.dealItem.deleteMany({ where: { dealId, organizationId } })
   await createDealItems(dealId, organizationId, lineItems)
 }
@@ -309,6 +279,10 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
     const lineItems: LineItem[] = data.lineItems ?? []
     const dealValue = computeDealValue(lineItems, data.value)
     const stage = data.stage ?? 'NEW'
+
+    // Validate before the deal row exists so an invalid product cannot leave
+    // a half-created deal behind.
+    await validateDealItems(session.user.organizationId, lineItems)
 
     const actor: ChangeDealStageActor = {
       id: session.user.id,
@@ -466,6 +440,10 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
   const dealValue = computeDealValue(lineItems, data.value)
 
   if (formData.get('lineItems') !== null) {
+    const existingProductIds = await getExistingDealItemProductIds(id, session.user.organizationId)
+    // Validate before replacing items or updating the deal. Deactivated
+    // products that already exist on this deal may stay; new ones may not.
+    await validateDealItems(session.user.organizationId, lineItems, existingProductIds)
     await replaceDealItems(id, session.user.organizationId, lineItems)
   }
 

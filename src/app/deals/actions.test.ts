@@ -4,7 +4,7 @@ vi.mock('@/lib/db', () => ({
   prisma: {
     $transaction: vi.fn(),
     deal: { create: vi.fn(), findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn(), findMany: vi.fn() },
-    dealItem: { createMany: vi.fn(), deleteMany: vi.fn() },
+    dealItem: { createMany: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn() },
     product: { findMany: vi.fn(), count: vi.fn() },
     activity: { create: vi.fn() },
     contact: { findFirst: vi.fn(), create: vi.fn() },
@@ -80,6 +80,7 @@ const mockImportLeadsFromFile = vi.mocked(importLeadsFromFile)
 const mockTransaction = prisma.$transaction as unknown as Mock<(promises: unknown[]) => Promise<unknown[]>>
 const mockDealItemCreateMany = vi.mocked(prisma.dealItem.createMany)
 const mockDealItemDeleteMany = vi.mocked(prisma.dealItem.deleteMany)
+const mockDealItemFindMany = vi.mocked(prisma.dealItem.findMany)
 const mockProductFindMany = vi.mocked(prisma.product.findMany)
 const mockProductCount = vi.mocked(prisma.product.count)
 const mockContactCreate = vi.mocked(prisma.contact.create)
@@ -300,7 +301,8 @@ describe('createDealAction', () => {
 
 describe('updateDealAction', () => {
   beforeEach(() => {
-  mockDealFindFirst.mockResolvedValue({
+    mockDealItemFindMany.mockResolvedValue([])
+    mockDealFindFirst.mockResolvedValue({
     id: 'deal-1',
     organizationId: 'org-A',
     ownerId: 'user-1',
