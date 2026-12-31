@@ -48,6 +48,9 @@ export function CompanyDetailForm({ company, owners, canAssign, currentUser }: {
         <Field label="Website">
           <Input name="website" defaultValue={company.website} />
         </Field>
+        <Field label="GSTIN">
+          <Input name="gstin" defaultValue={company.gstin} />
+        </Field>
         <Field label="Phone">
           <Input name="phone" defaultValue={company.phone} />
         </Field>

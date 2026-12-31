@@ -45,7 +45,7 @@ function formatPhoneDisplay(value: string): string {
   return v.replace(/^(\d{1,3})(\d)/, '+$1 $2')
 }
 
-export function ContactsTable({ result }: { result: ContactPage }) {
+export function ContactsTable({ result, detailBase = '/contacts' }: { result: ContactPage; detailBase?: string }) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -241,7 +241,7 @@ export function ContactsTable({ result }: { result: ContactPage }) {
                     </div>
                     <div className="min-w-0">
                       <Link
-                        href={`/contacts/${contact.id}`}
+                        href={`${detailBase}/${contact.id}`}
                         className="text-sm font-medium text-[var(--color-text-main)] hover:text-[var(--color-primary)] transition-colors truncate block"
                       >
                         {contact.name}

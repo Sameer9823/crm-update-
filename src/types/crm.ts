@@ -68,10 +68,11 @@ export interface Company {
     state: string
     country: string
     address: string
-    pinCode: string
+pinCode: string
     employees: number
    revenue: number
-   owner: string
+   gstin?: string
+    owner: string
    ownerInitials: string
    status: 'ACTIVE' | 'INACTIVE'
    createdAt: string
@@ -88,9 +89,11 @@ export interface Contact {
   phone: string
   phone2: string
   mobile: string
-  mobile2: string
-  address: string
-  owner: string
+mobile2: string
+   address: string
+   companyId?: string | null
+   isPrimary?: boolean
+    owner: string
   ownerInitials: string
   status: 'ACTIVE' | 'INACTIVE'
   segment: string | null

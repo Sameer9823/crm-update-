@@ -56,6 +56,9 @@ export default async function ContactsPage({
           subtitle={`${result.total} contacts across your companies`}
           action={
             <div className="flex flex-wrap items-center gap-2">
+              <Link href="/customers" className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm text-[var(--color-text-muted)] hover:bg-[var(--color-bg-hover)]">
+                Customer Master
+              </Link>
               <BusinessCardScanner />
               <ExportCsvButton href="/api/contacts/export" />
               <ExportMenu report={exportReport} />

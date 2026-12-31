@@ -40,6 +40,7 @@ function mapCompany(row: CompanyRow): Company {
     pinCode: row.pinCode ?? '',
     employees: row.employees ?? 0,
     revenue: row.revenue ? Number(row.revenue) : 0,
+    gstin: row.gstin ?? '',
     owner: row.owner.name ?? 'Unassigned',
     ownerInitials: toInitials(row.owner.name ?? 'U'),
     status: row.status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE',

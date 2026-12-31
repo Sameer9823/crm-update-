@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -24,6 +24,7 @@ export interface ContactInitialValues {
   mobile?: string
   mobile2?: string
   address?: string
+  isPrimary?: boolean
 }
 
 export function ContactForm({ owners, canAssign, currentUser, companies, initialValues }: { owners: UserOption[]; canAssign: boolean; currentUser: UserOption; companies?: { id: string; name: string }[]; initialValues?: ContactInitialValues }) {
@@ -31,6 +32,8 @@ export function ContactForm({ owners, canAssign, currentUser, companies, initial
   const router = useRouter()
 
   const values = initialValues ?? {}
+  const [companyName, setCompanyName] = useState(values.company ?? '')
+  const selectedCompany = (companies ?? []).find((company) => company.name.toLowerCase() === companyName.toLowerCase())
 
   useEffect(() => {
     if (state.error) toast.error(state.error)
@@ -47,8 +50,18 @@ export function ContactForm({ owners, canAssign, currentUser, companies, initial
           <Input name="name" placeholder="Anjali Mehta" required defaultValue={values.name || undefined} />
         </Field>
         <Field label="Company" error={state.fieldErrors?.company}>
-          <CompanySelect companies={companies ?? []} defaultValue={values.company} />
+          <CompanySelect companies={companies ?? []} defaultValue={values.company} onChange={setCompanyName} />
+          <input type="hidden" name="companyId" value={selectedCompany?.id ?? ''} />
         </Field>
+        <label className="sm:col-span-2 flex items-center gap-2 text-sm text-[var(--color-text-main)]">
+          <input
+            type="checkbox"
+            name="isPrimary"
+            defaultChecked={values.isPrimary ?? false}
+            className="h-4 w-4 rounded border-[var(--color-border)] bg-[var(--color-bg-input)] accent-[var(--color-primary)]"
+          />
+          Primary contact
+        </label>
         <Field label="Designation" error={state.fieldErrors?.designation}>
           <Input name="designation" placeholder="Procurement Head" defaultValue={values.designation || undefined} />
         </Field>

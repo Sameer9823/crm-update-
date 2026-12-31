@@ -421,6 +421,8 @@ model Company {
   revenue           Decimal?           @db.Decimal(15, 2)
   status            String             @default("ACTIVE")
   gstin             String?
+  normalizedName    String?
+  gstinNormalized   String?
   organizationId    String
   ownerId           String
   createdAt         DateTime           @default(now())
@@ -443,6 +445,8 @@ model Company {
   @@index([organizationId])
   @@index([ownerId])
   @@index([name])
+  @@index([organizationId, normalizedName])
+  @@index([organizationId, gstinNormalized])
   @@index([status])
   @@index([createdAt])
 }
@@ -459,6 +463,8 @@ model Contact {
   companyId      String?
   ownerId        String
   emailKey       String?
+  normalizedName String?
+  isPrimary      Boolean         @default(false)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   lastActivityAt DateTime?
@@ -482,6 +488,8 @@ model Contact {
   @@unique([organizationId, emailKey])
   @@index([organizationId])
   @@index([companyId])
+  @@index([normalizedName])
+  @@index([organizationId, companyId, normalizedName])
   @@index([ownerId])
   @@index([status])
   @@index([createdAt])

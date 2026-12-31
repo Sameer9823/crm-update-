@@ -181,7 +181,7 @@ export async function getCompanyForDealForm(companyId: string): Promise<{
   country: string
   state: string
   pinCode: string
-  contacts: { id: string; name: string; email: string; phone: string; designation: string; department: string }[]
+  contacts: { id: string; name: string; email: string; phone: string; designation: string; department: string; isPrimary: boolean }[]
 } | null> {
   try {
     const session = await requireApiSession()
@@ -190,10 +190,10 @@ export async function getCompanyForDealForm(companyId: string): Promise<{
       select: { id: true, city: true, address: true, country: true, state: true, pinCode: true },
     })
     if (!company) return null
-    const contact = await prisma.contact.findFirst({
+    const contacts = await prisma.contact.findMany({
       where: { companyId, organizationId: session.user.organizationId },
-      orderBy: { createdAt: 'asc' },
-      select: { id: true, name: true, email: true, phone: true, designation: true, department: true },
+      orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
+      select: { id: true, name: true, email: true, phone: true, designation: true, department: true, isPrimary: true },
     })
     return {
       city: company.city ?? '',
@@ -201,14 +201,15 @@ export async function getCompanyForDealForm(companyId: string): Promise<{
       country: company.country ?? '',
       state: company.state ?? '',
       pinCode: company.pinCode ?? '',
-      contacts: contact ? [{
+      contacts: contacts.map((contact) => ({
         id: contact.id,
         name: contact.name,
         email: contact.email ?? '',
         phone: contact.phone ?? '',
         designation: contact.designation ?? '',
         department: contact.department ?? '',
-      }] : [],
+        isPrimary: contact.isPrimary,
+      })),
     }
   } catch {
     return null
@@ -258,23 +259,34 @@ export async function createDealAction(_prev: DealFormState, formData: FormData)
       })
     : null
   const companyId = company?.id ?? null
-   const contact = data.contactName?.trim()
-     ? await findOrCreateContactByName({
-         email: data.email || data.contactEmail || null,
-         email2: data.email2 || null,
-         mobile: data.contactMobile || null,
-         mobile2: data.contactMobile2 || null,
-         phone: data.phone || null,
-         phone2: data.phone2 || null,
-         address: null,
-         name: data.contactName.trim(),
-         organizationId: session.user.organizationId,
-         ownerId: data.ownerId || session.user.id,
-         companyId,
-         designation: data.designation || null,
-       })
-     : null
-   const contactId = contact?.id ?? null
+   const requestedContactId = data.contactId?.trim()
+  let contact: { id: string; companyId?: string | null } | null = null
+  if (requestedContactId) {
+    contact = await prisma.contact.findFirst({
+      where: { id: requestedContactId, organizationId: session.user.organizationId, ...(companyId ? { companyId } : {}) },
+      select: { id: true, companyId: true },
+    })
+    if (!contact) return { error: 'Contact not found.' }
+    if (companyId && contact.companyId && contact.companyId !== companyId) {
+      return { error: 'Contact does not belong to this company.' }
+    }
+  } else if (data.contactName?.trim()) {
+    contact = await findOrCreateContactByName({
+      email: data.email || data.contactEmail || null,
+      email2: data.email2 || null,
+      mobile: data.contactMobile || null,
+      mobile2: data.contactMobile2 || null,
+      phone: data.phone || null,
+      phone2: data.phone2 || null,
+      address: null,
+      name: data.contactName.trim(),
+      organizationId: session.user.organizationId,
+      ownerId: data.ownerId || session.user.id,
+      companyId,
+      designation: data.designation || null,
+    })
+  }
+  const contactId = contact?.id ?? null
 
     const lineItems: LineItem[] = data.lineItems ?? []
     const dealValue = computeDealValue(lineItems, data.value)
@@ -416,24 +428,36 @@ export async function updateDealAction(id: string, _prev: DealFormState, formDat
     : null
   const rawCompany = formData.get('company')
   const companyId = rawCompany !== null ? (company?.id ?? null) : existing.companyId
-   const contact = data.contactName?.trim()
-     ? await findOrCreateContactByName({
-         email: data.email || data.contactEmail || null,
-         email2: data.email2 || null,
-         mobile: data.contactMobile || null,
-         mobile2: data.contactMobile2 || null,
-         phone: data.phone || null,
-         phone2: data.phone2 || null,
-         address: null,
-         name: data.contactName.trim(),
-         organizationId: session.user.organizationId,
-         ownerId: data.ownerId || existing.ownerId,
-         companyId,
-         designation: data.designation || null,
-       })
-     : null
-  const rawContact = formData.get('contactName')
-  const contactId = rawContact !== null ? (contact?.id ?? null) : existing.contactId
+const rawContactId = formData.get('contactId')
+  let contact: { id: string; companyId?: string | null } | null = null
+  if (rawContactId) {
+    contact = await prisma.contact.findFirst({
+      where: { id: String(rawContactId), organizationId: session.user.organizationId, ...(companyId ? { companyId } : {}) },
+      select: { id: true, companyId: true },
+    })
+    if (!contact) return { error: 'Contact not found.' }
+    if (companyId && contact.companyId && contact.companyId !== companyId) {
+      return { error: 'Contact does not belong to this company.' }
+    }
+  } else if (data.contactName?.trim()) {
+    contact = await findOrCreateContactByName({
+      email: data.email || data.contactEmail || null,
+      email2: data.email2 || null,
+      mobile: data.contactMobile || null,
+      mobile2: data.contactMobile2 || null,
+      phone: data.phone || null,
+      phone2: data.phone2 || null,
+      address: null,
+      name: data.contactName.trim(),
+      organizationId: session.user.organizationId,
+      ownerId: data.ownerId || existing.ownerId,
+      companyId,
+      designation: data.designation || null,
+    })
+  }
+  const contactId = rawContactId === null
+    ? (contact?.id ?? existing.contactId)
+    : (contact?.id ?? null)
   const notes = formData.get('notes')
 
   const lineItems: LineItem[] = data.lineItems ?? []

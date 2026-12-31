@@ -98,7 +98,7 @@ export function CompanySelect({
               <Badge variant="neutral" className="gap-1 h-5 px-2 py-0.5 text-xs">
                 <Building2 className="h-3 w-3" />
                 <span className="truncate max-w-[180px]">{selectedValue}</span>
-                <X className="h-3 w-3 cursor-pointer hover:text-[var(--color-danger)]" onClick={(e) => { e.stopPropagation(); setSelectedValue(''); setIsOpen(false); }} />
+                <X className="h-3 w-3 cursor-pointer hover:text-[var(--color-danger)]" onClick={(e) => { e.stopPropagation(); setSelectedValue(''); setIsOpen(false); onChange?.('') }} />
               </Badge>
             </div>
           ) : (

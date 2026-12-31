@@ -1,24 +1,59 @@
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
 import { MainLayout } from '@/components/layout'
 import { PageHeader } from '@/components/crm/page-header'
 import { Badge } from '@/components/ui/badge'
-import { Card } from '@/components/ui/card'
-import { getInitials } from '@/lib/utils'
-import { requireSession } from '@/lib/session'
-import { MailLink } from '@/components/ui/mail-link'
+import { Button } from '@/components/ui/button'
+import { getContactById, type ContactDetail } from '@/services/contact.service'
+import { getCompanyOptions } from '@/services/company.service'
+import { getOrgUserOptions, type UserOption } from '@/services/user.service'
+import { requireApiSession } from '@/lib/session'
+import { canManageAssignments } from '@/lib/record-scope'
+import { isOk } from '@/lib/result'
+import { ContactDetailForm } from './contact-detail-form'
 
 export const metadata = { title: 'Contact | Kawman ExAct' }
 
 export default async function ContactDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const session = await requireSession()
+  const [contact, ownersResult, companies] = await Promise.all([
+    getContactById(id),
+    getOrgUserOptions(),
+    getCompanyOptions(),
+  ])
+  if (!contact) notFound()
+
+  const owners = isOk(ownersResult) ? ownersResult.data : []
+  const session = await requireApiSession()
+  const canAssign = canManageAssignments(session.user)
+  const currentUser: UserOption = { id: session.user.id, name: session.user.name ?? 'Me' }
+  const contactDetail: ContactDetail = contact
 
   return (
     <MainLayout>
-      <div className="space-y-6">
-        <PageHeader title="Contact Details" subtitle={<MailLink email={session.user.email} className="text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors" />} />
-        <Card className="p-5 bg-[var(--color-bg-card)] border-[var(--color-border)]">
-          <p className="text-[var(--color-text-main)]">Contact ID: {id}</p>
-        </Card>
+      <div className="space-y-6 max-w-4xl">
+        <PageHeader
+          title={contact.name}
+          subtitle={contact.designation === '—' ? contact.company : `${contact.designation} · ${contact.company}`}
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link href="/contacts">Back to contacts</Link>
+            </Button>
+          }
+        />
+
+        <div className="flex flex-wrap items-center gap-2">
+          {contact.isPrimary && <Badge variant="success">Primary contact</Badge>}
+          {contact.companyId && <Badge variant="neutral">Company ID: {contact.companyId}</Badge>}
+        </div>
+
+        <ContactDetailForm
+          contact={contactDetail}
+          owners={owners}
+          canAssign={canAssign}
+          currentUser={currentUser}
+          companies={companies}
+        />
       </div>
     </MainLayout>
   )

@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db'
 import { logAudit } from '@/lib/audit-log'
 import { mobileGuard, badRequest } from '@/lib/mobile-api'
 import { buildContactEmailKey, duplicateContactEmailMessage } from '@/lib/contact-dedupe'
+import { buildContactIdentity, duplicateContactNameMessage } from '@/lib/customer-identity'
 import { findOrCreateCompanyByName } from '@/services/company.service'
 
 /**
@@ -14,6 +15,7 @@ import { findOrCreateCompanyByName } from '@/services/company.service'
 const schema = z.object({
   name: z.string().trim().min(2, 'Name is required'),
   company: z.string().trim().optional(),
+  companyId: z.string().trim().optional(),
   designation: z.string().trim().optional(),
   email: z.string().trim().email().optional().or(z.literal('')),
   email2: z.string().trim().email().optional().or(z.literal('')),
@@ -62,6 +64,7 @@ export async function GET(request: Request) {
       address: c.address,
       company: c.company?.name ?? null,
       companyId: c.companyId,
+      isPrimary: c.isPrimary,
     })),
   })
 }
@@ -80,38 +83,72 @@ export async function POST(request: Request) {
   const d = parsed.data
   const orgId = session.user.organizationId
 
-  const company = d.company
-    ? await findOrCreateCompanyByName({ name: d.company, organizationId: orgId, ownerId: session.user.id })
-    : null
+  let companyId: string | null = null
+  const requestedCompanyId = d.companyId?.trim()
+  if (requestedCompanyId) {
+    const company = await prisma.company.findFirst({
+      where: { id: requestedCompanyId, organizationId: orgId },
+      select: { id: true },
+    })
+    if (!company) return badRequest('Invalid contact', { companyId: 'Company not found.' })
+    companyId = company.id
+  } else if (d.company) {
+    const company = await findOrCreateCompanyByName({ name: d.company, organizationId: orgId, ownerId: session.user.id })
+    companyId = company?.id ?? null
+  }
 
   const email = d.email || null
   const emailKey = buildContactEmailKey(email)
-  if (emailKey) {
-    const dup = await prisma.contact.findFirst({
-      where: { organizationId: orgId, emailKey },
-      select: { name: true },
-    })
-    if (dup) return NextResponse.json({ error: duplicateContactEmailMessage(dup.name) }, { status: 409 })
+  const identity = buildContactIdentity({ name: d.name })
+  const existing = await prisma.contact.findFirst({
+    where: {
+      organizationId: orgId,
+      OR: [
+        ...(emailKey ? [{ emailKey }] : []),
+        ...(companyId && identity.normalizedName ? [{ companyId, normalizedName: identity.normalizedName }] : []),
+      ],
+    },
+    select: { name: true, emailKey: true, company: { select: { name: true } } },
+  })
+  if (existing) {
+    const message = existing.emailKey === emailKey
+      ? duplicateContactEmailMessage(existing.name)
+      : duplicateContactNameMessage(existing.name, existing.company?.name ?? 'this company')
+    return NextResponse.json({ error: message }, { status: 409 })
   }
 
-  const contact = await prisma.contact.create({
-    data: {
-      name: d.name,
-      designation: d.designation || null,
-      email: d.email || null,
-      email2: d.email2 || null,
-      phone: d.phone || null,
-      phone2: d.phone2 || null,
-      mobile: d.mobile || null,
-      mobile2: d.mobile2 || null,
-      address: d.address || null,
-      companyId: company?.id ?? null,
-      organizationId: orgId,
-      ownerId: session.user.id,
-      lastActivityAt: new Date(),
-      emailKey,
-    },
-    select: { id: true, name: true },
+  const contact = await prisma.$transaction(async (tx) => {
+    const created = await tx.contact.create({
+      data: {
+        name: d.name,
+        designation: d.designation || null,
+        email: d.email || null,
+        email2: d.email2 || null,
+        phone: d.phone || null,
+        phone2: d.phone2 || null,
+        mobile: d.mobile || null,
+        mobile2: d.mobile2 || null,
+        address: d.address || null,
+        companyId,
+        organizationId: orgId,
+        ownerId: session.user.id,
+        lastActivityAt: new Date(),
+        emailKey,
+        normalizedName: identity.normalizedName,
+        isPrimary: false,
+      },
+      select: { id: true, name: true },
+    })
+    if (companyId && !(await tx.contact.findFirst({
+      where: { organizationId: orgId, companyId, isPrimary: true },
+      select: { id: true },
+    }))) {
+      await tx.contact.update({
+        where: { id: created.id },
+        data: { isPrimary: true },
+      })
+    }
+    return created
   })
 
   await prisma.activity.create({
@@ -121,7 +158,7 @@ export async function POST(request: Request) {
       organizationId: orgId,
       actorId: session.user.id,
       contactId: contact.id,
-      companyId: company?.id ?? null,
+companyId,
     },
   })
   await logAudit({
@@ -130,7 +167,7 @@ export async function POST(request: Request) {
     action: 'CREATE',
     resource: 'Contact',
     resourceId: contact.id,
-    metadata: { name: contact.name, companyId: company?.id ?? null, source: 'mobile_business_card_scan' },
+    metadata: { name: contact.name, companyId, source: 'mobile_business_card_scan' },
   })
 
   return NextResponse.json({ id: contact.id }, { status: 201 })

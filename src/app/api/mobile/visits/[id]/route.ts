@@ -78,7 +78,9 @@ const patchSchema = z.object({
   purpose: z.string().trim().min(2),
   scheduledAt: z.string().trim().min(1),
   company: z.string().trim().optional(),
+  companyId: z.string().trim().optional(),
   contactName: z.string().trim().optional(),
+  contactId: z.string().trim().optional(),
   contactEmail: z.string().trim().email().optional().or(z.literal('')),
   contactMobile: z.string().trim().optional(),
   address: z.string().trim().optional(),
@@ -120,14 +122,33 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const assigneeId = session.user.id
 
+  const requestedCompanyId = d.companyId?.trim()
   let companyId = existing.companyId
-  if (d.company) {
+  if (requestedCompanyId) {
+    const company = await prisma.company.findFirst({
+      where: { id: requestedCompanyId, organizationId: session.user.organizationId },
+      select: { id: true },
+    })
+    if (!company) return badRequest('Invalid visit', { companyId: 'Company not found.' })
+    companyId = company.id
+  } else if (d.company) {
     const company = await findOrCreateCompanyByName({ name: d.company, organizationId: session.user.organizationId, ownerId: assigneeId })
     companyId = company?.id ?? null
   }
 
+  const requestedContactId = d.contactId?.trim()
   let contactId = existing.contactId
-  if (d.contactName) {
+  if (requestedContactId) {
+    const contact = await prisma.contact.findFirst({
+      where: { id: requestedContactId, organizationId: session.user.organizationId },
+      select: { id: true, companyId: true },
+    })
+    if (!contact) return badRequest('Invalid visit', { contactId: 'Contact not found.' })
+    if (companyId && contact.companyId && contact.companyId !== companyId) {
+      return badRequest('Invalid visit', { contactId: 'Contact does not belong to this company.' })
+    }
+    contactId = contact.id
+  } else if (d.contactName) {
     const contact = await findOrCreateContactByName({
       name: d.contactName,
       email: d.contactEmail || null,
@@ -137,6 +158,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       companyId,
     })
     contactId = contact?.id ?? null
+  } else if (companyId && existing.companyId !== companyId && contactId) {
+    const currentContact = await prisma.contact.findFirst({
+      where: { id: contactId, organizationId: session.user.organizationId },
+      select: { companyId: true },
+    })
+    contactId = currentContact?.companyId === companyId ? contactId : null
   }
 
   let purposeMeta = existing.purposeMeta
