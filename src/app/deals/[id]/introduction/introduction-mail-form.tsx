@@ -244,7 +244,7 @@ Best regards,
               defaultValue={contactId}
               placeholder="Select contact"
               onChange={setContactId}
-              onContactSelect={(contact) => handleToContactSelect(contact.email ?? '')}
+              onContactSelect={(contact) => handleToContactSelect(contact.email)}
             />
             <div className="flex flex-wrap gap-1.5">
               {toContacts.map((email) => (
@@ -259,7 +259,7 @@ Best regards,
           </div>
           <div className="space-y-1 min-w-0">
             <Label className="text-xs text-[var(--color-text-muted)]">CC (optional)</Label>
-            <ContactSelect contacts={contacts} companyId={customerCompanyId} placeholder="Add CC" onChange={handleCcContactSelect} onContactSelect={(contact) => handleCcContactSelect(contact.email ?? '')} />
+            <ContactSelect contacts={contacts} companyId={customerCompanyId} placeholder="Add CC" onChange={handleCcContactSelect} />
             <div className="flex flex-wrap gap-1.5">
               {ccContacts.map((email) => (
                 <Badge key={email} variant="outline" className="gap-1">

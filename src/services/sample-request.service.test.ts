@@ -348,7 +348,7 @@ beforeEach(() => {
   mockAdvanceDealStage.mockResolvedValue({ success: true })
   mockPrismaDealFindUnique.mockResolvedValue({ id: 'deal-1', stage: 'NEW', organizationId: 'org-A', name: 'Test Deal' } as never)
   mockPrismaCompanyFindFirst.mockResolvedValue({ id: 'company-1' } as never)
-  mockPrismaContactFindFirst.mockResolvedValue({ id: 'contact-1', companyId: 'company-1' } as never)
+  mockPrismaContactFindFirst.mockResolvedValue({ id: 'contact-1' } as never)
   mockPrismaProductFindFirst.mockResolvedValue({ id: 'product-1' } as never)
   mockPrismaUserFindMany.mockResolvedValue([{ email: 'sample@team.com' }] as never)
   mockPrismaUserFindUnique.mockResolvedValue({ id: 'user-1', email: 'requester@test.com' } as never)

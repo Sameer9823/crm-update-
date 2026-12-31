@@ -14,7 +14,6 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { AddressFields } from '@/components/crm/address-fields'
-import { SearchableSelect } from '@/components/crm/searchable-select'
 import { formatAddress } from '@/lib/address'
 import { format, parseISO } from 'date-fns'
 import { TotalsDisplay } from './totals-display'
@@ -116,8 +115,6 @@ interface QuotationFormProps {
   sellerStateFallback?: string
   termsTemplates: Array<{ id: string; name: string; lines: string[]; isDefault: boolean }>
   products: Array<{ id: string; name: string; variant: string | null; category: string | null; unit: string; defaultUnitPrice: number | null; unitCost: number | null; unitPrice: number | null }>
-  companies: Array<{ id: string; name: string; address?: string | null; city?: string | null; state?: string | null; country?: string | null; gstin?: string | null; pinCode?: string | null }>
-  contacts: Array<{ id: string; name: string; email: string; phone?: string | null; companyId?: string | null; isPrimary: boolean }>
   onSuccess?: () => void
   onClose: () => void
   initialData?: FormData
@@ -133,8 +130,6 @@ export function QuotationForm({
   billingBranches,
   termsTemplates,
   products,
-  companies,
-  contacts,
   onSuccess,
   onClose,
   initialData,
@@ -158,10 +153,6 @@ export function QuotationForm({
   const [gstWarning, setGstWarning] = useState<string | null>(null)
 
   const isEdit = Boolean(quotationId)
-
-  // Find deal's company ID and primary contact ID from the provided lists
-  const dealCompanyId = companies.find(c => c.name === deal.company)?.id
-  const dealPrimaryContactId = contacts.find(c => c.companyId === dealCompanyId && c.isPrimary)?.id
 
   // The quote dropdown must never offer the free-text sentinel; legacy lines
   // still render through the "__legacy__" option below.
@@ -212,8 +203,8 @@ export function QuotationForm({
         }
       : {
           dealId: deal.id,
-          companyId: dealCompanyId,
-          contactId: dealPrimaryContactId,
+          companyId: undefined,
+          contactId: undefined,
           customerName: deal.company,
           customerLocation: deal.city ?? undefined,
           contactName: (deal as any)?.contactPerson ?? undefined,
@@ -235,70 +226,6 @@ export function QuotationForm({
           deliveryRecipientPhone: undefined,
         },
   })
-
-  // Transform companies/contacts for SearchableSelect (value = id, label = name)
-  const companyOptions = companies.map(c => ({ value: c.id, label: c.name }))
-  const contactOptions = contacts.map(c => ({ value: c.id, label: c.name }))
-
-  // Handle company selection: fill address, city, state, GST
-  const handleCompanySelect = (companyId: string) => {
-    const company = companies.find(c => c.id === companyId)
-    if (company) {
-      setValue('companyId', company.id)
-      setValue('customerName', company.name)
-      setValue('customerAddress', company.address ?? '')
-      setValue('customerLocation', company.city ?? '')
-      setValue('customerState', company.state ?? '')
-      setValue('customerGstin', company.gstin ?? '')
-    } else {
-      // Custom company name entered (allowCustom creates value = typed text)
-      setValue('companyId', '')
-      setValue('customerName', companyId)
-    }
-  }
-
-  // Handle contact selection: fill name, email, phone
-  const handleContactSelect = (contactId: string) => {
-    const contact = contacts.find(c => c.id === contactId)
-    if (contact) {
-      setValue('contactId', contact.id)
-      setValue('contactName', contact.name)
-      setValue('contactEmail', contact.email ?? '')
-      setValue('contactPhone', contact.phone ?? '')
-    } else {
-      // Custom contact entered (shouldn't happen with current setup, but handle gracefully)
-      setValue('contactId', '')
-      setValue('contactName', '')
-      setValue('contactEmail', '')
-      setValue('contactPhone', '')
-    }
-  }
-
-  // When company changes, clear contact if it doesn't belong to the new company
-  const watchedCompanyId = watch('companyId')
-  useEffect(() => {
-    if (watchedCompanyId) {
-      const selectedCompany = companies.find(c => c.id === watchedCompanyId)
-      if (selectedCompany) {
-        const currentContactId = watch('contactId')
-        if (currentContactId) {
-          const currentContact = contacts.find(c => c.id === currentContactId)
-          if (currentContact && currentContact.companyId !== watchedCompanyId) {
-            setValue('contactId', '')
-            setValue('contactName', '')
-            setValue('contactEmail', '')
-            setValue('contactPhone', '')
-          }
-        }
-      }
-    } else {
-      // Company cleared - also clear contact
-      setValue('contactId', '')
-      setValue('contactName', '')
-      setValue('contactEmail', '')
-      setValue('contactPhone', '')
-    }
-  }, [watchedCompanyId, companies, contacts, watch, setValue])
 
   const watchedItems = watch('items')
   const watchedBillingBranchId = watch('billingBranchId')
@@ -578,28 +505,22 @@ export function QuotationForm({
           {/* Customer & Contact Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1 md:col-span-2">
-              <Label>Company</Label>
-              <SearchableSelect
-                options={companyOptions}
-                value={watch('companyId') ?? ''}
-                onChange={handleCompanySelect}
-                placeholder="Select a company or type a new one"
-                allowCustom
-                customLabel={(text) => `Use "${text}"`}
+              <Label htmlFor="customerName">Customer Name *</Label>
+              <Input
+                id="customerName"
+                {...register('customerName')}
+                placeholder="Customer company name"
+                aria-invalid={errors.customerName ? 'true' : 'false'}
               />
-              <input type="hidden" name="companyId" value={watch('companyId') ?? ''} />
+              {errors.customerName && <p className="text-sm text-[var(--color-danger)]" role="alert">{errors.customerName.message}</p>}
             </div>
             <div className="space-y-1">
-              <Label>Contact</Label>
-              <SearchableSelect
-                options={contacts
-                  .filter(c => !watch('companyId') || c.companyId === watch('companyId'))
-                  .map(c => ({ value: c.id, label: c.name }))}
-                value={watch('contactId') ?? ''}
-                onChange={handleContactSelect}
-                placeholder="Select a contact"
+              <Label htmlFor="customerLocation">Customer Location</Label>
+              <Input
+                id="customerLocation"
+                {...register('customerLocation')}
+                placeholder="City, State"
               />
-              <input type="hidden" name="contactId" value={watch('contactId') ?? ''} />
             </div>
             <div className="space-y-1">
               <Label htmlFor="contactName">Contact Person</Label>
@@ -651,14 +572,6 @@ export function QuotationForm({
                 id="customerState"
                 {...register('customerState')}
                 placeholder="State (e.g., Maharashtra)"
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="customerLocation">Customer Location</Label>
-              <Input
-                id="customerLocation"
-                {...register('customerLocation')}
-                placeholder="City, State"
               />
             </div>
           </div>
