@@ -31,6 +31,14 @@ import { decideApproval, getAppUrl, getApprovalTotal, sendForApproval } from '@/
 
 const baseTime = new Date('2026-12-24T10:00:00.000Z')
 
+beforeEach(() => {
+  vi.setSystemTime(baseTime)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe('approval total', () => {
   it('uses project price only when positive, otherwise sums item amounts', () => {
     expect(getApprovalTotal(makeRequest({ projectPrice: 0 }))).toBe(200)

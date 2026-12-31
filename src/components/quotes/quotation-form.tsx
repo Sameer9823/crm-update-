@@ -253,12 +253,11 @@ export function QuotationForm({
   }
 
   // Handle contact selection: fill name, email, phone
-  const handleContactSelect = (contact: { id: string; name: string; email: string }) => {
+  const handleContactSelect = (contact: { id: string; name: string; email?: string | null; phone?: string | null }) => {
     setValue('contactName', contact.name)
-    setValue('contactEmail', contact.email)
-    const fullContact = contacts.find(c => c.id === contact.id)
-    if (fullContact?.phone) {
-      setValue('contactPhone', fullContact.phone)
+    setValue('contactEmail', contact.email ?? '')
+    if (contact.phone) {
+      setValue('contactPhone', contact.phone)
     }
   }
 
@@ -574,11 +573,10 @@ export function QuotationForm({
               <ContactSelect
                 contacts={contactOptions}
                 companyId={watch('companyId') ?? undefined}
-                defaultValue={watch('contactId') ? contacts.find(c => c.id === watch('contactId'))?.email ?? '' : ''}
+                defaultValue={watch('contactId') ?? ''}
                 placeholder="Select a contact or type an email"
-                onChange={(email) => {
-                  const contact = contacts.find(c => c.email === email)
-                  if (contact) setValue('contactId', contact.id)
+                onChange={(contactId) => {
+                  setValue('contactId', contactId)
                 }}
                 onContactSelect={handleContactSelect}
               />

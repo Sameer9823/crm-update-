@@ -92,6 +92,8 @@ const createQuotationSchema = z.object({
 )
 
 const updateQuotationSchema = z.object({
+  companyId: z.string().nullable().optional(),
+  contactId: z.string().nullable().optional(),
   customerName: z.string().min(1).optional(),
   customerLocation: z.string().optional(),
   contactName: z.string().optional(),
