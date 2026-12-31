@@ -11,7 +11,31 @@ import {
 
 describe('normalizeName', () => {
   it('trims, collapses whitespace, and upper-cases', () => {
-    expect(normalizeName('  Acme   Ltd. ')).toBe('ACME LTD.')
+    expect(normalizeName('  Acme   Ltd. ')).toBe('ACME LIMITED')
+  })
+
+  it('applies alias maps so variants dedupe to the same key', () => {
+    expect(normalizeName('Acme Pvt Ltd')).toBe('ACME PRIVATE LIMITED')
+    expect(normalizeName('Acme Pvt. Ltd.')).toBe('ACME PRIVATE LIMITED')
+    expect(normalizeName('Acme Private Limited')).toBe('ACME PRIVATE LIMITED')
+    expect(normalizeName('Acme Ltd')).toBe('ACME LIMITED')
+    expect(normalizeName('Acme Limited')).toBe('ACME LIMITED')
+    expect(normalizeName('Acme Corp')).toBe('ACME CORPORATION')
+    expect(normalizeName('Acme Corporation')).toBe('ACME CORPORATION')
+    expect(normalizeName('Acme Co')).toBe('ACME COMPANY')
+    expect(normalizeName('Acme Company')).toBe('ACME COMPANY')
+    expect(normalizeName('Acme & Co')).toBe('ACME AND COMPANY')
+    expect(normalizeName('Acme and Company')).toBe('ACME AND COMPANY')
+  })
+
+  it('ignores periods and commas', () => {
+    expect(normalizeName('Acme, Pvt. Ltd.')).toBe('ACME PRIVATE LIMITED')
+    expect(normalizeName('Acme, Ltd.')).toBe('ACME LIMITED')
+  })
+
+  it('does not expand aliases inside unrelated words (word boundaries)', () => {
+    expect(normalizeName('Eco Solutions')).toBe('ECO SOLUTIONS')
+    expect(normalizeName('Micro Corp Ltd')).toBe('MICRO CORPORATION LIMITED')
   })
 
   it('returns an empty string for blank values', () => {
@@ -70,7 +94,7 @@ describe('getGstinState', () => {
 describe('buildCompanyIdentity', () => {
   it('builds normalized name and GSTIN keys', () => {
     expect(buildCompanyIdentity({ name: '  Acme   Ltd ', gstin: ' 27-aaacr 5055k1z7 ' })).toEqual({
-      normalizedName: 'ACME LTD',
+      normalizedName: 'ACME LIMITED',
       gstinNormalized: '27AAACR5055K1Z7',
     })
   })

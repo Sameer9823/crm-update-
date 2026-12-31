@@ -6,6 +6,8 @@ import type { Session } from '@/lib/auth'
 import type { Prisma } from '@/generated/prisma'
 import { ownerScopeWhere } from '@/lib/record-scope-helpers'
 import { toInitials } from '@/lib/utils'
+import { buildCompanyIdentity } from '@/lib/customer-identity'
+import { isUniqueConstraintError } from '@/lib/db-errors'
 
 /** See lib/record-scope.ts — the base "companies.view" permission only
  * gates page access, not which rows come back. This adds that filter. */
@@ -155,12 +157,22 @@ export async function getCompanyById(id: string): Promise<CompanyDetail | null> 
 }
 
 /**
- * Find an existing Company by name (case-insensitive, scoped to organizationId)
- * or create it. Extracted from the inline logic in leads/actions.ts
- * (convertLeadToDeal + CSV import) so contacts/deals can share the same path.
+ * Find an existing Company by normalized name (case/space/alias-insensitive)
+ * scoped to organizationId, or create it. Extracted from the inline logic in
+ * leads/actions.ts (convertLeadToDeal + CSV import) so contacts/deals can
+ * share the same path.
+ *
+ * Matching:
+ *   1. by `normalizedName` (the canonical dedupe key built by buildCompanyIdentity)
+ *   2. fall back to case-insensitive `name` for legacy rows that pre-date
+ *      normalizedName backfill
  * Returns null when name is empty/whitespace. Requires ownerId for creation
  * because Company.ownerId is NOT NULL — callers pass session.user.id or the
- * record's ownerId. Case-insensitive via `mode: 'insensitive'` on Postgres.
+ * record's ownerId.
+ *
+ * On a unique-constraint race during create (concurrent request created the
+ * same company first), returns the existing company instead of throwing,
+ * using isUniqueConstraintError to detect the P2002.
  */
 export async function findOrCreateCompanyByName(input: {
   name: string
@@ -182,12 +194,53 @@ export async function findOrCreateCompanyByName(input: {
 }): Promise<{ id: string; name: string } | null> {
   const trimmed = input.name?.trim()
   if (!trimmed) return null
-  const existing = await prisma.company.findFirst({
-    where: { organizationId: input.organizationId, name: { equals: trimmed, mode: 'insensitive' as const } },
-    select: { id: true, name: true, website: true, address: true, city: true, state: true, country: true, pinCode: true, phone: true, phone2: true, email: true, email2: true },
+  const identity = buildCompanyIdentity({ name: trimmed })
+
+  const selectFields = {
+    id: true,
+    name: true,
+    website: true,
+    address: true,
+    city: true,
+    state: true,
+    country: true,
+    pinCode: true,
+    phone: true,
+    phone2: true,
+    email: true,
+    email2: true,
+    normalizedName: true,
+    gstinNormalized: true,
+  } as const
+
+  // 1. Canonical match by normalizedName.
+  let existing = await prisma.company.findFirst({
+    where: { organizationId: input.organizationId, normalizedName: identity.normalizedName },
+    select: selectFields,
   })
+  // 2. Legacy fallback: case-insensitive name for rows without normalizedName.
+  if (!existing) {
+    existing = await prisma.company.findFirst({
+      where: { organizationId: input.organizationId, name: { equals: trimmed, mode: 'insensitive' as const } },
+      select: selectFields,
+    })
+  }
+
   if (existing) {
-    const updates: { website?: string | null; address?: string | null; city?: string | null; state?: string | null; country?: string | null; pinCode?: string | null; phone?: string | null; phone2?: string | null; email?: string | null; email2?: string | null } = {}
+    const updates: {
+      website?: string | null
+      address?: string | null
+      city?: string | null
+      state?: string | null
+      country?: string | null
+      pinCode?: string | null
+      phone?: string | null
+      phone2?: string | null
+      email?: string | null
+      email2?: string | null
+      normalizedName?: string | null
+      gstinNormalized?: string | null
+    } = {}
     if (input.website && !existing.website) updates.website = input.website
     // Only fill in blank address fields, and only when the user may update
     // companies. Never overwrite a saved value with an empty one.
@@ -202,29 +255,46 @@ export async function findOrCreateCompanyByName(input: {
     if (input.phone2 && !existing.phone2) updates.phone2 = input.phone2
     if (input.email && !existing.email) updates.email = input.email
     if (input.email2 && !existing.email2) updates.email2 = input.email2
+    // Backfill normalization fields on legacy rows.
+    if (!existing.normalizedName) updates.normalizedName = identity.normalizedName
     if (Object.keys(updates).length > 0) {
       await prisma.company.update({ where: { id: existing.id }, data: updates })
     }
-    return existing
+    return { id: existing.id, name: existing.name }
   }
-  const created = await prisma.company.create({
-    data: {
-      name: trimmed,
-      organizationId: input.organizationId,
-      ownerId: input.ownerId,
-      website: input.website || undefined,
-      address: input.address || undefined,
-      city: input.city || undefined,
-      state: input.state || undefined,
-      country: input.country || undefined,
-      pinCode: input.pinCode || undefined,
-      phone: input.phone || undefined,
-      phone2: input.phone2 || undefined,
-      email: input.email || undefined,
-      email2: input.email2 || undefined,
-    },
-    select: { id: true, name: true },
-  })
+
+  const created = await prisma.company
+    .create({
+      data: {
+        name: trimmed,
+        normalizedName: identity.normalizedName,
+        organizationId: input.organizationId,
+        ownerId: input.ownerId,
+        website: input.website || undefined,
+        address: input.address || undefined,
+        city: input.city || undefined,
+        state: input.state || undefined,
+        country: input.country || undefined,
+        pinCode: input.pinCode || undefined,
+        phone: input.phone || undefined,
+        phone2: input.phone2 || undefined,
+        email: input.email || undefined,
+        email2: input.email2 || undefined,
+      },
+      select: { id: true, name: true },
+    })
+    .catch(async (error) => {
+      if ((error as { code?: string })?.code === 'P2002' || isUniqueConstraintError(error, 'Company')) {
+        // Unique-constraint race: another request created the same company
+        // first. Return it instead of failing.
+        const existing = await prisma.company.findFirst({
+          where: { organizationId: input.organizationId, normalizedName: identity.normalizedName },
+          select: { id: true, name: true },
+        })
+        if (existing) return existing as { id: string; name: string }
+      }
+      throw error
+    })
   return created
 }
 

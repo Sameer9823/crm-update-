@@ -2,6 +2,7 @@ import { PrismaClient } from '../src/generated/prisma'
 import { PrismaPg } from '@prisma/adapter-pg'
 import pg from 'pg'
 import { hashPassword } from 'better-auth/crypto'
+import { normalizeName } from '../src/lib/customer-identity'
 
 const pgPool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
@@ -58,6 +59,7 @@ async function main() {
     create: {
       id: 'demo-company-1',
       name: 'Acme Nutraceuticals Pvt. Ltd.',
+      normalizedName: normalizeName('Acme Nutraceuticals Pvt. Ltd.'),
       industry: 'Nutraceuticals',
       website: 'https://acme.com',
       phone: '+91 22 4000 1000',
@@ -79,6 +81,7 @@ async function main() {
     create: {
       id: 'demo-contact-1',
       name: 'Anjali Mehta',
+      normalizedName: normalizeName('Anjali Mehta'),
       designation: 'Procurement Head',
       email: 'anjali@acme.com',
       phone: '+91 98765 43210',

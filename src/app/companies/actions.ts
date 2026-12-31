@@ -9,7 +9,14 @@ import { requireApiSession } from '@/lib/session'
 import { PERMISSIONS } from '@/lib/permissions-data'
 import { logAudit } from '@/lib/audit-log'
 import { canManageAssignments } from '@/lib/record-scope'
-import { buildCompanyIdentity, duplicateCompanyGstinMessage, duplicateCompanyNameMessage, isValidGstin, normalizeGstin } from '@/lib/customer-identity'
+import {
+  buildCompanyIdentity,
+  duplicateCompanyGstinMessage,
+  duplicateCompanyNameMessage,
+  getGstinState,
+  isValidGstin,
+  normalizeGstin,
+} from '@/lib/customer-identity'
 
 const companySchema = z.object({
   name: z.string().trim().min(2, 'Company name is required'),
@@ -69,16 +76,30 @@ async function findDuplicateCompany(
 
 async function validateCompanyIdentity(
   organizationId: string,
-  data: { name: string; gstin?: string },
+  data: { name: string; gstin?: string; state?: string },
   excludeId?: string,
-) {
+): Promise<
+  | { fieldErrors: Record<string, string> }
+  | { duplicate: { id: string; name: string; gstin: string | null } | null; identity: ReturnType<typeof buildCompanyIdentity> }
+> {
   const gstin = data.gstin?.trim() ? data.gstin.trim() : null
   if (gstin && !isValidGstin(gstin)) {
-    return { fieldErrors: { gstin: 'Enter a valid 15-character GSTIN.' } as const }
+    return { fieldErrors: { gstin: 'Enter a valid 15-character GSTIN.' } }
+  }
+  // GSTIN state code (first 2 digits) must match the company's state.
+  if (gstin && data.state?.trim()) {
+    const gstinState = getGstinState(gstin)
+    if (gstinState && gstinState.toLowerCase().trim() !== data.state.trim().toLowerCase()) {
+      return {
+        fieldErrors: {
+          state: `State "${data.state.trim()}" does not match GSTIN state "${gstinState}".`,
+        },
+      }
+    }
   }
   const identity = buildCompanyIdentity({ name: data.name, gstin })
   const duplicate = await findDuplicateCompany(organizationId, identity, excludeId)
-  return duplicate
+  return { duplicate, identity }
 }
 
 export async function createCompanyAction(_prev: CompanyFormState, formData: FormData): Promise<CompanyFormState> {
@@ -93,15 +114,13 @@ export async function createCompanyAction(_prev: CompanyFormState, formData: For
   const data = parsed.data
   if (!canManageAssignments(session.user)) data.ownerId = session.user.id
 
+  const validation = await validateCompanyIdentity(session.user.organizationId, data)
+  if ('fieldErrors' in validation) return validation
+  const { duplicate, identity } = validation
   const gstin = data.gstin?.trim() ? data.gstin.trim() : null
-  if (gstin && !isValidGstin(gstin)) {
-    return { fieldErrors: { gstin: 'Enter a valid 15-character GSTIN.' } }
-  }
-  const identity = buildCompanyIdentity({ name: data.name, gstin })
-  const duplicate = await findDuplicateCompany(session.user.organizationId, identity)
   if (duplicate) {
     return {
-      error: gstin && duplicate.gstin && normalizeGstin(duplicate.gstin) === identity.gstinNormalized
+      error: data.gstin && duplicate.gstin && normalizeGstin(duplicate.gstin) === identity.gstinNormalized
         ? duplicateCompanyGstinMessage(duplicate.gstin)
         : duplicateCompanyNameMessage(duplicate.name),
     }
@@ -188,12 +207,10 @@ export async function updateCompanyAction(
   const data = parsed.data
   if (!canManageAssignments(session.user)) data.ownerId = session.user.id
 
+  const validation = await validateCompanyIdentity(session.user.organizationId, data, id)
+  if ('fieldErrors' in validation) return validation
+  const { duplicate, identity } = validation
   const gstin = data.gstin?.trim() ? data.gstin.trim() : null
-  if (gstin && !isValidGstin(gstin)) {
-    return { fieldErrors: { gstin: 'Enter a valid 15-character GSTIN.' } }
-  }
-  const identity = buildCompanyIdentity({ name: data.name, gstin })
-  const duplicate = await findDuplicateCompany(session.user.organizationId, identity, id)
   if (duplicate) {
     return {
       error: gstin && duplicate.gstin && normalizeGstin(duplicate.gstin) === identity.gstinNormalized
