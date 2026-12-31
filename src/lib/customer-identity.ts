@@ -3,13 +3,30 @@ import { getStateNameFromGstin } from './gstin-state'
 const GSTIN_PATTERN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z][ZDC][0-9A-Z]$/
 const GSTIN_CHARSET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
+// Canonical alias expansions applied during name normalization so that
+// "Acme Pvt. Ltd." and "ACME PRIVATE LIMITED" dedupe to the same key.
+// Longer/multi-word aliases are applied before single-word ones so they
+// are not broken up by the single-word passes.
+const NAME_ALIASES: [RegExp, string][] = [
+  [/\bPVT\.?\s*LTD\.?\b/g, 'PRIVATE LIMITED'],
+  [/\bLTD\.?\b/g, 'LIMITED'],
+  [/\bCORP\.?\b/g, 'CORPORATION'],
+  [/\bCO\b/g, 'COMPANY'],
+  [/&/g, 'AND'],
+]
+
 export function normalizeName(value: string | null | undefined): string {
   if (!value) return ''
-  return value
+  let normalized = value
     .normalize('NFKC')
+    .replace(/[.,]/g, '') // ignore . and ,
     .trim()
     .replace(/\s+/g, ' ')
     .toUpperCase()
+  for (const [pattern, replacement] of NAME_ALIASES) {
+    normalized = normalized.replace(pattern, replacement)
+  }
+  return normalized.replace(/\s+/g, ' ').trim()
 }
 
 export function normalizeGstin(value: string | null | undefined): string | null {
