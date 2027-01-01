@@ -13,8 +13,7 @@ import { requireApiSession } from '@/lib/session'
 import { logAudit } from '@/lib/audit-log'
 import { sendUserInviteEmail } from '@/lib/email'
 import { PERMISSIONS } from '@/lib/permissions-data'
-
-const ROLE_TYPES = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SALES_MANAGER', 'SALES_EXECUTIVE', 'MARKETING', 'HR', 'FINANCE', 'VIEWER'] as const
+import { ROLE_TYPES } from '@/lib/user-roles'
 
 const createUserSchema = z.object({
   name: z.string().trim().min(2, 'Name is required'),
@@ -24,6 +23,8 @@ const createUserSchema = z.object({
   phone: z.string().trim().optional(),
   departmentId: z.string().trim().optional(),
   teamId: z.string().trim().optional(),
+  employeeId: z.string().trim().optional(),
+  managerId: z.string().trim().optional(),
 })
 
 const updateUserSchema = z.object({
@@ -33,6 +34,8 @@ const updateUserSchema = z.object({
   phone: z.string().trim().optional(),
   departmentId: z.string().trim().optional(),
   teamId: z.string().trim().optional(),
+  employeeId: z.string().trim().optional(),
+  managerId: z.string().trim().optional(),
   status: z.enum(['ACTIVE', 'INACTIVE', 'SUSPENDED', 'INVITED']),
 })
 
@@ -68,6 +71,40 @@ async function userHasSuperAdminRole(userId: string): Promise<boolean> {
   return userRoles.some((ur) => ur.role.name === 'SUPER_ADMIN')
 }
 
+/** Employee code must be unique in the org; the manager must belong to it and not report (directly or not) to this user. */
+async function employeeErrors(
+  organizationId: string,
+  userId: string | null,
+  data: { employeeId?: string; managerId?: string },
+): Promise<Record<string, string> | null> {
+  if (data.employeeId) {
+    const taken = await prisma.user.findFirst({
+      where: {
+        organizationId,
+        // Insensitive equals runs as ILIKE, so _ and % must be escaped to match literally.
+        employeeId: { equals: data.employeeId.replace(/[\\%_]/g, '\\$&'), mode: 'insensitive' },
+        ...(userId ? { id: { not: userId } } : {}),
+      },
+      select: { name: true },
+    })
+    if (taken) return { employeeId: `Employee code already used by ${taken.name ?? 'another user'}` }
+  }
+
+  const seen = new Set<string>()
+  let next: string | null | undefined = data.managerId
+  while (next && !seen.has(next)) {
+    if (next === userId) return { managerId: 'This would make the person report to themselves' }
+    seen.add(next)
+    const manager: { managerId: string | null } | null = await prisma.user.findFirst({
+      where: { id: next, organizationId },
+      select: { managerId: true },
+    })
+    if (!manager) return { managerId: 'Manager not found' }
+    next = manager.managerId
+  }
+  return null
+}
+
 function generateTempPassword(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$'
   let pw = ''
@@ -98,6 +135,9 @@ export async function createUserAction(_prev: UserFormState, formData: FormData)
     return { fieldErrors: { email: 'Only @kawmanexact.com email addresses are allowed' } }
   }
 
+  const invalid = await employeeErrors(session.user.organizationId, null, data)
+  if (invalid) return { fieldErrors: invalid }
+
   const role = await prisma.role.findUnique({ where: { name: data.role } })
   if (!role) return { error: 'That role does not exist yet — run the permission seed first.' }
 
@@ -112,6 +152,8 @@ export async function createUserAction(_prev: UserFormState, formData: FormData)
       phone: data.phone || null,
       departmentId: data.departmentId || null,
       teamId: data.teamId || null,
+      employeeId: data.employeeId || null,
+      managerId: data.managerId || null,
       organizationId: session.user.organizationId,
       emailVerified: true,
       status: 'ACTIVE',
@@ -170,6 +212,9 @@ export async function updateUserAction(id: string, _prev: UserFormState, formDat
     await assertSuperAdmin()
   }
 
+  const invalid = await employeeErrors(session.user.organizationId, id, data)
+  if (invalid) return { fieldErrors: invalid }
+
   const role = await prisma.role.findUnique({ where: { name: data.role } })
   if (!role) return { error: 'That role does not exist.' }
 
@@ -182,6 +227,8 @@ export async function updateUserAction(id: string, _prev: UserFormState, formDat
         phone: data.phone || null,
         departmentId: data.departmentId || null,
         teamId: data.teamId || null,
+        employeeId: data.employeeId || null,
+        managerId: data.managerId || null,
         status: data.status,
       },
     })

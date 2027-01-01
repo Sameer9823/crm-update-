@@ -9,20 +9,22 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Card } from '@/components/ui/card'
 import { updateUserAction, deleteUserAction, type UserFormState } from '../actions'
 import type { AdminUserRow } from '@/services/user.service'
+import { ROLE_TYPES } from '@/lib/user-roles'
 
 const initialState: UserFormState = {}
-const ROLES = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SALES_MANAGER', 'SALES_EXECUTIVE', 'MARKETING', 'HR', 'FINANCE', 'VIEWER']
 const STATUSES = ['ACTIVE', 'INACTIVE', 'SUSPENDED', 'INVITED']
 
 export function UserDetailForm({
   user,
   departments,
   teams,
+  managers,
   isSelf,
 }: {
   user: AdminUserRow
   departments: { id: string; name: string }[]
   teams: { id: string; name: string }[]
+  managers: { id: string; name: string }[]
   isSelf: boolean
 }) {
   const router = useRouter()
@@ -38,6 +40,12 @@ export function UserDetailForm({
   return (
     <Card className="bg-[var(--color-bg-card)] border-[var(--color-border)] p-6 space-y-4">
       <form action={formAction} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {isSelf && (
+          <>
+            <input type="hidden" name="role" value={user.role ?? 'SALES_EXECUTIVE'} />
+            <input type="hidden" name="status" value={user.status} />
+          </>
+        )}
         <Field label="Full name *" error={state.fieldErrors?.name}>
           <Input name="name" defaultValue={user.name} required />
         </Field>
@@ -51,7 +59,7 @@ export function UserDetailForm({
             disabled={isSelf}
             className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 text-sm text-[var(--color-text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] disabled:opacity-50"
           >
-            {ROLES.map((r) => (
+            {ROLE_TYPES.map((r) => (
               <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>
             ))}
           </select>
@@ -78,10 +86,10 @@ export function UserDetailForm({
         <Field label="Department" error={state.fieldErrors?.departmentId}>
           <select
             name="departmentId"
-            defaultValue=""
+            defaultValue={user.departmentId ?? ''}
             className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 text-sm text-[var(--color-text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]"
           >
-            <option value="">{user.department ?? 'None'} (current)</option>
+            <option value="">None</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>{d.name}</option>
             ))}
@@ -90,12 +98,24 @@ export function UserDetailForm({
         <Field label="Team" error={state.fieldErrors?.teamId}>
           <select
             name="teamId"
-            defaultValue=""
+            defaultValue={user.teamId ?? ''}
             className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 text-sm text-[var(--color-text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]"
           >
-            <option value="">{user.team ?? 'None'} (current)</option>
+            <option value="">None</option>
             {teams.map((t) => (
               <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Employee code" error={state.fieldErrors?.employeeId}>
+          <Input name="employeeId" defaultValue={user.employeeId ?? ''} />
+        </Field>
+        <Field label="Reports to" error={state.fieldErrors?.managerId}>
+          <select name="managerId" defaultValue={user.managerId ?? ''} className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-input)] px-3 text-sm text-[var(--color-text-main)] focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)]">
+            <option value="">None</option>
+            {managers.map((m) => (
+              <option key={m.id} value={m.id}>{m.name}</option>
             ))}
           </select>
         </Field>
