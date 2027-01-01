@@ -36,7 +36,6 @@ Current top 5:
 
 ## Missing Features
 
-- No per-product revenue page
 - No invoiced-versus-booked comparison
 
 ## Employee Roles
@@ -55,5 +54,4 @@ Current top 5:
 
 ## Build Issues
 
-- **better-auth 1.7.2 compatibility** - `createLocalAccountIssuer` export removed from `@better-auth/core/db` (affects `src/app/admin/users/actions.ts`)
 - **Turbopack errors** - Some AWS SDK modules have Turbopack compatibility issues

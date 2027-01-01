@@ -29,8 +29,8 @@ From `package.json`:
 
 - `DATABASE_URL` - PostgreSQL connection string (required)
 - `DIRECT_URL` - Direct PostgreSQL connection for migrations (required)
-- `NEXTAUTH_SECRET` - NextAuth.js secret (required)
-- `NEXTAUTH_URL` - NextAuth.js callback URL (required)
+- `BETTER_AUTH_SECRET` - Better Auth secret (required)
+- `BETTER_AUTH_URL` - Better Auth callback URL (required)
 - `OPENAI_API_KEY` - OpenAI API key for AI features (optional)
 - `GOOGLE_GENERATIVE_AI_API_KEY` - Google AI API key (optional)
 - `CLOUDINARY_CLOUD_NAME` - Cloudinary cloud name for file uploads (optional)
