@@ -8,6 +8,7 @@ import { X, Plus, Trash2, Loader2, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AddressFields } from '@/components/crm/address-fields'
+import { SearchableSelect } from '@/components/crm/searchable-select'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
@@ -79,8 +80,9 @@ function toDateInput(value?: string | Date | null): string {
 }
 
 function defaultItems(prefill: any, request?: any): any[] {
-  if (prefill?.items?.length) return prefill.items
+  // Saved lines win: the deal's products are only a starting point for a new request.
   if (request?.items?.length) return request.items
+  if (prefill?.items?.length) return prefill.items
   return [{ quantity: 1, uom: 'kg', batchCount: 1 }]
 }
 
@@ -127,11 +129,55 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
   const { fields, append, remove } = useFieldArray({ control, name: 'items' })
   const items = watch('items') ?? []
 
-  const setCustomer = (companyId: string) => {
-    setValue('companyId', companyId)
-    const contacts = (prefill?.contacts ?? []).filter((c: any) => c.companyId === companyId)
-    setValue('contactId', contacts[0]?.id ?? '')
-    setValue('contactName', contacts[0]?.name ?? '')
+  const companies: any[] = prefill?.companies ?? []
+  const contacts: any[] = prefill?.contacts ?? []
+  const companyId = watch('companyId') || ''
+  const contactId = watch('contactId') || ''
+  const customerName = watch('customerName') || ''
+  const contactName = watch('contactName') || ''
+
+  // The current selection is always listed, so a typed name, or a record the
+  // user cannot see, shows as its saved name and never as an id.
+  const companyOptions = companies.map((c) => ({ value: c.id, label: c.name }))
+  const companyValue = companyId || customerName
+  if (companyValue && !companies.some((c) => c.id === companyValue)) {
+    companyOptions.unshift({ value: companyValue, label: customerName })
+  }
+  const contactOptions = contacts
+    .filter((c) => !companyId || c.companyId === companyId)
+    .map((c) => ({ value: c.id, label: c.name }))
+  if (contactId && !contactOptions.some((o) => o.value === contactId)) {
+    contactOptions.unshift({ value: contactId, label: contactName || 'Linked contact' })
+  }
+
+  const fillContact = (contact?: any) => {
+    setValue('contactId', contact?.id ?? '')
+    setValue('contactName', contact?.name ?? '')
+  }
+
+  const handleCompanyChange = (value: string) => {
+    if (value && value === companyValue) return
+    const company = companies.find((c) => c.id === value)
+    if (company) {
+      setValue('companyId', company.id)
+      setValue('customerName', company.name, { shouldValidate: true })
+      setValue('customerLocation', company.city ?? '')
+      fillContact(contacts.find((c) => c.companyId === company.id && c.isPrimary))
+      return
+    }
+    // A new name, or cleared. Details of a previously linked company must go.
+    setValue('customerName', value, { shouldValidate: true })
+    if (companyId) {
+      setValue('companyId', '')
+      setValue('customerLocation', '')
+      fillContact()
+    }
+  }
+
+  const handleContactChange = (value: string) => {
+    const contact = contacts.find((c) => c.id === value)
+    if (contact) fillContact(contact)
+    else if (!value) setValue('contactId', '')
   }
 
   const computeAmount = (item: any) => {
@@ -166,6 +212,9 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
 
       const payload = {
         ...data,
+        // An empty id means "not linked": null clears it on edit, omitted on create.
+        companyId: data.companyId || (mode === 'edit' ? null : undefined),
+        contactId: data.contactId || (mode === 'edit' ? null : undefined),
         items,
         selfDelivery: !!data.selfDelivery,
         projectQuantity: data.projectQuantity === undefined ? undefined : Number(data.projectQuantity),
@@ -223,43 +272,33 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
+          <div className="space-y-1">
             <Label>Customer name *</Label>
-            {(prefill?.companies ?? []).some((c: any) => c.id === watch('companyId')) ? (
-              <Select value={watch('companyId') || ''} onValueChange={setCustomer}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select company" /></SelectTrigger>
-                <SelectContent>
-                  {(prefill?.companies ?? []).map((c: any) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <Input value={prefill?.customerName ?? ''} readOnly className="mt-1" />
-            )}
+            <SearchableSelect
+              options={companyOptions}
+              value={companyValue}
+              onChange={handleCompanyChange}
+              placeholder="Select a company or type a new one"
+              allowCustom
+            />
             {errors.customerName && <p className="text-xs text-red-600">{errors.customerName.message}</p>}
           </div>
           <div>
             <Label>Customer location *</Label>
             <Input {...register('customerLocation')} placeholder="Location" className="mt-1" />
           </div>
+          <div className="space-y-1">
+            <Label>Saved contact</Label>
+            <SearchableSelect
+              options={contactOptions}
+              value={contactId}
+              onChange={handleContactChange}
+              placeholder="Select a saved contact"
+            />
+          </div>
           <div>
-            <Label>Contact person *</Label>
-            {(prefill?.contacts ?? []).some((c: any) => c.id === watch('contactId')) ? (
-              <Select value={watch('contactId') || ''} onValueChange={(v) => {
-                const c = (prefill?.contacts ?? []).find((x: any) => x.id === v)
-                setValue('contactId', v)
-                setValue('contactName', c?.name ?? '')
-              }}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select contact" /></SelectTrigger>
-                <SelectContent>
-                  {(prefill?.contacts ?? []).filter((c: any) => !watch('companyId') || c.companyId === watch('companyId'))
-                    .map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            ) : (
-              <Input value={prefill?.contactName ?? ''} readOnly className="mt-1" />
-            )}
+            <Label htmlFor="contactName">Contact person *</Label>
+            <Input id="contactName" {...register('contactName')} className="mt-1" />
           </div>
           <div>
             <Label>Sales person *</Label>
@@ -306,7 +345,7 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
             <Label>Delivery address</Label>
             <div className="flex gap-2">
               <label className="flex items-center gap-1 text-sm cursor-pointer">
-                <input type="radio" name="deliveryAddressType" value="COMPANY" onChange={(e) => {
+                <input type="radio" name="deliveryAddressType" value="COMPANY" checked={watch('deliveryAddressType') !== 'DIFFERENT'} onChange={(e) => {
                   setValue('deliveryAddressType', e.target.value)
                   if (e.target.value === 'COMPANY') {
                     setValue('deliveryAddress', '')
@@ -317,11 +356,11 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
                     setValue('deliveryCity', '')
                     setValue('deliveryPinCode', '')
                   }
-                }} defaultChecked />
+                }} />
                 Company address
               </label>
               <label className="flex items-center gap-1 text-sm cursor-pointer">
-                <input type="radio" name="deliveryAddressType" value="DIFFERENT" onChange={(e) => setValue('deliveryAddressType', e.target.value)} />
+                <input type="radio" name="deliveryAddressType" value="DIFFERENT" checked={watch('deliveryAddressType') === 'DIFFERENT'} onChange={(e) => setValue('deliveryAddressType', e.target.value)} />
                 Different address
               </label>
             </div>

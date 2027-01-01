@@ -7,6 +7,7 @@ import { assertLineItemsHaveActiveProducts } from '@/lib/line-item-products'
 import { logAudit } from '@/lib/audit-log'
 import type { SampleStatus, SampleRequest, SampleItem, SampleRequestEvent, RoleType } from '@/generated/prisma'
 import { ownerScopeWhere, sampleRequestOwnerScopeWhere } from '@/lib/record-scope-helpers'
+import { assertCustomerLink } from '@/services/customer-link'
 import { getRecordScope } from '@/lib/record-scope'
 import { sendEmail } from '@/lib/email'
 import { SampleRequestDispatchedTemplate } from '@/lib/email/templates'
@@ -37,6 +38,13 @@ export interface CreateSampleRequestInput {
   expectedDeliveryDate?: Date
   instructions?: string
   deliveryAddress?: string
+  deliveryAddressType?: string
+  deliveryRecipientName?: string
+  deliveryRecipientPhone?: string
+  deliveryCountry?: string
+  deliveryState?: string
+  deliveryCity?: string
+  deliveryPinCode?: string
   selfDelivery?: boolean
   projectQuantity?: number
   projectPrice?: number
@@ -52,6 +60,8 @@ export interface CreateSampleRequestInput {
 }
 
 export interface UpdateSampleRequestInput {
+  companyId?: string | null
+  contactId?: string | null
   customerName?: string
   customerLocation?: string
   contactName?: string
@@ -60,6 +70,13 @@ export interface UpdateSampleRequestInput {
   expectedDeliveryDate?: Date
   instructions?: string
   deliveryAddress?: string
+  deliveryAddressType?: string
+  deliveryRecipientName?: string
+  deliveryRecipientPhone?: string
+  deliveryCountry?: string
+  deliveryState?: string
+  deliveryCity?: string
+  deliveryPinCode?: string
   selfDelivery?: boolean
   projectQuantity?: number
   projectPrice?: number
@@ -393,19 +410,7 @@ export async function createSampleRequest(
   if (deal.organizationId !== actor.organizationId) throw new Error('Deal not found or not accessible')
   if (getRecordScope(actor as any) === 'OWN' && deal.ownerId !== actor.id) throw new Error('Deal not found or not accessible')
 
-  if (data.companyId) {
-    const company = await prisma.company.findFirst({
-      where: { id: data.companyId, organizationId: actor.organizationId },
-    })
-    if (!company) throw new Error('Company not found')
-  }
-
-  if (data.contactId) {
-    const contact = await prisma.contact.findFirst({
-      where: { id: data.contactId, organizationId: actor.organizationId },
-    })
-    if (!contact) throw new Error('Contact not found')
-  }
+  await assertCustomerLink(actor, data, deal)
 
   // Validate dates
   if (data.validityDate < data.requestedDate) {
@@ -583,6 +588,13 @@ export async function updateSampleRequest(
         productName: item.productName,
       }))
     )
+  }
+
+  // Check the customer link only when it changes, so old requests stay editable.
+  const companyId = data.companyId === undefined ? existing.companyId : data.companyId
+  const contactId = data.contactId === undefined ? existing.contactId : data.contactId
+  if (companyId !== existing.companyId || contactId !== existing.contactId) {
+    await assertCustomerLink(actor, { companyId, contactId }, existing)
   }
 
   const result = await prisma.$transaction(async (tx) => {
