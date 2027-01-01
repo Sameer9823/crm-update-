@@ -28,6 +28,10 @@ export interface AdminUserRow {
   role: string | null
   department: string | null
   team: string | null
+  departmentId: string | null
+  teamId: string | null
+  employeeId: string | null
+  managerId: string | null
   lastLoginAt: string | null
   createdAt: string
 }
@@ -57,6 +61,10 @@ export async function getOrgUsers(): Promise<Result<AdminUserRow[]>> {
     role: u.roles[0]?.role.name ?? null,
     department: u.department?.name ?? null,
     team: u.team?.name ?? null,
+    departmentId: u.departmentId,
+    teamId: u.teamId,
+    employeeId: u.employeeId,
+    managerId: u.managerId,
     lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
     createdAt: u.createdAt.toISOString(),
   })))
@@ -86,6 +94,10 @@ export async function getOrgUserById(id: string): Promise<Result<AdminUserRow | 
     role: u.roles[0]?.role.name ?? null,
     department: u.department?.name ?? null,
     team: u.team?.name ?? null,
+    departmentId: u.departmentId,
+    teamId: u.teamId,
+    employeeId: u.employeeId,
+    managerId: u.managerId,
     lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
     createdAt: u.createdAt.toISOString(),
   })

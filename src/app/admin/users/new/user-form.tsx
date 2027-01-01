@@ -7,16 +7,18 @@ import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { Card } from '@/components/ui/card'
 import { createUserAction, type UserFormState } from '../actions'
+import { ROLE_TYPES } from '@/lib/user-roles'
 
 const initialState: UserFormState = {}
-const ROLES = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SALES_MANAGER', 'SALES_EXECUTIVE', 'MARKETING', 'HR', 'FINANCE', 'VIEWER']
 
 export function NewUserForm({
   departments,
   teams,
+  managers,
 }: {
   departments: { id: string; name: string }[]
   teams: { id: string; name: string }[]
+  managers: { id: string; name: string }[]
 }) {
   const [state, formAction, pending] = useActionState(createUserAction, initialState)
   useEffect(() => {
@@ -70,7 +72,7 @@ export function NewUserForm({
             defaultValue="SALES_EXECUTIVE"
             className="h-9 w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50"
           >
-            {ROLES.map((r) => (
+            {ROLE_TYPES.map((r) => (
               <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>
             ))}
           </select>
@@ -102,6 +104,18 @@ export function NewUserForm({
             <option value="">None</option>
             {teams.map((t) => (
               <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Employee code" error={state.fieldErrors?.employeeId}>
+          <Input name="employeeId" placeholder="KE-001" />
+        </Field>
+        <Field label="Reports to" error={state.fieldErrors?.managerId}>
+          <select name="managerId" defaultValue="" className="h-9 w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 text-sm text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50">
+            <option value="">None</option>
+            {managers.map((m) => (
+              <option key={m.id} value={m.id}>{m.name}</option>
             ))}
           </select>
         </Field>
