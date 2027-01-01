@@ -36,7 +36,6 @@ const baseSchema = z.object({
   customerName: z.string().min(1, 'Customer name is required'),
   customerLocation: z.string().optional(),
   contactName: z.string().optional(),
-  salesPersonId: z.string().optional(),
   requestedDate: z.string().min(1, 'Requested date is required'),
   validityDate: z.string().min(1, 'Validity date is required'),
   expectedDeliveryDate: z.string().optional(),
@@ -81,7 +80,10 @@ function toDateInput(value?: string | Date | null): string {
 
 function defaultItems(prefill: any, request?: any): any[] {
   // Saved lines win: the deal's products are only a starting point for a new request.
-  if (request?.items?.length) return request.items
+  // The database sends null for empty columns, which the form's validation rejects.
+  if (request?.items?.length) {
+    return request.items.map((i: any) => ({ ...i, productId: i.productId ?? undefined, price: i.price ?? undefined }))
+  }
   if (prefill?.items?.length) return prefill.items
   return [{ quantity: 1, uom: 'kg', batchCount: 1 }]
 }
@@ -89,6 +91,9 @@ function defaultItems(prefill: any, request?: any): any[] {
 export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, disabled = false }: SampleRequestFormProps) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // When editing, only saved values count. The project's values are a starting point for new requests.
+  const source = request ?? prefill
 
   const {
     register,
@@ -100,28 +105,27 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
   } = useForm<SampleRequestFormValues>({
     resolver: zodResolver(formSchema) as any,
     defaultValues: {
-      dealId: request?.dealId ?? prefill?.dealId ?? '',
-      companyId: request?.companyId ?? prefill?.companyId ?? '',
-      contactId: request?.contactId ?? prefill?.contactId ?? '',
-      customerName: request?.customerName ?? prefill?.customerName ?? '',
-      customerLocation: request?.customerLocation ?? prefill?.customerLocation ?? '',
-      contactName: request?.contactName ?? prefill?.contactName ?? '',
-      salesPersonId: request?.salesPersonId ?? prefill?.salesPersonId ?? '',
-      requestedDate: toDateInput(request?.requestedDate ?? prefill?.requestedDate) || toDateInput(new Date()),
-      validityDate: toDateInput(request?.validityDate ?? prefill?.validityDate) || toDateInput(new Date(Date.now() + 30 * 86400000)),
-      expectedDeliveryDate: toDateInput(request?.expectedDeliveryDate ?? prefill?.expectedDeliveryDate),
-      instructions: request?.instructions ?? prefill?.instructions ?? '',
-      deliveryAddress: request?.deliveryAddress ?? prefill?.deliveryAddress ?? '',
-      deliveryAddressType: request?.deliveryAddressType ?? prefill?.deliveryAddressType ?? 'COMPANY',
-      deliveryRecipientName: request?.deliveryRecipientName ?? prefill?.deliveryRecipientName ?? '',
-      deliveryRecipientPhone: request?.deliveryRecipientPhone ?? prefill?.deliveryRecipientPhone ?? '',
-      deliveryCountry: request?.deliveryCountry ?? prefill?.deliveryCountry ?? '',
-      deliveryState: request?.deliveryState ?? prefill?.deliveryState ?? '',
-      deliveryCity: request?.deliveryCity ?? prefill?.deliveryCity ?? '',
-      deliveryPinCode: request?.deliveryPinCode ?? prefill?.deliveryPinCode ?? '',
-      selfDelivery: request?.selfDelivery ?? prefill?.selfDelivery ?? false,
-      projectQuantity: request?.projectQuantity ?? prefill?.projectQuantity ?? undefined,
-      projectPrice: request?.projectPrice ?? prefill?.projectPrice ?? undefined,
+      dealId: source?.dealId ?? '',
+      companyId: source?.companyId ?? '',
+      contactId: source?.contactId ?? '',
+      customerName: source?.customerName ?? '',
+      customerLocation: source?.customerLocation ?? '',
+      contactName: source?.contactName ?? '',
+      requestedDate: toDateInput(source?.requestedDate) || toDateInput(new Date()),
+      validityDate: toDateInput(source?.validityDate) || toDateInput(new Date(Date.now() + 30 * 86400000)),
+      expectedDeliveryDate: toDateInput(source?.expectedDeliveryDate),
+      instructions: source?.instructions ?? '',
+      deliveryAddress: source?.deliveryAddress ?? '',
+      deliveryAddressType: source?.deliveryAddressType ?? 'COMPANY',
+      deliveryRecipientName: source?.deliveryRecipientName ?? '',
+      deliveryRecipientPhone: source?.deliveryRecipientPhone ?? '',
+      deliveryCountry: source?.deliveryCountry ?? '',
+      deliveryState: source?.deliveryState ?? '',
+      deliveryCity: source?.deliveryCity ?? '',
+      deliveryPinCode: source?.deliveryPinCode ?? '',
+      selfDelivery: source?.selfDelivery ?? false,
+      projectQuantity: source?.projectQuantity ?? undefined,
+      projectPrice: source?.projectPrice ?? undefined,
       items: defaultItems(prefill, request),
     },
   })
@@ -301,17 +305,8 @@ export function SampleRequestForm({ mode, prefill, request, onSuccess, onClose, 
             <Input id="contactName" {...register('contactName')} className="mt-1" />
           </div>
           <div>
-            <Label>Sales person *</Label>
-            {(prefill?.users ?? []).some((u: any) => u.id === watch('salesPersonId')) ? (
-              <Select value={watch('salesPersonId') || ''} onValueChange={(v) => setValue('salesPersonId', v)}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select sales person" /></SelectTrigger>
-                <SelectContent>
-                  {(prefill?.users ?? []).map((u: any) => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            ) : (
-              <Input value={prefill?.salesPersonName ?? ''} readOnly className="mt-1" />
-            )}
+            <Label htmlFor="salesPerson">Sales person (project owner)</Label>
+            <Input id="salesPerson" value={prefill?.salesPersonName ?? request?.requestedBy?.name ?? ''} readOnly className="mt-1" />
           </div>
           <div>
             <Label>Sample requested date *</Label>

@@ -513,6 +513,29 @@ batchCount: item.batchCount ?? 1,
   return full!
 }
 
+/**
+ * `undefined` leaves a column alone, '' and null are both empty, dates are day-only and decimals arrive as objects.
+ * The form submits an empty number box as 0, so 0 and an empty column are the same value.
+ */
+function isFieldChanged(stored: unknown, incoming: unknown): boolean {
+  if (incoming === undefined) return false
+  const norm = (v: unknown) =>
+    v === null || v === undefined || v === '' ? null : v instanceof Date ? v.toISOString().slice(0, 10) : v
+  const next = norm(incoming)
+  const prev = norm(stored)
+  if (typeof next === 'number') return Number(prev ?? 0) !== next
+  return prev !== next
+}
+
+/** Line items as a comparable value. Rows have no saved order, so the order is ignored. */
+function itemsKey(items: Array<{ productId?: string | null; productName: string; quantity: unknown; uom?: string | null; batchCount?: number | null; price?: unknown }>): string {
+  return JSON.stringify(
+    items
+      .map((i) => JSON.stringify([i.productId || null, i.productName, Number(i.quantity), i.uom ?? null, i.batchCount ?? 1, Number(i.price ?? 0)]))
+      .sort(),
+  )
+}
+
 export async function updateSampleRequest(
   requestId: string,
   input: UpdateSampleRequestInput,
@@ -537,29 +560,9 @@ export async function updateSampleRequest(
 
   const { items, ...data } = input
 
-  // Detect whether anything actually changed (fields or items)
-  const fieldChanged = Object.keys(data).some((k) => (existing as any)[k] !== (data as any)[k])
-  let itemsChanged = false
-  if (items) {
-    if (items.length !== existing.items.length) itemsChanged = true
-    else {
-      for (let i = 0; i < items.length; i++) {
-        const a = items[i]
-        const b = existing.items[i]
-        if (
-          a.productId !== b.productId ||
-          a.productName !== b.productName ||
-          a.quantity !== Number(b.quantity) ||
-          a.uom !== b.uom ||
-          (a.batchCount ?? 1) !== (b.batchCount ?? 1) ||
-          a.price !== Number(b.price)
-        ) {
-          itemsChanged = true
-          break
-        }
-      }
-    }
-  }
+  // Only a real change sends the request back for approval.
+  const fieldChanged = Object.entries(data).some(([key, value]) => isFieldChanged((existing as any)[key], value))
+  const itemsChanged = items !== undefined && itemsKey(items) !== itemsKey(existing.items)
   const changed = fieldChanged || itemsChanged
 
   // Validate dates
@@ -597,19 +600,26 @@ export async function updateSampleRequest(
     await assertCustomerLink(actor, { companyId, contactId }, existing)
   }
 
-  const result = await prisma.$transaction(async (tx) => {
-    // Update request; reset approval state if something changed
+  // Nothing to write: leaving the row alone also keeps a sent approval link from looking out of date.
+  if (!changed) {
+    const unchanged = await prisma.sampleRequest.findUnique({
+      where: { id: requestId },
+      include: { items: true, events: true },
+    })
+    return unchanged!
+  }
+
+  await prisma.$transaction(async (tx) => {
+    // Update the request and reset its approval
     const updateData: any = { ...data }
-    if (changed) {
-      updateData.status = 'PENDING_APPROVAL'
-      updateData.approvedAt = null
-      updateData.approvedByName = null
-      updateData.approvalSentAt = null
-      updateData.approvalDecisionAt = null
-      updateData.teamNotifiedAt = null
-      updateData.approvalTokenHash = null
-      updateData.approvalTokenExpiresAt = null
-    }
+    updateData.status = 'PENDING_APPROVAL'
+    updateData.approvedAt = null
+    updateData.approvedByName = null
+    updateData.approvalSentAt = null
+    updateData.approvalDecisionAt = null
+    updateData.teamNotifiedAt = null
+    updateData.approvalTokenHash = null
+    updateData.approvalTokenExpiresAt = null
     const request = await tx.sampleRequest.update({
       where: { id: requestId },
       data: updateData,
@@ -633,31 +643,28 @@ export async function updateSampleRequest(
       })
     }
 
-    if (changed) {
-      await tx.sampleRequestEvent.create({
-        data: {
-          sampleRequestId: requestId,
-          organizationId: actor.organizationId,
-          fromStatus: existing.status,
-          toStatus: changed ? 'PENDING_APPROVAL' : existing.status,
-          actorId: actor.id,
-          actorName: actor.name ?? 'Unknown',
-          note: 'Sample request updated; re-approval required',
-        },
-      })
+    await tx.sampleRequestEvent.create({
+      data: {
+        sampleRequestId: requestId,
+        organizationId: actor.organizationId,
+        fromStatus: existing.status,
+        toStatus: 'PENDING_APPROVAL',
+        actorId: actor.id,
+        actorName: actor.name ?? 'Unknown',
+        note: 'Sample request updated; re-approval required',
+      },
+    })
 
-      await tx.activity.create({
-        data: {
-          type: 'SAMPLE_REQUEST_UPDATED',
-          description: `${actor.name} updated sample request ${getSampleRequestDisplayId(existing.number)}`,
-          organizationId: actor.organizationId,
-          actorId: actor.id,
-          dealId: existing.dealId,
-        },
-      })
-    }
+    await tx.activity.create({
+      data: {
+        type: 'SAMPLE_REQUEST_UPDATED',
+        description: `${actor.name} updated sample request ${getSampleRequestDisplayId(existing.number)}`,
+        organizationId: actor.organizationId,
+        actorId: actor.id,
+        dealId: existing.dealId,
+      },
+    })
 
-    return request
   })
 
   const full = await prisma.sampleRequest.findUnique({
