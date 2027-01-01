@@ -710,7 +710,7 @@ describe('Sample Request Service', () => {
       }))
     })
 
-    it('allows an unchanged legacy free-text line when updating', async () => {
+    it('allows a legacy free-text line to stay when its quantity is updated', async () => {
       mockSampleRequest({
         status: 'REQUESTED',
         requestedById: 'user-1',
@@ -720,7 +720,7 @@ describe('Sample Request Service', () => {
       mockPrismaSampleRequestFindUnique.mockResolvedValue({} as never)
 
       await updateSampleRequest('sr-1', {
-        items: [{ id: 'item-1', productId: null, productName: 'Old Free Text', quantity: 1, uom: 'kg', batchCount: 1, price: null }],
+        items: [{ id: 'item-1', productId: null, productName: 'Old Free Text', quantity: 2, uom: 'kg', batchCount: 1, price: null }],
       }, actor)
 
       expect(mockPrismaSampleRequestUpdate).toHaveBeenCalled()
