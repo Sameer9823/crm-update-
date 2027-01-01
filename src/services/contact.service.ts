@@ -134,11 +134,11 @@ export async function getContactsPage(query: ContactQuery = {}): Promise<Contact
 }
 
 /** Lightweight list for form <select> pickers (create deal/meeting). Scoped to caller's visibility. */
-export async function getContactOptions(): Promise<{ id: string; name: string; email: string | null; companyId: string | null }[]> {
+export async function getContactOptions(): Promise<{ id: string; name: string; email: string | null; phone: string | null; companyId: string | null; isPrimary: boolean }[]> {
   const session = await requireApiSession()
   return prisma.contact.findMany({
     where: { organizationId: session.user.organizationId, ...scopeWhere(session.user) },
-    select: { id: true, name: true, email: true, companyId: true },
+    select: { id: true, name: true, email: true, phone: true, companyId: true, isPrimary: true },
     orderBy: { name: 'asc' },
   })
 }

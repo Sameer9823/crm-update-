@@ -132,11 +132,11 @@ export async function getCompaniesPage(query: CompanyQuery = {}): Promise<Compan
 }
 
 /** Lightweight list for form <select> pickers (create lead/contact/deal). Scoped to caller's visibility. */
-export async function getCompanyOptions(): Promise<{ id: string; name: string; city: string | null; address: string | null; state: string | null; country: string | null; pinCode: string | null }[]> {
+export async function getCompanyOptions(): Promise<{ id: string; name: string; city: string | null; address: string | null; state: string | null; country: string | null; pinCode: string | null; gstin: string | null }[]> {
   const session = await requireApiSession()
   return prisma.company.findMany({
     where: { organizationId: session.user.organizationId, ...scopeWhere(session.user) },
-    select: { id: true, name: true, city: true, address: true, state: true, country: true, pinCode: true },
+    select: { id: true, name: true, city: true, address: true, state: true, country: true, pinCode: true, gstin: true },
     orderBy: { name: 'asc' },
   })
 }

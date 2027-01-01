@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db'
 import { logAudit } from '@/lib/audit-log'
 import { isUniqueConstraintError } from '@/lib/db-errors'
 import type { Quotation, QuotationItem, QuotationStatus } from '@/generated/prisma'
-import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { ownerScopeWhere, contactOwnerScopeWhere } from '@/lib/record-scope-helpers'
 import { sendEmail } from '@/lib/email'
 import { QuotationMailTemplate } from '@/lib/email/templates/quotation-mail'
 import { createNotification } from '@/services/notification.service'
@@ -43,6 +43,9 @@ export interface CreateQuotationInput {
   contactId?: string
   customerName: string
   customerLocation?: string
+  customerGstin?: string
+  customerAddress?: string
+  customerState?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -77,8 +80,13 @@ export interface CreateQuotationInput {
 }
 
 export interface UpdateQuotationInput {
+  companyId?: string | null
+  contactId?: string | null
   customerName?: string
   customerLocation?: string
+  customerGstin?: string
+  customerAddress?: string
+  customerState?: string
   contactName?: string
   contactEmail?: string
   contactPhone?: string
@@ -149,6 +157,44 @@ async function getTermsTemplate(templateId: string, organizationId: string) {
   })
 }
 
+/**
+ * A quote may link only records the user can see, plus the pair already on the
+ * deal or quote. The contact must belong to the company.
+ */
+async function assertCustomerLink(
+  actor: ChangeDealStageActor,
+  link: { companyId?: string | null; contactId?: string | null },
+  current: { companyId?: string | null; contactId?: string | null }
+) {
+  const { companyId, contactId } = link
+  const company = companyId
+    ? await prisma.company.findFirst({
+        where: {
+          id: companyId,
+          organizationId: actor.organizationId,
+          ...(companyId === current.companyId ? {} : ownerScopeWhere<Record<string, unknown>>(actor as any)),
+        },
+      })
+    : null
+  if (companyId && !company) throw new Error('Company not found')
+
+  if (contactId) {
+    const contact = await prisma.contact.findFirst({
+      where: {
+        id: contactId,
+        organizationId: actor.organizationId,
+        ...(contactId === current.contactId ? {} : contactOwnerScopeWhere<Record<string, unknown>>(actor as any)),
+      },
+    })
+    if (!contact) throw new Error('Contact not found')
+    const unchangedPair = contactId === current.contactId && companyId === current.companyId
+    if (companyId && contact.companyId !== companyId && !unchangedPair) {
+      throw new Error('Contact does not belong to the selected company')
+    }
+  }
+  return company
+}
+
 function buildSellerSnapshot(organization: { name: string; logo?: string | null; address?: string | null; phone?: string | null; email?: string | null; gstin?: string | null } | null, branch: { name?: string | null; address?: string | null; state?: string | null; gstin?: string | null; bankAccountName?: string | null; bankName?: string | null; bankBranch?: string | null; bankAccountNo?: string | null; bankIfsc?: string | null } | null): any {
   return {
     name: branch?.name ?? organization?.name ?? null,
@@ -184,19 +230,9 @@ export async function createQuotation(
   })
   if (!deal) throw new Error('Deal not found or not accessible')
 
-  if (quotationData.companyId) {
-    const company = await prisma.company.findFirst({
-      where: { id: quotationData.companyId, organizationId: actor.organizationId },
-    })
-    if (!company) throw new Error('Company not found')
-  }
-
-  if (quotationData.contactId) {
-    const contact = await prisma.contact.findFirst({
-      where: { id: quotationData.contactId, organizationId: actor.organizationId },
-    })
-    if (!contact) throw new Error('Contact not found')
-  }
+  const linkedCompany = await assertCustomerLink(actor, quotationData, deal)
+  // The company being quoted decides the GST state; the deal's is the fallback.
+  const billingCompany = linkedCompany ?? deal.company
 
   // Validate products: every new line needs an active in-org product
   await assertLineItemsHaveActiveProducts(actor.organizationId, items)
@@ -256,14 +292,14 @@ export async function createQuotation(
   let resolvedCustomerState =
     deliveryAddressType === 'DIFFERENT' && quotationData.deliveryState
       ? quotationData.deliveryState
-      : deal.company?.state ?? quotationData.customerLocation
-  if (!resolvedCustomerState && deal.company?.gstin) {
-    resolvedCustomerState = getStateNameFromGstin(deal.company.gstin) ?? undefined
+      : quotationData.customerState || (billingCompany?.state ?? quotationData.customerLocation)
+  if (!resolvedCustomerState && billingCompany?.gstin) {
+    resolvedCustomerState = getStateNameFromGstin(billingCompany.gstin) ?? undefined
   }
   const resolvedCustomerCountry =
     deliveryAddressType === 'DIFFERENT'
       ? quotationData.deliveryCountry ?? 'India'
-      : deal.company?.country ?? 'India'
+      : billingCompany?.country ?? 'India'
   const sellerCode = getStateCode('India', sellerState)
   const customerCode = getStateCode(resolvedCustomerCountry, resolvedCustomerState)
   const { isInterState } = determineInterState(
@@ -302,6 +338,9 @@ export async function createQuotation(
             contactId: quotationData.contactId,
             customerName: quotationData.customerName,
             customerLocation: quotationData.customerLocation,
+            customerGstin: quotationData.customerGstin,
+            customerAddress: quotationData.customerAddress,
+            customerState: quotationData.customerState,
             contactName: quotationData.contactName,
             contactEmail: quotationData.contactEmail,
             contactPhone: quotationData.contactPhone,
@@ -458,7 +497,15 @@ export async function updateQuotation(
         productId: item.productId,
         productName: item.productName,
       }))
-    )
+)
+  }
+
+  // Check the customer link only when it changes, so old quotes stay editable.
+  const companyId = updateData.companyId === undefined ? existing.companyId : updateData.companyId
+  const contactId = updateData.contactId === undefined ? existing.contactId : updateData.contactId
+  let linkedCompany = existing.company
+  if (companyId !== existing.companyId || contactId !== existing.contactId) {
+    linkedCompany = await assertCustomerLink(actor, { companyId, contactId }, existing)
   }
 
   // Get billing branch for seller snapshot
@@ -491,19 +538,21 @@ export async function updateQuotation(
     where: { id: existing.dealId },
     include: { company: true },
   })
+  const billingCompany = linkedCompany ?? deal?.company
   const deliveryAddressType = updateData.deliveryAddressType ?? existing.deliveryAddressType ?? 'COMPANY'
   const resolvedDeliveryState = updateData.deliveryState ?? existing.deliveryState
   let resolvedCustomerState =
     deliveryAddressType === 'DIFFERENT' && resolvedDeliveryState
       ? resolvedDeliveryState
-      : deal?.company?.state ?? updateData.customerLocation ?? existing.customerLocation
-  if (!resolvedCustomerState && deal?.company?.gstin) {
-    resolvedCustomerState = getStateNameFromGstin(deal.company.gstin)
+      : (updateData.customerState ?? existing.customerState) ||
+        (billingCompany?.state ?? updateData.customerLocation ?? existing.customerLocation)
+  if (!resolvedCustomerState && billingCompany?.gstin) {
+    resolvedCustomerState = getStateNameFromGstin(billingCompany.gstin)
   }
   const resolvedCustomerCountry =
     deliveryAddressType === 'DIFFERENT'
       ? updateData.deliveryCountry ?? existing.deliveryCountry ?? 'India'
-      : deal?.company?.country ?? 'India'
+      : billingCompany?.country ?? 'India'
   // Seller state resolution
   let sellerState = billingBranch?.state ?? null
   if (!sellerState) {
@@ -545,6 +594,9 @@ export async function updateQuotation(
       where: { id: quotationId },
       data: {
         ...(updateData as any),
+        // An empty id means "not linked": null clears it on edit, omitted on create.
+        companyId: updateData.companyId || null,
+        contactId: updateData.contactId || null,
         subtotal: totals.subtotal,
         gstAmount: totals.gstAmount,
         totalAmount: totals.totalAmount,
