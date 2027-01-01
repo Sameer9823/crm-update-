@@ -423,6 +423,39 @@ export function ProductSalesByEmployeeView({
               </table>
             </div>
           </Card>
+
+          <Card className="p-4 bg-[var(--color-bg-card)] border-[var(--color-border)]">
+            <h3 className="mb-3 text-sm font-medium text-[var(--color-text-main)]">Revenue by product</h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm" aria-label="Revenue by product">
+                <thead>
+                  <tr className="text-left text-[var(--color-text-muted)] text-xs uppercase tracking-wide border-b border-[var(--color-border)]">
+                    <th className="py-2 pr-2 font-medium">Product</th>
+                    <th className="py-2 px-2 font-medium text-right">Units</th>
+                    <th className="py-2 px-2 font-medium text-right">Revenue</th>
+                    <th className="py-2 px-2 font-medium text-right">Share</th>
+                    {canViewCost && <th className="py-2 px-2 font-medium text-right">Cost</th>}
+                    {canViewCost && <th className="py-2 px-2 font-medium text-right">Profit</th>}
+                    {canViewCost && <th className="py-2 px-2 font-medium text-right">Margin</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.productTotals.map((p) => (
+                    <tr key={p.productId} className="border-b border-[var(--color-border)] text-[var(--color-text-muted)]">
+                      <td className="py-2 pr-2 text-[var(--color-text-main)]">{p.productName}</td>
+                      <td className="py-2 px-2 text-right">{formatNumber(p.quantity)}</td>
+                      <td className="py-2 px-2 text-right text-[var(--color-text-main)] font-medium">{formatCurrency(p.revenue)}</td>
+                      <td className="py-2 px-2 text-right">{pct(g.revenue ? p.revenue / g.revenue : null)}</td>
+                      {canViewCost && <td className="py-2 px-2 text-right">{formatCurrency(p.cost)}</td>}
+                      {canViewCost && <td className="py-2 px-2 text-right">{formatCurrency(p.profit)}</td>}
+                      {canViewCost && <td className="py-2 px-2 text-right">{pct(p.margin)}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
         </>
       )}
     </div>

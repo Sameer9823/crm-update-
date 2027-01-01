@@ -363,6 +363,20 @@ describe('crm-reports.service — getProductSalesByEmployee', () => {
     expect(summed.cost).toBe(grandTotal.cost)
   })
 
+  it('totals each product across employees, and the totals add up to the grand total', async () => {
+    mockRequireApiSession.mockResolvedValue(adminSession)
+    const { rows, productTotals, grandTotal } = await getProductSalesByEmployee(WINDOW)
+    const ids = rows.map((r) => r.productId)
+    expect(ids.length).toBeGreaterThan(new Set(ids).size) // some product is sold by more than one employee
+    expect(productTotals.map((p) => p.productId).sort()).toEqual([...new Set(ids)].sort())
+    for (const total of productTotals) {
+      const own = rows.filter((r) => r.productId === total.productId)
+      expect(total.revenue).toBe(own.reduce((sum, r) => sum + r.revenue, 0))
+      expect(total.quantity).toBe(own.reduce((sum, r) => sum + r.quantity, 0))
+    }
+    expect(productTotals.reduce((sum, p) => sum + p.revenue, 0)).toBe(grandTotal.revenue)
+  })
+
   it('restricts a non-manager to their own deals', async () => {
     mockRequireApiSession.mockResolvedValue(repSession)
     const { rows, employeeTotals, grandTotal } = await getProductSalesByEmployee(WINDOW)

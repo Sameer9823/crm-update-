@@ -6,6 +6,7 @@ import { buildProductSalesReport } from '@/lib/report-engine/builders/product-sa
 import {
   getProductSalesByEmployee,
   PRODUCT_SALES_DEFAULT_WINDOW_DAYS,
+  type ProductSalesByEmployeeRow,
 } from '@/services/crm-reports.service'
 import { getSession } from '@/lib/session'
 
@@ -19,21 +20,15 @@ function first(v: string | string[] | undefined): string | undefined {
   return trimmed ? trimmed : undefined
 }
 
-/**
- * Parse a `YYYY-MM-DD` query value into local midnight. Local (not UTC) so the
- * day the user picked is the day the server compares against — the same
- * convention getSalesReportData's month buckets use.
- */
+/** A `YYYY-MM-DD` day starts at midnight IST, whatever timezone the server runs in (UTC on Vercel). */
 function parseDay(value: string | undefined): Date | null {
-  if (!value) return null
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (!m) return null
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const d = new Date(`${value}T00:00:00+05:30`)
   return Number.isNaN(d.getTime()) ? null : d
 }
 
 function isoDay(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
 }
 
 function dayLabel(d: Date): string {
@@ -58,15 +53,22 @@ export default async function ProductSalesByEmployeePage({
   const parsedFrom = parseDay(fromParam)
   const parsedTo = parseDay(toParam)
 
-  const to = parsedTo ?? new Date()
+  const to = parsedTo ?? parseDay(isoDay(new Date()))!
   const from = parsedFrom ?? new Date(to.getTime() - PRODUCT_SALES_DEFAULT_WINDOW_DAYS * MS_PER_DAY)
 
-  // The service window is half-open ([from, to)). A `<input type="date">`
-  // gives a calendar day the user means inclusively, so stretch `to` to the
-  // last millisecond of that day before handing it over.
-  const rangeEnd = new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23, 59, 59, 999)
+  // The service window is half-open ([from, to)) and the picked `to` day is inclusive.
+  const result = await getProductSalesByEmployee({ from, to: new Date(to.getTime() + MS_PER_DAY) })
 
-  const data = await getProductSalesByEmployee({ from, to: rangeEnd })
+  // Everything passed to a client component reaches the browser, so blank cost figures here, not just in the UI.
+  const hideCost = <T extends ProductSalesByEmployeeRow>(row: T): T => ({ ...row, cost: 0, profit: 0, margin: null })
+  const data = canViewCost
+    ? result
+    : {
+        rows: result.rows.map(hideCost),
+        employeeTotals: result.employeeTotals.map(hideCost),
+        productTotals: result.productTotals.map(hideCost),
+        grandTotal: hideCost(result.grandTotal),
+      }
   const periodLabel = `${dayLabel(from)} – ${dayLabel(to)}`
 
   const sessionUser = session?.user as unknown as

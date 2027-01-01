@@ -138,6 +138,12 @@ export function buildProductSalesReport(
         emptyMessage: 'No employee totals for this period.',
       },
       {
+        title: 'Product Totals',
+        columns: columns.filter((c) => c.key !== 'ownerName'),
+        rows: toRows(data.productTotals, canViewCost),
+        emptyMessage: 'No product totals for this period.',
+      },
+      {
         title: 'Grand Total',
         columns,
         rows: toRows([data.grandTotal], canViewCost),

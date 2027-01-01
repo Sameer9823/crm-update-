@@ -283,6 +283,8 @@ export interface ProductSalesByEmployeeResult {
   rows: ProductSalesByEmployeeRow[]
   /** One row per employee (productId empty), highest revenue first. */
   employeeTotals: Array<ProductSalesByEmployeeRow & { productId?: string }>
+  /** One row per product across all employees (ownerId empty), highest revenue first. */
+  productTotals: ProductSalesByEmployeeRow[]
   /** Whole-report rollup, so the KPI cards never re-add the rows themselves. */
   grandTotal: ProductSalesByEmployeeRow
 }
@@ -445,5 +447,17 @@ export async function getProductSalesByEmployee(
     .map(cellToRow)
     .sort((a, b) => b.revenue - a.revenue || a.ownerName.localeCompare(b.ownerName))
 
-  return { rows, employeeTotals, grandTotal: grandTotalFrom(cells) }
+  const productCells = new Map<string, ProductSalesCell>()
+  for (const cell of cells.values()) {
+    const total = productCells.get(cell.productId) ?? emptyCell('', PRODUCT_SALES_TOTAL_OWNER, cell.productId, cell.productName)
+    total.quantity = total.quantity.plus(cell.quantity)
+    total.revenue = total.revenue.plus(cell.revenue)
+    total.cost = total.cost.plus(cell.cost)
+    productCells.set(cell.productId, total)
+  }
+  const productTotals = Array.from(productCells.values())
+    .map(cellToRow)
+    .sort((a, b) => b.revenue - a.revenue || a.productName.localeCompare(b.productName))
+
+  return { rows, employeeTotals, productTotals, grandTotal: grandTotalFrom(cells) }
 }
