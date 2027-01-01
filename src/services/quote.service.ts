@@ -594,9 +594,6 @@ export async function updateQuotation(
       where: { id: quotationId },
       data: {
         ...(updateData as any),
-        // An empty id means "not linked": null clears it on edit, omitted on create.
-        companyId: updateData.companyId || null,
-        contactId: updateData.contactId || null,
         subtotal: totals.subtotal,
         gstAmount: totals.gstAmount,
         totalAmount: totals.totalAmount,

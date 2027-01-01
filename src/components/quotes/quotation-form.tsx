@@ -271,7 +271,7 @@ export function QuotationForm({
     const company = companies.find((c) => c.id === value)
     if (company) {
       setValue('companyId', company.id)
-      setValue('customerName', company.name)
+      setValue('customerName', company.name, { shouldValidate: true })
       setValue('customerAddress', formatAddress(company))
       setValue('customerLocation', company.city ?? '')
       setValue('customerState', company.state ?? '')
