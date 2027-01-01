@@ -8,7 +8,7 @@ import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { validateCsrf } from '@/lib/csrf'
 import { PERMISSIONS } from '@/lib/permissions-data'
-import { ownerScopeWhere } from '@/lib/record-scope-helpers'
+import { ownerScopeWhere, contactOwnerScopeWhere } from '@/lib/record-scope-helpers'
 import {
   createSampleRequest,
   updateSampleRequest,
@@ -60,6 +60,13 @@ const createSampleRequestSchema = z.object({
   expectedDeliveryDate: z.coerce.date().optional(),
   instructions: z.string().optional(),
   deliveryAddress: z.string().optional(),
+  deliveryAddressType: z.enum(['COMPANY', 'DIFFERENT']).optional(),
+  deliveryRecipientName: z.string().optional(),
+  deliveryRecipientPhone: z.string().optional(),
+  deliveryCountry: z.string().optional(),
+  deliveryState: z.string().optional(),
+  deliveryCity: z.string().optional(),
+  deliveryPinCode: z.string().optional(),
   selfDelivery: z.coerce.boolean().default(false),
   projectQuantity: z.coerce.number().min(0).optional(),
   projectPrice: z.coerce.number().min(0).optional(),
@@ -70,6 +77,8 @@ const createSampleRequestSchema = z.object({
 )
 
 const updateSampleRequestSchema = z.object({
+  companyId: z.string().min(1).nullable().optional(),
+  contactId: z.string().min(1).nullable().optional(),
   customerName: z.string().min(1).optional(),
   customerLocation: z.string().optional(),
   contactName: z.string().optional(),
@@ -78,6 +87,13 @@ const updateSampleRequestSchema = z.object({
   expectedDeliveryDate: z.coerce.date().optional(),
   instructions: z.string().optional(),
   deliveryAddress: z.string().optional(),
+  deliveryAddressType: z.enum(['COMPANY', 'DIFFERENT']).optional(),
+  deliveryRecipientName: z.string().optional(),
+  deliveryRecipientPhone: z.string().optional(),
+  deliveryCountry: z.string().optional(),
+  deliveryState: z.string().optional(),
+  deliveryCity: z.string().optional(),
+  deliveryPinCode: z.string().optional(),
   selfDelivery: z.coerce.boolean().optional(),
   projectQuantity: z.coerce.number().min(0).optional(),
   projectPrice: z.coerce.number().min(0).optional(),
@@ -560,7 +576,7 @@ export async function getSampleRequestPrefillAction(
         id: true, projectId: true, name: true, stage: true, companyId: true, contactId: true, ownerId: true,
         city: true, productsDiscussed: true, customProductNames: true, qtyYr: true, uom: true, pricePerQty: true,
         company: { select: { id: true, name: true, country: true, address: true, city: true, state: true, pinCode: true } },
-        contact: { select: { id: true, name: true, email: true, companyId: true } },
+        contact: { select: { id: true, name: true, email: true, companyId: true, isPrimary: true } },
         owner: { select: { id: true, name: true, email: true } },
       },
     })) as any
@@ -573,17 +589,17 @@ export async function getSampleRequestPrefillAction(
     if (!deal) return { success: false, error: 'Deal not found.' }
 
     const contacts = await prisma.contact.findMany({
-      where: { organizationId, companyId: deal.companyId ?? undefined },
+      where: { organizationId, ...contactOwnerScopeWhere<Record<string, unknown>>(session.user) },
       orderBy: { name: 'asc' },
-      select: { id: true, name: true, email: true, companyId: true },
+      select: { id: true, name: true, email: true, companyId: true, isPrimary: true },
     })
     const mergedContacts = deal.contact && !contacts.some((c) => c.id === deal.contact.id)
-      ? [...contacts, { id: deal.contact.id, name: deal.contact.name, email: deal.contact.email, companyId: deal.contact.companyId }]
+      ? [...contacts, deal.contact]
       : contacts
     const companies = await prisma.company.findMany({
-      where: { organizationId },
+      where: { organizationId, ...ownerScopeWhere<Record<string, unknown>>(session.user) },
       orderBy: { name: 'asc' },
-      select: { id: true, name: true },
+      select: { id: true, name: true, city: true, state: true },
     })
     const mergedCompanies = deal.company && !companies.some((c) => c.id === deal.company.id)
       ? [...companies, deal.company]
