@@ -4,15 +4,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import DealForm from './deal-form'
 
-const company = {
-  id: 'c1',
-  name: 'Acme Test',
-  city: 'Mumbai',
-  address: '1 Test St',
-  state: 'Maharashtra',
-  country: 'India',
-  pinCode: '400001',
-}
+const { company } = vi.hoisted(() => {
+  const company = {
+    id: 'c1',
+    name: 'Acme Test',
+    city: 'Mumbai',
+    address: '1 Test St',
+    state: 'Maharashtra',
+    country: 'India',
+    pinCode: '400001',
+  }
+  return { company }
+})
 
 vi.mock('../actions', () => ({
   createDealAction: vi.fn(async () => ({ success: false })),
