@@ -75,19 +75,11 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { name: 'Companies', href: '/companies', icon: Building2 },
       { name: 'Contacts', href: '/contacts', icon: User },
-      {
-        name: 'Projects',
-        href: '/deals',
-        icon: Handshake,
-        matchPrefixes: ['/leads'],
-      },
-      { name: 'Projects & Pipeline', href: '/deals', icon: Handshake, matchPrefixes: ['/leads'] },
+      { name: 'Projects', href: '/deals', icon: Handshake, matchPrefixes: ['/leads'] },
       { name: 'Products', href: '/products', icon: Package, permission: 'products.view', badge: 'New' },
       { name: 'Calendar', href: '/calendar', icon: Calendar },
       { name: 'Field Visits', href: '/field-sales', icon: MapPin },
       { name: 'Sales Reports', href: '/reports/sales', icon: BarChart3 },
-      { name: 'Product Sales', href: '/reports/sales/by-employee', icon: BarChart3, badge: 'New' },
-      { name: 'Project Specifications', href: '/deals/specifications', icon: FileCode, permission: 'deals.view' },
     ],
   },
   {

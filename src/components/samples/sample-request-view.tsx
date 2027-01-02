@@ -174,8 +174,8 @@ export function SampleRequestView({
             <div className="text-xs text-muted-foreground uppercase tracking-wider">Sample Outward Process</div>
             <h2 className="text-xl font-semibold">Sample Request #{getSampleRequestDisplayId(detail.number)}</h2>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Badge variant={detail.status === 'PENDING_APPROVAL' ? 'warning' : detail.status === 'REQUESTED' ? 'info' : 'neutral'}>
-                {detail.status.replace(/_/g, ' ')}
+              <Badge variant={detail.status === 'APPROVED' ? 'success' : detail.status === 'PENDING_APPROVAL' ? 'warning' : detail.status === 'REQUESTED' ? 'info' : 'neutral'}>
+                {detail.status === 'APPROVED' ? 'Approved' : detail.status.replace(/_/g, ' ')}
               </Badge>
               <span className="text-xs text-muted-foreground">
                 {detail.approvalSentAt ? 'Sent to manager' : 'Not sent'}

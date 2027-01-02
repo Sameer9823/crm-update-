@@ -1,5 +1,6 @@
 'use server'
 
+import { findProductByName, projectProductNames } from '@/lib/product-match'
 import 'server-only'
 
 import { z } from 'zod'
@@ -637,12 +638,9 @@ export async function getSampleRequestPrefillAction(
             : (it.unitPrice != null ? Number(it.unitPrice) : (it.product?.defaultUnitPrice != null ? Number(it.product.defaultUnitPrice) : undefined)),
         }))
       : (() => {
-          const norm = (s: string) => s.replace(/[™®]/g, '').trim().toLowerCase()
-          const names = [...(deal.productsDiscussed ?? []), ...(deal.customProductNames ?? [])]
-            .map((n: string) => n?.trim())
-            .filter((n: string) => n && n.toLowerCase() !== 'other')
+          const names = projectProductNames(deal)
           return names.map((name) => {
-            const match = products.find((p) => norm(p.name) === norm(name))
+            const match = findProductByName(products, name)
             const qty = projectQtyYr > 0 ? projectQtyYr : 1
             const uom = projectUom || match?.unit || 'kg'
             const price = projectPrice > 0 ? projectPrice : (match?.defaultUnitPrice != null ? Number(match.defaultUnitPrice) : undefined)

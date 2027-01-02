@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { genericNameFor } from '@/lib/product-generic-names'
 import { z } from 'zod'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
@@ -116,16 +117,10 @@ export async function POST(
     ].filter((p: string) => p && p.trim() && p.trim().toLowerCase() !== 'other')
 
     const savedGenericNames = (deal.genericNames as Record<string, string>) ?? {}
-    const BRAND_GENERIC_MAP: Record<string, string> = {
-      'CafRelExAct™': 'Caffeine',
-      'AsparExAct™': 'Aspartame',
-      'NacExAct™ 85%': 'N-Acetyl L-Cystine',
-      'AlphaExAct™ 75%': 'Alpha-Lipoic Acid',
-    }
 
     const products = allProducts.map((p: string) => {
       const productName = p.trim()
-      const genericName = genericNames?.[productName] || savedGenericNames?.[productName] || BRAND_GENERIC_MAP[productName] || ''
+      const genericName = genericNames?.[productName] || savedGenericNames?.[productName] || genericNameFor(productName)
       return genericName ? `${productName} (${genericName})` : productName
     })
 

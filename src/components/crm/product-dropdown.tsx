@@ -18,6 +18,8 @@ interface ProductDropdownProps {
   disabled?: boolean
   onChange?: (products: string[]) => void
   single?: boolean
+  /** Catalog product names. The built-in list is used only when the catalog is empty. */
+  options?: string[]
 }
 
 export function ProductDropdown({
@@ -31,6 +33,7 @@ export function ProductDropdown({
   disabled = false,
   onChange,
   single = false,
+  options,
 }: ProductDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [showOtherInput, setShowOtherInput] = useState(false)
@@ -100,7 +103,9 @@ export function ProductDropdown({
     }
   }, [isOpen, showOtherInput])
 
-  const standardProducts = STANDARD_PRODUCTS as readonly string[]
+  // Names already saved on the record stay listed, even if the catalog no longer has them.
+  const catalog: readonly string[] = options?.length ? options : STANDARD_PRODUCTS
+  const standardProducts = [...new Set([...catalog, ...defaultValue.filter((v) => v !== PRODUCT_OTHER_OPTION)])]
   const selectedStandardProducts = selectedProducts.filter((v) => standardProducts.includes(v))
   const hasOther = selectedProducts.includes(PRODUCT_OTHER_OPTION)
 

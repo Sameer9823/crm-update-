@@ -50,9 +50,17 @@ export function ApprovalDecisionForm({ token, request }: ApprovalDecisionFormPro
       const res = await fetch(`/api/samples/approval/${encodeURIComponent(token)}`, {
         method: 'POST',
         body,
+        headers: { Accept: 'application/json' },
       })
       if (!res.ok) {
-        setError('This decision could not be recorded. Please try again.')
+        let message = 'This decision could not be recorded. Please try again.'
+        try {
+          const data = await res.json()
+          if (data && typeof data.error === 'string' && data.error.trim()) message = data.error
+        } catch {
+          // fall back to the generic message
+        }
+        setError(message)
         setSubmitting(false)
         return
       }

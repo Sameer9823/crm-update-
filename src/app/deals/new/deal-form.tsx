@@ -1,5 +1,6 @@
 'use client'
 
+import { genericNameFor } from '@/lib/product-generic-names'
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useActionState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -25,26 +26,6 @@ import {
 const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED'] as const
 const UOM_OPTIONS = ['kg', 'g', 'L', 'ml', 'pcs', 'm', 'cm', 'mm', 'sqft', 'sqm', 'ton', 'Other'] as const
 
-const BRAND_GENERIC_MAP: Record<string, string> = {
-  'CafRelExAct™': 'Caffeine',
-  'AsparExAct™': 'Aspartame',
-  'NacExAct™ 85%': 'N-Acetyl L-Cystine',
-  'AlphaExAct™ 75%': 'Alpha Lipoic Acid',
-  'AlphaExAct™ 15% (WS)': 'Alpha Lipoic Acid',
-  'CarniExAct™': 'L-Carnitine',
-  'ArginExAct™': 'Arginine',
-  'MetExAct™': 'Methionine',
-  'α-ketoExAct™': 'Alpha Keto Analogue',
-  'BranChExAct RD™': 'Amino Acids 2:1:1',
-  'TelmiExAct™': 'Telmisartan',
-  'VitExAct™ B12 1%': 'Vitamin B12',
-  'VitExAct™ B12 0.1%': 'Vitamin B12',
-  'CoQExAct™ 10% | 20%': 'Coenzyme Q10',
-  'CoQExAct™': 'Coenzyme Q10',
-  'DHA ExAct™ : CWD': 'DHA',
-  'SoluExAct™ MCT : CWS': 'MCT Oil',
-  'SoluExAct™ Orange : CWS': 'Orange Oil',
-}
 const PRIORITY_OPTIONS = ['LOW', 'MEDIUM', 'HIGH'] as const
 const PROJECT_TYPE_OPTIONS = ['New Project', 'Existing Project'] as const
 const LOCATION_OPTIONS = ['Chennai', 'Mumbai', 'Other'] as const
@@ -128,7 +109,11 @@ export default function DealForm({
   owners,
   currentUser,
   canAssign,
+  productNames,
+  genericNames,
 }: {
+  productNames?: string[]
+  genericNames?: Record<string, string>
   companies: { id: string; name: string; city?: string | null; address?: string | null; state?: string | null; country?: string | null; pinCode?: string | null }[]
   owners: UserOption[]
   currentUser: UserOption
@@ -285,15 +270,11 @@ export default function DealForm({
 
   const handleProductChange = useCallback((entryId: string, products: string[]) => {
     const firstProduct = products[0]
-    const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-    const mapKey = firstProduct
-      ? Object.keys(BRAND_GENERIC_MAP).find((k) => normalize(k) === normalize(firstProduct))
-      : undefined
-    const genericName = mapKey ? BRAND_GENERIC_MAP[mapKey] : ''
+    const genericName = (firstProduct && genericNames?.[firstProduct]) || genericNameFor(firstProduct)
     setCoreEntries((prev) => prev.map((entry) =>
       entry.id === entryId ? { ...entry, productsDiscussed: products, genericName } : entry
     ))
-  }, [])
+  }, [genericNames])
 
   const handleQtyChange = (entryId: string, value: string) => {
     const qty = parseFloat(value) || 0
@@ -469,6 +450,7 @@ export default function DealForm({
                   name={`coreEntries.${entry.id}.productsDiscussed`}
                   defaultValue={entry.productsDiscussed}
                   defaultCustomProductNames={entry.customProductNames}
+                  options={productNames}
                   label="Products Discussed"
                   required
                   error={(state.fieldErrors?.coreEntries as Record<string, { productsDiscussed?: string }> | undefined)?.[entry.id]?.productsDiscussed}

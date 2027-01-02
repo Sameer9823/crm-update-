@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation'
+import { getActiveProductOptions } from '@/services/product.service'
+import { productOptionLabel } from '@/types/sales'
 import Link from 'next/link'
 import { Plus, MapPin, Send } from 'lucide-react'
 import { MainLayout } from '@/components/layout'
@@ -35,6 +37,9 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
   const permissionList = (session.user.permissions as string[] | undefined) ?? []
   const canCreateFieldVisit = permissionList.includes(PERMISSIONS['field_visits.create'].name)
 
+  const catalog = await getActiveProductOptions()
+  const productNames = catalog.map((p) => productOptionLabel(p))
+  const genericNames = Object.fromEntries(catalog.map((p) => [productOptionLabel(p), p.genericName ?? '']))
   return (
     <MainLayout>
       <div className="space-y-3 max-w-5xl">
@@ -62,7 +67,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
             </>
           }
         />
-        <DealDetailForm deal={deal as any} companies={companies} owners={owners} canAssign={canAssign} currentUser={currentUser} />
+        <DealDetailForm productNames={productNames} genericNames={genericNames} deal={deal as any} companies={companies} owners={owners} canAssign={canAssign} currentUser={currentUser} />
 
         {(quotations as any[]).length > 0 && (
           <div className="border border-[var(--color-border)] rounded-lg p-4">

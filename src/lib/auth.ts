@@ -83,17 +83,6 @@ export const auth = betterAuth({
   },
 
   databaseHooks: {
-    user: {
-       create: {
-        // Enforce company-domain users: reject signups whose email does not
-        // end with @kawmanexact.com. Returning false aborts user creation.
-        before: async (user) => {
-          const email = (user as { email?: string }).email
-          const domain = process.env.ALLOWED_EMAIL_DOMAIN || 'kawmanexact.com'
-          if (!email || !email.endsWith(`@${domain}`)) return false
-        },
-      },
-    },
     session: {
       create: {
         before: sessionCreateBefore,
