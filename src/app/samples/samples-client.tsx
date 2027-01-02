@@ -62,6 +62,7 @@ const TABS = [
   { key: '', label: 'All' },
   { key: 'REQUESTED', label: 'Requested' },
   { key: 'PENDING_APPROVAL', label: 'Pending For Approval' },
+  { key: 'APPROVED', label: 'Approved' },
   { key: 'TEAM_IN_PROCESS', label: 'Sample Team - In Process' },
   { key: 'DISPATCHED', label: 'Dispatched' },
   { key: 'REACHED', label: 'Reached' },
@@ -72,6 +73,7 @@ const TABS = [
 const STATUS_LABELS: Record<string, string> = {
   REQUESTED: 'Requested',
   PENDING_APPROVAL: 'Pending approval',
+  APPROVED: 'Approved',
   TEAM_IN_PROCESS: 'Sample team - in process',
   DISPATCHED: 'Dispatched',
   REACHED: 'Reached',
@@ -82,6 +84,7 @@ const STATUS_LABELS: Record<string, string> = {
 const STATUS_VARIANT: Record<string, BadgeVariant> = {
   REQUESTED: 'info',
   PENDING_APPROVAL: 'warning',
+  APPROVED: 'success',
   TEAM_IN_PROCESS: 'warning',
   DISPATCHED: 'info',
   REACHED: 'success',

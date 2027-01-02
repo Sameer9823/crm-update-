@@ -118,6 +118,7 @@ export interface SampleRequestPageResult {
 export interface SampleStatusCounts {
   REQUESTED: number
   PENDING_APPROVAL: number
+  APPROVED: number
   TEAM_IN_PROCESS: number
   DISPATCHED: number
   REACHED: number
@@ -1396,6 +1397,7 @@ export async function getSampleStatusCounts(
   const counts: SampleStatusCounts = {
     REQUESTED: 0,
     PENDING_APPROVAL: 0,
+    APPROVED: 0,
     TEAM_IN_PROCESS: 0,
     DISPATCHED: 0,
     REACHED: 0,

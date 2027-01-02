@@ -49,7 +49,7 @@ export default async function SamplesPage({
         <SamplesClient
           pageResult={pageResult}
           owners={owners}
-          statusCounts={statusCounts as { total: number; REQUESTED: number; PENDING_APPROVAL: number; TEAM_IN_PROCESS: number; DISPATCHED: number; REACHED: number; REJECTED: number; CANCELLED: number }}
+          statusCounts={statusCounts as { total: number; REQUESTED: number; PENDING_APPROVAL: number; APPROVED: number; TEAM_IN_PROCESS: number; DISPATCHED: number; REACHED: number; REJECTED: number; CANCELLED: number }}
           canCreate={canCreate}
         status={status}
         owner={owner}
