@@ -89,7 +89,7 @@ const emptyCoreEntry = (): CoreEntry => ({
 interface DealDetailFormProps {
   productNames?: string[]
   genericNames?: Record<string, string>
-  deal: { id: string; name: string; company: string; contactPerson?: string | null; designation?: string | null; email?: string | null; phone?: string | null; companyId?: string | null; contactId?: string | null; value: number | null; stage: string; expectedClose?: string | null; source?: string | null; location?: string | null; city?: string | null; state?: string | null; address?: string | null; country?: string | null; pinCode?: string | null; segment?: string | null; qtyYr?: number | null; uom?: string | null; pricePerQty?: number | null; projectType?: string | null; customProjectType?: string | null; application?: string | null; customApplication?: string | null; keyDiscussion?: string | null; requirement?: string | null; notes?: string | null; productsDiscussed?: string[] | null; customProductNames?: string[] | null; competitorName?: string | null; competitorProduct?: string | null; competitorNotes?: string | null; competitorFiles?: string[] | null; priority?: string | null; [key: string]: unknown }
+  deal: { id: string; name: string; company: string; contactPerson?: string | null; designation?: string | null; email?: string | null; phone?: string | null; companyId?: string | null; contactId?: string | null; value: number | null; stage: string; expectedClose?: string | null; source?: string | null; location?: string | null; city?: string | null; state?: string | null; address?: string | null; country?: string | null; pinCode?: string | null; companyAddress?: string | null; companyCity?: string | null; companyState?: string | null; companyCountry?: string | null; companyPin?: string | null; segment?: string | null; qtyYr?: number | null; uom?: string | null; pricePerQty?: number | null; projectType?: string | null; customProjectType?: string | null; application?: string | null; customApplication?: string | null; keyDiscussion?: string | null; requirement?: string | null; notes?: string | null; productsDiscussed?: string[] | null; customProductNames?: string[] | null; competitorName?: string | null; competitorProduct?: string | null; competitorNotes?: string | null; competitorFiles?: string[] | null; priority?: string | null; [key: string]: unknown }
   companies: { id: string; name: string; city?: string | null; address?: string | null; state?: string | null; country?: string | null; pinCode?: string | null }[]
   owners: UserOption[]
   currentUser: UserOption
@@ -106,7 +106,9 @@ export function DealDetailForm({ deal, companies, owners, currentUser, canAssign
 
   const [companyLocation, setCompanyLocation] = useState(deal.city || deal.location || '')
   const [companyAddress, setCompanyAddress] = useState<{ country: string; address: string; city: string; state: string; pinCode: string }>(() => {
-    const match = deal.companyId ? companies.find((c) => c.id === deal.companyId) : undefined
+    const byId = deal.companyId ? companies.find((c) => c.id === deal.companyId) : undefined
+    const byName = byId ? undefined : companies.find((c) => c.name.toLowerCase() === (deal.company ?? '').toLowerCase())
+    const match = byId ?? byName
     if (match) {
       return {
         country: match.country ?? '',
@@ -116,7 +118,13 @@ export function DealDetailForm({ deal, companies, owners, currentUser, canAssign
         pinCode: match.pinCode ?? '',
       }
     }
-    return { country: deal.country ?? '', address: deal.address ?? '', city: deal.city ?? '', state: deal.state ?? '', pinCode: deal.pinCode ?? '' }
+    return {
+      country: deal.companyCountry ?? deal.country ?? '',
+      address: deal.companyAddress ?? deal.address ?? '',
+      city: deal.companyCity ?? deal.city ?? '',
+      state: deal.companyState ?? deal.state ?? '',
+      pinCode: deal.companyPin ?? deal.pinCode ?? '',
+    }
   })
   const [locationMode, setLocationMode] = useState<'select' | 'text'>('select')
   const [companySyncing, setCompanySyncing] = useState(false)

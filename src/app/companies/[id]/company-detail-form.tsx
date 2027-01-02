@@ -18,6 +18,13 @@ export function CompanyDetailForm({ company, owners, canAssign, currentUser }: {
   const router = useRouter()
   const [deleting, startDelete] = useTransition()
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [companyAddress, setCompanyAddress] = useState({
+    country: company.country ?? 'India',
+    address: company.address ?? '',
+    city: company.city ?? '',
+    state: company.state ?? '',
+    pinCode: company.pinCode ?? '',
+  })
   const boundUpdate = updateCompanyAction.bind(null, company.id)
   const [state, formAction, pending] = useActionState(boundUpdate, initialState)
   useEffect(() => {
@@ -64,7 +71,11 @@ export function CompanyDetailForm({ company, owners, canAssign, currentUser }: {
           <Input name="email2" type="email" defaultValue={company.email2} />
         </Field>
         <div className="sm:col-span-2">
-          <AddressFields defaultValue={{ country: company.country, address: company.address, city: company.city, state: company.state, pinCode: company.pinCode }} errors={state.fieldErrors ?? {}} />
+          <AddressFields
+            values={companyAddress}
+            onChange={(field, value) => setCompanyAddress((prev) => ({ ...prev, [field]: value }))}
+            errors={state.fieldErrors ?? {}}
+          />
         </div>
         <Field label="Employees">
           <Input name="employees" type="number" min={0} defaultValue={company.employees || ''} />
