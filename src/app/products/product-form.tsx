@@ -34,7 +34,7 @@ export function ProductForm({ initialData, onSuccess, onClose }: ProductFormProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-[var(--color-bg-card)] text-[var(--color-text-main)] rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <form ref={formRef} action={formAction} className="p-6 space-y-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">{initialData ? 'Edit Product' : 'Add Product'}</h2>
@@ -76,7 +76,7 @@ export function ProductForm({ initialData, onSuccess, onClose }: ProductFormProp
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-4 border-t border-white/10">
+          <div className="flex justify-end gap-2 pt-4 border-t border-[var(--color-border)]">
             <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
               Cancel
             </Button>

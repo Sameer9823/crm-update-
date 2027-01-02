@@ -100,9 +100,9 @@ export function ProductList() {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-white/[0.08] overflow-hidden">
+      <div className="rounded-xl border border-[var(--color-border)] overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-white/40">
+          <div className="p-8 text-center text-[var(--color-text-muted)]">
             <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
             <p>Loading products…</p>
           </div>
@@ -110,7 +110,7 @@ export function ProductList() {
           <>
             <Table>
               <TableHeader>
-                <TableRow className="bg-white/[0.03] text-white/50 text-left">
+                <TableRow className="text-left">
                   {([['name', 'Name'], ['generic', 'Generic Name']] as const).map(([field, label]) => (
                     <TableHead key={field} className="px-4 py-3 cursor-pointer select-none" onClick={() => toggleSort(field)}>
                       <div className="flex items-center gap-1">
@@ -125,25 +125,25 @@ export function ProductList() {
               <TableBody>
                 {filteredProducts.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="px-4 py-10 text-center text-white/40">
+                    <td colSpan={3} className="px-4 py-10 text-center text-[var(--color-text-muted)]">
                       No products found.
                     </td>
                   </tr>
                 ) : (
                   filteredProducts.map((p) => (
-                    <tr key={p.id} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-3 text-white font-medium">
+                    <tr key={p.id} className="hover:bg-[var(--color-bg-hover)]">
+                      <td className="px-4 py-3 text-[var(--color-text-main)] font-medium">
                         {productOptionLabel(p)}
                         {!p.isActive && <Badge variant="secondary" className="ml-2 text-xs">Inactive</Badge>}
                       </td>
-                      <td className="px-4 py-3 text-white/60">{genericOf(p) || '—'}</td>
+                      <td className="px-4 py-3 text-[var(--color-text-muted)]">{genericOf(p) || '—'}</td>
                       <td className="px-4 py-3 text-right">
                           <div className="flex items-center justify-end gap-2">
                             <Button
                               variant="ghost"
                               size="icon"
                               onClick={() => handleActivate(p.id, p.isActive)}
-                              className={p.isActive ? 'text-green-400 hover:text-green-300' : 'text-gray-400 hover:text-gray-300'}
+                              className={p.isActive ? 'text-green-400 hover:text-green-300' : 'text-[var(--color-text-muted)] hover:text-gray-300'}
                               title={p.isActive ? 'Deactivate' : 'Activate'}
                             >
                               {p.isActive ? (

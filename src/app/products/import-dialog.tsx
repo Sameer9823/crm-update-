@@ -139,18 +139,18 @@ export function ImportDialog({ open, onOpenChange, onSuccess }: ImportDialogProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-      <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-[var(--color-bg-card)] text-[var(--color-text-main)] rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
         <div className="p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">{step === 'upload' ? 'Import Products' : step === 'preview' ? 'Preview Import' : 'Confirm Import'}</h2>
-            <button onClick={() => { onOpenChange(false); setStep('upload'); }} className="text-gray-400 hover:text-white">
+            <button onClick={() => { onOpenChange(false); setStep('upload'); }} className="text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]">
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {step === 'upload' && (
             <div className="space-y-4">
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-[var(--color-text-muted)]">
                 Upload a CSV or XLSX file with product data. Maximum 5MB.
               </p>
               <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center">
@@ -162,9 +162,9 @@ export function ImportDialog({ open, onOpenChange, onSuccess }: ImportDialogProp
                   id="import-file"
                 />
                 <label htmlFor="file-upload" className="cursor-pointer">
-                  <FileSpreadsheet className="h-12 w-12 mx-auto text-gray-400 mb-2" />
-                  <p className="text-gray-600 dark:text-gray-400">Click or drag to upload CSV/XLSX</p>
-                  <p className="text-xs text-gray-500 mt-1">CSV or XLSX, max 5MB</p>
+                  <FileSpreadsheet className="h-12 w-12 mx-auto text-[var(--color-text-muted)] mb-2" />
+                  <p className="text-[var(--color-text-muted)]">Click or drag to upload CSV/XLSX</p>
+                  <p className="text-xs text-[var(--color-text-muted)] mt-1">CSV or XLSX, max 5MB</p>
                 </label>
                 <input type="file" id="file-upload" accept=".csv,.xlsx" onChange={handleFileChange} className="hidden" />
               </div>
@@ -188,7 +188,7 @@ export function ImportDialog({ open, onOpenChange, onSuccess }: ImportDialogProp
               </div>
               <div className="overflow-x-auto max-h-[400px]">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 dark:bg-gray-800">
+                  <thead className="bg-[var(--color-bg-hover)]">
                     <tr>
                       <th className="px-3 py-2 text-left">Row</th>
                       <th className="px-3 py-2 text-left">Name</th>
@@ -216,7 +216,7 @@ export function ImportDialog({ open, onOpenChange, onSuccess }: ImportDialogProp
                           <td className="text-right">{row.defaultUnitPrice !== undefined ? `$${row.defaultUnitPrice.toFixed(2)}` : '—'}</td>
                           <td className="text-right">{row.unitCost !== undefined ? `$${row.unitCost.toFixed(2)}` : '—'}</td>
                           <td className="text-right">{row.unitPrice !== undefined ? `$${row.unitPrice.toFixed(2)}` : '—'}</td>
-                          <td>{getStatusBadge(row.status)} {row.reason && <span className="text-xs text-gray-500 ml-1">({row.reason})</span>}</td>
+                          <td>{getStatusBadge(row.status)} {row.reason && <span className="text-xs text-[var(--color-text-muted)] ml-1">({row.reason})</span>}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -237,7 +237,7 @@ export function ImportDialog({ open, onOpenChange, onSuccess }: ImportDialogProp
                 <svg className="animate-spin h-full w-full" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
               </div>
               <p className="text-lg font-medium">Importing products…</p>
-              <p className="text-sm text-gray-500">Please wait while we create the products.</p>
+              <p className="text-sm text-[var(--color-text-muted)]">Please wait while we create the products.</p>
             </div>
           )}
         </div>
