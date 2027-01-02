@@ -1,4 +1,4 @@
-import type { UniversalReportDefinition, ReportMetric } from '../types'
+import type { UniversalReportDefinition } from '../types'
 import type { DashboardMetrics } from '@/types/dashboard'
 
 export function buildDashboardReport(opts: {
@@ -7,14 +7,6 @@ export function buildDashboardReport(opts: {
   organizationName?: string
 }): UniversalReportDefinition {
   const m = opts.metrics
-
-  const kpiMetrics: ReportMetric[] = m.kpis.map((k) => ({
-    label: k.label.toUpperCase(),
-    value: k.value,
-    sublabel: k.trendLabel,
-    trend: { value: k.trendLabel, direction: k.trendDirection },
-    tone: k.trendDirection === 'up' ? 'success' as const : 'default' as const,
-  }))
 
   return {
     name: 'Executive-Dashboard',
@@ -25,53 +17,42 @@ export function buildDashboardReport(opts: {
       generatedAt: new Date().toISOString(),
       generatedBy: opts.generatedBy ?? m.userName,
       organizationName: opts.organizationName,
-      recordCount: m.totalLeads,
+      recordCount: m.totalProjects,
     },
-    metrics: kpiMetrics,
+    metrics: m.stats.map((s) => ({ label: s.label.toUpperCase(), value: s.value, sublabel: s.detail })),
     charts: [
+      {
+        title: 'Won vs Lost Value',
+        type: 'bar',
+        data: m.revenueByMonth as unknown as Record<string, unknown>[],
+        xKey: 'month',
+        series: [{ key: 'won', label: 'Won' }, { key: 'lost', label: 'Lost' }],
+        currencyKeys: ['won', 'lost'],
+      },
       {
         title: 'Pipeline by Stage',
         type: 'bar',
-        data: m.pipeline.map((s) => ({ stage: s.name, count: s.count })) as unknown as Record<string, unknown>[],
+        data: m.pipeline.map((s) => ({ stage: s.name, count: s.count })),
         xKey: 'stage',
         series: [{ key: 'count', label: 'Projects' }],
       },
       {
         title: 'Project Leads by Source',
         type: 'donut',
-        data: m.leadSources.map((s) => ({ source: s.name, count: s.count })) as unknown as Record<string, unknown>[],
+        data: m.leadSources.map((s) => ({ source: s.name, count: s.count })),
         xKey: 'source',
         series: [{ key: 'count', label: 'Project Leads' }],
       },
-      {
-        title: 'Projects by Country',
-        type: 'donut',
-        data: (m.countryDeals?.slices ?? []).map((s) => ({
-          country: s.name,
-          count: s.count,
-          value: s.value,
-          color: s.color,
-          isOther: s.isOther,
-          isNotSpecified: s.isNotSpecified,
-        })) as unknown as Record<string, unknown>[],
-        xKey: 'country',
-        series: [{ key: 'count', label: 'Projects' }],
-      },
     ],
-    insights: m.aiInsights.map((ins) => ({
-      title: ins.title,
-      description: ins.description,
-      variant: (ins.icon === 'flame' ? 'warning' : ins.icon === 'clock' ? 'info' : ins.icon === 'trend' ? 'success' : 'highlight') as never,
-    })),
     tables: [
       {
-        title: 'Recent Activities',
+        title: 'Top Products by Won Revenue',
         columns: [
-          { key: 'description', header: 'Activity' },
-          { key: 'timeLabel', header: 'When' },
+          { key: 'name', header: 'Product' },
+          { key: 'revenue', header: 'Revenue', align: 'right', format: 'currency' },
         ],
-        rows: m.recentActivities as unknown as Record<string, unknown>[],
-        emptyMessage: 'No recent activities.',
+        rows: m.topProducts as unknown as Record<string, unknown>[],
+        emptyMessage: 'No products on won projects yet.',
       },
     ],
   }

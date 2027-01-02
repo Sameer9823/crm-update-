@@ -2,18 +2,12 @@ import { MainLayout } from '@/components/layout'
 import { Suspense } from 'react'
 import { ForbiddenBanner } from '@/components/dashboard/forbidden-banner'
 import { DashboardGate } from '@/components/dashboard/dashboard-gate'
-import { KpiCard } from '@/components/dashboard/kpi-card'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
-import { AIInsightCard } from '@/components/dashboard/ai-insight-card'
-import { FieldActivityCard } from '@/components/dashboard/field-activity-card'
-import { LiveMapCard } from '@/components/dashboard/live-map-card'
-import { CountryDealsCard } from '@/components/dashboard/country-deals-card'
 import { LeadSourceChart } from '@/components/dashboard/lead-source-chart'
-import { RecentActivities } from '@/components/dashboard/recent-activities'
 import { TopProductsCard } from '@/components/dashboard/top-products-card'
+import { RevenueChart } from '@/components/reports/revenue-chart'
+import { Card } from '@/components/ui/card'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { ClipboardCheck } from 'lucide-react'
 import { NewActionDropdown } from '@/components/dashboard/new-action-dropdown'
 import { ExportMenu } from '@/components/report-engine/export-menu'
 import { buildDashboardReport } from '@/lib/report-engine/builders/dashboard'
@@ -24,6 +18,13 @@ import { getSession } from '@/lib/session'
 export const metadata = {
   title: 'Dashboard | Kawman ExAct',
 }
+
+const STAT_TONE = {
+  won: 'text-[var(--color-success)]',
+  lost: 'text-[var(--color-danger)]',
+  open: 'text-[var(--color-text-main)]',
+  'win-rate': 'text-[var(--color-text-main)]',
+} as const
 
 export default async function DashboardPage() {
   const session = await getSession()
@@ -70,40 +71,38 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* KPI row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {metrics.kpis.map((kpi) => (
-            <KpiCard key={kpi.id} kpi={kpi} />
+        {/* Won / lost / open valuation */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {metrics.stats.map((stat) => (
+            <Link key={stat.id} href={stat.link} className="block">
+              <Card className="p-5 hover:bg-[var(--color-bg-hover)] transition-colors">
+                <p className="text-sm text-[var(--color-text-muted)]">{stat.label}</p>
+                <p className={`text-2xl font-bold mt-1 ${STAT_TONE[stat.id]}`}>{stat.value}</p>
+                <p className="text-xs text-[var(--color-text-muted)] mt-1">{stat.detail}</p>
+              </Card>
+            </Link>
           ))}
         </div>
 
-        {/* Pipeline / AI Insights / Field Activity */}
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          <PipelineCard
-            stages={metrics.pipeline}
-            conversionRate={metrics.conversionRate}
-            conversionTrend={metrics.conversionTrend}
-          />
-          <AIInsightCard summary={metrics.aiSummary} insights={metrics.aiInsights} />
-          <div className="space-y-6">
-            <FieldActivityCard metrics={metrics.fieldActivity} />
-          </div>
-        </div>
+        <RevenueChart data={metrics.revenueByMonth} />
 
-        {/* Live map */}
-        <LiveMapCard markers={metrics.liveVisits} />
-
-        {/* Deals by country */}
-        <CountryDealsCard countryDeals={metrics.countryDeals} />
-
-        {/* Leads by source / Top Products */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-          <LeadSourceChart sources={metrics.leadSources} total={metrics.totalLeads} />
+          <PipelineCard stages={metrics.pipeline} conversionRate={metrics.winRate} conversionTrend="of closed projects" />
           <TopProductsCard items={metrics.topProducts} />
+          <LeadSourceChart sources={metrics.leadSources} total={metrics.totalProjects} />
         </div>
 
-        {/* Recent activities */}
-        <RecentActivities items={metrics.recentActivities} />
+        <Card className="p-5">
+          <h2 className="text-base font-semibold text-[var(--color-text-main)] mb-3">Needs attention</h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {metrics.attention.map((item) => (
+              <Link key={item.id} href={item.link} className="rounded-lg border border-[var(--color-border)] p-4 hover:bg-[var(--color-bg-hover)] transition-colors">
+                <p className="text-2xl font-bold text-[var(--color-text-main)]">{item.count}</p>
+                <p className="text-xs text-[var(--color-text-muted)] mt-1">{item.label}</p>
+              </Link>
+            ))}
+          </div>
+        </Card>
       </div>
       <VoiceAssistant />
     </MainLayout>

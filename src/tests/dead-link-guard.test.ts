@@ -19,8 +19,8 @@ const KNOWN_ROUTES = new Set([
   '/deals/specifications', '/deals/import',
   '/admin/users', '/admin/users/new', '/admin/roles', '/admin/roles/new',
   '/admin/departments', '/admin/teams', '/admin/organizations', '/admin/settings',
-  '/admin/activity', '/admin/ai-analytics', '/admin/billing-branches',
-  '/admin/integrations', '/admin/dashboard', '/admin/terms-templates',
+  '/admin/ai-analytics', '/admin/billing-branches',
+  '/admin/dashboard', '/admin/terms-templates',
   '/files/my-files',
 ])
 

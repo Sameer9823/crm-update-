@@ -15,7 +15,7 @@ export function PipelineCard({
   conversionRate: string
   conversionTrend: string
 }) {
-  const maxCount = Math.max(...stages.map((s) => s.count))
+  const maxCount = Math.max(1, ...stages.map((s) => s.count))
   const [expandedStage, setExpandedStage] = useState<string | null>(null)
 
   return (
