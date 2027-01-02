@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/db'
 import { requireApiSession } from '@/lib/session'
 import { logAudit } from '@/lib/audit-log'
-import { ProductConflictError, createProduct, updateProduct, deactivateProduct, reactivateProduct, getProducts } from '@/services/product.service'
+import { ProductConflictError, createProduct, updateProduct, deactivateProduct, reactivateProduct, deleteProduct, getProducts } from '@/services/product.service'
 import { parseProductFile, productImportKey } from '@/lib/product-import'
 
 // The product master screen edits only these two. Imports can still set the rest.
@@ -117,6 +117,21 @@ export async function setProductActiveAction(id: string, isActive: boolean) {
     throw new Error('You do not have permission to manage products.')
   }
   await (isActive ? reactivateProduct(id) : deactivateProduct(id))
+  revalidatePath('/products')
+  return { success: true }
+}
+
+export async function deleteProductAction(id: string) {
+  await validateCsrf()
+  const session = await requireApiSession()
+  if (!(session.user.permissions as string[]).includes('products.manage')) {
+    throw new Error('You do not have permission to manage products.')
+  }
+  const result = await deleteProduct(id)
+  if (!result.deleted) {
+    throw new Error(result.reason ?? 'This product cannot be deleted.')
+  }
+  await logAudit({ organizationId: session.user.organizationId, actorId: session.user.id, action: 'DELETE', resource: 'product', resourceId: id, metadata: { organizationId: session.user.organizationId } })
   revalidatePath('/products')
   return { success: true }
 }

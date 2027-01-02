@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect, useTransition } from 'react'
-import { Plus, FileSpreadsheet, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Plus, FileSpreadsheet, Loader2, ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { ProductForm } from './product-form'
 import { ImportDialog } from './import-dialog'
-import { listProductsAction, setProductActiveAction } from './actions'
+import { listProductsAction, setProductActiveAction, deleteProductAction } from './actions'
 import { Table, TableHeader, TableBody, TableRow, TableCell, TableHead } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { productOptionLabel, type ProductRow } from '@/types/sales'
@@ -24,6 +25,7 @@ export function ProductList() {
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [editingProduct, setEditingProduct] = useState<ProductRow | null>(null)
   const [importOpen, setImportOpen] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null)
   const [, startTransition] = useTransition()
 
   const loadProducts = async () => {
@@ -53,6 +55,25 @@ export function ProductList() {
 
   const handleEdit = (product: ProductRow) => {
     setEditingProduct(product)
+  }
+
+  const handleDelete = (product: ProductRow) => {
+    setPendingDelete({ id: product.id, name: productOptionLabel(product) })
+  }
+
+  const confirmDelete = () => {
+    if (!pendingDelete) return
+    const { id } = pendingDelete
+    setPendingDelete(null)
+    startTransition(async () => {
+      const result = await deleteProductAction(id)
+      if (result.success) {
+        toast.success('Product deleted')
+        loadProducts()
+      } else {
+        toast.error('Failed to delete product')
+      }
+    })
   }
 
   const handleCloseForm = () => {
@@ -155,6 +176,9 @@ export function ProductList() {
                             <Button variant="ghost" size="icon" onClick={() => handleEdit(p)} className="text-blue-400 hover:text-blue-300" title="Edit">
                               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                             </Button>
+                            <Button variant="ghost" size="icon" onClick={() => handleDelete(p)} className="text-red-400 hover:text-red-300" title="Delete">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
                           </div>
                       </td>
                     </tr>
@@ -188,6 +212,18 @@ export function ProductList() {
         open={importOpen}
         onOpenChange={setImportOpen}
         onSuccess={loadProducts}
+      />
+
+      {/* Delete Confirm Dialog */}
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title="Delete product"
+        description={`Delete "${pendingDelete?.name ?? ''}" from the catalog? This cannot be undone.`}
+        confirmLabel="Delete"
+        variant="destructive"
+        loading={false}
+        onConfirm={confirmDelete}
       />
     </div>
   )
