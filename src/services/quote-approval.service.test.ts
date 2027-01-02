@@ -39,7 +39,7 @@ import {
   sendForApproval,
 } from '@/services/quote-approval.service'
 
-const baseTime = new Date('2026-12-25T10:00:00.000Z')
+const baseTime = new Date()
 
 function makeQuotation(overrides: Record<string, any> = {}) {
   return {
