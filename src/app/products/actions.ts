@@ -9,18 +9,10 @@ import { logAudit } from '@/lib/audit-log'
 import { ProductConflictError, createProduct, updateProduct, deactivateProduct, reactivateProduct, getProducts } from '@/services/product.service'
 import { parseProductFile, productImportKey } from '@/lib/product-import'
 
+// The product master screen edits only these two. Imports can still set the rest.
 const schema = z.object({
   name: z.string().trim().min(1, 'Product name is required'),
-  sku: z.string().trim().optional(),
-  category: z.string().trim().optional(),
-  grade: z.string().trim().optional(),
-  variant: z.string().trim().optional(),
-  unit: z.string().trim().min(1, 'Unit is required'),
-  defaultUnitPrice: z.coerce.number().min(0).optional(),
-  unitCost: z.coerce.number().min(0).optional(),
-  unitPrice: z.coerce.number().min(0).optional(),
-  description: z.string().trim().optional(),
-  isActive: z.boolean().default(true),
+  genericName: z.string().trim().optional(),
 })
 
 export interface ProductFormState {
@@ -57,7 +49,7 @@ export async function listProductsAction(): Promise<{ products: Awaited<ReturnTy
   }
 }
 
-export async function createProductAction(_prev: unknown, formData: FormData) {
+export async function createProductAction(_prev: unknown, formData: FormData): Promise<ProductFormState> {
   await validateCsrf()
   const session = await requireApiSession()
   if (!(session.user.permissions as string[]).includes('products.manage')) {
@@ -65,55 +57,55 @@ export async function createProductAction(_prev: unknown, formData: FormData) {
   }
 
   const parsed = schema.safeParse(Object.fromEntries(formData))
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {}
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] = issue.message
-    return { fieldErrors }
-  }
+  if (!parsed.success) return { fieldErrors: { name: parsed.error.issues[0].message } }
+  const { name, genericName } = parsed.data
 
   try {
-    await requireApiSession() // ensures org scoping
-    const { createProduct } = await import('@/services/product.service')
-    const product = await createProduct(parsed.data)
+    const product = await createProduct({ name, attributes: genericName ? { genericName } : null })
+    revalidatePath('/products')
     return { success: true, createdId: product.id }
   } catch (err) {
-    if (err instanceof Error && err.message.includes('already exists')) {
-      return { fieldErrors: { name: err.message } }
-    }
+    if (err instanceof Error && err.message.includes('already exists')) return { fieldErrors: { name: err.message } }
     return { error: err instanceof Error ? err.message : 'Failed to create product' }
   }
 }
 
-export async function updateProductAction(_prev: unknown, formData: FormData) {
+export async function updateProductAction(_prev: unknown, formData: FormData): Promise<ProductFormState> {
   await validateCsrf()
   const session = await requireApiSession()
   if (!(session.user.permissions as string[]).includes('products.manage')) {
     return { fieldErrors: { _: 'You do not have permission to manage products.' } }
   }
 
-  const updateSchema = schema.extend({ id: z.string().min(1) })
-  const parsed = updateSchema.safeParse(Object.fromEntries(formData))
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {}
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] = issue.message
-    return { fieldErrors }
-  }
-
-  const { id, ...data } = parsed.data
+  const parsed = schema.extend({ id: z.string().min(1) }).safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { fieldErrors: { name: parsed.error.issues[0].message } }
+  const { id, name, genericName } = parsed.data
 
   try {
-    const session = await requireApiSession()
-    if (!(session.user.permissions as string[]).includes('products.manage')) {
-      return { fieldErrors: { _: 'You do not have permission to manage products.' } }
-    }
-    const { updateProduct } = await import('@/services/product.service')
-    await updateProduct(id, parsed.data)
+    // updateProduct replaces every column, so start from what is stored.
+    const current = await prisma.product.findFirst({ where: { id, organizationId: session.user.organizationId } })
+    if (!current) return { error: 'Product not found.' }
+    const attributes = { ...(current.attributes as Record<string, string> | null) }
+    if (genericName) attributes.genericName = genericName
+    else delete attributes.genericName
+
+    await updateProduct(id, {
+      name,
+      sku: current.sku,
+      category: current.category,
+      grade: current.grade,
+      variant: current.variant,
+      unit: current.unit,
+      defaultUnitPrice: current.defaultUnitPrice?.toString(),
+      unitCost: current.unitCost?.toString(),
+      unitPrice: current.unitPrice?.toString(),
+      description: current.description,
+      attributes,
+    })
     revalidatePath('/products')
     return { success: true }
   } catch (err) {
-    if (err instanceof Error && err.message.includes('already exists')) {
-      return { fieldErrors: { name: err.message } }
-    }
+    if (err instanceof Error && err.message.includes('already exists')) return { fieldErrors: { name: err.message } }
     return { error: err instanceof Error ? err.message : 'Failed to update product' }
   }
 }
@@ -124,9 +116,7 @@ export async function setProductActiveAction(id: string, isActive: boolean) {
   if (!(session.user.permissions as string[]).includes('products.manage')) {
     throw new Error('You do not have permission to manage products.')
   }
-  await import('@/services/product.service').then(({ deactivateProduct, reactivateProduct }) =>
-    isActive ? reactivateProduct(id) : deactivateProduct(id)
-  )
+  await (isActive ? reactivateProduct(id) : deactivateProduct(id))
   revalidatePath('/products')
   return { success: true }
 }

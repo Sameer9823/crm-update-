@@ -20,7 +20,7 @@ export default async function ProductsPage() {
       <div className="space-y-6">
         <PageHeader
           title="Product Catalog"
-          subtitle="Manage your product master data"
+          subtitle="Product names and generic names"
           action={
             <a
               href={templateUrl}

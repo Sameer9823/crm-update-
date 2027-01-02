@@ -26,6 +26,7 @@ vi.mock('@/services/product.service', () => ({
   reactivateProduct: vi.fn(),
 }))
 
+import { prisma } from '@/lib/db'
 import {
   listProductsAction,
   createProductAction,
@@ -60,7 +61,7 @@ describe('product actions permissions', () => {
   it('create requires products.manage', async () => {
     const formData = new FormData()
     formData.set('name', 'New Product')
-    formData.set('unit', 'kg')
+    formData.set('genericName', 'Zinc Oxide')
 
     mocks.requireApiSession.mockResolvedValue(session(['products.view']))
     await expect(createProductAction(null, formData)).resolves.toEqual({
@@ -71,14 +72,17 @@ describe('product actions permissions', () => {
     mocks.requireApiSession.mockResolvedValue(session(['products.view', 'products.manage']))
     mocks.createProduct.mockResolvedValue({ id: 'p2' })
     await expect(createProductAction(null, formData)).resolves.toEqual({ success: true, createdId: 'p2' })
-    expect(mocks.createProduct).toHaveBeenCalledWith(expect.objectContaining({ name: 'New Product', unit: 'kg' }))
+    expect(mocks.createProduct).toHaveBeenCalledWith({ name: 'New Product', attributes: { genericName: 'Zinc Oxide' } })
   })
 
   it('update requires products.manage', async () => {
     const formData = new FormData()
     formData.set('id', 'p1')
     formData.set('name', 'Updated')
-    formData.set('unit', 'kg')
+    formData.set('genericName', 'Zinc')
+    vi.mocked(prisma.product.findFirst).mockResolvedValue({
+      sku: 'Z1', unit: 'g', defaultUnitPrice: 12, attributes: { shelfLife: '2y' },
+    } as never)
 
     mocks.requireApiSession.mockResolvedValue(session(['products.view']))
     await expect(updateProductAction(null, formData)).resolves.toEqual({
@@ -89,7 +93,10 @@ describe('product actions permissions', () => {
     mocks.requireApiSession.mockResolvedValue(session(['products.manage']))
     mocks.updateProduct.mockResolvedValue({ id: 'p1' })
     await expect(updateProductAction(null, formData)).resolves.toEqual({ success: true })
-    expect(mocks.updateProduct).toHaveBeenCalled()
+    // Columns the screen no longer shows must survive an edit.
+    expect(mocks.updateProduct).toHaveBeenCalledWith('p1', expect.objectContaining({
+      name: 'Updated', sku: 'Z1', unit: 'g', defaultUnitPrice: '12', attributes: { shelfLife: '2y', genericName: 'Zinc' },
+    }))
   })
 })
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { genericNameFor } from '@/lib/product-generic-names'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -47,13 +48,6 @@ export function IntroductionMailForm({ deal, contacts, companies, dealCompanyId,
   const [attachments, setAttachments] = useState<File[]>([])
   const [existingAttachments, setExistingAttachments] = useState<any[]>([])
 
-  const BRAND_GENERIC_MAP: Record<string, string> = {
-  'CafRelExAct™': 'Caffeine',
-  'AsparExAct™': 'Aspartame',
-  'NacExAct™ 85%': 'N-Acetyl L-Cystine',
-  'AlphaExAct™ 75%': 'Alpha-Lipoic Acid',
-}
-
 const [genericNames, setGenericNames] = useState<Record<string, string>>(() => {
   const initial: Record<string, string> = {}
   const all = [
@@ -63,7 +57,7 @@ const [genericNames, setGenericNames] = useState<Record<string, string>>(() => {
   const saved = (deal.genericNames as Record<string, string>) ?? {}
   all.forEach((p: string) => {
     const key = p.trim()
-    initial[key] = BRAND_GENERIC_MAP[key] || saved[key] || ''
+    initial[key] = saved[key] || genericNameFor(key)
   })
   return initial
 })

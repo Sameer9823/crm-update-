@@ -173,6 +173,7 @@ export interface SalesPageData {
 }
 
 export interface ProductOption {
+  genericName?: string | null
   id: string
   name: string
   variant: string | null

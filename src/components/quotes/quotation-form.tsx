@@ -1,5 +1,7 @@
 'use client'
 
+import { productOptionLabel } from '@/types/sales'
+import { findProductByName, projectProductNames } from '@/lib/product-match'
 import { useState, useEffect } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -414,17 +416,20 @@ export function QuotationForm({
         gstRate: item.gstRate ?? 18,
       })))
     } else {
-      const products = (deal as any)?.productsDiscussed ?? []
-      const custom = (deal as any)?.customProductNames ?? []
-      const allProducts = [...products, ...custom].filter(Boolean)
-      if (allProducts.length > 0) {
-        setItems(allProducts.map((name: string) => ({
-          productName: name,
-          quantity: 1,
-          unit: 'kg',
-          unitPrice: 0,
-          gstRate: 18,
-        })))
+      const names = projectProductNames(deal as any)
+      if (names.length > 0) {
+        const { qtyYr, uom, pricePerQty } = deal as any
+        setItems(names.map((name) => {
+          const match = findProductByName(products as any[], name) as any
+          return {
+            productId: match?.id,
+            productName: match ? productOptionLabel({ name: match.name, variant: match.variant }) : name,
+            quantity: Number(qtyYr) > 0 ? Number(qtyYr) : 1,
+            unit: uom?.trim() || match?.unit || 'kg',
+            unitPrice: Number(pricePerQty) > 0 ? Number(pricePerQty) : Number(match?.defaultUnitPrice ?? 0),
+            gstRate: 18,
+          }
+        }))
       }
     }
   }, [initialData?.items, (deal as any)?.items, (deal as any)?.productsDiscussed, (deal as any)?.customProductNames, items.length])

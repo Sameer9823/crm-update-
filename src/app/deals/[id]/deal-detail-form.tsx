@@ -1,5 +1,6 @@
 'use client'
 
+import { genericNameFor } from '@/lib/product-generic-names'
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useActionState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -25,26 +26,6 @@ import {
 const STAGES = ['NEW', 'INTRODUCTION', 'PROJECT_OPPORTUNITY', 'REQUESTED', 'IN_PROCESS', 'APPROVED', 'WON', 'LOST', 'REJECTED'] as const
 const UOM_OPTIONS = ['kg', 'g', 'L', 'ml', 'pcs', 'm', 'cm', 'mm', 'sqft', 'sqm', 'ton', 'Other'] as const
 
-const BRAND_GENERIC_MAP: Record<string, string> = {
-  'CafRelExAct™': 'Caffeine',
-  'AsparExAct™': 'Aspartame',
-  'NacExAct™ 85%': 'N-Acetyl L-Cystine',
-  'AlphaExAct™ 75%': 'Alpha Lipoic Acid',
-  'AlphaExAct™ 15% (WS)': 'Alpha Lipoic Acid',
-  'CarniExAct™': 'L-Carnitine',
-  'ArginExAct™': 'Arginine',
-  'MetExAct™': 'Methionine',
-  'α-ketoExAct™': 'Alpha Keto Analogue',
-  'BranChExAct RD™': 'Amino Acids 2:1:1',
-  'TelmiExAct™': 'Telmisartan',
-  'VitExAct™ B12 1%': 'Vitamin B12',
-  'VitExAct™ B12 0.1%': 'Vitamin B12',
-  'CoQExAct™ 10% | 20%': 'Coenzyme Q10',
-  'CoQExAct™': 'Coenzyme Q10',
-  'DHA ExAct™ : CWD': 'DHA',
-  'SoluExAct™ MCT : CWS': 'MCT Oil',
-  'SoluExAct™ Orange : CWS': 'Orange Oil',
-}
 const PRIORITY_OPTIONS = ['LOW', 'MEDIUM', 'HIGH'] as const
 const PROJECT_TYPE_OPTIONS = ['New Project', 'Existing Project'] as const
 const LOCATION_OPTIONS = ['Chennai', 'Mumbai', 'Other'] as const
@@ -106,6 +87,8 @@ const emptyCoreEntry = (): CoreEntry => ({
 })
 
 interface DealDetailFormProps {
+  productNames?: string[]
+  genericNames?: Record<string, string>
   deal: { id: string; name: string; company: string; contactPerson?: string | null; designation?: string | null; email?: string | null; phone?: string | null; companyId?: string | null; contactId?: string | null; value: number | null; stage: string; expectedClose?: string | null; source?: string | null; location?: string | null; city?: string | null; state?: string | null; address?: string | null; country?: string | null; pinCode?: string | null; segment?: string | null; qtyYr?: number | null; uom?: string | null; pricePerQty?: number | null; projectType?: string | null; customProjectType?: string | null; application?: string | null; customApplication?: string | null; keyDiscussion?: string | null; requirement?: string | null; notes?: string | null; productsDiscussed?: string[] | null; customProductNames?: string[] | null; competitorName?: string | null; competitorProduct?: string | null; competitorNotes?: string | null; competitorFiles?: string[] | null; priority?: string | null; [key: string]: unknown }
   companies: { id: string; name: string; city?: string | null; address?: string | null; state?: string | null; country?: string | null; pinCode?: string | null }[]
   owners: UserOption[]
@@ -113,7 +96,7 @@ interface DealDetailFormProps {
   canAssign: boolean
 }
 
-export function DealDetailForm({ deal, companies, owners, currentUser, canAssign }: DealDetailFormProps) {
+export function DealDetailForm({ deal, companies, owners, currentUser, canAssign, productNames, genericNames }: DealDetailFormProps) {
   const router = useRouter()
   const [state, formAction, pending] = useActionState(updateDealAction.bind(null, deal.id), { success: false })
   const [products, setProducts] = useState<DealProductOption[]>([])
@@ -306,11 +289,11 @@ export function DealDetailForm({ deal, companies, owners, currentUser, canAssign
 
   const handleProductChange = useCallback((entryId: string, products: string[]) => {
     const firstProduct = products[0]
-    const genericName = firstProduct ? BRAND_GENERIC_MAP[firstProduct] || '' : ''
+    const genericName = (firstProduct && genericNames?.[firstProduct]) || genericNameFor(firstProduct)
     setCoreEntries((prev) => prev.map((entry) =>
       entry.id === entryId ? { ...entry, productsDiscussed: products, genericName } : entry
     ))
-  }, [])
+  }, [genericNames])
 
   const handleQtyChange = (entryId: string, value: string) => {
     const qty = parseFloat(value) || 0
@@ -494,6 +477,7 @@ export function DealDetailForm({ deal, companies, owners, currentUser, canAssign
                   name={`coreEntries.${entry.id}.productsDiscussed`}
                   defaultValue={entry.productsDiscussed}
                   defaultCustomProductNames={entry.customProductNames}
+                  options={productNames}
                   label="Products Discussed"
                   required
                   error={(state.fieldErrors?.coreEntries as Record<string, { productsDiscussed?: string }> | undefined)?.[entry.id]?.productsDiscussed}
