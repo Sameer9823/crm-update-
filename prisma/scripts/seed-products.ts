@@ -138,23 +138,13 @@ function argValues(flag: string): string[] {
 
 async function resolveOrganizations(dryRun: boolean) {
   const slugs = argValues('org')
-  const allOrgs = process.argv.includes('--all-orgs')
+  let allOrgs = process.argv.includes('--all-orgs')
 
   if (slugs.length === 0 && !allOrgs) {
-    const all = await prisma.organization.findMany({
-      select: { id: true, name: true, slug: true },
-      orderBy: { slug: 'asc' },
-    })
-    console.log(`[seed-products] No --org=<slug> or --all-orgs given. Available organisations:`)
-    for (const org of all) console.log(`[seed-products]   ${org.slug}  (${org.name})`)
-    console.log(
-      '[seed-products] Re-run with e.g. --org=kawman, or --all-orgs to seed every organisation.'
-    )
-    if (!dryRun && !allOrgs) {
-      await prisma.$disconnect()
-      return []
-    }
-    return all
+    // No --org given: default to every organisation so a bare
+    // `npm run db:seed-products` actually writes something.
+    allOrgs = true
+    console.log('[seed-products] No --org given; seeding every organisation (use --org=<slug> to target one).')
   }
 
   const where = allOrgs ? {} : { slug: { in: slugs } }
@@ -234,6 +224,7 @@ async function main() {
             grade: seed.grade,
             description: seed.description,
             unit: 'kg',
+            isActive: true,
             // defaultUnitPrice is omitted on purpose — no prices are invented.
             attributes: { genericName: seed.genericName },
             duplicateKey: [
