@@ -122,6 +122,18 @@ describe('user creation permissions', () => {
     expect(mocks.userCreate).toHaveBeenCalled()
   })
 
+  it('allows creating a user with a non-company email (e.g. gmail)', async () => {
+    mocks.roleFindUnique.mockResolvedValue({ id: 'role-admin' })
+
+    const result = await createUserAction(
+      {},
+      form({ name: 'New User', email: 'someone@gmail.com', role: 'ADMIN' })
+    )
+
+    expect(result).toEqual({ tempPassword: expect.any(String) })
+    expect(mocks.userCreate).toHaveBeenCalled()
+  })
+
   it('rejects non-SUPER_ADMIN creating a SUPER_ADMIN user', async () => {
     await expect(
       createUserAction({}, form({ name: 'New User', email: 'new@kawmanexact.com', role: 'SUPER_ADMIN' }))

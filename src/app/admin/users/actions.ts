@@ -130,11 +130,6 @@ export async function createUserAction(_prev: UserFormState, formData: FormData)
   const existing = await prisma.user.findUnique({ where: { email: data.email } })
   if (existing) return { fieldErrors: { email: 'A user with this email already exists' } }
 
-  // Enforce company domain — admin-created users must also be @kawmanexact.com
-  if (!data.email.endsWith('@kawmanexact.com')) {
-    return { fieldErrors: { email: 'Only @kawmanexact.com email addresses are allowed' } }
-  }
-
   const invalid = await employeeErrors(session.user.organizationId, null, data)
   if (invalid) return { fieldErrors: invalid }
 
