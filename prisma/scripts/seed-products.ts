@@ -48,11 +48,34 @@ interface SeedProduct {
   category: string
   grade: string | null
   description: string
+  genericName: string
+}
+
+// The canonical Kawman ExAct catalog: name (with variant) -> generic name.
+const GENERIC_BY_FULL: Record<string, string> = {
+  'CafRelExAct™': 'Caffeine',
+  'AsparExAct™': 'Aspartame',
+  'NacExAct™ 85%': 'N-Acetyl L-Cystine',
+  'AlphaExAct™ 75%': 'Alpha Lipoic Acid',
+  'AlphaExAct™ 15% (WS)': 'Alpha Lipoic Acid',
+  'CarniExAct™': 'L-Carnitine',
+  'ArginExAct™': 'Arginine',
+  'MetExAct™': 'Methionine',
+  'α-ketoExAct™': 'Alpha Keto Analogue',
+  'BranChExAct RD™': 'Amino Acids 2:1:1',
+  'TelmiExAct™': 'Telmisartan',
+  'VitExAct™ B12 1%': 'Vitamin B12',
+  'VitExAct™ B12 0.1%': 'Vitamin B12',
+  'CoQExAct™ 10% | 20%': 'Coenzyme Q10',
+  'CoQExAct™': 'Coenzyme Q10',
+  'DHA ExAct™ : CWD': 'DHA',
+  'SoluExAct™ MCT : CWS': 'MCT Oil',
+  'SoluExAct™ Orange : CWS': 'Orange Oil',
 }
 
 // Parse products from the standardized list (name + variant if present)
 function parseProductName(fullName: string): { name: string; variant: string | null } {
-  const knownVariants = ['75%', '15%', 'RD', 'WD', 'WS', 'CWD', 'CWS', '0.1%', '1%', '10% / 20% Emulsion']
+  const knownVariants = ['75%', '15%', 'RD', 'WD', 'WS', 'CWD', 'CWS', '0.1%', '1%', '10% | 20%', '10% / 20% Emulsion']
   
   for (const variant of knownVariants) {
     if (fullName.endsWith(` ${variant}`)) {
@@ -60,46 +83,35 @@ function parseProductName(fullName: string): { name: string; variant: string | n
     }
   }
   
-  // Handle special cases
-  if (fullName.includes(' - ')) {
-    const parts = fullName.split(' - ')
-    if (parts.length === 2) {
-      return { name: parts[0].trim(), variant: parts[1].trim() }
+  // Handle special separators: " - ", " : " and " | " before the variant.
+  for (const sep of [' - ', ' : ', ' | ']) {
+    if (fullName.includes(sep)) {
+      const parts = fullName.split(sep)
+      if (parts.length === 2) {
+        return { name: parts[0].trim(), variant: parts[1].trim() }
+      }
     }
+  }
+  
+  // Handle trailing parenthetical variants like "15% (WS)".
+  const paren = fullName.match(/^(.*)\s*\(([^)]+)\)$/)
+  if (paren) {
+    return { name: paren[1].trim(), variant: paren[2].trim() }
   }
   
   return { name: fullName, variant: null }
 }
 
-const STANDARD_PRODUCTS = [
-  'CafRelExAct™',
-  'AsparExAct™',
-  'NacExAct™',
-  'AlphaExAct™ 75%',
-  'AlphaExAct™ 15%',
-  'CarniExAct™',
-  'ArginExAct™',
-  'MetExAct™',
-  'α KetoExAct™',
-  'BranChExAct RD™',
-  'TelmiExAct™',
-  'VitExAct™ B12 0.1%',
-  'VitExAct™ B12 1%',
-  'CoQExAct™',
-  'CoQExAct™ 10% / 20% Emulsion',
-  'DHA ExAct™ - CWD',
-  'SoluExAct™ MCT - CWS',
-] as const
-
-const CATALOG: SeedProduct[] = STANDARD_PRODUCTS.map((fullName) => {
+const CATALOG: SeedProduct[] = Object.keys(GENERIC_BY_FULL).map((fullName) => {
   const { name, variant } = parseProductName(fullName)
+  const genericName = GENERIC_BY_FULL[fullName]
   let category: string
   let grade: string | null = null
   
   // Assign categories based on product type
-  if (['VitExAct™ B12 0.1%', 'VitExAct™ B12 1%', 'CoQExAct™', 'CoQExAct™ 10% / 20% Emulsion'].includes(fullName)) {
+  if (['VitExAct™ B12 0.1%', 'VitExAct™ B12 1%', 'CoQExAct™', 'CoQExAct™ 10% | 20%'].includes(fullName)) {
     category = 'Nutraceutical'
-  } else if (['CafRelExAct™', 'DHA ExAct™ - CWD', 'SoluExAct™ MCT - CWS'].includes(fullName)) {
+  } else if (['CafRelExAct™', 'DHA ExAct™ : CWD', 'SoluExAct™ MCT : CWS', 'SoluExAct™ Orange : CWS'].includes(fullName)) {
     category = 'Food & Beverage'
   } else {
     category = 'Nutraceutical'
@@ -116,6 +128,7 @@ const CATALOG: SeedProduct[] = STANDARD_PRODUCTS.map((fullName) => {
     category,
     grade,
     description: `${fullName} ingredient.`,
+    genericName,
   }
 })
 
@@ -192,6 +205,7 @@ async function main() {
           ...(existing.category ? {} : { category: seed.category }),
           ...(existing.grade ? {} : { grade: seed.grade }),
           ...(existing.description ? {} : { description: seed.description }),
+          ...(existing.attributes && typeof existing.attributes === 'object' && (existing.attributes as Record<string, unknown>).genericName ? {} : { attributes: { ...(existing.attributes as Record<string, unknown> | null), genericName: seed.genericName } }),
         }
         if (Object.keys(data).length > 0) {
           updated += 1
@@ -221,6 +235,7 @@ async function main() {
             description: seed.description,
             unit: 'kg',
             // defaultUnitPrice is omitted on purpose — no prices are invented.
+            attributes: { genericName: seed.genericName },
             duplicateKey: [
               normalizeProductKey(seed.name),
               normalizeProductKey(seed.grade),

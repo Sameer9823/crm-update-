@@ -1,7 +1,7 @@
 const BRAND_GENERIC_MAP: Record<string, string> = {
   'CafRelExAct™': 'Caffeine',
   'AsparExAct™': 'Aspartame',
-  'NacExAct™ 85%': 'N-Acetyl-L-Cysteine',
+  'NacExAct™ 85%': 'N-Acetyl L-Cystine',
   'AlphaExAct™ 75%': 'Alpha Lipoic Acid',
   'AlphaExAct™ 15% (WS)': 'Alpha Lipoic Acid',
   'CarniExAct™': 'L-Carnitine',

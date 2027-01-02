@@ -21,7 +21,7 @@ describe('project product names', () => {
 
   it('knows the generic name of each brand', () => {
     expect(genericNameFor('CoQExAct™ 20%')).toBe('Coenzyme Q10')
-    expect(genericNameFor('NacExAct™ 85%')).toBe('N-Acetyl-L-Cysteine')
+    expect(genericNameFor('NacExAct™ 85%')).toBe('N-Acetyl L-Cystine')
     expect(genericNameFor(undefined)).toBe('')
   })
 })
