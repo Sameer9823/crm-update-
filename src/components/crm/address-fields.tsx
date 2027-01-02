@@ -66,6 +66,18 @@ export function AddressFields({ prefix = '', values, errors = {}, required = fal
     note?: string
   }>({ status: 'idle' })
 
+  // When the parent controls the values (e.g. loading a company's address into
+  // the project form), sync them into the local fields. Without this the inputs
+  // keep their mount-time values and the fetched location never appears.
+  useEffect(() => {
+    if (!values) return
+    setCountry((prev) => (prev === (values.country ?? '') ? prev : (values.country ?? '')))
+    setState((prev) => (prev === (values.state ?? '') ? prev : (values.state ?? '')))
+    setCity((prev) => (prev === (values.city ?? '') ? prev : (values.city ?? '')))
+    setAddress((prev) => (prev === (values.address ?? '') ? prev : (values.address ?? '')))
+    setPinCode((prev) => (prev === (values.pinCode ?? '') ? prev : (values.pinCode ?? '')))
+  }, [values?.country, values?.address, values?.city, values?.state, values?.pinCode])
+
   // Load states when country changes
   const loadStates = useCallback(async (countryName: string) => {
     if (!countryName) {
